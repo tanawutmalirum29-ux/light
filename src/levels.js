@@ -8,5 +8,5 @@ const raw=[
  ['The final spectrum','A negative lens and convex mirror complete the circuit.',430,[P('l','concaveLens',175,436,0),P('p','prism',350,430,-.18),P('m','convexMirror',557.1277535358554,229.2836847991997,-1.5864487286592617)]],
  ['Long arc','A prism and a concave mirror create a wide fan.',430,[P('p','prism',250,430,0),P('m','concaveMirror',411.66127067102923,288.8742266767846,-1.9716483067145165)]]
 ];
-const levels=raw.map(([name,desc,y,solution],i)=>{const source={x:65,y,a:0},cal=targetSet(source,solution);if(!cal)throw Error('Bad calibration '+i);return {name,desc,source,solution,targets:cal.targets,spacing:cal.spacing};});root.LightLevels=levels;if(typeof module!=='undefined')module.exports=levels;
+const levels=raw.map(([name,desc,y,solution],i)=>{const source={x:65,y,a:0},cal=targetSet(source,solution);if(!cal)throw Error('Bad calibration '+i);return {name,desc,source,solution,targets:cal.targets,spacing:cal.spacing,limit:[22,38,55,55,55,55,38][i]};});root.LightLevels=levels;if(typeof module!=='undefined')module.exports=levels;
 })(globalThis);
