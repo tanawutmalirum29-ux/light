@@ -16,9 +16,9 @@ function wavelengthColor(nm){
  const z=1.217*G(437,.0845,.0278)+.681*G(459,.0385,.0725);
  const rgb=[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(v=>Math.max(0,v));
  const peak=Math.max(...rgb,1e-12), gamma=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;
- return {hex:'#'+rgb.map(v=>Math.round(255*gamma(v/peak)).toString(16).padStart(2,'0')).join(''),visibility:Math.min(1,Math.sqrt(peak))};
+ return {hex:'#'+rgb.map(v=>Math.round(255*gamma(v/peak)).toString(16).padStart(2,'0')).join(''),visibility:Math.min(1,Math.sqrt(peak)),xyz:[x,y,z]};
 }
-const spectrum=Array.from({length:81},(_,i)=>{const nm=380+5*i;return {nm,...wavelengthColor(nm),...spectralPhysics(nm)};});
+const spectrum=Array.from({length:401},(_,i)=>{const nm=380+i;return {nm,...wavelengthColor(nm),...spectralPhysics(nm)};});
 function fresnel(d,n,n1,n2){const ci=Math.min(1,Math.abs(dot(d,n))),st2=(n1/n2)**2*(1-ci*ci);if(st2>=1)return 1;const ct=Math.sqrt(1-st2),rs=(n1*ci-n2*ct)/(n1*ci+n2*ct),rp=(n2*ci-n1*ct)/(n2*ci+n1*ct);return (rs*rs+rp*rp)/2;}
 const glass=(type,nm)=>{const l=nm/1000;return type==='prism'?1.66+.022/(l*l):1.504+.0042/(l*l)};
 function reflect(d,n){return unit(sub(d,mul(n,2*dot(d,n))))}
@@ -39,16 +39,52 @@ function inside(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=
 function wallPoly(w){return [V(w.x,w.y),V(w.x+w.w,w.y),V(w.x+w.w,w.y+w.h),V(w.x,w.y+w.h)];}
 function inWall(p,w,pad=0){return p.x>=w.x-pad&&p.x<=w.x+w.w+pad&&p.y>=w.y-pad&&p.y<=w.y+w.h+pad;}
 function toolFits(p,walls=[]){const poly=geom(p),n=poly.length-(isMirror(p.type)?1:0);for(const w of walls){const expanded={x:w.x-4,y:w.y-4,w:w.w+8,h:w.h+8},corners=wallPoly(expanded);if(poly.some(q=>inWall(q,expanded))||(!isMirror(p.type)&&corners.some(q=>inside(q,poly))))return false;for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],delta=sub(b,a),length=len(delta);if(length<EPS)continue;for(let j=0;j<4;j++){const h=hitSeg(a,unit(delta),corners[j],corners[(j+1)%4]);if(h&&h.t<=length+EPS)return false;}}}return true;}
-function trace(source,objects,nm,offset=0,walls=[]){let d=V(Math.cos(source.a),Math.sin(source.a)),o=add(source,mul(V(-d.y,d.x),offset)),out=[],path=[],power=1,dispersed=false;const geoms=objects.filter(p=>p.placed).map(p=>({p,poly:geom(p)}));const barriers=walls.map(w=>({w,poly:wallPoly(w)}));let blockedBy=null;let medium=geoms.find(g=>!isMirror(g.p.type)&&inside(o,g.poly))?.p.id||null;
+// Share immutable geometry across the full wavelength/beam bundle.
+function prepareScene(objects,walls=[]){
+ const geoms=objects.filter(p=>p.placed).map(p=>({p,poly:geom(p)})),edges=[];
+ function append(poly,n,obj=null,wall=null){for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,norm=unit(V(dy,-dx));edges.push({x:a.x,y:a.y,dx,dy,n:norm,obj,wall});}}
+ append(bounds,4);for(const w of walls)append(wallPoly(w),4,null,w);
+ for(const g of geoms)append(g.poly,g.poly.length-(isMirror(g.p.type)?1:0),g.p);
+ return {geoms,edges,walls};
+}
+function trace(source,objects,nm,offset=0,walls=[],scene=prepareScene(objects,walls)){
+ let d=V(Math.cos(source.a),Math.sin(source.a)),o=add(source,mul(V(-d.y,d.x),offset)),out=[],path=[],power=1,dispersed=false;
+ const {geoms,edges}=scene;let blockedBy=null,mediumObj=geoms.find(g=>!isMirror(g.p.type)&&inside(o,g.poly))?.p||null;
  for(let bounce=0;bounce<32&&power>.12;bounce++){
-  let best=null;for(let i=0;i<4;i++){let h=hitSeg(o,d,bounds[i],bounds[(i+1)%4]);if(h&&(!best||h.t<best.t))best={...h,obj:null}}
-  for(const {w,poly} of barriers){if(inWall(o,w)){blockedBy=w.id;return {segments:out,path,d,power,blockedBy};}for(let i=0;i<4;i++){let h=hitSeg(o,d,poly[i],poly[(i+1)%4]);if(h&&(!best||h.t<best.t))best={...h,obj:null,wall:w};}}
-  for(const g of geoms){let N=g.poly.length-(isMirror(g.p.type)?1:0);for(let i=0;i<N;i++){let h=hitSeg(o,d,g.poly[i],g.poly[(i+1)%g.poly.length]);if(h&&(!best||h.t<best.t))best={...h,obj:g.p}}}
-  if(!best)break;out.push({a:o,b:best.p,power,medium,dispersed,nm,mediumNm:spectralPhysics(nm,medium?glass(geoms.find(g=>g.p.id===medium).p.type,nm):1).mediumNm,changed:path.includes('prism')});if(!best.obj){if(best.wall)blockedBy=best.wall.id;break;}const p=best.obj;path.push(p.type);
+  for(const w of scene.walls)if(inWall(o,w)){blockedBy=w.id;return {segments:out,path,d,power,blockedBy};}
+  let best=null,bestT=Infinity;
+  for(const e of edges){const den=d.x*e.dy-d.y*e.dx;if(Math.abs(den)<1e-10)continue;const rx=e.x-o.x,ry=e.y-o.y,t=(rx*e.dy-ry*e.dx)/den;if(t<EPS||t>=bestT)continue;const u=(rx*d.y-ry*d.x)/den;if(u< -1e-8||u>1+1e-8)continue;best=e;bestT=t;}
+  if(!best)break;
+  const pHit=add(o,mul(d,bestT));out.push({a:o,b:pHit,power,medium:mediumObj?.id||null,dispersed,nm,mediumNm:nm/(mediumObj?glass(mediumObj.type,nm):1),changed:path.includes('prism')});
+  if(!best.obj){if(best.wall)blockedBy=best.wall.id;break;}
+  const p=best.obj;path.push(p.type);
   if(isMirror(p.type)){d=reflect(d,best.n);power*=.96;}
-  else{let exiting=medium===p.id,n1=exiting?glass(p.type,nm):1,n2=exiting?1:glass(p.type,nm),r=refract(d,best.n,n1,n2);if(!r){d=reflect(d,best.n);}else{power*=1-fresnel(d,best.n,n1,n2);d=r;medium=exiting?null:p.id;dispersed=true;}}
-  o=add(best.p,mul(d,EPS*2));
+  else{const exiting=mediumObj?.id===p.id,n1=exiting?glass(p.type,nm):1,n2=exiting?1:glass(p.type,nm),next=refract(d,best.n,n1,n2);if(!next){d=reflect(d,best.n);}else{power*=1-fresnel(d,best.n,n1,n2);d=next;mediumObj=exiting?null:p;dispersed=true;}}
+  o=add(pHit,mul(d,EPS*2));
  }return {segments:out,path,d,power,blockedBy};
+}
+// First physical intersection with a receiver disk, never a proximity-only glow.
+function receiverEntry(a,b,t){const d=sub(b,a),v=sub(a,t),A=dot(d,d),C=dot(v,v)-t.r*t.r;if(C<=0)return 0;if(A<=1e-12)return null;const B=dot(v,d),D=B*B-A*C;if(D<0)return null;const u=(-B-Math.sqrt(D))/A;return u>=0&&u<=1?u:null;}
+function xyzHex(xyz){const [x,y,z]=xyz,rgb=[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(v=>Math.max(0,v)),peak=Math.max(...rgb,1e-12),gamma=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return '#'+rgb.map(v=>Math.round(255*gamma(v/peak)).toString(16).padStart(2,'0')).join('');}
+const bandFor=nm=>colors.reduce((best,c,i)=>Math.abs(c.nm-nm)<Math.abs(colors[best].nm-nm)?i:best,0);
+function spectralBundle(source,objects,targets,walls=[]){
+ const scene=prepareScene(objects,walls),samples=[],receivers=targets.map(()=>({bands:colors.map(()=>0),guided:colors.map(()=>0),xyz:[0,0,0],energy:0,minNm:null,maxNm:null}));
+ // Equal spectral power per nm; a finite source sampled at three transverse positions.
+ for(const c of spectrum){const band=bandFor(c.nm);for(const [offset,weight] of [[-2,.25],[0,.5],[2,.25]]){
+  const ray=trace(source,objects,c.nm,offset,walls,scene),segments=[];
+  for(let j=0;j<ray.segments.length;j++){const s=ray.segments[j];let hit=-1,u=Infinity;
+   for(let i=0;i<targets.length;i++){const k=receiverEntry(s.a,s.b,targets[i]);if(k!==null&&k<u){hit=i;u=k;}}
+   if(hit<0){segments.push(s);continue;}
+   segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u))});
+   const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
+   q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
+   if(s.dispersed&&ray.path.slice(0,j).includes('prism')&&ray.path.slice(0,j).some(isMirror))q.guided[band]+=p;
+   break; // absorbing detector terminates this ray
+  }
+  samples.push({nm:c.nm,hex:c.hex,visibility:c.visibility,weight,offset,segments});
+ }}
+ const hits=receivers.map((q,i)=>{q.hex=q.energy>0?xyzHex(q.xyz):'#152335';q.dominant=q.bands.indexOf(Math.max(...q.bands));q.purity=q.energy?q.bands[i]/q.energy:0;return q.guided[i]>=1&&q.bands[i]>Math.max(0,...q.bands.filter((_,j)=>j!==i));});
+ return {samples,receivers,hits,count:hits.filter(Boolean).length};
 }
 function segmentDistance(p,a,b){let d=sub(b,a),t=clamp(dot(sub(p,a),d)/(dot(d,d)||1),0,1);return dist(p,add(a,mul(d,t)));}
 function score(source,objects,targets,walls=[]){let rays=colors.map(c=>trace(source,objects,c.nm,0,walls));let errors=targets.map((t,i)=>Math.min(1e4,...rays[i].segments.filter(s=>s.changed).map(s=>segmentDistance(t,s.a,s.b))));return {rays,errors,hits:errors.map((e,i)=>e<=targets[i].r),count:errors.filter((e,i)=>e<=targets[i].r).length,cost:errors.reduce((s,e)=>s+Math.min(1000,e),0)};}
@@ -59,5 +95,5 @@ function targetSet(source,objects){let rays=colors.map(c=>trace(source,objects,c
  if(targets.some(t=>t.x<B.x+10||t.x>B.x+B.w-10||t.y<B.y+10||t.y>B.y+B.h-10))return null;
  let spacing=Math.min(...targets.flatMap((a,i)=>targets.slice(i+1).map(b=>dist(a,b))));if(spacing<13)return null;
  return {targets,spacing};}
-const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
+const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
 })(globalThis);
