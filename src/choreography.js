@@ -1,6 +1,8 @@
-/* Fixed stage directions: coordinates in board units, angles in radians, times in simulation seconds. */
+/* Fixed optical stage directions: world coordinates, radians and simulation seconds.
+   Portrait tray pickups are presentation paths; placed tools retain their calibrated world paths. */
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):[]);
+const portrait=root.LightPortrait||(typeof require!=='undefined'?require('./portrait-layout.js'):null);
 const steps=[
  ['hold',.8,'Looking at the board'],
  ['move',1.15,'Choosing prism',402,658],
@@ -236,21 +238,44 @@ const plans=[steps,secondSteps,...additionalPlans],stepsFor=i=>plans[i]||steps,d
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
-function reach(x0,y0,x1,y1,u,bend){const t=ease(u),dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,arc=bend*Math.sin(Math.PI*t)**2;return {x:mix(x0,x1,t)-dy/len*arc,y:mix(y0,y1,t)+dx/len*arc};}
-function sample(time,level=0){const steps=stepsFor(level);let cursor={x:480,y:658,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
+// Long portrait reaches spend more time at a steady speed, avoiding a fast
+// midpoint burst while preserving the authored observation and placement times.
+function cruiseEase(u){const ramp=.18,integral=v=>v*v*v*(1-v/2);if(u<ramp)return ramp*integral(u/ramp)/(1-ramp);if(u>1-ramp)return 1-ramp*integral((1-u)/ramp)/(1-ramp);return (u-ramp/2)/(1-ramp);}
+function reach(x0,y0,x1,y1,u,bend,timing=ease){const t=timing(u),dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,arc=bend*Math.sin(Math.PI*t)**2;return {x:mix(x0,x1,t)-dy/len*arc,y:mix(y0,y1,t)+dx/len*arc};}
+const firstPickupAngles=plans.map(plan=>{const angles=new Map();for(const [kind,,,...args] of plan)if((kind==='drag'||kind==='lift')&&!angles.has(args[0]))angles.set(args[0],args[5]||0);return angles;});
+// Pick the upright angle's equivalent nearest the authored endpoint. This takes
+// the short visual rotation without a 2π change when the tool enters the board.
+function uprightAngle(endAngle,level){const delta=endAngle+portrait.angleFor(level);return endAngle-Math.atan2(Math.sin(delta),Math.cos(delta));}
+function authoredTrayIndex(x,y,count){if(Math.abs(y-658)>1e-6)return -1;const i=Math.round((x-480)/156+(count-1)/2);return i>=0&&i<count&&Math.abs(x-(480+(i-(count-1)/2)*156))<1e-6?i:-1;}
+function moveDestination(x,y,index,steps,count,level){
+ const tray=authoredTrayIndex(x,y,count);
+ if(tray>=0)return portrait.unproject(portrait.trayPos(tray,count),level);
+ if(index===steps.length-2&&x===480&&y===600)return portrait.unproject(portrait.restPoint,level);
+ return {x,y};
+}
+function pickupPosition(start,end,u){
+ // A single continuous reach rises from the upright tray and eases into the
+ // projected placement. The carried tool is above the board until release.
+ const e=ease(u),s=1-e,dx=end.x-start.x,dy=end.y-start.y,rise=Math.abs(dy);
+ const c1={x:start.x+dx*.14,y:start.y-Math.min(105,rise*.3)};
+ const c2={x:end.x-dx*.12,y:end.y+Math.min(130,rise*.3)};
+ return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
+}
+function sample(time,level=0){const steps=stepsFor(level);
  const types=(levels[level]||levels[0]).solution.map(p=>[p.id,p.type]);
- const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:0,placed:false}]));
+ const count=types.length,start=portrait.unproject(portrait.trayPos((count-1)/2,count),level);
+ let cursor={...start,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
+ const initialAngles=firstPickupAngles[level]||firstPickupAngles[0];
+ const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
- if(k==='move'){Object.assign(cursor,reach(cursor.x,cursor.y,a[0],a[1],u,(i%2?1:-1)*Math.min(22,Math.hypot(a[0]-cursor.x,a[1]-cursor.y)*.10)));}
+ if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,count,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
- // One continuous curved pickup: the mirror gains size while clearing the lower baffle.
- if(k==='lift'){const [id,x0,y0,x1,y1,angle,c1x=490,c1y=646,c2x=415,c2y=540,fromAngle=angle]=a,p=tools[id],s=1-e;
-  cursor.x=s*s*s*x0+3*s*s*e*c1x+3*s*e*e*c2x+e*e*e*x1;
-  cursor.y=s*s*s*y0+3*s*s*e*c1y+3*s*e*e*c2y+e*e*e*y1;
-  selected=id;cursor.down=!done;cursor.liftScale=.25+.75*ease(Math.max(0,Math.min(1,(658-cursor.y)/110)));
-  p.a=mix(fromAngle,angle,e);if(cursor.y<=(p.type==='prism'?542:548)||done){p.x=cursor.x;p.y=cursor.y;p.placed=true;}
+ if((k==='lift'||k==='drag')&&!tools[a[0]].placed){const [id,,,x1,y1,angle=0]=a,p=tools[id],slot=types.findIndex(([toolId])=>toolId===id);
+  const screen=pickupPosition(portrait.trayPos(slot,count),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
+  Object.assign(cursor,position);selected=id;cursor.down=!done;cursor.liftScale=.28+.72*ease(Math.min(1,u/.84));
+  p.x=position.x;p.y=position.y;p.a=done?angle:mix(uprightAngle(angle,level),angle,e);p.placed=done;
  }
- if(k==='drag'||k==='carry'){const [id,x0,y0,x1,y1,angle=0]=a,p=tools[id];selected=id;Object.assign(cursor,reach(x0,y0,x1,y1,u,k==='carry'?0:(i%2?1:-1)*2));cursor.down=k==='carry'||!done;p.a=angle;if(k==='drag'&&(p.placed||cursor.y<602||done)){p.x=cursor.x;p.y=cursor.y;p.placed=true;}}
+ else if(k==='drag'||k==='carry'){const [id,x0,y0,x1,y1,angle=0]=a,p=tools[id];selected=id;Object.assign(cursor,reach(x0,y0,x1,y1,u,k==='carry'?0:(i%2?1:-1)*2));cursor.down=k==='carry'||!done;p.a=angle;if(k==='drag'){p.x=cursor.x;p.y=cursor.y;p.placed=true;}}
  if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
  if(!done)break;rest-=d;
  }

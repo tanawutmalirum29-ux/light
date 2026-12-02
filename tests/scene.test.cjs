@@ -1,53 +1,134 @@
-const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
-const labels=[];const noop=()=>{};const ctx=new Proxy({globalAlpha:1,fillText(s){labels.push(String(s));}}, {get(t,k){if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>({addColorStop:noop});return t[k]??noop;},set(t,k,v){t[k]=v;return true;}});
-const ids={},classes=new Set();function elem(tag='div'){return {tagName:tag.toUpperCase(),children:[],append(...x){this.children.push(...x);for(const e of x)if(e.id)ids[e.id]=e;},listeners:{},addEventListener(k,f){this.listeners[k]=f;},setPointerCapture:noop,releasePointerCapture:noop,classList:{toggle(k,v){v?classes.add(k):classes.delete(k);}},style:{},getBoundingClientRect(){return {left:0,top:0,width:this.width,height:this.height}}};}
-let canvas={...elem('canvas'),width:1280,height:720,getContext:()=>ctx},ui=elem(),body=elem('body'),raf=[],now=0,reg;
-const document={querySelector(s){return s==='#game'?canvas:s==='#ui'?ui:ids[s.slice(1)]||null;},createElement:elem,body,activeElement:null};
-const window={addEventListener:noop,SimVerse:{register(o){reg=o;}},};const g={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:f=>raf.push(f),console};vm.createContext(g);for(const p of ['optics.js','light-renderer.js','receiver-feedback.js','levels.js','choreography.js','action-audio.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',p),'utf8'),g,{filename:p});
-function set(k,v){reg.scene.controls.find(x=>x.id===k).apply(v);}function get(){return window.LightGame.getState();}function step(n){for(let i=0;i<n;i++){let q=raf.splice(0);now+=60;q.forEach(f=>f(now));}}
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,6);assert.ok(reg.scene.controls.some(c=>c.id==='level'));assert.ok(!reg.scene.controls.some(c=>c.id==='autoNext'));set('speed',4);set('cinematic',false);set('start');step(250);assert.ok(get().complete&&get().hits===5);const final=JSON.stringify(get().finish);step(300);assert.equal(JSON.stringify(get().finish),final);assert.equal(get().level,0);set('start');step(250);assert.equal(JSON.stringify(get().finish),final);console.log('Replay and persistent result: PASS');
-set('format','portrait');assert.equal(canvas.width,1080);assert.equal(canvas.height,1920);const before=JSON.stringify(get().objects);reg.scene.setHostedUI(true);assert.ok(classes.has('studio-hosted'));reg.scene.setHostedUI(false);assert.equal(JSON.stringify(get().objects),before);
-set('cinematic',true);reg.recording.prepareRestart();const intro=get().intro;step(100);assert.equal(get().intro,intro);reg.recording.launch();step(300);assert.ok(get().complete);
-const snap=reg.snapshot.save();set('start');reg.snapshot.restore(snap);assert.ok(get().complete&&get().paused);set('cinematic',false);set('bot',false);set('start');step(210);assert.equal(get().finish.reason,'timeout');assert.equal(get().finish.stars,0);console.log('Hosted, recording, snapshot and timeout: PASS');
-set('format','landscape');set('start');step(1);function point(x,y){const scale=Math.min(canvas.width/960,canvas.height/700);return {clientX:(canvas.width-960*scale)/2+x*scale,clientY:(canvas.height-700*scale)/2+y*scale,pointerId:1,preventDefault:noop};}
-for(let i=0;i<2;i++){const p=g.LightLevels[0].solution[i];canvas.listeners.pointerdown(point(402+i*156,658));canvas.listeners.pointermove(point(p.x,p.y));canvas.listeners.pointerup(point(p.x,p.y));step(1);assert.ok(get().objects[i].placed);set('toola',p.a*180/Math.PI);step(1);}step(2);assert.ok(get().complete);assert.equal(get().finish.stars,5);console.log('Manual solve: PASS');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
 
-set('bot',true);set('speed',4);set('cinematic',false);set('start');let n=0;while(!get().finish&&n++<300)step(1);assert.ok(get().finish);let p=get().presentation;assert.equal(p.slots,false);assert.equal(p.landed,0);assert.ok(!p.launched.some(Boolean));step(8);assert.equal(get().presentation.slots,false);assert.ok(!get().presentation.launched.some(Boolean));step(4);assert.ok(get().presentation.slots);assert.ok(!get().presentation.launched.some(Boolean));step(4);assert.ok(get().presentation.launched.some(Boolean));assert.equal(get().presentation.landed,0);step(35);assert.ok(get().presentation.landed>0);step(40);assert.equal(get().presentation.landed,5);assert.ok(get().presentation.done);
-labels.length=0;set('format','portrait');step(1);assert.ok(!labels.some(s=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(s)));console.log('Panel first, delayed stars, incremental score, clean HUD: PASS');
+// Actual optics, choreography, pointer handlers, snapshots and recording hooks;
+// only Canvas drawing and the DOM are substituted by a lightweight adapter.
+const labels = [], noop = () => {};
+const ctx = new Proxy({globalAlpha:1, fillText(value){labels.push(String(value));}, measureText(value){return {width:String(value).length*8};}}, {
+  get(target,key){if(key==='createLinearGradient'||key==='createRadialGradient')return ()=>({addColorStop:noop});return target[key]??noop;},
+  set(target,key,value){target[key]=value;return true;}
+});
+const ids = {}, classes = new Set(), windowHandlers = {};
+function elem(tag='div') {
+  return {tagName:tag.toUpperCase(),children:[],listeners:{},style:{},
+    append(...children){this.children.push(...children);for(const child of children)if(child.id)ids[child.id]=child;},
+    addEventListener(name,handler){this.listeners[name]=handler;},
+    setPointerCapture:noop,releasePointerCapture:noop,
+    classList:{toggle(name,value){value?classes.add(name):classes.delete(name);}},
+    getBoundingClientRect(){return {left:23,top:17,width:360,height:640};}};
+}
+// Starting on a wide desktop must still produce a portrait recording canvas.
+const canvas={...elem('canvas'),width:1280,height:720,getContext:()=>ctx}, ui=elem(), body=elem('body');
+let raf=[], now=0, reg;
+const document={querySelector(selector){return selector==='#game'?canvas:selector==='#ui'?ui:ids[selector.slice(1)]||null;},createElement:elem,body,activeElement:null};
+const window={addEventListener:(name,handler)=>{windowHandlers[name]=handler;},SimVerse:{register(value){reg=value;}}};
+const g={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>raf.push(fn),console};
+vm.createContext(g);
+for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','levels.js','choreography.js','action-audio.js','game.js']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),g,{filename});
+}
+function set(id,value){const control=reg.scene.controls.find(item=>item.id===id);assert.equal(typeof control?.apply,'function','Missing actionable control '+id);control.apply(value);}
+const get=()=>window.LightGame.getState();
+function step(count=1){for(let i=0;i<count;i++){const callbacks=raf;raf=[];now+=60;callbacks.forEach(fn=>fn(now));}}
+function screenPoint(point) {
+  const fit=g.LightPortrait.fit(canvas.width,canvas.height), rect=canvas.getBoundingClientRect();
+  return {clientX:rect.left+(fit.x+point.x*fit.s)*rect.width/canvas.width,clientY:rect.top+(fit.y+point.y*fit.s)*rect.height/canvas.height,pointerId:1,preventDefault:noop};
+}
+const worldPoint=(x,y)=>screenPoint(g.LightPortrait.project({x,y},get().level));
+const pointer=(kind,x,y)=>canvas.listeners[kind](worldPoint(x,y));
+function trayPointer(kind,index){canvas.listeners[kind](screenPoint(g.LightPortrait.trayPos(index,get().objects.length)));}
+const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
+const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
+const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-set('next');assert.equal(get().level,1);assert.equal(get().objects.length,3);step(280);assert.ok(get().complete&&get().hits===5);assert.equal(get().level,1);const second=JSON.stringify(get().finish);step(250);assert.equal(JSON.stringify(get().finish),second);set('start');step(280);assert.equal(JSON.stringify(get().finish),second);const secondSnap=reg.snapshot.save();set('level','0');assert.equal(get().level,0);reg.snapshot.restore(secondSnap);assert.equal(get().level,1);assert.ok(get().complete&&get().paused);reg.recording.prepareRestart();assert.equal(get().level,1);reg.recording.launch();step(280);assert.ok(get().complete&&get().hits===5);set('bot',false);set('start');step(1);set('format','landscape');for(let i=0;i<3;i++){const p=g.LightLevels[1].solution[i];canvas.listeners.pointerdown(point(324+i*156,658));canvas.listeners.pointermove(point(p.x,p.y));canvas.listeners.pointerup(point(p.x,p.y));step(1);assert.ok(get().objects[i].placed);set('toola',p.a*180/Math.PI);step(1);}step(2);assert.ok(get().complete);assert.equal(get().finish.stars,5);console.log('Level 2 selection, next, replay, snapshot, recording, and manual solve: PASS');
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,6);portrait();noBranding();
+assert.ok(reg.scene.controls.some(control=>control.id==='level'));
+assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
+const format=reg.scene.controls.find(control=>control.id==='format');
+assert.equal(format.kind,'status');assert.match(format.read(),/1080.*1920/);
+assert.ok(!reg.scene.controls.some(control=>control.options?.some(option=>['landscape','square','fullhd'].includes(option.value))));
+set('speed',4);set('cinematic',false);set('start');step(250);
+assert.ok(get().complete&&get().hits===5);
+const firstFinish=JSON.stringify(get().finish);step(300);
+assert.equal(JSON.stringify(get().finish),firstFinish);assert.equal(get().level,0);
+set('start');step(250);assert.equal(JSON.stringify(get().finish),firstFinish);
+console.log('Portrait-only boot, clean HUD, replay and persistent result: PASS');
 
-for(let index=2;index<g.LightLevels.length;index++){
- const level=g.LightLevels[index],duration=g.LightChoreography.durationFor(index);
- set('bot',true);set('speed',4);set('level',String(index));
- step(Math.ceil(duration/.24)+6);
- assert.equal(get().complete,true,`Level ${index+1} bot solve`);
- assert.equal(get().hits,5);assert.ok(get().elapsed<level.limit);
- const saved=reg.snapshot.save(),positions=JSON.stringify(get().objects);
- for(const format of ['portrait','square','landscape']){set('format',format);assert.equal(JSON.stringify(get().objects),positions);}
- reg.scene.setHostedUI(true);reg.scene.setHostedUI(false);assert.equal(JSON.stringify(get().objects),positions);
- reg.snapshot.restore(saved);assert.ok(get().paused&&get().complete);assert.equal(get().level,index);
- reg.recording.prepareRestart();const frozen=JSON.stringify(get().objects);step(5);
- assert.equal(JSON.stringify(get().objects),frozen);assert.equal(get().elapsed,0);
- reg.recording.launch();step(Math.ceil(duration/.24)+6);assert.ok(get().complete);
- // Real pointer handlers with a free staging space when the final pose cannot fit at angle zero.
- set('bot',false);set('start');step(1);
- for(let i=0;i<level.solution.length;i++){
-  const p=level.solution[i],O=g.LightOptics;let stage={x:p.x,y:p.y};
-  if(!O.toolFits({...p,a:0},level.walls)){
-   stage=null;
-   for(let y=170;y<=535&&!stage;y+=25)for(let x=115;x<=845&&!stage;x+=25){
-    if(get().objects.some(q=>q.placed&&O.dist(q,{x,y})<150))continue;
-    if(O.toolFits({...p,x,y,a:0},level.walls)&&O.toolFits({...p,x,y},level.walls))stage={x,y};
-   }
+const firstSnapshot=reg.snapshot.save(), positions=JSON.stringify(get().objects);
+reg.scene.setHostedUI(true);assert.ok(classes.has('studio-hosted'));
+reg.scene.setHostedUI(false);assert.equal(JSON.stringify(get().objects),positions);portrait();
+for(const legacyFormat of ['landscape','square','fullhd','portrait']) {
+  reg.snapshot.restore({...firstSnapshot,format:legacyFormat});portrait();
+  assert.equal(JSON.stringify(get().objects),positions,'legacy-format migration retains the optical arrangement');
+  assert.equal(reg.snapshot.save().format,'portrait');assert.ok(get().paused&&get().complete);
+}
+assert.throws(()=>reg.snapshot.restore({...firstSnapshot,format:'unknown-format'}),/snapshot/i);
+set('cinematic',true);reg.recording.prepareRestart();const frozenIntro=get().intro;
+labels.length=0;step(100);assert.equal(get().intro,frozenIntro);noBranding();
+reg.recording.launch();step(300);assert.ok(get().complete);portrait();
+set('cinematic',false);set('bot',false);set('start');step(210);
+assert.equal(get().finish.reason,'timeout');assert.equal(get().finish.stars,0);
+console.log('Hosted UI, legacy snapshot migration, frozen recording intro and timeout: PASS');
+
+function manualSolve(index) {
+  const level=g.LightLevels[index], O=g.LightOptics;
+  set('bot',false);set('level',String(index));set('start');step();
+  for(let i=0;i<level.solution.length;i++) {
+    const target=level.solution[i];
+    trayPointer('pointerdown',i);
+    assert.equal(get().selected,target.id,'Level '+(index+1)+': upright tray picked the wrong tool');
+    const initial=get().objects[i], occupied=get().objects.filter(tool=>tool.placed), clear=point=>occupied.every(tool=>O.dist(tool,point)>=145);
+    let stage={x:target.x,y:target.y};
+    if(!O.toolFits({...target,a:initial.a},level.walls)||!clear(stage)) {
+      stage=null;
+      for(let y=170;y<=535&&!stage;y+=25)for(let x=115;x<=845&&!stage;x+=25) {
+        if(clear({x,y})&&O.toolFits({...target,x,y,a:initial.a},level.walls)&&O.toolFits({...target,x,y},level.walls))stage={x,y};
+      }
+    }
+    assert.ok(stage,'Level '+(index+1)+': no collision-free manual staging point for '+target.id);
+    pointer('pointermove',stage.x,stage.y);pointer('pointerup',stage.x,stage.y);step();
+    assert.ok(get().objects[i].placed,'Level '+(index+1)+': '+target.id+' was not placed by a portrait pointer event');
+    set('toola',displayAngle(target.a));step();
+    if(stage.x!==target.x||stage.y!==target.y) {
+      pointer('pointerdown',stage.x,stage.y);pointer('pointermove',target.x,target.y);pointer('pointerup',target.x,target.y);step();
+    }
   }
-  assert.ok(stage,`Level ${index+1}, tool ${p.id} staging`);
-  const tray=480+(i-(level.solution.length-1)/2)*156;
-  canvas.listeners.pointerdown(point(tray,658));canvas.listeners.pointermove(point(stage.x,stage.y));canvas.listeners.pointerup(point(stage.x,stage.y));step(1);
-  assert.ok(get().objects[i].placed);set('toola',p.a*180/Math.PI);step(1);
-  if(stage.x!==p.x||stage.y!==p.y){canvas.listeners.pointerdown(point(stage.x,stage.y));canvas.listeners.pointermove(point(p.x,p.y));canvas.listeners.pointerup(point(p.x,p.y));step(1);}
- }
- step(2);assert.ok(get().complete,`Level ${index+1} manual solve: ${get().hits}/5`);
- assert.equal(get().finish.stars,5);
- console.log(`Level ${index+1} bot, manual, snapshot, recording and formats: PASS`);
+  step(2);assert.ok(get().complete,'Level '+(index+1)+': manual solution only locked '+get().hits+'/5 receivers');
+  assert.equal(get().finish.stars,5);portrait();
+}
+manualSolve(0);
+// Dropping in the visible bottom tray must return the tool even though that tray
+// is no longer the old world-coordinate strip at y = 658.
+set('start');step();trayPointer('pointerdown',0);pointer('pointermove',250,430);pointer('pointerup',250,430);step();
+assert.ok(get().objects[0].placed);pointer('pointerdown',250,430);trayPointer('pointermove',0);trayPointer('pointerup',0);step();
+assert.equal(get().objects[0].placed,false);assert.equal(get().pointer.down,false);
+console.log('Portrait pointer pickup, placement, manual solve and bottom-tray return: PASS');
+
+set('bot',true);set('start');let frames=0;while(!get().finish&&frames++<300)step();assert.ok(get().finish);
+let presentation=get().presentation;
+assert.equal(presentation.slots,false);assert.equal(presentation.landed,0);assert.ok(!presentation.launched.some(Boolean));
+step(8);assert.equal(get().presentation.slots,false);assert.ok(!get().presentation.launched.some(Boolean));
+step(4);assert.ok(get().presentation.slots);assert.ok(!get().presentation.launched.some(Boolean));
+step(4);assert.ok(get().presentation.launched.some(Boolean));assert.equal(get().presentation.landed,0);
+step(35);assert.ok(get().presentation.landed>0);step(40);assert.equal(get().presentation.landed,5);assert.ok(get().presentation.done);
+labels.length=0;step();noBranding();
+assert.ok(!labels.some(label=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(label)));
+console.log('Panel precedes stars, delayed incremental score and clean result: PASS');
+
+set('next');assert.equal(get().level,1);
+for(let index=1;index<g.LightLevels.length;index++) {
+  const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
+  set('bot',true);set('level',String(index));set('start');step(Math.ceil(duration/.24)+6);
+  assert.ok(get().complete,'Level '+(index+1)+' bot did not solve');assert.equal(get().hits,5);assert.ok(get().elapsed<level.limit);
+  const saved=reg.snapshot.save(), tools=JSON.stringify(get().objects), result=JSON.stringify(get().finish);
+  step(250);assert.equal(JSON.stringify(get().finish),result);assert.equal(get().level,index);
+  reg.scene.setHostedUI(true);reg.scene.setHostedUI(false);assert.equal(JSON.stringify(get().objects),tools);portrait();
+  reg.snapshot.restore(saved);assert.ok(get().paused&&get().complete);assert.equal(get().level,index);
+  reg.recording.prepareRestart();const prepared=JSON.stringify(get().objects);step(5);
+  assert.equal(JSON.stringify(get().objects),prepared);assert.equal(get().elapsed,0);
+  reg.recording.launch();step(Math.ceil(duration/.24)+6);assert.ok(get().complete);portrait();
+  manualSolve(index);
+  console.log('Level '+(index+1)+' portrait bot, manual, snapshot and recording: PASS');
 }

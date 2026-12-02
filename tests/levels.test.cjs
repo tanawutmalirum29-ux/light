@@ -13,8 +13,10 @@ test('six authored scenes include separate return paths and several optical tool
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2)){
-  assert.ok(Math.max(...l.targets.map(t=>t.x))-Math.min(...l.targets.map(t=>t.x))>600,l.name+' spans the board');
-  assert.ok(Math.max(...l.targets.map(t=>t.y))-Math.min(...l.targets.map(t=>t.y))>350,l.name+' has upper and lower receivers');
+  // Receiver centers may move inward along their calibrated beams to leave room
+  // for the larger portrait housing/glow. Still require broad two-axis coverage.
+  assert.ok((Math.max(...l.targets.map(t=>t.x))-Math.min(...l.targets.map(t=>t.x)))/O.B.w>=.65,l.name+' spans at least 65% of the long board axis');
+  assert.ok((Math.max(...l.targets.map(t=>t.y))-Math.min(...l.targets.map(t=>t.y)))/O.B.h>=.65,l.name+' spans at least 65% of the short board axis');
   assert.ok(l.spacing>150,l.name+' separates receiver stations');
   assert.ok(l.walls.some(w=>w.shape==='circle'));
   assert.ok(l.walls.some(w=>w.shape==='polygon'));

@@ -56,35 +56,46 @@ try {
   // Freeze a genuine solved optical arrangement just before bot completion, without the end card.
   await page.evaluate(index=>{
    const snapshot=LightGame.registration.snapshot.save();
-   Object.assign(snapshot,{level:index,objects:LightLevels[index].solution.map(p=>({...p})),bot:true,elapsed:LightChoreography.durationFor(index)-.1,finish:null,winTime:0,waiting:false,selected:null,format:'landscape',showCursor:false});
+   Object.assign(snapshot,{level:index,objects:LightLevels[index].solution.map(p=>({...p})),bot:true,elapsed:LightChoreography.durationFor(index)-.1,finish:null,winTime:0,waiting:false,selected:null,format:'portrait',showCursor:false});
    LightGame.registration.snapshot.restore(snapshot);LightGame.registration.scene.setHostedUI(true);
   },level);
-  await page.locator('#game').screenshot({path:path.join(out,`level-${level+1}-landscape.png`)});
+  await page.locator('#game').screenshot({path:path.join(out,'level-'+(level+1)+'-portrait.png')});
   const stable=await page.evaluate(()=>JSON.stringify(LightGame.getState().objects));
-  await page.evaluate(()=>{__set('format','portrait');__advance(1);});
-  await page.locator('#game').screenshot({path:path.join(out,`level-${level+1}-portrait.png`)});
-  assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().objects)),stable);
   assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
-  await page.evaluate(()=>{__set('format','square');__advance(1);});
-  assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1080]);
-  await page.evaluate(()=>{__set('format','landscape');LightGame.registration.scene.setHostedUI(false);__set('bot',false);__set('start');__advance(1);});
+  for(const legacyFormat of ['landscape','square','fullhd']){
+   await page.evaluate(format=>{const snapshot=LightGame.registration.snapshot.save();snapshot.format=format;LightGame.registration.snapshot.restore(snapshot);__advance(1);},legacyFormat);
+   assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().objects)),stable);
+   assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
+  }
+  await page.setViewportSize({width:390,height:844});
+  assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
+  await page.evaluate(()=>{LightGame.registration.scene.setHostedUI(false);__set('bot',false);__set('start');__advance(1);});
+  const visibleSize=await page.locator('#game').boundingBox();
+  assert.ok(visibleSize.width<=390&&visibleSize.height<=844);
+  assert.ok(Math.abs(visibleSize.width/visibleSize.height-9/16)<.001,'CSS preview keeps the recording aspect ratio');
+  await page.locator('#controls-toggle').click();
+  assert.equal(await page.locator('#ui').evaluate(panel=>panel.inert),false);
+  await page.locator('#controls-close').click();
+  assert.equal(await page.locator('#ui').evaluate(panel=>panel.inert),true);
   // Actual canvas pointer handlers + exported fine controls. A free staging point permits rotation
   // where the final pose is close to an obstacle and angle-zero pickup would not fit there.
   const manual=await page.evaluate(index=>{
-   const canvas=document.querySelector('#game'),O=LightOptics,l=LightLevels[index],n=l.solution.length;
-   function pointer(type,x,y){const r=canvas.getBoundingClientRect(),s=Math.min(canvas.width/O.W,canvas.height/O.H),px=(canvas.width-O.W*s)/2+x*s,py=(canvas.height-O.H*s)/2+y*s;canvas.dispatchEvent(new PointerEvent(type,{clientX:r.left+px*r.width/canvas.width,clientY:r.top+py*r.height/canvas.height,pointerId:1,bubbles:true}));}
+   const canvas=document.querySelector('#game'),O=LightOptics,P=LightPortrait,l=LightLevels[index],n=l.solution.length;
+   function screenPointer(type,p){const r=canvas.getBoundingClientRect(),fit=P.fit(canvas.width,canvas.height),px=fit.x+p.x*fit.s,py=fit.y+p.y*fit.s;canvas.dispatchEvent(new PointerEvent(type,{clientX:r.left+px*r.width/canvas.width,clientY:r.top+py*r.height/canvas.height,pointerId:1,bubbles:true}));}
+   const pointer=(type,x,y)=>screenPointer(type,P.project({x,y},index));
    for(let i=0;i<n;i++){
-    const p=l.solution[i],occupied=LightGame.getState().objects.filter(q=>q.placed),clear=q=>occupied.every(other=>O.dist(other,q)>=145);let stage={x:p.x,y:p.y};
-    if(!O.toolFits({...p,a:0},l.walls)||!clear(stage)){
+    screenPointer('pointerdown',P.trayPos(i,n));
+    const p=l.solution[i],initial=LightGame.getState().objects[i],occupied=LightGame.getState().objects.filter(q=>q.placed),clear=q=>occupied.every(other=>O.dist(other,q)>=145);let stage={x:p.x,y:p.y};
+    if(!O.toolFits({...p,a:initial.a},l.walls)||!clear(stage)){
      stage=null;
-     for(let y=170;y<=540&&!stage;y+=35)for(let x=115;x<=845&&!stage;x+=35)if(clear({x,y})&&O.toolFits({...p,x,y,a:0},l.walls)&&O.toolFits({...p,x,y},l.walls))stage={x,y};
+     for(let y=170;y<=535&&!stage;y+=25)for(let x=115;x<=845&&!stage;x+=25)if(clear({x,y})&&O.toolFits({...p,x,y,a:initial.a},l.walls)&&O.toolFits({...p,x,y},l.walls))stage={x,y};
     }
     if(!stage)return {error:'No manual staging point',tool:p.id};
-    pointer('pointerdown',480+(i-(n-1)/2)*156,658);
     pointer('pointermove',stage.x,stage.y);pointer('pointerup',stage.x,stage.y);__advance(1);
-    __set('toola',p.a*180/Math.PI);__advance(1);
+    __set('toola',O.angleDiff(0,p.a+P.angleFor(index))*180/Math.PI);__advance(1);
     if(stage.x!==p.x||stage.y!==p.y){pointer('pointerdown',stage.x,stage.y);pointer('pointermove',p.x,p.y);pointer('pointerup',p.x,p.y);__advance(1);}
    }
+   __advance(2);
    return LightGame.getState();
   },level);
   assert.equal(manual.complete,true,`Level ${level+1} manual placement: ${JSON.stringify(manual)}`);
@@ -96,8 +107,9 @@ try {
   await page.evaluate(()=>{LightGame.registration.recording.launch();__advance(3);});
   assert.equal(await page.evaluate(()=>LightGame.getState().recordPrepared),false);
   assert.equal(await page.evaluate(()=>LightGame.getState().level),level);
+  await page.setViewportSize({width:1440,height:1000});
   const ordered=timings.toSorted((a,b)=>a-b),total=timings.reduce((a,b)=>a+b,0);
-  const report={level:level+1,bot:'pass',manual:'pass',snapshot:'pass',recording:'pass',formats:'pass',solveTime:state.finish.time,frames:timings.length,meanFrameMs:+(total/timings.length).toFixed(2),p95FrameMs:+ordered[Math.floor(ordered.length*.95)].toFixed(2),maxFrameMs:+ordered.at(-1).toFixed(2)};
+  const report={level:level+1,bot:'pass',manual:'pass',snapshot:'pass',recording:'pass',portrait:'pass',solveTime:state.finish.time,frames:timings.length,meanFrameMs:+(total/timings.length).toFixed(2),p95FrameMs:+ordered[Math.floor(ordered.length*.95)].toFixed(2),maxFrameMs:+ordered.at(-1).toFixed(2)};
   reports.push(report);console.log(JSON.stringify(report));
  }
  assert.deepEqual(errors,[],'Browser errors');

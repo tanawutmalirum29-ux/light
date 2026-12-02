@@ -124,7 +124,7 @@ function scene() {
   let pending=[],now=0;
   const context={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>pending.push(fn),console};
   vm.createContext(context);
-  for(const filename of ['optics.js','light-renderer.js','levels.js','choreography.js','receiver-feedback.js']) {
+  for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','levels.js','choreography.js','receiver-feedback.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),context,{filename});
   }
   context.createLightAudio=()=>({setPaused:noop,setEnabled:noop,stopAll:noop,enable:noop,needsGesture:()=>false,status:()=> 'Test',getVolume:()=>.78,setVolume:noop,play:(name,...args)=>cues.push({name,args})});
@@ -145,11 +145,13 @@ function scene() {
     cues.length=0;
   }
   function pointer(kind,x,y,extra={}) {
-    const scale=Math.min(canvas.width/960,canvas.height/700);
-    canvas.listeners[kind]({clientX:(canvas.width-960*scale)/2+x*scale,clientY:(canvas.height-700*scale)/2+y*scale,pointerId:1,preventDefault:noop,...extra});
+    const fit=context.LightPortrait.fit(canvas.width,canvas.height),point=context.LightPortrait.project({x,y},get().level);
+    canvas.listeners[kind]({clientX:fit.x+point.x*fit.s,clientY:fit.y+point.y*fit.s,pointerId:1,preventDefault:noop,...extra});
   }
   const key=(value,extra={})=>windowHandlers.keydown({key:value,target:canvas,preventDefault:noop,...extra});
-  return {context,canvas,registration,get,set,advance,loadObjects,cues,pointer,key};
+  const screenPoint=point=>context.LightPortrait.project(point,get().level);
+  const setRawAngle=angle=>set('toola',context.LightOptics.angleDiff(0,angle+context.LightPortrait.angleFor(get().level))*180/Math.PI);
+  return {context,canvas,registration,get,set,advance,loadObjects,cues,pointer,key,screenPoint,setRawAngle};
 }
 
 let cachedCases;
@@ -179,7 +181,7 @@ function opticalCases() {
 
 test('actual scene distinguishes weak touch, stable lock and lost aim without repeated hit cues', () => {
   const h=scene(),cases=opticalCases(),receiver=()=>h.get().receivers[cases.index];
-  const turn=pose=>h.set('toola',pose.angle*180/Math.PI);
+  const turn=pose=>h.setRawAngle(pose.angle);
   h.loadObjects(cases.dark.objects);h.set('pause',false);h.advance(.02);
   assert.equal(receiver().status,'dark');
   turn(cases.weak);h.advance(.05);
@@ -233,10 +235,10 @@ test('an actual brief all-five alignment cannot finish the level; sustained prec
   assert.equal(h.get().complete,false);
   assert.equal(h.get().finish,null);
   assert.ok(h.get().receivers.some(receiver=>receiver.status==='acquiring'));
-  h.set('toola',cases.dark.angle*180/Math.PI);h.advance(.15);
+  h.setRawAngle(cases.dark.angle);h.advance(.15);
   assert.equal(h.get().complete,false);
   assert.equal(h.get().finish,null);
-  h.set('toola',cases.level.solution.find(p=>p.id==='m').a*180/Math.PI);h.advance(.29);
+  h.setRawAngle(cases.level.solution.find(p=>p.id==='m').a);h.advance(.29);
   assert.equal(h.get().complete,false,'new contact must reacquire rather than reuse the old partial charge');
   h.advance(.03);
   assert.equal(h.get().complete,true);
@@ -281,10 +283,14 @@ test('fine controls and keyboard preserve small angular and positional adjustmen
   assert.ok(Math.abs(mirror().a-before.a+.05*Math.PI/180)<1e-9);
   before=mirror();h.key('e',{shiftKey:true});
   assert.ok(Math.abs(mirror().a-before.a-.5*Math.PI/180)<1e-9);
-  before=mirror();h.key('ArrowRight');
-  assert.ok(Math.abs(mirror().x-before.x-.1)<1e-9);
-  before=mirror();h.key('ArrowUp',{shiftKey:true});
-  assert.ok(Math.abs(mirror().y-before.y+1)<1e-9);
+  let screenBefore=h.screenPoint(mirror());h.key('ArrowRight');
+  let screenAfter=h.screenPoint(mirror());
+  assert.ok(Math.abs(screenAfter.x-screenBefore.x-.1)<1e-9);
+  assert.ok(Math.abs(screenAfter.y-screenBefore.y)<1e-9);
+  screenBefore=h.screenPoint(mirror());h.key('ArrowUp',{shiftKey:true});
+  screenAfter=h.screenPoint(mirror());
+  assert.ok(Math.abs(screenAfter.y-screenBefore.y+1)<1e-9);
+  assert.ok(Math.abs(screenAfter.x-screenBefore.x)<1e-9);
   before=mirror();h.key('e',{target:{tagName:'INPUT'}});
   assert.deepEqual(mirror(),before,'typing in fine numeric fields does not rotate the scene');
   h.set('toola',123.025);h.advance(.01);
@@ -302,12 +308,12 @@ test('rotation drag is relative to the pickup angle, continuous across the wrap,
   const moved=pointAt(start,start.a+.13);h.pointer('pointermove',moved.x,moved.y);
   assert.ok(Math.abs(mirror().a-start.a-.04)<1e-9);
   h.pointer('pointerup',moved.x,moved.y);
-  h.set('toola',start.a*180/Math.PI);
+  h.setRawAngle(start.a);
   h.pointer('pointerdown',grab.x,grab.y,{shiftKey:true});h.pointer('pointermove',moved.x,moved.y,{shiftKey:true});
-  const fineDelta=mirror().a-start.a;
+  const fineDelta=h.context.LightOptics.angleDiff(start.a,mirror().a);
   assert.ok(fineDelta>0&&fineDelta<.02,'Shift movement is smaller while preserving direction');
   h.pointer('pointerup',moved.x,moved.y);
-  h.set('toola',(Math.PI-.01)*180/Math.PI);
+  h.setRawAngle(Math.PI-.01);
   const wrapped=mirror(),left=pointAt(wrapped,Math.PI-.01),right=pointAt(wrapped,-Math.PI+.01);
   h.pointer('pointerdown',left.x,left.y);h.pointer('pointermove',right.x,right.y);h.pointer('pointerup',right.x,right.y);
   assert.ok(Math.abs(mirror().a-wrapped.a-.02)<1e-9,'crossing ±π changes by two hundredths, not a full revolution');

@@ -1,6 +1,105 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07111d"><title>LIGHT — Spectrum Lab</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#070e19;color:#e6f2ff;font:14px system-ui,-apple-system,sans-serif}body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}#stage{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background:#050b14;padding:8px}#game{display:block;max-width:100%;max-height:calc(100dvh - 184px);width:auto;height:auto;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}#ui{width:100%;max-width:1440px;display:flex;gap:10px;overflow:auto;flex-wrap:wrap;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));border-top:1px solid #263a50;background:#0d1828;max-height:38dvh;align-content:start}section{border:1px solid #263c54;border-radius:10px;padding:9px;flex:1 1 180px;min-width:0}h2{margin:0 0 7px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#93bbd6}.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}.control{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11px;color:#b8cadd}.control.boolean{flex-direction:row;align-items:center;justify-content:space-between;min-height:34px}.control.status{grid-column:1/-1}output{font-size:12px;color:#92d9ee;min-height:16px}select,input,button{font:inherit;color:#eaf6ff;border:1px solid #38546e;border-radius:6px;background:#172c40;min-height:34px;max-width:100%;padding:6px;accent-color:#80d0ed}button{cursor:pointer;text-align:left}#ctrl-start{background:linear-gradient(135deg,#1b6980,#24604e);border-color:#77dbc8;font-weight:750;color:#eafff8}#ctrl-next{border-color:#6687aa}section:first-child{border-color:#496e89}button:disabled,input:disabled{opacity:.35;cursor:default}input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;flex:none}input[type=number]{width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8dd9f6}body.studio-hosted{height:100dvh;overflow:hidden}body.studio-hosted #ui{display:none!important}body.studio-hosted #stage{height:100%;padding:0}body.studio-hosted #game{max-height:100%;max-width:100%;width:auto;height:auto} @media(max-width:700px){#stage{padding:0}#game{max-height:64dvh}#ui{max-height:36dvh;gap:6px;padding:8px}section{flex-basis:145px;padding:7px}.control-grid{grid-template-columns:1fr}button,select,input{min-height:40px}}@media(min-width:701px) and (min-height:650px){#stage{min-height:50dvh}#game{max-height:65dvh}}
-#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:95%;padding:10px 16px;background:#15344b;color:#e5f9ff;border:1px solid #7fcce6;border-radius:10px;font-weight:700;box-shadow:0 4px 18px #0008}#unlock-audio[hidden]{display:none!important}#live-audio{display:none}.version{flex-basis:100%;color:#8199ad;font-size:11px;letter-spacing:.08em;padding:2px 3px}</style></head><body><main id="stage"><canvas id="game" width="1280" height="720" aria-label="Light spectrum optical puzzle" tabindex="0"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></main><aside id="ui" aria-label="Game controls"><span class="version">LIGHT · v1.7.1</span></aside><script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111d">
+<title>LIGHT — Spectrum Lab</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#070e19;color:#e6f2ff;font:16px system-ui,-apple-system,sans-serif}
+body{--tools-height:calc(56px + env(safe-area-inset-bottom,0px));--stage-height:calc(100dvh - var(--tools-height));display:grid;grid-template-rows:minmax(0,1fr) var(--tools-height);height:100dvh;overflow:hidden}
+button,input,select{font:inherit}
+#stage{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#050b14;overflow:hidden}
+/* Keep the element itself at 9:16 so pointer coordinates match its pixels. */
+#game{display:block;width:min(100%,calc(var(--stage-height) * .5625));height:auto;aspect-ratio:9/16;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
+#controls-bar{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:#0b1522;border-top:1px solid #223547}
+#controls-toggle{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:8px 18px;border-radius:12px;background:#182b3c;border:1px solid #49677d;color:#e6f4ff;font-size:14px;font-weight:650;cursor:pointer}
+#controls-toggle svg{width:18px;height:18px;flex:none}
+#controls-bar .format{font-size:13px;color:#8fa9bd;font-variant-numeric:tabular-nums}
+#ui{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;max-height:min(78dvh,850px);overflow:auto;overscroll-behavior:contain;padding:0 max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));border:1px solid #365069;border-bottom:0;border-radius:20px 20px 0 0;background:#0d1828;box-shadow:0 -16px 56px #0007;visibility:hidden;transform:translateY(100%);transition:transform .2s ease,visibility .2s}
+body.controls-open #ui{visibility:visible;transform:translateY(0)}
+.panel-heading{position:sticky;top:0;z-index:1;flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0 10px;background:#0d1828;border-bottom:1px solid #263b50}
+.panel-heading h1{margin:0;font-size:18px;font-weight:700}
+#controls-close{min-height:42px;padding:8px 15px;border:1px solid #3d5a73;border-radius:10px;background:#1a2d40;color:#deeffb;cursor:pointer;font-size:14px}
+.version{flex-basis:100%;color:#829aaf;font-size:12px;padding:0 1px 2px}
+#ui section{border:1px solid #2a4057;border-radius:14px;padding:12px;flex:1 1 250px;min-width:0;background:#101e30}
+#ui section:first-of-type{border-color:#507a91;background:#112537}
+#ui h2{margin:0 0 11px;font-size:14px;font-weight:700;color:#add0e5}
+.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.control{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px;color:#b9ccdc;line-height:1.35}
+.control.boolean{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:42px}
+.control.status{grid-column:1/-1}
+output{font-size:14px;color:#a5e0f1;min-height:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.control select,.control input,.control button{width:100%;min-height:44px;max-width:100%;padding:9px;color:#eaf6ff;border:1px solid #3d5871;border-radius:9px;background:#1a2e42;accent-color:#8bd6ec}
+.control button{cursor:pointer;text-align:left;font-weight:550}
+#ctrl-start{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
+#ctrl-next{border-color:#6b8ba7}
+button:disabled,input:disabled,select:disabled{opacity:.4;cursor:default}
+.control input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;flex:none}
+.control input[type=number]{font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible,select:focus-visible,#game:focus-visible{outline:2px solid #9ae5ff;outline-offset:3px}
+#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 24px);min-height:44px;padding:10px 16px;background:#15344bf2;color:#e5f9ff;border:1px solid #7fcce6;border-radius:12px;font-weight:700;box-shadow:0 4px 18px #0008;cursor:pointer}
+#unlock-audio[hidden]{display:none!important}
+#live-audio{display:none}
+@media(min-width:960px){
+ body{--tools-height:0px;--stage-height:100dvh;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 340px}
+ #controls-bar{display:none}
+ #ui{position:relative;left:auto;right:auto;bottom:auto;max-height:none;height:100%;border:0;border-left:1px solid #2b4359;border-radius:0;box-shadow:none;visibility:visible;transform:none;transition:none;padding:0 14px 18px}
+ #ui section{flex-basis:100%}
+ #controls-close{display:none}
+ .panel-heading{padding-top:19px}
+ .control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){#ui{transition:none}}
+/* Only Studio's confirmed hosted mode removes the external controls. */
+body.studio-hosted{--tools-height:0px;--stage-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.studio-hosted #ui,body.studio-hosted #controls-bar{display:none!important}
+body.studio-hosted #stage{width:100%;height:100%}
+</style>
+</head>
+<body>
+<main id="stage">
+<canvas id="game" width="1080" height="1920" aria-label="Portrait light spectrum optical puzzle" tabindex="0"></canvas>
+<button id="unlock-audio" type="button">เปิดเสียงสด</button>
+<audio id="live-audio" playsinline></audio>
+</main>
+<nav id="controls-bar" aria-label="Game settings">
+<button id="controls-toggle" type="button" aria-controls="ui" aria-expanded="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#182b3c"/><circle cx="15" cy="17" r="3" fill="#182b3c"/></svg>
+<span>Controls</span>
+</button>
+<span class="format">9:16</span>
+</nav>
+<aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
+<div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
+<span class="version">LIGHT · v2.0.0</span>
+</aside>
+<script>
+(function(){
+ 'use strict';
+ const panel=document.getElementById('ui'),toggle=document.getElementById('controls-toggle'),close=document.getElementById('controls-close'),canvas=document.getElementById('game'),wide=window.matchMedia('(min-width:960px)');
+ let open=false;
+ function update(){
+  const hosted=document.body.classList.contains('studio-hosted'),visible=!hosted&&(wide.matches||open),drawerOpen=open&&!hosted;
+  if(document.body.classList.contains('controls-open')!==drawerOpen)document.body.classList.toggle('controls-open',drawerOpen);
+  panel.inert=!visible;panel.setAttribute('aria-hidden',String(!visible));toggle.setAttribute('aria-expanded',String(visible));
+ }
+ function setOpen(value){open=value;update();if(!wide.matches)(open?close:toggle).focus({preventScroll:true});}
+ function resumePlay(){if(!open||wide.matches)return;open=false;update();canvas.focus({preventScroll:true});}
+ toggle.addEventListener('click',()=>setOpen(!open));close.addEventListener('click',()=>setOpen(false));
+ // Delegated listeners run after each generated control's own action handler.
+ // Replay/navigation reveal the game; tuning controls keep the drawer open.
+ panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next'].includes(button.id))resumePlay();});
+ panel.addEventListener('change',event=>{if(event.target.id==='ctrl-level'&&!event.target.disabled)resumePlay();});
+ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open){event.preventDefault();setOpen(false);}});
+ if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener(update);
+ new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});
+ update();
+})();
+</script>
+<script>
 /* __INLINE_GAME__ */
-</script></body></html>
+</script>
+</body>
+</html>
