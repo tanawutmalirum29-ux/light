@@ -1,5 +1,5 @@
-# LIGHT — Spectrum Lab · v1.4.1
-เกมแสงสำหรับ SimVerse Studio SDK v7+ / Audio SDK v9 เหลือฉากเดียว ไม่มีชื่อด่าน ไม่มีตัวเลือกด่าน ไม่มีการวนอัตโนมัติ
+# LIGHT — Spectrum Lab · v1.5.0
+เกมแสงสำหรับ SimVerse Studio SDK v7+ / Audio SDK v9 มี 2 ด่านให้เลือก ไม่มีการวนอัตโนมัติ
 - บอทเริ่มเอง; Start / Replay หรือ Restart scene เริ่มใหม่; ปิด Bot เล่นเอง; เปิด Bot อีกครั้งระหว่างเล่นจะเริ่มฉากจากต้น
 - ผนังทึบคงที่ 15 ชิ้น ตัวรับแสง 5 สี ปริซึมและกระจกเว้าอย่างละหนึ่งชิ้น
 - จำกัด 45 วินาทีจำลอง ไม่รวม intro/สรุปผล; จบแล้วค้างหน้าสรุป
@@ -32,3 +32,8 @@ node tests/audio.test.cjs
 - Mirror pickup is one minimum-jerk cubic reach from tray to board; grows to full size before entering the optical scene. No right-angle stop. Original static scene and final calibrated pose retained.
 - 401 wavelength samples (380–780 nm at 1 nm intervals), each traced at three source offsets with weights 0.25 / 0.5 / 0.25. Shared geometry accelerates tracing. Soft additive beam cross-sections and cached raster replace thin highlighted rays; halo is an illustrative scattering visualization.
 - Absorbing circular receivers collect incident energy for all wavelengths, stop rays at entry, and display the CIE XYZ mixture of the actual received light. No color bias or artificial reinforcement. A receiver scores when its nominal band (nearest nominal wavelength) has strictly more incident energy than any other band and receives at least 1 sample-power unit through prism and mirror. Source assumed equal power per nm; screen color and intensity approximate, not a full wave-optics or radiometric renderer.
+
+## v1.5.0 — Level 2: Folded spectrum
+- Level 1 preserved. Level 2 adds a plane mirror before the prism and concave mirror, 18 opaque wall sections in three gates, five calibrated receivers and 55 seconds. Each receiver must get sufficient guided energy through all three tool types, and its own band must dominate.
+- Select a level in Experiment controls, or use Next level after solving Level 1. Start / Replay, Restart, bot re-enable and recording restart keep the selected level. No automatic next scene; finished results stay visible. Snapshot v2 remains backward compatible with existing level-1 saves.
+- Independent deterministic human-like bot choreography; continuous curved concave mirror pickup. Same 401 wavelengths / 1203 sampled rays and soft irradiance renderer.

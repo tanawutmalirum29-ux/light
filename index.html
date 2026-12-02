@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07111d"><title>LIGHT — Spectrum Lab</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#070e19;color:#e6f2ff;font:14px system-ui,-apple-system,sans-serif}body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}#stage{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background:#050b14;padding:8px}#game{display:block;max-width:100%;max-height:calc(100dvh - 184px);width:auto;height:auto;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}#ui{width:100%;max-width:1440px;display:flex;gap:10px;overflow:auto;flex-wrap:wrap;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));border-top:1px solid #263a50;background:#0d1828;max-height:38dvh;align-content:start}section{border:1px solid #263c54;border-radius:10px;padding:9px;flex:1 1 180px;min-width:0}h2{margin:0 0 7px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#93bbd6}.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}.control{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11px;color:#b8cadd}.control.boolean{flex-direction:row;align-items:center;justify-content:space-between;min-height:34px}.control.status{grid-column:1/-1}output{font-size:12px;color:#92d9ee;min-height:16px}select,input,button{font:inherit;color:#eaf6ff;border:1px solid #38546e;border-radius:6px;background:#172c40;min-height:34px;max-width:100%;padding:6px;accent-color:#80d0ed}button{cursor:pointer;text-align:left}#ctrl-start{background:linear-gradient(135deg,#1b6980,#24604e);border-color:#77dbc8;font-weight:750;color:#eafff8}#ctrl-next{border-color:#6687aa}section:first-child{border-color:#496e89}button:disabled,input:disabled{opacity:.35;cursor:default}input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;flex:none}input[type=number]{width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8dd9f6}body.studio-hosted{height:100dvh;overflow:hidden}body.studio-hosted #ui{display:none!important}body.studio-hosted #stage{height:100%;padding:0}body.studio-hosted #game{max-height:100%;max-width:100%;width:auto;height:auto} @media(max-width:700px){#stage{padding:0}#game{max-height:64dvh}#ui{max-height:36dvh;gap:6px;padding:8px}section{flex-basis:145px;padding:7px}.control-grid{grid-template-columns:1fr}button,select,input{min-height:40px}}@media(min-width:701px) and (min-height:650px){#stage{min-height:50dvh}#game{max-height:65dvh}}
-#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:95%;padding:10px 16px;background:#15344b;color:#e5f9ff;border:1px solid #7fcce6;border-radius:10px;font-weight:700;box-shadow:0 4px 18px #0008}#unlock-audio[hidden]{display:none!important}#live-audio{display:none}.version{flex-basis:100%;color:#8199ad;font-size:11px;letter-spacing:.08em;padding:2px 3px}</style></head><body><main id="stage"><canvas id="game" width="1280" height="720" aria-label="Light spectrum optical puzzle" tabindex="0"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></main><aside id="ui" aria-label="Game controls"><span class="version">LIGHT · v1.4.1</span></aside><script>
+#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:95%;padding:10px 16px;background:#15344b;color:#e5f9ff;border:1px solid #7fcce6;border-radius:10px;font-weight:700;box-shadow:0 4px 18px #0008}#unlock-audio[hidden]{display:none!important}#live-audio{display:none}.version{flex-basis:100%;color:#8199ad;font-size:11px;letter-spacing:.08em;padding:2px 3px}</style></head><body><main id="stage"><canvas id="game" width="1280" height="720" aria-label="Light spectrum optical puzzle" tabindex="0"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></main><aside id="ui" aria-label="Game controls"><span class="version">LIGHT · v1.5.0</span></aside><script>
 /* LIGHT / 2D geometric optics. Coordinates are in board units; vacuum wavelengths in nm (Cauchy converts to micrometres). */
 (function(root){'use strict';
 const W=960,H=700, B={x:35,y:80,w:890,h:540}, EPS=.025, TAU=Math.PI*2;
@@ -71,7 +71,7 @@ function trace(source,objects,nm,offset=0,walls=[],scene=prepareScene(objects,wa
 function receiverEntry(a,b,t){const d=sub(b,a),v=sub(a,t),A=dot(d,d),C=dot(v,v)-t.r*t.r;if(C<=0)return 0;if(A<=1e-12)return null;const B=dot(v,d),D=B*B-A*C;if(D<0)return null;const u=(-B-Math.sqrt(D))/A;return u>=0&&u<=1?u:null;}
 function xyzHex(xyz){const [x,y,z]=xyz,rgb=[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(v=>Math.max(0,v)),peak=Math.max(...rgb,1e-12),gamma=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return '#'+rgb.map(v=>Math.round(255*gamma(v/peak)).toString(16).padStart(2,'0')).join('');}
 const bandFor=nm=>colors.reduce((best,c,i)=>Math.abs(c.nm-nm)<Math.abs(colors[best].nm-nm)?i:best,0);
-function spectralBundle(source,objects,targets,walls=[]){
+function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
  const scene=prepareScene(objects,walls),samples=[],receivers=targets.map(()=>({bands:colors.map(()=>0),guided:colors.map(()=>0),xyz:[0,0,0],energy:0,minNm:null,maxNm:null}));
  // Equal spectral power per nm; a finite source sampled at three transverse positions.
  for(const c of spectrum){const band=bandFor(c.nm);for(const [offset,weight] of [[-2,.25],[0,.5],[2,.25]]){
@@ -82,7 +82,7 @@ function spectralBundle(source,objects,targets,walls=[]){
    segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u))});
    const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
    q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
-   if(s.dispersed&&ray.path.slice(0,j).includes('prism')&&ray.path.slice(0,j).some(isMirror))q.guided[band]+=p;
+   const traversed=ray.path.slice(0,j);if(s.dispersed&&traversed.includes('prism')&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type)))q.guided[band]+=p;
    break; // absorbing detector terminates this ray
   }
   samples.push({nm:c.nm,hex:c.hex,visibility:c.visibility,weight,offset,segments});
@@ -102,8 +102,9 @@ function targetSet(source,objects){let rays=colors.map(c=>trace(source,objects,c
 const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
 })(globalThis);
 
-/* Single static scene, no level generation. */
+/* Two static, ray-calibrated scenes; no runtime level generation. */
 (function(root){'use strict';const level={
+  "name": "Spectrum Lab",
   "source": {
     "x": 65,
     "y": 430,
@@ -269,7 +270,204 @@ const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel
   ],
   "limit": 45
 };
-root.LightLevels=[level];if(typeof module!=='undefined')module.exports=root.LightLevels;
+// Level 2: plane mirror redirects the source, prism disperses, concave mirror fans the beam through three staggered gates.
+const level2={
+  "name": "Folded spectrum",
+  "source": {
+    "x": 65,
+    "y": 530,
+    "a": 0
+  },
+  "solution": [
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 140,
+      "y": 530,
+      "a": 1.4457963267948966,
+      "placed": true
+    },
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 285.3368632565967,
+      "y": 492.8894061118216,
+      "a": -0.25,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 407.0574014462888,
+      "y": 316.15525289352365,
+      "a": -2.1616483067145,
+      "placed": true
+    }
+  ],
+  "targets": [
+    {
+      "x": 770,
+      "y": 99.99926142071584,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 880,
+      "y": 153.27638734530555,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 820,
+      "y": 254.49241328635668,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 890,
+      "y": 381.68447314054936,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 800,
+      "y": 519.6684893712827,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "spacing": 117.66343487804328,
+  "walls": [
+    {
+      "id": "gate0-0",
+      "x": 560,
+      "y": 80,
+      "w": 12,
+      "h": 124.24138887314706
+    },
+    {
+      "id": "gate0-1",
+      "x": 560,
+      "y": 233.22576023390047,
+      "w": 12,
+      "h": 12.195346733879092
+    },
+    {
+      "id": "gate0-2",
+      "x": 560,
+      "y": 271.43973240761625,
+      "w": 12,
+      "h": 9.085392631341676
+    },
+    {
+      "id": "gate0-3",
+      "x": 560,
+      "y": 304.31703044634185,
+      "w": 12,
+      "h": 28.07399934801657
+    },
+    {
+      "id": "gate0-4",
+      "x": 560,
+      "y": 355.7835186433108,
+      "w": 12,
+      "h": 46.82422546062645
+    },
+    {
+      "id": "gate0-5",
+      "x": 560,
+      "y": 429.91078136730454,
+      "w": 12,
+      "h": 190.08921863269546
+    },
+    {
+      "id": "gate1-0",
+      "x": 640,
+      "y": 80,
+      "w": 12,
+      "h": 79.678913134791
+    },
+    {
+      "id": "gate1-1",
+      "x": 640,
+      "y": 184.66328449554442,
+      "w": 12,
+      "h": 35.96698620665751
+    },
+    {
+      "id": "gate1-2",
+      "x": 640,
+      "y": 242.64889614203855,
+      "w": 12,
+      "h": 27.93019284769315
+    },
+    {
+      "id": "gate1-3",
+      "x": 640,
+      "y": 290.3709943971156,
+      "w": 12,
+      "h": 53.30329439025877
+    },
+    {
+      "id": "gate1-4",
+      "x": 640,
+      "y": 363.0667776363268,
+      "w": 12,
+      "h": 76.89454822339229
+    },
+    {
+      "id": "gate1-5",
+      "x": 640,
+      "y": 463.26436312308635,
+      "w": 12,
+      "h": 156.73563687691365
+    },
+    {
+      "id": "gate2-0",
+      "x": 720,
+      "y": 80,
+      "w": 12,
+      "h": 34.11643739643495
+    },
+    {
+      "id": "gate2-1",
+      "x": 720,
+      "y": 137.10080875718836,
+      "w": 12,
+      "h": 57.73862567943587
+    },
+    {
+      "id": "gate2-2",
+      "x": 720,
+      "y": 214.8580598764609,
+      "w": 12,
+      "h": 44.77499306404462
+    },
+    {
+      "id": "gate2-3",
+      "x": 720,
+      "y": 277.42495834788946,
+      "w": 12,
+      "h": 76.53258943250091
+    },
+    {
+      "id": "gate2-4",
+      "x": 720,
+      "y": 371.35003662934275,
+      "w": 12,
+      "h": 104.96487098615819
+    },
+    {
+      "id": "gate2-5",
+      "x": 720,
+      "y": 497.6179448788682,
+      "w": 12,
+      "h": 122.38205512113183
+    }
+  ],
+  "limit": 55
+};
+root.LightLevels=[level,level2];if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
 
 /* Fixed stage directions: coordinates in board units, angles in radians, times in simulation seconds. */
@@ -307,19 +505,61 @@ const steps=[
  ['move',.8,'Moving cursor aside',480,600],
  ['hold',.45,'Confirming result']
 ];
-const duration=steps.reduce((a,s)=>a+s[1],0),mix=(a,b,t)=>a+(b-a)*t;
+// Level 2 has its own deliberate choreography and three-tool tray.
+const F={x:140,y:530,a:1.4457963267948966},P={x:285.3368632565967,y:492.8894061118216,a:-.25},M={x:407.0574014462888,y:316.15525289352365,a:-2.1616483067145};
+const handle=(x,y,a)=>[x+83*Math.cos(a),y+83*Math.sin(a)];
+const secondSteps=[
+ ['hold',.8,'Looking at folded optical path'],
+ ['move',.9,'Selecting plane mirror',324,658],
+ ['hold',.25,'Inspecting first mirror'],
+ ['drag',1.9,'Placing plane mirror','f',324,658,F.x,F.y,0],
+ ['move',.6,'Reaching first mirror handle',...handle(F.x,F.y,0)],
+ ['rotate',1.65,'Redirecting source','f',F.x,F.y,0,1.35],
+ ['hold',.6,'Checking reflected beam'],
+ ['rotate',.85,'Fine source alignment','f',F.x,F.y,1.35,F.a],
+ ['hold',.55,'Inspecting source direction'],
+ ['move',1.05,'Selecting prism',480,658],
+ ['hold',.25,'Inspecting prism'],
+ ['drag',1.95,'Placing prism','p',480,658,295,500,0],
+ ['move',.55,'Reaching prism handle',...handle(295,500,0)],
+ ['rotate',1.2,'Aligning with reflected beam','p',295,500,0,-.18],
+ ['hold',.65,'Comparing dispersion'],
+ ['move',.45,'Selecting prism center',295,500],
+ ['drag',.95,'Adjusting prism position','p',295,500,P.x,P.y,-.18],
+ ['move',.55,'Reaching prism handle',...handle(P.x,P.y,-.18)],
+ ['rotate',.85,'Fine prism alignment','p',P.x,P.y,-.18,P.a],
+ ['hold',.75,'Checking separated wavelengths'],
+ ['move',1.15,'Selecting concave mirror',636,658],
+ ['hold',.35,'Inspecting curved mirror'],
+ ['lift',3.05,'Lifting mirror around baffles','m',636,658,425,340,0,552,652,434,530],
+ ['move',.6,'Finding mirror handle',...handle(425,340,0)],
+ ['rotate',2.1,'Directing spectrum toward gates','m',425,340,0,-1.9],
+ ['hold',.85,'Watching apertures'],
+ ['move',.55,'Selecting mirror center',425,340],
+ ['drag',1.15,'Adjusting curved mirror','m',425,340,M.x,M.y,-1.9],
+ ['move',.55,'Finding mirror handle',...handle(M.x,M.y,-1.9)],
+ ['rotate',1.1,'Checking gate alignment','m',M.x,M.y,-1.9,-2.22],
+ ['hold',.85,'Comparing receiver intensity'],
+ ['rotate',1.5,'Final fine alignment','m',M.x,M.y,-2.22,M.a],
+ ['hold',1.2,'Verifying all wavelengths'],
+ ['move',.85,'Moving cursor aside',480,600],
+ ['hold',.45,'Confirming result']
+];
+const plans=[steps,secondSteps],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
 function reach(x0,y0,x1,y1,u,bend){const t=ease(u),dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,arc=bend*Math.sin(Math.PI*t)**2;return {x:mix(x0,x1,t)-dy/len*arc,y:mix(y0,y1,t)+dx/len*arc};}
-function sample(time){let cursor={x:480,y:658,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
- const tools={p:{id:'p',type:'prism',x:0,y:0,a:0,placed:false},m:{id:'m',type:'concaveMirror',x:0,y:0,a:0,placed:false}};
+function sample(time,level=0){const steps=stepsFor(level);let cursor={x:480,y:658,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
+ const types=level===1?[['f','mirror'],['p','prism'],['m','concaveMirror']]:[['p','prism'],['m','concaveMirror']];
+ const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:0,placed:false}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){Object.assign(cursor,reach(cursor.x,cursor.y,a[0],a[1],u,(i%2?1:-1)*Math.min(22,Math.hypot(a[0]-cursor.x,a[1]-cursor.y)*.10)));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
  // One continuous curved pickup: the mirror gains size while clearing the lower baffle.
- if(k==='lift'){const [id,x0,y0,x1,y1,angle]=a,p=tools[id],s=1-e;
-  cursor.x=s*s*s*x0+3*s*s*e*490+3*s*e*e*415+e*e*e*x1;
-  cursor.y=s*s*s*y0+3*s*s*e*646+3*s*e*e*540+e*e*e*y1;
+ if(k==='lift'){const [id,x0,y0,x1,y1,angle,c1x=490,c1y=646,c2x=415,c2y=540]=a,p=tools[id],s=1-e;
+  cursor.x=s*s*s*x0+3*s*s*e*c1x+3*s*e*e*c2x+e*e*e*x1;
+  cursor.y=s*s*s*y0+3*s*s*e*c1y+3*s*e*e*c2y+e*e*e*y1;
   selected=id;cursor.down=!done;cursor.liftScale=.25+.75*ease(Math.max(0,Math.min(1,(658-cursor.y)/110)));
   p.a=angle;if(cursor.y<=548||done){p.x=cursor.x;p.y=cursor.y;p.placed=true;}
  }
@@ -327,9 +567,9 @@ function sample(time){let cursor={x:480,y:658,visible:true,down:false},selected=
  if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
  if(!done)break;rest-=d;
  }
- return {tools:Object.values(tools),cursor,selected,index,phase,kind,done:time>=duration};
+ return {tools:Object.values(tools),cursor,selected,index,phase,kind,done:time>=durationFor(level)};
 }
-const api={steps,duration,sample};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
+const api={steps,duration,sample,stepsFor,durationFor};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 
 /* LIGHT original procedural sound design. One context, one capture stream. */
@@ -402,11 +642,11 @@ function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!rou
 function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(f){if(!formats[f])return;state.format=f;const [w,h]=formats[f];if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}draw();uiDirty=true;}
 function trayPos(i){let n=objects.length;return V(480+(i-(n-1)/2)*156,658);}
-function reset(i=0,ready=false){botStep=-1;botDone=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;hitAge=colors.map(()=>99);lastHits=colors.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:0,placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?2.7:0;winTime=0;complete=false;prevCount=0;pointer={x:480,y:658,down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false){botStep=-1;botDone=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;hitAge=colors.map(()=>99);lastHits=colors.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:0,placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?2.7:0;winTime=0;complete=false;prevCount=0;pointer={x:480,y:658,down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';winTime=0;phase=complete?'Spectrum complete':'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
-function recalc(){if(!dirty||!level)return;result=score(level.source,objects,level.targets,level.walls);const bundle=O.spectralBundle(level.source,objects,level.targets,level.walls);spectralRays=bundle.samples;receivers=bundle.receivers;result={...result,hits:bundle.hits,count:bundle.count};beamLayerDirty=true;dirty=false;let required=objects.every(p=>p.placed);let win=result.count===colors.length&&required;if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;for(let i=0;i<colors.length;i++){if(result.hits[i]&&!lastHits[i]){hitAge[i]=0;sfx('hit',[1,1.122,1.26,1.498,1.682][i]);let t=level.targets[i];for(let j=0;j<14;j++){let a=j*2.39996+i,v=32+(j%5)*13;sparks.push({x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,age:0,hex:colors[i].hex});}}}lastHits=result.hits.slice();if(win&&(!state.bot||botDone))finishRound('solved');}prevCount=result.count;uiDirty=true;}
+function recalc(){if(!dirty||!level)return;result=score(level.source,objects,level.targets,level.walls);const bundle=O.spectralBundle(level.source,objects,level.targets,level.walls,level.solution.map(p=>p.type));spectralRays=bundle.samples;receivers=bundle.receivers;result={...result,hits:bundle.hits,count:bundle.count};beamLayerDirty=true;dirty=false;let required=objects.every(p=>p.placed);let win=result.count===colors.length&&required;if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;for(let i=0;i<colors.length;i++){if(result.hits[i]&&!lastHits[i]){hitAge[i]=0;sfx('hit',[1,1.122,1.26,1.498,1.682][i]);let t=level.targets[i];for(let j=0;j<14;j++){let a=j*2.39996+i,v=32+(j%5)*13;sparks.push({x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,age:0,hex:colors[i].hex});}}}lastHits=result.hits.slice();if(win&&(!state.bot||botDone))finishRound('solved');}prevCount=result.count;uiDirty=true;}
 function changed(){dirty=true;uiDirty=true;}
-function setBot(v){v=!!v;if(v===state.bot)return;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(0);}else if(!v){pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
+function setBot(v){v=!!v;if(v===state.bot)return;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
 function select(id){selected=objects.find(p=>p.id===id)?.id||null;uiDirty=true;}
 function active(){return objects.find(p=>p.id===selected);}
 function place(p,x,y){const q={...p,x:clamp(x,B.x+18,B.x+B.w-18),y:clamp(y,B.y+18,B.y+B.h-18),placed:true};if(!O.toolFits(q,level.walls))return false;Object.assign(p,q);changed();return true;}
@@ -418,7 +658,7 @@ function handle(p){return V(p.x+Math.cos(p.a)*83,p.y+Math.sin(p.a)*83);}
 // A reference-guided bot uses the same placement/rotation state and actual optical score.
 // Every motion is interpolated, including picking up tools and unsuccessful trial angles.
 function makePlan(){botStep=-1;botDone=false;queue=[];job=null;}
-function updateBot(){const pose=C.sample(elapsed);if(pose.index!==botStep){const k=pose.kind,prev=C.steps[botStep]?.[0];if(k==='lift'||k==='carry'||(k==='drag'&&prev!=='carry'))sfx('pick');if(prev==='drag'||prev==='lift')sfx('place');botStep=pose.index;uiDirty=true;}if(pose.kind==='rotate')rotateSound();
+function updateBot(){const pose=C.sample(elapsed,state.level);if(pose.index!==botStep){const k=pose.kind,prev=C.stepsFor(state.level)[botStep]?.[0];if(k==='lift'||k==='carry'||(k==='drag'&&prev!=='carry'))sfx('pick');if(prev==='drag'||prev==='lift')sfx('place');botStep=pose.index;uiDirty=true;}if(pose.kind==='rotate')rotateSound();
  for(let i=0;i<objects.length;i++){const p=objects[i],q=pose.tools[i];if(p.x!==q.x||p.y!==q.y||p.a!==q.a||p.placed!==q.placed){if(q.placed&&!O.toolFits(q,level.walls))continue;Object.assign(p,q);changed();}}
  selected=pose.selected;pointer={...pose.cursor};phase=pose.phase;if(pose.done&&!botDone){botDone=true;selected=null;pointer.down=false;changed();}}
 function toBoard(ev){let r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*canvas.width/r.width,y=(ev.clientY-r.top)*canvas.height/r.height;return V((x-layout.x)/layout.s,(y-layout.y)/layout.s);}
@@ -504,11 +744,13 @@ function draw(){if(!level||!result)return;let cw=canvas.width,ch=canvas.height,s
 }
 function frame(now){let dt=last?Math.min(.06,(now-last)/1000):0;last=now;clock+=dt;if(!state.paused&&!recordPrepared&&!waiting){let d=dt*state.speed;for(let i=0;i<hitAge.length;i++)hitAge[i]+=dt;for(let p of sparks){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=100*dt;}sparks=sparks.filter(p=>p.age<.85);if(finish){winTime=Math.min(6,winTime+dt);uiDirty=true;}else if(intro>0){intro=Math.max(0,intro-d);if(intro===0)sfx('start');}else{elapsed=Math.min(level.limit,elapsed+d);if(state.bot)updateBot(d);recalc();if(!finish&&elapsed>=level.limit)finishRound('timeout');}updateSound(dt);}recalc();draw();if(uiDirty){syncUI();uiDirty=false;}const audioStatus=$('#ctrl-audioStatus');if(audioStatus)audioStatus.value=sound?.status()||'Unavailable';requestAnimationFrame(frame);}
 function startExperiment(){setPause(false);reset(state.level);}
+function chooseLevel(v){const i=Number(v);if(!Number.isInteger(i)||!L[i]||recordPrepared)return;setPause(false);reset(i);}
+function nextLevel(){if(complete&&state.level<L.length-1)chooseLevel(state.level+1);}
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
 const controls=[
 
- action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/5`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish&&resultPresentation().done?finish.stars+'/5 · '+timeText(finish.time):'—'),
+ {id:'level',group:'Experiment',label:'Level',kind:'select',options:L.map((l,i)=>opt('Level '+(i+1)+' — '+l.name,String(i))),read:()=>String(state.level),apply:chooseLevel},action('next','Experiment','Next level',nextLevel,()=>!complete||state.level>=L.length-1||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/5`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish&&resultPresentation().done?finish.stars+'/5 · '+timeText(finish.time):'—'),
  bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
  {id:'format',group:'Video',label:'Canvas resolution',kind:'select',options:[opt('Landscape 1280 × 720','landscape'),opt('Portrait 1080 × 1920','portrait'),opt('Square 1080 × 1080','square'),opt('Full HD 1920 × 1080','fullhd')],read:()=>state.format,apply:setFormat},bool('cinematic','Video','Cinematic intro on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show recording HUD',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;beamLayerDirty=true;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
  status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>colors.map(c=>c.nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.5°',()=>rotateSelected(-.5),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.5°',()=>rotateSelected(.5),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
@@ -518,7 +760,7 @@ function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){le
 function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*100)/100):c.read();}}
 function setHostedUI(enabled){hosted=enabled===true;document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;}
 function save(){return {level:state.level,bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected};}
-function restore(s){if(!s||!Number.isInteger(s.level)||!L[s.level]||!formats[s.format]||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==5||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==5)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';winTime=Math.min(s.winTime||0,6);phase=complete?'Spectrum complete':'Time expired';}if(finish){for(let i=0;i<5;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.duration;const pose=C.sample(elapsed);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}draw();syncUI();}
+function restore(s){if(!s||!Number.isInteger(s.level)||!L[s.level]||!formats[s.format]||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==5||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==5)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';winTime=Math.min(s.winTime||0,6);phase=complete?'Spectrum complete':'Time expired';}if(finish){for(let i=0;i<5;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.durationFor(state.level);const pose=C.sample(elapsed,state.level);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}draw();syncUI();}
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{controls,setHostedUI},recording:{prepareRestart(){recordPrepared=true;setPause(true);reset();recalc();draw();},launch(){recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
