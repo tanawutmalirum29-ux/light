@@ -51,22 +51,224 @@ function targetSet(source,objects){let rays=colors.map(c=>trace(source,objects,c
 const api={W,H,B,EPS,TAU,colors,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
 })(globalThis);
 
-(function(root){'use strict';const O=root.LightOptics,{P,targetSet}=O;
-const raw=[
- ['The first bend','Split the beam, reflect it, then thread two gates.',500,[P('p','prism',250,500,0),P('m','mirror',369.9322695190554,401.9867592265963,-2.196648306714516)]],
- ['The reflection','Separate the spectrum, then fold its path.',430,[P('p','prism',250,430,0),P('m','mirror',369.9322695190554,331.9867592265963,-2.196648306714516)]],
- ['Focus','Use a converging lens before the prism.',430,[P('l','convexLens',175,424,0),P('p','prism',350,430,-.08),P('m','mirror',510.1858800930462,271.0750577062171,-2.2120061796775383)]],
- ['Divergence','Steer light with a diverging lens and a mirror.',430,[P('l','concaveLens',175,436,0),P('p','prism',350,430,-.08),P('m','mirror',508.4030942608689,266.5883206375305,-2.221354322983723)]],
- ['Curved reflection','A curved reflective surface redirects the spectrum.',520,[P('l','convexLens',175,520,0),P('p','prism',350,520,0),P('m','concaveMirror',511.5861262699408,379.0551866630791,-1.9716483067145167)]],
- ['The final spectrum','A negative lens and convex mirror complete the circuit.',430,[P('l','concaveLens',175,436,0),P('p','prism',350,430,-.18),P('m','convexMirror',557.1277535358554,229.2836847991997,-1.5864487286592617)]],
- ['Long arc','A prism and a concave mirror create a wide fan.',430,[P('p','prism',250,430,0),P('m','concaveMirror',411.66127067102923,288.8742266767846,-1.9716483067145165)]]
+/* Single static scene, no level generation. */
+(function(root){'use strict';const level={
+  "source": {
+    "x": 65,
+    "y": 430,
+    "a": 0
+  },
+  "solution": [
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 250,
+      "y": 430,
+      "a": 0,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 411.66127067102923,
+      "y": 288.8742266767846,
+      "a": -1.9716483067145165,
+      "placed": true
+    }
+  ],
+  "targets": [
+    {
+      "x": 720.3276965540133,
+      "y": 102.18668190637453,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 873.6360882221361,
+      "y": 176.99786064902653,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 798.7017945826922,
+      "y": 281.81762789945094,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 892.3837702197557,
+      "y": 419.10367666319655,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 733.9807149017117,
+      "y": 535.7732725340519,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "spacing": 128.85003674689253,
+  "walls": [
+    {
+      "id": "gate0-0",
+      "x": 614,
+      "y": 80,
+      "w": 12,
+      "h": 64.53989417292036
+    },
+    {
+      "id": "gate0-1",
+      "x": 614,
+      "y": 181.8361451399357,
+      "w": 12,
+      "h": 38.081278073613475
+    },
+    {
+      "id": "gate0-2",
+      "x": 614,
+      "y": 252.7241011729862,
+      "w": 12,
+      "h": 17.2422597329695
+    },
+    {
+      "id": "gate0-3",
+      "x": 614,
+      "y": 300.18514726060454,
+      "w": 12,
+      "h": 34.16124631591828
+    },
+    {
+      "id": "gate0-4",
+      "x": 614,
+      "y": 367.35334831522505,
+      "w": 12,
+      "h": 74.21424605914024
+    },
+    {
+      "id": "gate0-5",
+      "x": 614,
+      "y": 479.489435302675,
+      "w": 12,
+      "h": 140.51056469732498
+    },
+    {
+      "id": "gate1-0",
+      "x": 684,
+      "y": 80,
+      "w": 12,
+      "h": 25.9784301986642
+    },
+    {
+      "id": "gate1-1",
+      "x": 684,
+      "y": 135.2746811656795,
+      "w": 12,
+      "h": 72.27045395115368
+    },
+    {
+      "id": "gate1-2",
+      "x": 684,
+      "y": 232.35181307627022,
+      "w": 12,
+      "h": 40.338294094234016
+    },
+    {
+      "id": "gate1-3",
+      "x": 684,
+      "y": 294.9088935251531,
+      "w": 12,
+      "h": 60.97806936046601
+    },
+    {
+      "id": "gate1-4",
+      "x": 684,
+      "y": 380.8939176243213,
+      "w": 12,
+      "h": 110.88441549851728
+    },
+    {
+      "id": "gate1-5",
+      "x": 684,
+      "y": 521.7001740511483,
+      "w": 12,
+      "h": 98.29982594885166
+    },
+    {
+      "id": "entry-0",
+      "x": 504,
+      "y": 80,
+      "w": 12,
+      "h": 129.42219470389432
+    },
+    {
+      "id": "entry-1",
+      "x": 504,
+      "y": 341.789596543788,
+      "w": 12,
+      "h": 25.16112265440495
+    },
+    {
+      "id": "entry-2",
+      "x": 504,
+      "y": 408.87256012650266,
+      "w": 12,
+      "h": 211.12743987349734
+    }
+  ],
+  "limit": 45
+};
+root.LightLevels=[level];if(typeof module!=='undefined')module.exports=root.LightLevels;
+})(globalThis);
+
+/* Fixed stage directions: coordinates in board units, angles in radians, times in simulation seconds. */
+(function(root){'use strict';
+const steps=[
+ ['hold',.8,'Looking at the board'],
+ ['move',1.15,'Choosing prism',402,658],
+ ['hold',.35,'Inspecting prism'],
+ ['drag',2.1,'Picking up prism','p',402,658,235,445,0],
+ ['hold',.95,'Observing the beam'],
+ ['move',.55,'Finding prism handle',318,445],
+ ['rotate',1,'Testing prism rotation','p',235,445,0,-.17],
+ ['hold',.95,'Watching the light'],
+ ['move',.55,'Selecting prism again',235,445],
+ ['drag',1.2,'Adjusting prism position','p',235,445,250,430,-.17],
+ ['move',.55,'Reaching prism handle',331.803,415.958],
+ ['rotate',1.4,'Testing opposite angle','p',250,430,-.17,.12],
+ ['hold',.7,'Comparing dispersion'],
+ ['rotate',1,'Aligning prism','p',250,430,.12,0],
+ ['hold',.8,'Examining blocked spectrum'],
+ ['move',1.3,'Choosing concave mirror',558,658],
+ ['hold',.4,'Inspecting mirror'],
+ ['carry',.8,'Lifting mirror clear of the wall','m',558,658,425,658],
+ ['drag',2,'Placing mirror','m',425,658,425,310,0],
+ ['hold',.7,'Checking reflected light'],
+ ['move',.6,'Finding mirror handle',508,310],
+ ['rotate',2,'Turning mirror toward gaps','m',425,310,0,-1.6],
+ ['hold',1,'Looking at the apertures'],
+ ['move',.55,'Selecting mirror again',425,310],
+ ['drag',1.1,'Fine mirror placement','m',425,310,411.66127067102923,288.8742266767846,-1.6],
+ ['move',.6,'Reaching mirror handle',409.237709,205.909609],
+ ['rotate',1.3,'Testing another reflection','m',411.66127067102923,288.8742266767846,-1.6,-2.04],
+ ['hold',1.15,'Checking five receivers'],
+ ['rotate',1.8,'Fine alignment','m',411.66127067102923,288.8742266767846,-2.04,-1.9716483067145165],
+ ['hold',1,'Verifying spectrum'],
+ ['move',.8,'Moving cursor aside',480,600],
+ ['hold',.45,'Confirming result']
 ];
-// Design-time calibration from physically traced reference paths. Walls are solid,
-// not drawn over an unblocked ray. Each gate leaves only the measured spectral aperture.
-function gate(x,rays,pad,id){const half=6, spans=[];for(const ray of rays)for(const s of ray.segments){let dx=s.b.x-s.a.x;if(Math.abs(dx)<1e-9)continue;const lo=Math.max(0,Math.min((x-half-s.a.x)/dx,(x+half-s.a.x)/dx)),hi=Math.min(1,Math.max((x-half-s.a.x)/dx,(x+half-s.a.x)/dx));if(lo>hi)continue;let a=s.a.y+(s.b.y-s.a.y)*lo,b=s.a.y+(s.b.y-s.a.y)*hi;spans.push([Math.min(a,b)-pad,Math.max(a,b)+pad]);}
- spans.sort((a,b)=>a[0]-b[0]);let merged=[];for(const s of spans){let last=merged.at(-1);if(last&&s[0]<=last[1]+12)last[1]=Math.max(last[1],s[1]);else merged.push(s.slice());}const walls=[];let y=O.B.y;for(const [a,b] of merged){let top=Math.max(O.B.y,a),bottom=Math.min(O.B.y+O.B.h,b);if(top-y>=12)walls.push({id:id+'-'+walls.length,x:x-half,y,w:half*2,h:top-y});y=Math.max(y,bottom);}if(O.B.y+O.B.h-y>=12)walls.push({id:id+'-'+walls.length,x:x-half,y,w:half*2,h:O.B.y+O.B.h-y});return walls;}
-function staggeredTargets(rays,x){return rays.map((r,i)=>{const s=r.segments.at(-1),dx=s.b.x-s.a.x,lo=Math.max(.45,(x+25-s.a.x)/dx),hi=1-24/O.dist(s.a,s.b),u=lo+(hi-lo)*[.25,.85,.45,.95,.15][i];if(!(lo<hi))throw Error('No detector space');return {x:s.a.x+dx*u,y:s.a.y+(s.b.y-s.a.y)*u,r:8.5,i};});}
-const levels=raw.map(([name,desc,y,solution],i)=>{const source={x:65,y,a:0},rays=O.colors.map(c=>O.trace(source,solution,c.nm)),xs=i===5?[650,720]:i===6?[620,690]:[620,720],targets=staggeredTargets(rays,xs[1]),spacing=Math.min(...targets.flatMap((a,j)=>targets.slice(j+1).map(b=>O.dist(a,b)))),walls=xs.flatMap((x,j)=>gate(x,rays,j===0?15:11,'gate'+j));if(i===0||i===1||i===6){const x=i===6?510:485;walls.push(...gate(x,rays,17,'entry'));}const result=O.score(source,solution,targets,walls);if(result.count!==5||spacing<20||solution.some(p=>!O.toolFits(p,walls))||targets.some(t=>walls.some(w=>O.inWall(t,w,t.r))))throw Error('Bad maze calibration '+i);return {name,desc,source,solution,targets,spacing,walls,limit:[45,45,65,65,65,65,45][i]};});root.LightLevels=levels;if(typeof module!=='undefined')module.exports=levels;
+const duration=steps.reduce((a,s)=>a+s[1],0),mix=(a,b,t)=>a+(b-a)*t;
+function sample(time){let cursor={x:480,y:658,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
+ const tools={p:{id:'p',type:'prism',x:0,y:0,a:0,placed:false},m:{id:'m',type:'concaveMirror',x:0,y:0,a:0,placed:false}};
+ for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=u*u*(3-2*u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;
+ if(k==='move'){cursor.x=mix(cursor.x,a[0],e);cursor.y=mix(cursor.y,a[1],e);}
+ if(k==='drag'||k==='carry'){const [id,x0,y0,x1,y1,angle=0]=a,p=tools[id];selected=id;cursor.x=mix(x0,x1,e);cursor.y=mix(y0,y1,e);cursor.down=k==='carry'||!done;p.a=angle;if(k==='drag'&&(p.placed||cursor.y<602||done)){p.x=cursor.x;p.y=cursor.y;p.placed=true;}}
+ if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e);p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
+ if(!done)break;rest-=d;
+ }
+ return {tools:Object.values(tools),cursor,selected,index,phase,kind,done:time>=duration};
+}
+const api={steps,duration,sample};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 
 /* LIGHT original procedural sound design. One context, one capture stream. */
@@ -121,11 +323,11 @@ root.createLightAudio=createLightAudio;if(typeof module!=='undefined')module.exp
 })(globalThis);
 
 (function(){'use strict';
-const O=LightOptics,L=LightLevels,{W,H,B,colors,V,dist,clamp,angleDiff,geom,isMirror,score}=O;
+const O=LightOptics,L=LightLevels,C=LightChoreography,{W,H,B,colors,V,dist,clamp,angleDiff,geom,isMirror,score}=O;
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=s=>document.querySelector(s),ui=$('#ui');
-const state={level:0,bot:true,speed:1,paused:false,autoNext:true,hud:true,showCursor:true,showBundle:true,cinematic:true,format:innerHeight>innerWidth?'portrait':'landscape',audio:true};
+const state={level:0,bot:true,speed:1,paused:false,autoNext:false,hud:true,showCursor:true,showBundle:true,cinematic:true,format:innerHeight>innerWidth?'portrait':'landscape',audio:true};
 const formats={landscape:[1280,720],portrait:[1080,1920],square:[1080,1080],fullhd:[1920,1080]};
-let waiting=false,finish=null,hitAge=[],sparks=[],lastHits=[],level,objects=[],selected=null,result,auxRays=[],dirty=true,hosted=false,elapsed=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
+let botStep=-1,botDone=false,waiting=false,finish=null,hitAge=[],sparks=[],lastHits=[],level,objects=[],selected=null,result,auxRays=[],dirty=true,hosted=false,elapsed=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
 const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror'};
 function initAudio(){sound=createLightAudio(window,document);}
 function unlock(){sound?.enable();}
@@ -135,11 +337,11 @@ function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!rou
 function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(f){if(!formats[f])return;state.format=f;const [w,h]=formats[f];if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}draw();uiDirty=true;}
 function trayPos(i){let n=objects.length;return V(480+(i-(n-1)/2)*156,658);}
-function reset(i=state.level,ready=false){sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;hitAge=colors.map(()=>99);lastHits=colors.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:0,placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?2.7:0;winTime=0;complete=false;prevCount=0;pointer={x:480,y:658,down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=0,ready=false){botStep=-1;botDone=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;hitAge=colors.map(()=>99);lastHits=colors.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:0,placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?2.7:0;winTime=0;complete=false;prevCount=0;pointer={x:480,y:658,down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';winTime=0;phase=complete?'Spectrum complete':'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
-function recalc(){if(!dirty||!level)return;result=score(level.source,objects,level.targets,level.walls);auxRays=state.showBundle?colors.flatMap(c=>[-3.5,3.5].map(offset=>({ray:O.trace(level.source,objects,c.nm,offset,level.walls),hex:c.hex}))):[];dirty=false;let required=objects.every(p=>p.placed)&&result.rays.every(r=>objects.every(p=>r.path.includes(p.type)));let win=result.count===colors.length&&required;if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;for(let i=0;i<colors.length;i++){if(result.hits[i]&&!lastHits[i]){hitAge[i]=0;sfx('hit',[1,1.122,1.26,1.498,1.682][i]);let t=level.targets[i];for(let j=0;j<14;j++){let a=j*2.39996+i,v=32+(j%5)*13;sparks.push({x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,age:0,hex:colors[i].hex});}}}lastHits=result.hits.slice();if(win)finishRound('solved');}prevCount=result.count;uiDirty=true;}
+function recalc(){if(!dirty||!level)return;result=score(level.source,objects,level.targets,level.walls);auxRays=state.showBundle?colors.flatMap(c=>[-3.5,3.5].map(offset=>({ray:O.trace(level.source,objects,c.nm,offset,level.walls),hex:c.hex}))):[];dirty=false;let required=objects.every(p=>p.placed)&&result.rays.every(r=>objects.every(p=>r.path.includes(p.type)));let win=result.count===colors.length&&required;if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;for(let i=0;i<colors.length;i++){if(result.hits[i]&&!lastHits[i]){hitAge[i]=0;sfx('hit',[1,1.122,1.26,1.498,1.682][i]);let t=level.targets[i];for(let j=0;j<14;j++){let a=j*2.39996+i,v=32+(j%5)*13;sparks.push({x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,age:0,hex:colors[i].hex});}}}lastHits=result.hits.slice();if(win&&(!state.bot||botDone))finishRound('solved');}prevCount=result.count;uiDirty=true;}
 function changed(){dirty=true;uiDirty=true;}
-function setBot(v){state.bot=!!v;job=null;queue=[];drag=null;pointer.down=false;if(state.bot){if(!finish&&!waiting)makePlan();}else{pointer.visible=false;phase='Manual control';}uiDirty=true;}
+function setBot(v){v=!!v;if(v===state.bot)return;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(0);}else if(!v){pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
 function select(id){selected=objects.find(p=>p.id===id)?.id||null;uiDirty=true;}
 function active(){return objects.find(p=>p.id===selected);}
 function place(p,x,y){const q={...p,x:clamp(x,B.x+18,B.x+B.w-18),y:clamp(y,B.y+18,B.y+B.h-18),placed:true};if(!O.toolFits(q,level.walls))return false;Object.assign(p,q);changed();return true;}
@@ -150,22 +352,10 @@ function rotateSelected(deg){if(finish||waiting)return;const p=active();if(p?.pl
 function handle(p){return V(p.x+Math.cos(p.a)*83,p.y+Math.sin(p.a)*83);}
 // A reference-guided bot uses the same placement/rotation state and actual optical score.
 // Every motion is interpolated, including picking up tools and unsuccessful trial angles.
-function makePlan(){queue=[];job=null;for(let i=0;i<objects.length;i++){let p=objects[i],ref=level.solution[i],sign=i%2?1:-1;if(p.placed&&dist(p,ref)<.01&&Math.abs(angleDiff(p.a,ref.a))<.0001)continue;
- const from=p.placed?V(p.x,p.y):trayPos(i),rough=V(ref.x+sign*9,ref.y-7);
- queue.push({kind:'move',to:from,d:1.05,label:'Inspecting '+names[p.type]},{kind:'hold',d:.48,label:'Choosing '+names[p.type]},
- {kind:'drag',id:p.id,to:rough,d:1.8,label:'Placing '+names[p.type]}, {kind:'hold',d:.68,label:'Observing the beam'},
- {kind:'move',to:rough,d:.38,label:'Repositioning'},{kind:'drag',id:p.id,to:V(ref.x,ref.y),d:.85,label:'Fine placement'},
- {kind:'handle',id:p.id,d:.72,label:'Finding rotation handle'},{kind:'rotate',id:p.id,a:ref.a+sign*.11,d:1.5,label:'Testing an angle'},
- {kind:'hold',d:1.05,label:'Checking the color sensors'},{kind:'rotate',id:p.id,a:ref.a-sign*.035,d:1.35,label:'Adjusting the angle'},
- {kind:'hold',d:.72,label:'Comparing beam alignment'},{kind:'rotate',id:p.id,a:ref.a,d:.95,label:'Fine rotation'},{kind:'hold',d:.75,label:'Verifying the beam'});
- }queue.push({kind:'move',to:V(490,648),d:1.1,label:'Inspecting the result'},{kind:'finish',d:.5,label:'Checking all wavelengths'});}
-function startJob(a){job={...a,t:0,from:V(pointer.x,pointer.y)};phase=a.label;pointer.visible=true;pointer.down=false;const p=objects.find(p=>p.id===a.id);if(a.kind==='drag'&&p){select(p.id);job.from=p.placed?V(p.x,p.y):trayPos(objects.indexOf(p));pointer.x=job.from.x;pointer.y=job.from.y;pointer.down=true;job.initialPlaced=p.placed;sfx('pick');}
- if(a.kind==='handle'&&p){select(p.id);job.to=handle(p);}
- if(a.kind==='rotate'&&p){select(p.id);job.a0=p.a;job.da=angleDiff(p.a,a.a);pointer.down=true;}}
-function updateBot(dt){if(!job&&queue.length)startJob(queue.shift());if(!job)return;const j=job,p=objects.find(p=>p.id===j.id);j.t+=dt;let u=clamp(j.t/j.d,0,1),e=u*u*(3-2*u);
- if(j.kind==='move'||j.kind==='handle'||j.kind==='drag'){pointer.x=j.from.x+(j.to.x-j.from.x)*e;pointer.y=j.from.y+(j.to.y-j.from.y)*e;if(j.kind==='drag'&&p){if(j.initialPlaced||pointer.y<B.y+B.h-18){place(p,pointer.x,pointer.y);}}}
- if(j.kind==='rotate'&&p){turn(p,j.a0+j.da*e);rotateSound();let h=handle(p);pointer.x=h.x;pointer.y=h.y;changed();}
- if(u>=1){if(j.kind==='drag'&&p){place(p,j.to.x,j.to.y);sfx('place');}if(j.kind==='rotate'&&p){turn(p,j.a);}if(j.kind==='finish'){recalc();if(!finish){phase='Rechecking optics';makePlan();}else selected=null;}pointer.down=false;job=null;}}
+function makePlan(){botStep=-1;botDone=false;queue=[];job=null;}
+function updateBot(){const pose=C.sample(elapsed);if(pose.index!==botStep){const k=pose.kind,prev=C.steps[botStep]?.[0];if(k==='carry'||(k==='drag'&&prev!=='carry'))sfx('pick');if(prev==='drag')sfx('place');botStep=pose.index;uiDirty=true;}if(pose.kind==='rotate')rotateSound();
+ for(let i=0;i<objects.length;i++){const p=objects[i],q=pose.tools[i];if(p.x!==q.x||p.y!==q.y||p.a!==q.a||p.placed!==q.placed){if(q.placed&&!O.toolFits(q,level.walls))continue;Object.assign(p,q);changed();}}
+ selected=pose.selected;pointer={...pose.cursor};phase=pose.phase;if(pose.done&&!botDone){botDone=true;selected=null;pointer.down=false;changed();}}
 function toBoard(ev){let r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*canvas.width/r.width,y=(ev.clientY-r.top)*canvas.height/r.height;return V((x-layout.x)/layout.s,(y-layout.y)/layout.s);}
 function within(p){return p.x>=B.x&&p.x<=B.x+B.w&&p.y>=B.y&&p.y<=B.y+B.h;}
 canvas.addEventListener('pointerdown',e=>{const blocked=sound?.needsGesture();unlock();if(blocked&&state.bot)return;if(recordPrepared||finish||waiting)return;let q=toBoard(e);if(!within(q)&&!(q.y>628&&q.y<695))return;e.preventDefault();setBot(false);intro=0;pointer={...q,down:true,visible:true};let p=active();if(p?.placed&&dist(q,handle(p))<25){drag={kind:'rotate',id:p.id};rotateSound();}else{let k=objects.findIndex((o,i)=>!o.placed&&dist(q,trayPos(i))<64);p=k>=0?objects[k]:[...objects].reverse().find(o=>o.placed&&(dist(q,o)<52||geom(o).some(v=>dist(q,v)<20)));if(p){select(p.id);sfx('pick');drag={kind:'move',id:p.id,ox:p.placed?p.x-q.x:0,oy:p.placed?p.y-q.y:0,initial:p.placed};}else select(null);}try{canvas.setPointerCapture(e.pointerId)}catch{};});
@@ -185,7 +375,7 @@ function renderObject(p,mini=false){let pts=geom(p),mirror=isMirror(p.type);ctx.
 function star(x,y,r,color,alpha=1,rotation=-Math.PI/2){ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor=color;ctx.shadowBlur=14;ctx.beginPath();for(let j=0;j<10;j++){let a=rotation+j*Math.PI/5,rr=j%2?r*.45:r;let xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff80';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();}
 function smooth(v){v=clamp(v,0,1);return v*v*(3-2*v);}
 function timeText(t){let n=Math.max(0,Math.floor(t));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-function drawFinish(){if(!finish)return;let t=winTime;ctx.save();let fade=smooth((t-.45)/.8);ctx.fillStyle='rgba(3,9,19,'+(.78*fade)+')';ctx.fillRect(0,0,W,H);ctx.globalAlpha=fade;let panel=ctx.createLinearGradient(230,190,730,500);panel.addColorStop(0,'#192e47');panel.addColorStop(1,'#0a1323');box(200,185,560,330,26,panel,'#7396b8');txt(finish.reason==='solved'?'SPECTRUM COMPLETE':'TIME UP',480,226,26,'#e6f6ff',800,'center');txt(level.name.toUpperCase(),480,256,12,'#a3c6e1',700,'center');for(let i=0;i<5;i++){let x=320+i*80;circle(x,334,30,'#0a1727','#354a65',1.2);star(x,334,22,'#304156',.8*fade);}txt(finish.stars+' / 5  STARS',480,402,30,'#f6e6a7',800,'center');txt('PLAY TIME  '+timeText(finish.time)+'   /   LIMIT  '+timeText(level.limit),480,443,17,'#d6e8f7',600,'center');txt(state.autoNext&&state.bot?'NEXT EXPERIMENT IN '+Math.max(0,Math.ceil(6-t))+'s':'Select an experiment and press Start',480,484,13,'#9dc2dc',600,'center');ctx.globalAlpha=1;
+function drawFinish(){if(!finish)return;let t=winTime;ctx.save();let fade=smooth((t-.45)/.8);ctx.fillStyle='rgba(3,9,19,'+(.78*fade)+')';ctx.fillRect(0,0,W,H);ctx.globalAlpha=fade;let panel=ctx.createLinearGradient(230,190,730,500);panel.addColorStop(0,'#192e47');panel.addColorStop(1,'#0a1323');box(200,185,560,330,26,panel,'#7396b8');txt(finish.reason==='solved'?'SPECTRUM COMPLETE':'TIME UP',480,226,26,'#e6f6ff',800,'center');txt('RESULT',480,256,12,'#a3c6e1',700,'center');for(let i=0;i<5;i++){let x=320+i*80;circle(x,334,30,'#0a1727','#354a65',1.2);star(x,334,22,'#304156',.8*fade);}txt(finish.stars+' / 5  STARS',480,402,30,'#f6e6a7',800,'center');txt('PLAY TIME  '+timeText(finish.time)+'   /   LIMIT  '+timeText(level.limit),480,443,17,'#d6e8f7',600,'center');txt('REPLAY WITH START / RESTART',480,484,13,'#9dc2dc',600,'center');ctx.globalAlpha=1;
  for(let i=0;i<5;i++){if(!finish.earned[i])continue;let target=level.targets[i],delay=i*.105,u=t-delay,xx=320+i*80,yy=334;if(u<0)continue;if(u<.55){let k=u/.55;star(target.x,target.y-22*Math.sin(k*Math.PI/2),9+9*k,colors[i].hex,1,-Math.PI/2+k*.4);}else if(u<1.2){let k=(u-.55)/.65;star(target.x,target.y-22+95*k*k,18,colors[i].hex,1,-Math.PI/2+k*Math.PI);}else{let k=smooth((u-1.2)/1.15);star(target.x+(xx-target.x)*k,target.y+73+(yy-target.y-73)*k-45*Math.sin(k*Math.PI),18+8*k,colors[i].hex,1,-Math.PI/2+(1-k)*Math.PI*2);}}
  ctx.restore();}
 function drawBeam(r,col,alpha=1,aux=false){for(const s of r.segments){let c=s.changed?col:'#eaf7ff';ctx.globalAlpha=(s.changed&&!aux?Math.min(1,alpha*2.35):alpha)*s.power;ctx.shadowColor=c;ctx.shadowBlur=aux?2:9;line(s.a,s.b,c,aux?.65:2.3);ctx.shadowBlur=0;if(!aux){ctx.globalAlpha*=.18;line(s.a,s.b,c,8);ctx.globalAlpha*=3;line(s.a,s.b,'#ffffff',.65);}}ctx.globalAlpha=1;}
@@ -201,24 +391,24 @@ function renderBoard(){box(B.x,B.y,B.w,B.h,17,'#0a1727','#2b435b');ctx.save();ct
  for(const p of objects)if(p.placed)renderObject(p);ctx.restore();}
 function draw(){if(!level||!result)return;let cw=canvas.width,ch=canvas.height,s=Math.min(cw/W,ch/H),x=(cw-W*s)/2,y=(ch-H*s)/2;layout={s,x,y};ctx.setTransform(1,0,0,1,0,0);let bg=ctx.createRadialGradient(cw*.5,ch*.46,0,cw*.5,ch*.46,Math.max(cw,ch)*.72);bg.addColorStop(0,'#132b42');bg.addColorStop(1,'#050b14');ctx.fillStyle=bg;ctx.fillRect(0,0,cw,ch);ctx.setTransform(s,0,0,s,x,y);
  const extra=y/s;if(extra>120){txt('L I G H T',480,-extra+125,70,'#f2f9ff',700,'center');txt('THE SPECTRUM LAB',480,-extra+185,20,'#83b8d9',700,'center');txt('A study of light, glass & reflection',480,-extra+230,18,'#879bb2',400,'center');for(let i=0;i<5;i++)box(330+i*62,-extra+275,52,3,2,colors[i].hex);}
- if(state.hud){txt('L I G H T  /  v1.3.0',35,23,20,'#f0f7ff',750);txt(`LAB / ${String(state.level+1).padStart(2,'0')}   ${level.name}`,35,52,15,'#a9c2d6',550);txt(state.bot?'AUTONOMOUS OPTICS':'MANUAL OPTICS',925,19,11,'#8daec7',700,'right');for(let i=0;i<colors.length;i++){let xx=925-(4-i)*27;circle(xx,47,8,result.hits[i]?colors[i].hex:'#15283b',colors[i].hex,1.4);}txt(`${result.count} / ${colors.length}`,780,47,14,'#d0ddeb',700,'right');}
+ if(state.hud){txt('L I G H T  /  v1.4.0',35,23,20,'#f0f7ff',750);txt('ALIGN THE FIVE COLORS',35,52,15,'#a9c2d6',550);txt(state.bot?'AUTONOMOUS OPTICS':'MANUAL OPTICS',925,19,11,'#8daec7',700,'right');for(let i=0;i<colors.length;i++){let xx=925-(4-i)*27;circle(xx,47,8,result.hits[i]?colors[i].hex:'#15283b',colors[i].hex,1.4);}txt(`${result.count} / ${colors.length}`,780,47,14,'#d0ddeb',700,'right');}
  renderBoard();
  for(let i=0;i<objects.length;i++){let p=objects[i],t=trayPos(i);let tile=ctx.createLinearGradient(t.x,632,t.x,685);tile.addColorStop(0,p.placed?'#1a2637':'#294b66');tile.addColorStop(1,'#101a29');box(t.x-70,632,140,53,10,tile,p.placed?'#263547':'#77a6c4');ctx.save();ctx.translate(t.x-43,t.y);ctx.scale(.25,.25);renderObject({...p,x:0,y:0,a:0},true);ctx.restore();txt(names[p.type],t.x+15,t.y-7,11,p.placed?'#63788d':'#e3effc',650,'center');txt(p.placed?'IN USE':'1 AVAILABLE',t.x+15,t.y+10,9,p.placed?'#74869b':'#7dd9e5',650,'center');}
- if(state.hud&&extra>120){txt(level.name,480,H+55,35,'#e2f2ff',650,'center');txt(level.desc,480,H+96,18,'#a0b9ce',400,'center');txt(phase,480,H+152,20,'#8fc9e9',500,'center');for(let i=0;i<5;i++){let xx=240+i*120;circle(xx,H+210,16,result.hits[i]?colors[i].hex:'#132339',colors[i].hex,2);txt(String(colors[i].nm)+' nm',xx,H+243,14,'#a3bed4',500,'center');} }
+ if(state.hud&&extra>120){txt('ALIGN THE SPECTRUM',480,H+55,35,'#e2f2ff',650,'center');txt('Guide light through the apertures',480,H+96,18,'#a0b9ce',400,'center');txt(phase,480,H+152,20,'#8fc9e9',500,'center');for(let i=0;i<5;i++){let xx=240+i*120;circle(xx,H+210,16,result.hits[i]?colors[i].hex:'#132339',colors[i].hex,2);txt(String(colors[i].nm)+' nm',xx,H+243,14,'#a3bed4',500,'center');} }
  if(state.hud){let remaining=Math.max(0,level.limit-elapsed),ratio=remaining/level.limit;txt(phase,35,695,11,'#8fb4d0',550);box(320,68,320,5,2,'#22384b');if(ratio>0)box(320,68,320*ratio,5,2,ratio<.2?'#ff6479':'#77dcca');txt('TIME '+timeText(Math.ceil(remaining))+' / '+timeText(level.limit),925,695,12,ratio<.2?'#ff8797':'#a9d9eb',700,'right');if(extra>120)txt('TIME LEFT  '+timeText(Math.ceil(remaining)),480,H+295,27,ratio<.2?'#ff8797':'#d3efff',700,'center');}
  if(pointer.down&&pointer.visible){const p=active();if(p&&!p.placed){ctx.save();ctx.globalAlpha=.8;ctx.translate(pointer.x,pointer.y);ctx.scale(.45,.45);renderObject({...p,x:0,y:0},true);ctx.restore();}}
  if(state.showCursor&&pointer.visible){let {x,y,down}=pointer;ctx.save();ctx.translate(x,y);if(down)circle(0,0,17,'#a2e5ff22','#a4e7ff',1.2);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,22);ctx.lineTo(7,16);ctx.lineTo(13,26);ctx.lineTo(18,23);ctx.lineTo(12,13);ctx.lineTo(22,12);ctx.closePath();ctx.fillStyle='#f5fbff';ctx.strokeStyle='#142536';ctx.lineWidth=1.4;ctx.fill();ctx.stroke();ctx.restore();}
- if(waiting){box(245,260,470,150,18,'#09192def','#6ba1c6');txt('EXPERIMENT '+(state.level+1)+' READY',480,303,24,'#e9f8ff',750,'center');txt('Press Start experiment to begin',480,345,17,'#a5d4eb',600,'center');txt('Time limit '+timeText(level.limit),480,375,14,'#a5d4eb',500,'center');}drawFinish();
- if(intro>0&&!waiting){let alpha=clamp(intro/.65,0,1);ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#06111dec';ctx.fillRect(-x/s,-y/s,cw/s,ch/s);txt('L I G H T',480,280,65,'#f4faff',700,'center');for(let i=0;i<5;i++)box(337+i*59,330,50,4,2,colors[i].hex);txt('SPECTRUM LAB',480,370,18,'#a2cae6',700,'center');txt(`EXPERIMENT ${String(state.level+1).padStart(2,'0')}  /  ${level.name.toUpperCase()}`,480,420,14,'#789cb9',550,'center');ctx.restore();}
+ if(waiting){box(245,260,470,150,18,'#09192def','#6ba1c6');txt('READY',480,303,24,'#e9f8ff',750,'center');txt('Press Start experiment to begin',480,345,17,'#a5d4eb',600,'center');txt('Time limit '+timeText(level.limit),480,375,14,'#a5d4eb',500,'center');}drawFinish();
+ if(intro>0&&!waiting){let alpha=clamp(intro/.65,0,1);ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#06111dec';ctx.fillRect(-x/s,-y/s,cw/s,ch/s);txt('L I G H T',480,280,65,'#f4faff',700,'center');for(let i=0;i<5;i++)box(337+i*59,330,50,4,2,colors[i].hex);txt('SPECTRUM LAB',480,370,18,'#a2cae6',700,'center');txt('FIVE COLORS / TWO OPTICAL TOOLS',480,420,14,'#789cb9',550,'center');ctx.restore();}
 }
-function frame(now){let dt=last?Math.min(.06,(now-last)/1000):0;last=now;clock+=dt;if(!state.paused&&!recordPrepared&&!waiting){let d=dt*state.speed;for(let i=0;i<hitAge.length;i++)hitAge[i]+=dt;for(let p of sparks){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=100*dt;}sparks=sparks.filter(p=>p.age<.85);if(finish){winTime+=dt;if(state.autoNext&&state.bot&&winTime>=6){reset((state.level+1)%L.length);sfx('next');}}else if(intro>0){intro=Math.max(0,intro-d);if(intro===0)sfx('start');}else{elapsed=Math.min(level.limit,elapsed+d);if(state.bot)updateBot(d);recalc();if(!finish&&elapsed>=level.limit)finishRound('timeout');}updateSound(dt);}recalc();draw();if(uiDirty){syncUI();uiDirty=false;}const audioStatus=$('#ctrl-audioStatus');if(audioStatus)audioStatus.value=sound?.status()||'Unavailable';requestAnimationFrame(frame);}
+function frame(now){let dt=last?Math.min(.06,(now-last)/1000):0;last=now;clock+=dt;if(!state.paused&&!recordPrepared&&!waiting){let d=dt*state.speed;for(let i=0;i<hitAge.length;i++)hitAge[i]+=dt;for(let p of sparks){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=100*dt;}sparks=sparks.filter(p=>p.age<.85);if(finish){winTime=Math.min(6,winTime+dt);}else if(intro>0){intro=Math.max(0,intro-d);if(intro===0)sfx('start');}else{elapsed=Math.min(level.limit,elapsed+d);if(state.bot)updateBot(d);recalc();if(!finish&&elapsed>=level.limit)finishRound('timeout');}updateSound(dt);}recalc();draw();if(uiDirty){syncUI();uiDirty=false;}const audioStatus=$('#ctrl-audioStatus');if(audioStatus)audioStatus.value=sound?.status()||'Unavailable';requestAnimationFrame(frame);}
 function startExperiment(){setPause(false);reset(state.level);}
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
 const controls=[
- {id:'level',group:'Experiment',label:'Experiment',kind:'select',options:L.map((l,i)=>opt(`${i+1}. ${l.name}`,String(i))),read:()=>String(state.level),apply:v=>reset(Number(v),true)},
- action('start','Experiment','Start experiment',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),action('next','Experiment','Next experiment',()=>reset((state.level+1)%L.length,true)),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/5 · ${phase}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/5 · '+timeText(finish.time):'Not finished'),
- bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),bool('autoNext','Playback','Auto next experiment',()=>state.autoNext,v=>{state.autoNext=v;uiDirty=true;}),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
+
+ action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/5 · ${phase}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/5 · '+timeText(finish.time):'Not finished'),
+ bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
  {id:'format',group:'Video',label:'Canvas resolution',kind:'select',options:[opt('Landscape 1280 × 720','landscape'),opt('Portrait 1080 × 1920','portrait'),opt('Square 1080 × 1080','square'),opt('Full HD 1920 × 1080','fullhd')],read:()=>state.format,apply:setFormat},bool('cinematic','Video','Cinematic intro on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show recording HUD',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show beam bundle',()=>state.showBundle,v=>{state.showBundle=v;changed();}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
  status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.5°',()=>rotateSelected(-.5),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.5°',()=>rotateSelected(.5),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
  ...[['x','Position X',B.x+18,B.x+B.w-18,1],['y','Position Y',B.y+18,B.y+B.h-18,1],['a','Angle (degrees)',-180,180,.25]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Fine adjustment',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{let p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a)*180/Math.PI:p[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
@@ -226,12 +416,12 @@ const controls=[
 function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){let section=document.createElement('section');let h=document.createElement('h2');h.textContent=group;section.append(h);let grid=document.createElement('div');grid.className='control-grid';section.append(grid);for(const c of controls.filter(c=>c.group===group)){let wrap=document.createElement('label');wrap.className='control '+c.kind;let label=document.createElement('span');label.textContent=c.label;wrap.append(label);let el;if(c.kind==='action'){el=document.createElement('button');el.textContent=c.label;label.hidden=true;el.onclick=()=>{unlock();c.apply();syncUI();};}else if(c.kind==='status'){el=document.createElement('output');}else if(c.kind==='select'){el=document.createElement('select');for(let o of c.options){let op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.append(op);}el.onchange=()=>{unlock();c.apply(el.value);syncUI();};}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':'number';if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;}el.onchange=()=>{unlock();if(c.kind==='boolean')c.apply(el.checked);else if(el.value!==''&&Number.isFinite(Number(el.value)))c.apply(clamp(Number(el.value),c.min,c.max));syncUI();};}el.id='ctrl-'+c.id;wrap.append(el);grid.append(wrap);}ui.append(section);}}
 function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*100)/100):c.read();}}
 function setHostedUI(enabled){hosted=enabled===true;document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;}
-function save(){return {level:state.level,bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected};}
-function restore(s){if(!s||!Number.isInteger(s.level)||!L[s.level]||!formats[s.format]||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==5||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==5)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';winTime=Math.min(s.winTime||0,6);phase=complete?'Spectrum complete':'Time expired';}if(finish){for(let i=0;i<5;i++)for(let k=0;k<3;k++)if(winTime>=i*.105+[0,.55,2.35][k])starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting)makePlan();else{job=null;queue=[];}draw();syncUI();}
+function save(){return {level:state.level,bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected};}
+function restore(s){if(!s||!Number.isInteger(s.level)||!L[s.level]||!formats[s.format]||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==5||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==5)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';winTime=Math.min(s.winTime||0,6);phase=complete?'Spectrum complete':'Time expired';}if(finish){for(let i=0;i<5;i++)for(let k=0;k<3;k++)if(winTime>=i*.105+[0,.55,2.35][k])starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.duration;const pose=C.sample(elapsed);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}draw();syncUI();}
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
-const registration={canvas,scene:{controls,setHostedUI},recording:{prepareRestart(){recordPrepared=true;setPause(true);reset();recalc();draw();},launch(){recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v1',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
+const registration={canvas,scene:{controls,setHostedUI},recording:{prepareRestart(){recordPrepared=true;setPause(true);reset();recalc();draw();},launch(){recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,pointer:{...pointer},recordPrepared,canvas:[canvas.width,canvas.height]}),registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,pointer:{...pointer},recordPrepared,canvas:[canvas.width,canvas.height]}),registration};requestAnimationFrame(frame);
 })();
 
 </script></body></html>
