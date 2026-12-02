@@ -22,3 +22,8 @@ node tests/scene.test.cjs
 node tests/audio.test.cjs
 ```
 ตรวจตรรกะและท่าทางด้วย JS/DOM mock ยังไม่ได้ตรวจภาพเสียงบนอุปกรณ์จริงหรือบันทึก SimVerse จริง
+
+## Spectral / human motion update
+- 81 vacuum wavelengths from 380 to 780 nm (5 nm spacing), independent Snell/reflection ray paths, Fresnel transmission for unpolarized light, wavelength in glass = vacuum wavelength / n. Frequency stays constant at interfaces. CIE 1931 approximate display colors (Wyman et al., JCGT 2013, https://jcgt.org/published/0002/02/01/).
+- Calibrated Cauchy glass is an idealized material, not catalog-measured glass. Primary transmitted rays only: reflected Fresnel branches are not traced except total internal reflection. Board units and glow are illustrative; no optical-scale wave simulation, interference, diffraction or exact sRGB reproduction of spectral colors.
+- Deterministic minimum-jerk cursor, curved reaches, small settling movements and progressive pickup; original detector positions and solution retained.
