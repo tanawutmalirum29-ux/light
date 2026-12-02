@@ -1,0 +1,43 @@
+/* LIGHT / 2D geometric optics. Coordinates are in board units; wavelengths in µm. */
+(function(root){'use strict';
+const W=960,H=700, B={x:35,y:80,w:890,h:540}, EPS=.025, TAU=Math.PI*2;
+const colors=[{name:'RED',nm:650,hex:'#ff465e'},{name:'AMBER',nm:590,hex:'#ffb64a'},{name:'GREEN',nm:530,hex:'#55ef9d'},{name:'BLUE',nm:470,hex:'#50a9ff'},{name:'VIOLET',nm:410,hex:'#bc77ff'}];
+const V=(x,y)=>({x,y}), add=(a,b)=>V(a.x+b.x,a.y+b.y), sub=(a,b)=>V(a.x-b.x,a.y-b.y), mul=(a,s)=>V(a.x*s,a.y*s), dot=(a,b)=>a.x*b.x+a.y*b.y, cross=(a,b)=>a.x*b.y-a.y*b.x, len=a=>Math.hypot(a.x,a.y), unit=a=>mul(a,1/(len(a)||1)), rot=(a,t)=>V(a.x*Math.cos(t)-a.y*Math.sin(t),a.x*Math.sin(t)+a.y*Math.cos(t));
+const dist=(a,b)=>len(sub(a,b)), clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), angleDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+const TYPES={prism:'Dispersive prism',mirror:'Plane mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror'};
+const glass=(type,nm)=>{const l=nm/1000;return type==='prism'?1.66+.022/(l*l):1.504+.0042/(l*l)};
+function reflect(d,n){return unit(sub(d,mul(n,2*dot(d,n))))}
+function refract(d,n,n1,n2){if(dot(d,n)>0)n=mul(n,-1);const c=-dot(d,n),eta=n1/n2,k=1-eta*eta*(1-c*c);return k<0?null:unit(add(mul(d,eta),mul(n,eta*c-Math.sqrt(k))))}
+function localShape(type){
+ if(type==='prism')return [V(-49,-42),V(49,-42),V(0,76)];
+ if(type==='mirror')return [V(0,-70),V(0,70)];
+ if(type.endsWith('Mirror')){let p=[];for(let i=0;i<=48;i++){let y=-70+i*140/48,sag=160-Math.sqrt(160*160-y*y);p.push(V((type==='concaveMirror'?1:-1)*sag,y))}return p;}
+ let p=[],q=[];for(let i=0;i<=64;i++){let y=-62+i*124/64,sag=Math.sqrt(108*108-y*y)-Math.sqrt(108*108-62*62),x=type==='convexLens'?6+sag:25-sag;p.push(V(-x,y));q.unshift(V(x,y));}return p.concat(q);
+}
+const shapes=Object.fromEntries(Object.keys(TYPES).map(t=>[t,localShape(t)]));
+const isMirror=t=>t==='mirror'||t.endsWith('Mirror');
+function geom(p){return shapes[p.type].map(q=>add(rot(q,p.a),p));}
+function hitSeg(o,d,a,b){let e=sub(b,a),den=cross(d,e);if(Math.abs(den)<1e-10)return null;let r=sub(a,o),t=cross(r,e)/den,u=cross(r,d)/den;if(t<EPS||u< -1e-8||u>1+1e-8)return null;return {t,p:add(o,mul(d,t)),n:unit(V(e.y,-e.x))};}
+const bounds=[V(B.x,B.y),V(B.x+B.w,B.y),V(B.x+B.w,B.y+B.h),V(B.x,B.y+B.h)];
+function inside(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;}
+function trace(source,objects,nm,offset=0){let d=V(Math.cos(source.a),Math.sin(source.a)),o=add(source,mul(V(-d.y,d.x),offset)),out=[],path=[],power=1;const geoms=objects.filter(p=>p.placed).map(p=>({p,poly:geom(p)}));let medium=geoms.find(g=>!isMirror(g.p.type)&&inside(o,g.poly))?.p.id||null;
+ for(let bounce=0;bounce<32&&power>.12;bounce++){
+  let best=null;for(let i=0;i<4;i++){let h=hitSeg(o,d,bounds[i],bounds[(i+1)%4]);if(h&&(!best||h.t<best.t))best={...h,obj:null}}
+  for(const g of geoms){let N=g.poly.length-(isMirror(g.p.type)?1:0);for(let i=0;i<N;i++){let h=hitSeg(o,d,g.poly[i],g.poly[(i+1)%g.poly.length]);if(h&&(!best||h.t<best.t))best={...h,obj:g.p}}}
+  if(!best)break;out.push({a:o,b:best.p,power,medium,changed:path.includes('prism')});if(!best.obj)break;const p=best.obj;path.push(p.type);
+  if(isMirror(p.type)){d=reflect(d,best.n);power*=.96;}
+  else{let exiting=medium===p.id,n1=exiting?glass(p.type,nm):1,n2=exiting?1:glass(p.type,nm),r=refract(d,best.n,n1,n2);if(!r){d=reflect(d,best.n);power*=.995;}else{d=r;medium=exiting?null:p.id;power*=.96;}}
+  o=add(best.p,mul(d,EPS*2));
+ }return {segments:out,path,d,power};
+}
+function segmentDistance(p,a,b){let d=sub(b,a),t=clamp(dot(sub(p,a),d)/(dot(d,d)||1),0,1);return dist(p,add(a,mul(d,t)));}
+function score(source,objects,targets){let rays=colors.map(c=>trace(source,objects,c.nm));let errors=targets.map((t,i)=>Math.min(1e4,...rays[i].segments.filter(s=>s.changed).map(s=>segmentDistance(t,s.a,s.b))));return {rays,errors,hits:errors.map((e,i)=>e<=targets[i].r),count:errors.filter((e,i)=>e<=targets[i].r).length,cost:errors.reduce((s,e)=>s+Math.min(1000,e),0)};}
+const P=(id,type,x,y,a=0)=>({id,type,x,y,a,placed:true});
+// Build calibrated target positions from a real optical path, never from scripted beam colors.
+function targetSet(source,objects){let rays=colors.map(c=>trace(source,objects,c.nm));if(rays.some(r=>!r.segments.length||objects.some(p=>!r.path.includes(p.type))))return null;
+ let targets=rays.map((r,i)=>{let s=r.segments.at(-1),d=unit(sub(s.b,s.a));return {...add(s.b,mul(d,-24)),r:7.5,i};});
+ if(targets.some(t=>t.x<B.x+10||t.x>B.x+B.w-10||t.y<B.y+10||t.y>B.y+B.h-10))return null;
+ let spacing=Math.min(...targets.flatMap((a,i)=>targets.slice(i+1).map(b=>dist(a,b))));if(spacing<13)return null;
+ return {targets,spacing};}
+const api={W,H,B,EPS,TAU,colors,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
+})(globalThis);

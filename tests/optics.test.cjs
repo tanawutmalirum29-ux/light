@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict');const O=require('../src/optics.js'),L=require('../src/levels.js');const {V,dist,unit,reflect,refract,glass,trace,score,P}=O;
+const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
+test('reflection preserves incident angle and unit length',()=>{const d=unit(V(1,1)),n=V(-1,0),r=reflect(d,n);close(r.x,-d.x);close(r.y,d.y);close(O.len(r),1);});
+test('Snell law at 30 degrees',()=>{const d=V(Math.cos(Math.PI/6),Math.sin(Math.PI/6));let r=refract(d,V(-1,0),1,1.5);close(r.y,Math.sin(Math.PI/6)/1.5);close(O.len(r),1);});
+test('normal incidence preserves direction',()=>{let r=refract(V(1,0),V(-1,0),1,1.5);close(r.x,1);close(r.y,0);});
+test('total internal reflection above critical angle',()=>assert.equal(refract(V(.5,Math.sqrt(.75)),V(-1,0),1.5,1),null));
+test('violet index exceeds red index',()=>{assert.ok(glass('prism',410)>glass('prism',650));assert.ok(glass('convexLens',410)>glass('convexLens',650));});
+test('converging and diverging lenses bend off-axis ray in opposite directions',()=>{let s={x:65,y:350,a:0};let c=trace(s,[P('l','convexLens',250,350)],530,15),d=trace(s,[P('l','concaveLens',250,350)],530,15);assert.ok(c.d.y<0);assert.ok(d.d.y>0);});
+test('curved mirrors reflect off-axis rays differently',()=>{let s={x:65,y:350,a:0};let c=trace(s,[P('m','concaveMirror',250,350,Math.PI)],530,15),d=trace(s,[P('m','convexMirror',250,350,Math.PI)],530,15);assert.ok(c.d.x<0&&d.d.x<0);assert.ok(c.d.y<0&&d.d.y>0);});
+for(const l of L)test(l.name+' — all 5 detectors hit and no white-only win',()=>{let r=score(l.source,l.solution,l.targets);assert.equal(r.count,5);assert.equal(score(l.source,[],l.targets).count,0);assert.ok(l.spacing>13);for(const ray of r.rays){assert.equal(ray.segments.at(-1).medium,null);for(const p of l.solution)assert.ok(ray.path.includes(p.type));}});
