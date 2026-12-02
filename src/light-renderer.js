@@ -123,7 +123,7 @@ function create(doc,width=960,height=700){
    // Display quadrature: nearby wavelengths may share a subpixel footprint,
    // but every sample's XYZ energy is retained. Different surfaces, source
    // offsets, apertures and receiver endpoints are never joined together.
-   const key=[ray.offset??0,j,s.startSurface??'',s.endSurface??'',s.medium??'',s.termination??'',s.dispersed?1:0].join('/');
+   const key=[ray.sourceIndex??0,ray.offset??0,j,s.startSurface??'',s.endSurface??'',s.medium??'',s.termination??'',s.dispersed?1:0].join('/');
    let entry=chains.get(key);
    if(!entry||ray.nm-entry.lastNm>1.01||Math.abs(s.a.x-entry.ax)>.8||Math.abs(s.a.y-entry.ay)>.8||Math.abs(s.b.x-entry.bx)>.8||Math.abs(s.b.y-entry.by)>.8){
     entry={s,energy:[0,0,0],ax:s.a.x,ay:s.a.y,bx:s.b.x,by:s.b.y,x0:0,y0:0,x1:0,y1:0,distance:0,power:0,lastNm:ray.nm};chains.set(key,entry);groups.push(entry);

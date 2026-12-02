@@ -234,7 +234,25 @@ const additionalPlans=[
   ["hold",0.8,"Confirming the receivers"]
  ]
 ];
-const plans=[steps,secondSteps,...additionalPlans],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+// Each expansion scene supplies the calibrated pose and optical order of its tray.
+function alignmentPlan(level){
+ const plan=[['hold',.8,'Reading the board']];
+ for(const [i,p] of level.solution.entries()){
+  const trayX=480+(i-(level.solution.length-1)/2)*156;
+  const approach=p.a+(i%2?-.035:.035);
+  plan.push(
+   ['move',2.3,'Choosing a tool',trayX,658],
+   ['lift',3.25,'Placing the optic',p.id,trayX,658,p.x,p.y,approach],
+   ['hold',.55,'Watching the beam'],
+   ['move',.65,'Reaching the handle',p.x+83*Math.cos(approach),p.y+83*Math.sin(approach)],
+   ['rotate',1.2,'Aligning the beam',p.id,p.x,p.y,approach,p.a],
+   ['hold',.65,'Checking the receivers']
+  );
+ }
+ plan.push(['move',2.2,'Moving cursor aside',480,600],['hold',.8,'Confirming the receivers']);
+ return plan;
+}
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(alignmentPlan)],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));

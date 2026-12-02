@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,6);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,14);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -95,8 +95,8 @@ function manualSolve(index) {
       pointer('pointerdown',stage.x,stage.y);pointer('pointermove',target.x,target.y);pointer('pointerup',target.x,target.y);step();
     }
   }
-  step(2);assert.ok(get().complete,'Level '+(index+1)+': manual solution only locked '+get().hits+'/5 receivers');
-  assert.equal(get().finish.stars,5);portrait();
+  step(2);assert.ok(get().complete,'Level '+(index+1)+': manual solution only locked '+get().hits+'/'+level.targets.length+' receivers');
+  assert.equal(get().finish.stars,level.targets.length);portrait();
 }
 manualSolve(0);
 // Dropping in the visible bottom tray must return the tool even though that tray
@@ -121,7 +121,7 @@ set('next');assert.equal(get().level,1);
 for(let index=1;index<g.LightLevels.length;index++) {
   const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
   set('bot',true);set('level',String(index));set('start');step(Math.ceil(duration/.24)+6);
-  assert.ok(get().complete,'Level '+(index+1)+' bot did not solve');assert.equal(get().hits,5);assert.ok(get().elapsed<level.limit);
+  assert.ok(get().complete,'Level '+(index+1)+' bot did not solve');assert.equal(get().hits,level.targets.length);assert.ok(get().elapsed<level.limit);
   const saved=reg.snapshot.save(), tools=JSON.stringify(get().objects), result=JSON.stringify(get().finish);
   step(250);assert.equal(JSON.stringify(get().finish),result);assert.equal(get().level,index);
   reg.scene.setHostedUI(true);reg.scene.setHostedUI(false);assert.equal(JSON.stringify(get().objects),tools);portrait();
