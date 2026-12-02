@@ -23,8 +23,9 @@ const brightness=p=>Math.max(...p.slice(0,3));
 
 test('radiance has a continuous soft transverse profile and stops at its actual endpoint',()=>{
  const h=harness();h.renderer.setField([ray(550,[.5,1,.1])]);h.renderer.draw(h.output,0,true);
- assert.ok(brightness(h.pixel(50,50))>brightness(h.pixel(50,55)));
- assert.ok(brightness(h.pixel(50,55))>0);
+ assert.ok(brightness(h.pixel(50,50))>brightness(h.pixel(50,52.5)));
+ assert.ok(brightness(h.pixel(50,52.5))>0);
+ assert.equal(brightness(h.pixel(50,57.5)),0);
  assert.equal(brightness(h.pixel(50,65)),0);
  assert.equal(brightness(h.pixel(100,50)),0);
  assert.ok(brightness(h.pixel(85,50))>brightness(h.pixel(90,50)));
@@ -38,6 +39,22 @@ test('spectral samples mix in linear XYZ before conversion and retain total ener
  assert.deepEqual(a.canvases[0].image.data,b.canvases[0].image.data);
  assert.equal(a.renderer.getDiagnostics().rawSegments,2);
  assert.equal(a.renderer.getDiagnostics().segments,1);
+});
+
+test('weak stray radiance recedes smoothly while dense beams remain bright',()=>{
+ const values=[.1,1,10].map(power=>{const h=harness();const sample=ray(550,[.5,1,.1]);sample.segments[0].power=power;h.renderer.setField([sample]);h.renderer.draw(h.output,0,false);return brightness(h.pixel(50,50));});
+ assert.ok(values[0]>0,'the display shoulder should not impose a hard transport cutoff');
+ assert.ok(values[1]>values[0]&&values[2]>values[1]);
+ assert.ok(values[0]<values[1]*.1,'sparse light should not be amplified into a luminous sheet');
+ assert.ok(values[2]>120,'dense main beams must remain readable');
+});
+
+test('display radiance never favors a target color or receiver-bound path',()=>{
+ const a=harness(),b=harness();
+ a.renderer.setField([ray(530,[.5,1,.1],undefined,undefined,{termination:'wall',endSurface:'wall:stop:0'})]);
+ b.renderer.setField([ray(650,[.5,1,.1],undefined,undefined,{termination:'receiver',endSurface:'receiver:0'})]);
+ a.renderer.draw(a.output,0,true);b.renderer.draw(b.output,0,true);
+ assert.deepEqual(a.canvases[0].image.data,b.canvases[0].image.data);
 });
 
 test('different endpoints and disconnected paths are never filled across the gap',()=>{

@@ -49,7 +49,7 @@ function create(doc,width=960,height=700){
   const ux=dx/length,uy=dy/length,distance=s.pathDistance||0;
   // The finite aperture is sampled by optics.js; this narrow Gaussian only
   // reconstructs each sample into a continuous cross-section on the display.
-  const sigma=(2.3+Math.min(.45,distance*.00035))/scale,invSigma=1/sigma,radius=sigma*GAUSS_LIMIT;
+  const sigma=(1.75+Math.min(.2,distance*.00015))/scale,invSigma=1/sigma,radius=sigma*GAUSS_LIMIT;
   const normalizer=INV_SQRT_TAU/(sigma*scale),startTransmission=Math.exp(-distance/1900),endTransmission=Math.exp(-(distance+length*scale)/1900);
   const terminal=s.termination==='wall'||s.termination==='receiver'||s.termination==='boundary';
   const endFeather=terminal?Math.min(2.7/scale,length*.2):0,startFeather=s.startSurface==='source'?Math.min(.6,length*.2):0;
@@ -86,12 +86,16 @@ function create(doc,width=960,height=700){
    for(let y=0;y<h;y++){output[(y*w+x)*3+c]=sum/n;sum+=temp[(Math.min(h-1,y+radius+1)*w+x)*3+c]-temp[(Math.max(0,y-radius)*w+x)*3+c];}
   }
  }
- function encode(input,data,exposure,mask){
+ function encode(input,data,exposure,mask,shoulder=.065){
   for(let p=0;p<size;p++){
    const i=p*3,j=p*4;if(mask&&!lit[p]){data[j]=data[j+1]=data[j+2]=data[j+3]=0;continue;}
    const x=input[i],y=input[i+1],z=input[i+2];
    const r=Math.max(0,3.2406*x-1.5372*y-.4986*z),g=Math.max(0,-.9689*x+1.8758*y+.0415*z),b=Math.max(0,.0557*x-.204*y+1.057*z);
-   const peak=Math.max(r,g,b),tone=exposure/(1+peak*exposure);
+   // A smooth display black shoulder keeps sparse, weak radiance from looking
+   // like a luminous sheet across the board. It is based on accumulated XYZ
+   // radiance only: all wavelengths and valid ray paths still contribute.
+   const peak=Math.max(r,g,b),signal=peak*exposure,visibility=signal/(signal+shoulder);
+   const tone=exposure*visibility/(1+signal);
    data[j]=srgb[Math.round(clamp(r*tone,0,1)*4096)];data[j+1]=srgb[Math.round(clamp(g*tone,0,1)*4096)];data[j+2]=srgb[Math.round(clamp(b*tone,0,1)*4096)];data[j+3]=peak>1e-6?255:0;
   }
  }
@@ -111,10 +115,10 @@ function create(doc,width=960,height=700){
    for(let k=0;k<3;k++)entry.energy[k]+=c[k]*factor;
   }}
   for(const e of groups){const p=e.power||1;addSegment({...e.s,a:{x:e.x0/p,y:e.y0/p},b:{x:e.x1/p,y:e.y1/p},pathDistance:e.distance/p},e.energy);segmentCount++;}
-  encode(xyz,pixels.data,.38,true);fc.clearRect(0,0,w,h);fc.putImageData(pixels,0,0);cutObstacles(fc);
+  encode(xyz,pixels.data,.26,true);fc.clearRect(0,0,w,h);fc.putImageData(pixels,0,0);cutObstacles(fc);
   // Faint camera/atmospheric bloom. Restrict it to the geometrically supported
   // field so even a closed aperture cannot create a secondary light path.
-  boxBlur(xyz,blurTemp,blurred,3);encode(blurred,bloom.data,.17,true);hc.clearRect(0,0,w,h);hc.putImageData(bloom,0,0);cutObstacles(hc);
+  boxBlur(xyz,blurTemp,blurred,2);encode(blurred,bloom.data,.09,true,.10);hc.clearRect(0,0,w,h);hc.putImageData(bloom,0,0);cutObstacles(hc);
   litPixels=lit.reduce((sum,v)=>sum+v,0);rebuilds++;dirty=false;
  }
  function setField(nextSamples,nextWalls=[],nextTargets=[]){samples=nextSamples||[];walls=nextWalls||[];targets=nextTargets||[];dirty=true;}
@@ -123,14 +127,14 @@ function create(doc,width=960,height=700){
   context.save();context.globalCompositeOperation='lighter';context.imageSmoothingEnabled=true;
   // Source and dispersion remain continuously illuminated at every phase.
   context.globalAlpha=1;context.drawImage(field,0,0,width,height);
-  if(showHalo){context.globalAlpha=.19;context.drawImage(halo,0,0,width,height);}
+  if(showHalo){context.globalAlpha=.11;context.drawImage(halo,0,0,width,height);}
   ac.clearRect(0,0,w,h);ac.globalCompositeOperation='source-over';ac.drawImage(field,0,0);
   ac.globalCompositeOperation='destination-in';
   const driftX=((time*6.5)%192+192)%192,driftY=((time*-2)%192+192)%192;
   // A large-scale seamless density field drifts across the steady rays. Its
   // amplitude is deliberately small and does not alter receiver measurements.
   ac.save();ac.translate(driftX,driftY);ac.fillStyle=noisePattern;ac.fillRect(-driftX,-driftY,w,h);ac.restore();
-  ac.globalCompositeOperation='source-over';context.globalAlpha=.17;context.drawImage(air,0,0,width,height);context.restore();
+  ac.globalCompositeOperation='source-over';context.globalAlpha=.15;context.drawImage(air,0,0,width,height);context.restore();
  }
  return {setField,draw,getDiagnostics:()=>({available:true,rebuilds,segments:segmentCount,rawSegments,litPixels,width:w,height:h})};
 }

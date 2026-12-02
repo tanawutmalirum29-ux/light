@@ -104,9 +104,13 @@ function trace(source,objects,nm,offset=0,walls=[],scene=prepareScene(objects,wa
 // First physical intersection with a receiver disk, never a proximity-only glow.
 function receiverEntry(a,b,t){const d=sub(b,a),v=sub(a,t),A=dot(d,d),C=dot(v,v)-t.r*t.r;if(C<=0)return 0;if(A<=1e-12)return null;const B=dot(v,d),D=B*B-A*C;if(D<0)return null;const u=(-B-Math.sqrt(D))/A;return u>=0&&u<=1?u:null;}
 function xyzHex(xyz){const [x,y,z]=xyz,rgb=[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(v=>Math.max(0,v)),peak=Math.max(...rgb,1e-12),gamma=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return '#'+rgb.map(v=>Math.round(255*gamma(v/peak)).toString(16).padStart(2,'0')).join('');}
+// Detector body reports every incident wavelength; the smaller central aperture
+// and a narrow nominal band determine whether that contact is precisely aligned.
+const RECEIVER_DEFAULTS=Object.freeze({coreRadius:4,nominalWindow:10,centroidTolerance:4,purity:.9,minEnergy:1.2,minBandEnergy:.45});
+function receiverCriteria(target,index){const custom=target.precision||{};return {...RECEIVER_DEFAULTS,...custom,coreRadius:Math.min(target.r,custom.coreRadius??RECEIVER_DEFAULTS.coreRadius),nominalNm:target.nm??colors[index].nm};}
 const bandFor=nm=>colors.reduce((best,c,i)=>Math.abs(c.nm-nm)<Math.abs(colors[best].nm-nm)?i:best,0);
 function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
- const scene=prepareScene(objects,walls),samples=[],receivers=targets.map(()=>({bands:colors.map(()=>0),guided:colors.map(()=>0),xyz:[0,0,0],energy:0,minNm:null,maxNm:null}));
+ const scene=prepareScene(objects,walls),samples=[],receivers=targets.map((target,i)=>({bands:colors.map(()=>0),guided:colors.map(()=>0),xyz:[0,0,0],energy:0,coreEnergy:0,bandEnergy:0,bandWavelengthSum:0,nominalDistance:null,minNm:null,maxNm:null,thresholds:receiverCriteria(target,i)}));
  // Equal spectral power per nm; a finite source sampled at three transverse positions.
  for(const c of spectrum){const band=bandFor(c.nm);for(const [offset,weight] of [[-2,.25],[0,.5],[2,.25]]){
   const ray=trace(source,objects,c.nm,offset,walls,scene),segments=[];
@@ -116,12 +120,26 @@ function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
    segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u)),endSurface:'receiver:'+hit,termination:'receiver'});
    const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
    q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
-   const traversed=ray.path.slice(0,j);if(s.dispersed&&traversed.includes('prism')&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type)))q.guided[band]+=p;
+   const traversed=ray.path.slice(0,j),guided=!s.medium&&s.dispersed&&traversed.includes('prism')&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type));
+   if(guided)q.guided[band]+=p;
+   const core={...targets[hit],r:q.thresholds.coreRadius},throughCore=receiverEntry(s.a,s.b,core)!==null;
+   if(throughCore){q.coreEnergy+=p;if(guided&&Math.abs(c.nm-q.thresholds.nominalNm)<=q.thresholds.nominalWindow){q.bandEnergy+=p;q.bandWavelengthSum+=c.nm*p;}}
+   // Preserve the exact central nominal ray as a diagnostic. Eligibility uses
+   // a finite physical detector response across the narrow band below, rather
+   // than requiring a zero-bandwidth single wavelength to hit one exact point.
+   if(guided&&offset===0&&c.nm===q.thresholds.nominalNm)q.nominalDistance=segmentDistance(targets[hit],s.a,s.b);
    break; // absorbing detector terminates this ray
   }
   samples.push({nm:c.nm,hex:c.hex,xyz:c.xyz,visibility:c.visibility,weight,offset,segments});
  }}
- const hits=receivers.map((q,i)=>{q.hex=q.energy>0?xyzHex(q.xyz):'#152335';q.dominant=q.bands.indexOf(Math.max(...q.bands));q.purity=q.energy?q.bands[i]/q.energy:0;return q.guided[i]>=1&&q.bands[i]>Math.max(0,...q.bands.filter((_,j)=>j!==i));});
+ const hits=receivers.map((q,i)=>{
+  q.hex=q.energy>0?xyzHex(q.xyz):'#152335';q.dominant=q.bands.indexOf(Math.max(...q.bands));q.purity=q.energy?q.bands[i]/q.energy:0;
+  q.bandWavelength=q.bandEnergy?q.bandWavelengthSum/q.bandEnergy:null;delete q.bandWavelengthSum;
+  q.centroidError=q.bandWavelength===null?null:Math.abs(q.bandWavelength-q.thresholds.nominalNm);
+  q.incidentStrength=q.energy;q.contact=q.energy>0;q.alignment=q.centroidError===null?0:clamp(1-q.centroidError/q.thresholds.centroidTolerance,0,1);q.focus=q.energy?clamp(q.coreEnergy/q.energy,0,1):0;
+  q.eligible=q.centroidError!==null&&q.centroidError<=q.thresholds.centroidTolerance&&q.purity>=q.thresholds.purity&&q.guided[i]>=q.thresholds.minEnergy&&q.bandEnergy>=q.thresholds.minBandEnergy;
+  q.hit=q.eligible;return q.hit;
+ });
  return {samples,receivers,hits,count:hits.filter(Boolean).length};
 }
 function segmentDistance(p,a,b){let d=sub(b,a),t=clamp(dot(sub(p,a),d)/(dot(d,d)||1),0,1);return dist(p,add(a,mul(d,t)));}
@@ -133,5 +151,5 @@ function targetSet(source,objects){let rays=colors.map(c=>trace(source,objects,c
  if(targets.some(t=>t.x<B.x+10||t.x>B.x+B.w-10||t.y<B.y+10||t.y>B.y+B.h-10))return null;
  let spacing=Math.min(...targets.flatMap((a,i)=>targets.slice(i+1).map(b=>dist(a,b))));if(spacing<13)return null;
  return {targets,spacing};}
-const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall,wallPoly,wallBounds};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
+const api={W,H,B,EPS,TAU,colors,spectrum,RECEIVER_DEFAULTS,receiverCriteria,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall,wallPoly,wallBounds};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
 })(globalThis);
