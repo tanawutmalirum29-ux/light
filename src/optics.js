@@ -67,7 +67,7 @@ function trace(source,objects,nm,offset=0,walls=[],scene=prepareScene(objects,wa
 function receiverEntry(a,b,t){const d=sub(b,a),v=sub(a,t),A=dot(d,d),C=dot(v,v)-t.r*t.r;if(C<=0)return 0;if(A<=1e-12)return null;const B=dot(v,d),D=B*B-A*C;if(D<0)return null;const u=(-B-Math.sqrt(D))/A;return u>=0&&u<=1?u:null;}
 function xyzHex(xyz){const [x,y,z]=xyz,rgb=[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(v=>Math.max(0,v)),peak=Math.max(...rgb,1e-12),gamma=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return '#'+rgb.map(v=>Math.round(255*gamma(v/peak)).toString(16).padStart(2,'0')).join('');}
 const bandFor=nm=>colors.reduce((best,c,i)=>Math.abs(c.nm-nm)<Math.abs(colors[best].nm-nm)?i:best,0);
-function spectralBundle(source,objects,targets,walls=[]){
+function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
  const scene=prepareScene(objects,walls),samples=[],receivers=targets.map(()=>({bands:colors.map(()=>0),guided:colors.map(()=>0),xyz:[0,0,0],energy:0,minNm:null,maxNm:null}));
  // Equal spectral power per nm; a finite source sampled at three transverse positions.
  for(const c of spectrum){const band=bandFor(c.nm);for(const [offset,weight] of [[-2,.25],[0,.5],[2,.25]]){
@@ -78,7 +78,7 @@ function spectralBundle(source,objects,targets,walls=[]){
    segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u))});
    const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
    q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
-   if(s.dispersed&&ray.path.slice(0,j).includes('prism')&&ray.path.slice(0,j).some(isMirror))q.guided[band]+=p;
+   const traversed=ray.path.slice(0,j);if(s.dispersed&&traversed.includes('prism')&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type)))q.guided[band]+=p;
    break; // absorbing detector terminates this ray
   }
   samples.push({nm:c.nm,hex:c.hex,visibility:c.visibility,weight,offset,segments});
