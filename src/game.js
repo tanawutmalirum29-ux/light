@@ -7,6 +7,15 @@ let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[
 const lightRenderer=LightRenderer.create(document,W,H);
 const receiverFeedback=LightReceivers.create(colors.length);
 let receiverVisuals=receiverFeedback.read(),opticalHits=colors.map(()=>false);
+// Confirmation is an instrument indicator, separate from the incident-light
+// measurement. Lift its darker colors gently in linear light so every locked
+// receiver stays readable; the actual receiving disk keeps its measured color.
+function confirmationTint(hex){
+ const rgb=hex.slice(1).match(/../g).map(v=>{const c=parseInt(v,16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
+ const y=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722,lift=clamp((.48-y)/(1-y),0,.36);
+ return '#'+rgb.map(c=>{const v=c+(1-c)*lift,s=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(s*255).toString(16).padStart(2,'0');}).join('');
+}
+const confirmationColors=colors.map(c=>confirmationTint(c.hex));
 const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror'};
 function initAudio(){sound=createLightAudio(window,document);}
 function unlock(){sound?.enable();}
@@ -118,14 +127,14 @@ function renderObstacle(w){
 }
 function renderReceiver(i){
  const t=level.targets[i],c=colors[i],q=receivers[i],v=receiverVisuals[i];
- const on=result.hits[i],color=q?.energy>0?q.hex:c.hex;
+ const on=result.hits[i],color=q?.energy>0?q.hex:c.hex,confirmation=confirmationColors[i],glowColor=on?confirmation:color;
  const radius=t.r+5.5,body=radius*(1+v.pulse*.56+v.contactPulse*.11),core=q?.thresholds?.coreRadius||3.5;
  ctx.save();
  // The light collection disk never moves or grows. Only its outer housing
  // breathes, so visual feedback does not misrepresent the precision aperture.
  if(v.glow>.008){
   const reach=radius*(1.65+v.glow*.8),halo=ctx.createRadialGradient(t.x,t.y,2,t.x,t.y,reach);
-  halo.addColorStop(0,color+'92');halo.addColorStop(.32,color+'43');halo.addColorStop(1,color+'00');
+  halo.addColorStop(0,glowColor+'92');halo.addColorStop(.32,glowColor+'43');halo.addColorStop(1,glowColor+'00');
   ctx.globalAlpha=v.glow*.85;circle(t.x,t.y,reach,halo);ctx.globalAlpha=1;
  }
  circle(t.x,t.y,body,'#09131f','#52677b',1.15);
@@ -137,14 +146,14 @@ function renderReceiver(i){
  // The small central socket is the actual aiming area; the larger body shows
  // contact. A progress arc fills only while the optical conditions hold.
  circle(t.x,t.y,core,'#07111c',on?'#effcff':'#849bb1',on?1.35:.85);
- if(v.qualifiesNow||v.glow>.3){ctx.globalAlpha=on?1:Math.min(.7,.2+.5*v.progress);circle(t.x,t.y,Math.max(1,core-1),color);ctx.globalAlpha=1;}
- if(v.status==='acquiring'&&v.progress>0){ctx.beginPath();ctx.arc(t.x,t.y,body+2,-Math.PI/2,-Math.PI/2+O.TAU*v.progress);ctx.strokeStyle=c.hex;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.stroke();}
+ if(v.qualifiesNow||v.glow>.3){ctx.globalAlpha=on?1:Math.min(.7,.2+.5*v.progress);circle(t.x,t.y,Math.max(1,core-1),on?confirmation:color);ctx.globalAlpha=1;}
+ if(v.status==='acquiring'&&v.progress>0){ctx.beginPath();ctx.arc(t.x,t.y,body+2,-Math.PI/2,-Math.PI/2+O.TAU*v.progress);ctx.strokeStyle=confirmation;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.stroke();}
  if(on){
-  ctx.globalAlpha=.72+.28*v.glow;circle(t.x,t.y,body+2,null,c.hex,2.3);ctx.globalAlpha=1;
-  for(let j=0;j<4;j++){const a=j*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);line(V(t.x+ca*(body+5),t.y+sa*(body+5)),V(t.x+ca*(body+7.5),t.y+sa*(body+7.5)),c.hex,1.7);}
-  circle(t.x-.6,t.y-.6,1.1,'#f4ffff');
+  ctx.globalAlpha=.72+.28*v.glow;circle(t.x,t.y,body+2,null,confirmation,2.3);ctx.globalAlpha=1;
+  for(let j=0;j<4;j++){const a=j*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);line(V(t.x+ca*(body+5),t.y+sa*(body+5)),V(t.x+ca*(body+7.5),t.y+sa*(body+7.5)),confirmation,1.7);}
+  ctx.save();ctx.shadowColor=confirmation;ctx.shadowBlur=4;circle(t.x-.4,t.y-.4,1.45,'#f4ffff');ctx.restore();
  }
- if(v.pulseAge<.52){const u=v.pulseAge/.52;ctx.globalAlpha=(1-u)**2*.75;circle(t.x,t.y,body+3+u*17,null,c.hex,1.6);ctx.globalAlpha=1;}
+ if(v.pulseAge<.52){const u=v.pulseAge/.52;ctx.globalAlpha=(1-u)**2*.75;circle(t.x,t.y,body+3+u*17,null,confirmation,1.6);ctx.globalAlpha=1;}
  else if(v.contactAge<.28&&!on){const u=v.contactAge/.28;ctx.globalAlpha=(1-u)*.3;circle(t.x,t.y,body+1+u*5,null,color,.9);ctx.globalAlpha=1;}
  ctx.restore();
 }

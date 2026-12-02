@@ -17,7 +17,7 @@ function create(doc,width=960,height=700){
  if(!field||!halo||!air||!noise)return {setField(){},draw(){},getDiagnostics:()=>({available:false,rebuilds:0})};
  const fc=field.getContext('2d'),hc=halo.getContext('2d'),ac=air.getContext('2d'),nc=noise.getContext('2d');
  if(!fc.createImageData||!fc.putImageData)return {setField(){},draw(){},getDiagnostics:()=>({available:false,rebuilds:0})};
- const xyz=new Float32Array(size*3),lit=new Uint8Array(size),blurTemp=new Float32Array(size*3),blurred=new Float32Array(size*3);
+ const xyz=new Float32Array(size*3),irradiance=new Float32Array(size),lit=new Uint8Array(size),blurTemp=new Float32Array(size*3),blurred=new Float32Array(size*3);
  const pixels=fc.createImageData(w,h),bloom=hc.createImageData(w,h),fogPixels=nc.createImageData(192,192);
  let samples=[],walls=[],targets=[],dirty=true,rebuilds=0,segmentCount=0,litPixels=0,rawSegments=0;
  // Periodic, smooth density: drifting dust/haze reveals a steady beam. There
@@ -43,7 +43,7 @@ function create(doc,width=960,height=700){
   for(const t of targets){context.beginPath();context.arc(t.x,t.y,t.r,0,Math.PI*2);context.fill();}
   context.restore();
  }
- function addSegment(s,energy){
+ function addSegment(s,energy,power){
   const ax=s.a.x/scale,ay=s.a.y/scale,bx=s.b.x/scale,by=s.b.y/scale,dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
   if(length<.01||energy[0]+energy[1]+energy[2]<=0)return;
   const ux=dx/length,uy=dy/length,distance=s.pathDistance||0;
@@ -71,7 +71,10 @@ function create(doc,width=960,height=700){
     if(endFeather&&alongDistance>length-endFeather)weight*=smooth((length-alongDistance)/endFeather);
     if(startFeather&&alongDistance<startFeather)weight*=smooth(alongDistance/startFeather);
     const p=horizontal?minor*w+major:major*w+minor,i=p*3;
-    xyz[i]+=energy[0]*weight;xyz[i+1]+=energy[1]*weight;xyz[i+2]+=energy[2]*weight;lit[p]=1;
+    xyz[i]+=energy[0]*weight;xyz[i+1]+=energy[1]*weight;xyz[i+2]+=energy[2]*weight;
+    // The visibility gate uses traced power density before the illustrative
+    // atmospheric display attenuation, which is already applied to XYZ above.
+    irradiance[p]+=power*weight/transmission;lit[p]=1;
    }
   }
  }
@@ -86,7 +89,7 @@ function create(doc,width=960,height=700){
    for(let y=0;y<h;y++){output[(y*w+x)*3+c]=sum/n;sum+=temp[(Math.min(h-1,y+radius+1)*w+x)*3+c]-temp[(Math.max(0,y-radius)*w+x)*3+c];}
   }
  }
- function encode(input,data,exposure,mask,shoulder=.065){
+ function encode(input,data,exposure,mask,shoulder=.065,preserveDimChromaticLight=false){
   for(let p=0;p<size;p++){
    const i=p*3,j=p*4;if(mask&&!lit[p]){data[j]=data[j+1]=data[j+2]=data[j+3]=0;continue;}
    const x=input[i],y=input[i+1],z=input[i+2];
@@ -95,12 +98,26 @@ function create(doc,width=960,height=700){
    // like a luminous sheet across the board. It is based on accumulated XYZ
    // radiance only: all wavelengths and valid ray paths still contribute.
    const peak=Math.max(r,g,b),signal=peak*exposure,visibility=signal/(signal+shoulder);
-   const tone=exposure*visibility/(1+signal);
+   let displayVisibility=visibility,gain=1;
+   if(preserveDimChromaticLight&&peak>0){
+    // Display compensation for chromatic light with low visual luminance.
+    // Apply one scalar to RGB, preserving its hue, and use real accumulated
+    // ray power to keep sparse stray light on the original black shoulder.
+    // No wavelengths, target IDs, optical paths or receiver measurements are
+    // changed; this is visibility assistance, not additional light transport.
+    const dimChroma=smooth((.18-y/peak)/.15);
+    const concentration=smooth((irradiance[p]-.025)/.11);
+    const dimDisplay=1-smooth((signal-.02)/.18);
+    const relief=dimChroma*concentration*dimDisplay;
+    displayVisibility+=relief*(1-visibility);
+    gain+=.65*relief/(1+(signal/.04)**2);
+   }
+   const tone=exposure*displayVisibility*gain/(1+signal);
    data[j]=srgb[Math.round(clamp(r*tone,0,1)*4096)];data[j+1]=srgb[Math.round(clamp(g*tone,0,1)*4096)];data[j+2]=srgb[Math.round(clamp(b*tone,0,1)*4096)];data[j+3]=peak>1e-6?255:0;
   }
  }
  function rebuild(){
-  xyz.fill(0);lit.fill(0);segmentCount=0;rawSegments=0;const chains=new Map(),groups=[];
+  xyz.fill(0);irradiance.fill(0);lit.fill(0);segmentCount=0;rawSegments=0;const chains=new Map(),groups=[];
   for(const ray of samples){const c=xyzFor(ray),base=(ray.weight??1);for(let j=0;j<ray.segments.length;j++){
    const s=ray.segments[j],factor=base*s.power;rawSegments++;
    // Display quadrature: nearby wavelengths may share a subpixel footprint,
@@ -114,8 +131,8 @@ function create(doc,width=960,height=700){
    entry.lastNm=ray.nm;entry.power+=factor;entry.x0+=s.a.x*factor;entry.y0+=s.a.y*factor;entry.x1+=s.b.x*factor;entry.y1+=s.b.y*factor;entry.distance+=(s.pathDistance||0)*factor;
    for(let k=0;k<3;k++)entry.energy[k]+=c[k]*factor;
   }}
-  for(const e of groups){const p=e.power||1;addSegment({...e.s,a:{x:e.x0/p,y:e.y0/p},b:{x:e.x1/p,y:e.y1/p},pathDistance:e.distance/p},e.energy);segmentCount++;}
-  encode(xyz,pixels.data,.26,true);fc.clearRect(0,0,w,h);fc.putImageData(pixels,0,0);cutObstacles(fc);
+  for(const e of groups){const p=e.power||1;addSegment({...e.s,a:{x:e.x0/p,y:e.y0/p},b:{x:e.x1/p,y:e.y1/p},pathDistance:e.distance/p},e.energy,e.power);segmentCount++;}
+  encode(xyz,pixels.data,.26,true,.065,true);fc.clearRect(0,0,w,h);fc.putImageData(pixels,0,0);cutObstacles(fc);
   // Faint camera/atmospheric bloom. Restrict it to the geometrically supported
   // field so even a closed aperture cannot create a secondary light path.
   boxBlur(xyz,blurTemp,blurred,2);encode(blurred,bloom.data,.09,true,.10);hc.clearRect(0,0,w,h);hc.putImageData(bloom,0,0);cutObstacles(hc);

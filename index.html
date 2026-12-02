@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07111d"><title>LIGHT — Spectrum Lab</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#070e19;color:#e6f2ff;font:14px system-ui,-apple-system,sans-serif}body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}#stage{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background:#050b14;padding:8px}#game{display:block;max-width:100%;max-height:calc(100dvh - 184px);width:auto;height:auto;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}#ui{width:100%;max-width:1440px;display:flex;gap:10px;overflow:auto;flex-wrap:wrap;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));border-top:1px solid #263a50;background:#0d1828;max-height:38dvh;align-content:start}section{border:1px solid #263c54;border-radius:10px;padding:9px;flex:1 1 180px;min-width:0}h2{margin:0 0 7px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#93bbd6}.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}.control{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11px;color:#b8cadd}.control.boolean{flex-direction:row;align-items:center;justify-content:space-between;min-height:34px}.control.status{grid-column:1/-1}output{font-size:12px;color:#92d9ee;min-height:16px}select,input,button{font:inherit;color:#eaf6ff;border:1px solid #38546e;border-radius:6px;background:#172c40;min-height:34px;max-width:100%;padding:6px;accent-color:#80d0ed}button{cursor:pointer;text-align:left}#ctrl-start{background:linear-gradient(135deg,#1b6980,#24604e);border-color:#77dbc8;font-weight:750;color:#eafff8}#ctrl-next{border-color:#6687aa}section:first-child{border-color:#496e89}button:disabled,input:disabled{opacity:.35;cursor:default}input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;flex:none}input[type=number]{width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8dd9f6}body.studio-hosted{height:100dvh;overflow:hidden}body.studio-hosted #ui{display:none!important}body.studio-hosted #stage{height:100%;padding:0}body.studio-hosted #game{max-height:100%;max-width:100%;width:auto;height:auto} @media(max-width:700px){#stage{padding:0}#game{max-height:64dvh}#ui{max-height:36dvh;gap:6px;padding:8px}section{flex-basis:145px;padding:7px}.control-grid{grid-template-columns:1fr}button,select,input{min-height:40px}}@media(min-width:701px) and (min-height:650px){#stage{min-height:50dvh}#game{max-height:65dvh}}
-#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:95%;padding:10px 16px;background:#15344b;color:#e5f9ff;border:1px solid #7fcce6;border-radius:10px;font-weight:700;box-shadow:0 4px 18px #0008}#unlock-audio[hidden]{display:none!important}#live-audio{display:none}.version{flex-basis:100%;color:#8199ad;font-size:11px;letter-spacing:.08em;padding:2px 3px}</style></head><body><main id="stage"><canvas id="game" width="1280" height="720" aria-label="Light spectrum optical puzzle" tabindex="0"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></main><aside id="ui" aria-label="Game controls"><span class="version">LIGHT · v1.7.0</span></aside><script>
+#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:95%;padding:10px 16px;background:#15344b;color:#e5f9ff;border:1px solid #7fcce6;border-radius:10px;font-weight:700;box-shadow:0 4px 18px #0008}#unlock-audio[hidden]{display:none!important}#live-audio{display:none}.version{flex-basis:100%;color:#8199ad;font-size:11px;letter-spacing:.08em;padding:2px 3px}</style></head><body><main id="stage"><canvas id="game" width="1280" height="720" aria-label="Light spectrum optical puzzle" tabindex="0"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></main><aside id="ui" aria-label="Game controls"><span class="version">LIGHT · v1.7.1</span></aside><script>
 /* LIGHT / 2D geometric optics. Coordinates are in board units; vacuum wavelengths in nm (Cauchy converts to micrometres). */
 (function(root){'use strict';
 const W=960,H=700, B={x:35,y:80,w:890,h:540}, EPS=.025, TAU=Math.PI*2;
@@ -177,7 +177,7 @@ function create(doc,width=960,height=700){
  if(!field||!halo||!air||!noise)return {setField(){},draw(){},getDiagnostics:()=>({available:false,rebuilds:0})};
  const fc=field.getContext('2d'),hc=halo.getContext('2d'),ac=air.getContext('2d'),nc=noise.getContext('2d');
  if(!fc.createImageData||!fc.putImageData)return {setField(){},draw(){},getDiagnostics:()=>({available:false,rebuilds:0})};
- const xyz=new Float32Array(size*3),lit=new Uint8Array(size),blurTemp=new Float32Array(size*3),blurred=new Float32Array(size*3);
+ const xyz=new Float32Array(size*3),irradiance=new Float32Array(size),lit=new Uint8Array(size),blurTemp=new Float32Array(size*3),blurred=new Float32Array(size*3);
  const pixels=fc.createImageData(w,h),bloom=hc.createImageData(w,h),fogPixels=nc.createImageData(192,192);
  let samples=[],walls=[],targets=[],dirty=true,rebuilds=0,segmentCount=0,litPixels=0,rawSegments=0;
  // Periodic, smooth density: drifting dust/haze reveals a steady beam. There
@@ -203,7 +203,7 @@ function create(doc,width=960,height=700){
   for(const t of targets){context.beginPath();context.arc(t.x,t.y,t.r,0,Math.PI*2);context.fill();}
   context.restore();
  }
- function addSegment(s,energy){
+ function addSegment(s,energy,power){
   const ax=s.a.x/scale,ay=s.a.y/scale,bx=s.b.x/scale,by=s.b.y/scale,dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
   if(length<.01||energy[0]+energy[1]+energy[2]<=0)return;
   const ux=dx/length,uy=dy/length,distance=s.pathDistance||0;
@@ -231,7 +231,10 @@ function create(doc,width=960,height=700){
     if(endFeather&&alongDistance>length-endFeather)weight*=smooth((length-alongDistance)/endFeather);
     if(startFeather&&alongDistance<startFeather)weight*=smooth(alongDistance/startFeather);
     const p=horizontal?minor*w+major:major*w+minor,i=p*3;
-    xyz[i]+=energy[0]*weight;xyz[i+1]+=energy[1]*weight;xyz[i+2]+=energy[2]*weight;lit[p]=1;
+    xyz[i]+=energy[0]*weight;xyz[i+1]+=energy[1]*weight;xyz[i+2]+=energy[2]*weight;
+    // The visibility gate uses traced power density before the illustrative
+    // atmospheric display attenuation, which is already applied to XYZ above.
+    irradiance[p]+=power*weight/transmission;lit[p]=1;
    }
   }
  }
@@ -246,7 +249,7 @@ function create(doc,width=960,height=700){
    for(let y=0;y<h;y++){output[(y*w+x)*3+c]=sum/n;sum+=temp[(Math.min(h-1,y+radius+1)*w+x)*3+c]-temp[(Math.max(0,y-radius)*w+x)*3+c];}
   }
  }
- function encode(input,data,exposure,mask,shoulder=.065){
+ function encode(input,data,exposure,mask,shoulder=.065,preserveDimChromaticLight=false){
   for(let p=0;p<size;p++){
    const i=p*3,j=p*4;if(mask&&!lit[p]){data[j]=data[j+1]=data[j+2]=data[j+3]=0;continue;}
    const x=input[i],y=input[i+1],z=input[i+2];
@@ -255,12 +258,26 @@ function create(doc,width=960,height=700){
    // like a luminous sheet across the board. It is based on accumulated XYZ
    // radiance only: all wavelengths and valid ray paths still contribute.
    const peak=Math.max(r,g,b),signal=peak*exposure,visibility=signal/(signal+shoulder);
-   const tone=exposure*visibility/(1+signal);
+   let displayVisibility=visibility,gain=1;
+   if(preserveDimChromaticLight&&peak>0){
+    // Display compensation for chromatic light with low visual luminance.
+    // Apply one scalar to RGB, preserving its hue, and use real accumulated
+    // ray power to keep sparse stray light on the original black shoulder.
+    // No wavelengths, target IDs, optical paths or receiver measurements are
+    // changed; this is visibility assistance, not additional light transport.
+    const dimChroma=smooth((.18-y/peak)/.15);
+    const concentration=smooth((irradiance[p]-.025)/.11);
+    const dimDisplay=1-smooth((signal-.02)/.18);
+    const relief=dimChroma*concentration*dimDisplay;
+    displayVisibility+=relief*(1-visibility);
+    gain+=.65*relief/(1+(signal/.04)**2);
+   }
+   const tone=exposure*displayVisibility*gain/(1+signal);
    data[j]=srgb[Math.round(clamp(r*tone,0,1)*4096)];data[j+1]=srgb[Math.round(clamp(g*tone,0,1)*4096)];data[j+2]=srgb[Math.round(clamp(b*tone,0,1)*4096)];data[j+3]=peak>1e-6?255:0;
   }
  }
  function rebuild(){
-  xyz.fill(0);lit.fill(0);segmentCount=0;rawSegments=0;const chains=new Map(),groups=[];
+  xyz.fill(0);irradiance.fill(0);lit.fill(0);segmentCount=0;rawSegments=0;const chains=new Map(),groups=[];
   for(const ray of samples){const c=xyzFor(ray),base=(ray.weight??1);for(let j=0;j<ray.segments.length;j++){
    const s=ray.segments[j],factor=base*s.power;rawSegments++;
    // Display quadrature: nearby wavelengths may share a subpixel footprint,
@@ -274,8 +291,8 @@ function create(doc,width=960,height=700){
    entry.lastNm=ray.nm;entry.power+=factor;entry.x0+=s.a.x*factor;entry.y0+=s.a.y*factor;entry.x1+=s.b.x*factor;entry.y1+=s.b.y*factor;entry.distance+=(s.pathDistance||0)*factor;
    for(let k=0;k<3;k++)entry.energy[k]+=c[k]*factor;
   }}
-  for(const e of groups){const p=e.power||1;addSegment({...e.s,a:{x:e.x0/p,y:e.y0/p},b:{x:e.x1/p,y:e.y1/p},pathDistance:e.distance/p},e.energy);segmentCount++;}
-  encode(xyz,pixels.data,.26,true);fc.clearRect(0,0,w,h);fc.putImageData(pixels,0,0);cutObstacles(fc);
+  for(const e of groups){const p=e.power||1;addSegment({...e.s,a:{x:e.x0/p,y:e.y0/p},b:{x:e.x1/p,y:e.y1/p},pathDistance:e.distance/p},e.energy,e.power);segmentCount++;}
+  encode(xyz,pixels.data,.26,true,.065,true);fc.clearRect(0,0,w,h);fc.putImageData(pixels,0,0);cutObstacles(fc);
   // Faint camera/atmospheric bloom. Restrict it to the geometrically supported
   // field so even a closed aperture cannot create a secondary light path.
   boxBlur(xyz,blurTemp,blurred,2);encode(blurred,bloom.data,.09,true,.10);hc.clearRect(0,0,w,h);hc.putImageData(bloom,0,0);cutObstacles(hc);
@@ -1785,6 +1802,15 @@ let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[
 const lightRenderer=LightRenderer.create(document,W,H);
 const receiverFeedback=LightReceivers.create(colors.length);
 let receiverVisuals=receiverFeedback.read(),opticalHits=colors.map(()=>false);
+// Confirmation is an instrument indicator, separate from the incident-light
+// measurement. Lift its darker colors gently in linear light so every locked
+// receiver stays readable; the actual receiving disk keeps its measured color.
+function confirmationTint(hex){
+ const rgb=hex.slice(1).match(/../g).map(v=>{const c=parseInt(v,16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
+ const y=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722,lift=clamp((.48-y)/(1-y),0,.36);
+ return '#'+rgb.map(c=>{const v=c+(1-c)*lift,s=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(s*255).toString(16).padStart(2,'0');}).join('');
+}
+const confirmationColors=colors.map(c=>confirmationTint(c.hex));
 const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror'};
 function initAudio(){sound=createLightAudio(window,document);}
 function unlock(){sound?.enable();}
@@ -1896,14 +1922,14 @@ function renderObstacle(w){
 }
 function renderReceiver(i){
  const t=level.targets[i],c=colors[i],q=receivers[i],v=receiverVisuals[i];
- const on=result.hits[i],color=q?.energy>0?q.hex:c.hex;
+ const on=result.hits[i],color=q?.energy>0?q.hex:c.hex,confirmation=confirmationColors[i],glowColor=on?confirmation:color;
  const radius=t.r+5.5,body=radius*(1+v.pulse*.56+v.contactPulse*.11),core=q?.thresholds?.coreRadius||3.5;
  ctx.save();
  // The light collection disk never moves or grows. Only its outer housing
  // breathes, so visual feedback does not misrepresent the precision aperture.
  if(v.glow>.008){
   const reach=radius*(1.65+v.glow*.8),halo=ctx.createRadialGradient(t.x,t.y,2,t.x,t.y,reach);
-  halo.addColorStop(0,color+'92');halo.addColorStop(.32,color+'43');halo.addColorStop(1,color+'00');
+  halo.addColorStop(0,glowColor+'92');halo.addColorStop(.32,glowColor+'43');halo.addColorStop(1,glowColor+'00');
   ctx.globalAlpha=v.glow*.85;circle(t.x,t.y,reach,halo);ctx.globalAlpha=1;
  }
  circle(t.x,t.y,body,'#09131f','#52677b',1.15);
@@ -1915,14 +1941,14 @@ function renderReceiver(i){
  // The small central socket is the actual aiming area; the larger body shows
  // contact. A progress arc fills only while the optical conditions hold.
  circle(t.x,t.y,core,'#07111c',on?'#effcff':'#849bb1',on?1.35:.85);
- if(v.qualifiesNow||v.glow>.3){ctx.globalAlpha=on?1:Math.min(.7,.2+.5*v.progress);circle(t.x,t.y,Math.max(1,core-1),color);ctx.globalAlpha=1;}
- if(v.status==='acquiring'&&v.progress>0){ctx.beginPath();ctx.arc(t.x,t.y,body+2,-Math.PI/2,-Math.PI/2+O.TAU*v.progress);ctx.strokeStyle=c.hex;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.stroke();}
+ if(v.qualifiesNow||v.glow>.3){ctx.globalAlpha=on?1:Math.min(.7,.2+.5*v.progress);circle(t.x,t.y,Math.max(1,core-1),on?confirmation:color);ctx.globalAlpha=1;}
+ if(v.status==='acquiring'&&v.progress>0){ctx.beginPath();ctx.arc(t.x,t.y,body+2,-Math.PI/2,-Math.PI/2+O.TAU*v.progress);ctx.strokeStyle=confirmation;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.stroke();}
  if(on){
-  ctx.globalAlpha=.72+.28*v.glow;circle(t.x,t.y,body+2,null,c.hex,2.3);ctx.globalAlpha=1;
-  for(let j=0;j<4;j++){const a=j*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);line(V(t.x+ca*(body+5),t.y+sa*(body+5)),V(t.x+ca*(body+7.5),t.y+sa*(body+7.5)),c.hex,1.7);}
-  circle(t.x-.6,t.y-.6,1.1,'#f4ffff');
+  ctx.globalAlpha=.72+.28*v.glow;circle(t.x,t.y,body+2,null,confirmation,2.3);ctx.globalAlpha=1;
+  for(let j=0;j<4;j++){const a=j*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);line(V(t.x+ca*(body+5),t.y+sa*(body+5)),V(t.x+ca*(body+7.5),t.y+sa*(body+7.5)),confirmation,1.7);}
+  ctx.save();ctx.shadowColor=confirmation;ctx.shadowBlur=4;circle(t.x-.4,t.y-.4,1.45,'#f4ffff');ctx.restore();
  }
- if(v.pulseAge<.52){const u=v.pulseAge/.52;ctx.globalAlpha=(1-u)**2*.75;circle(t.x,t.y,body+3+u*17,null,c.hex,1.6);ctx.globalAlpha=1;}
+ if(v.pulseAge<.52){const u=v.pulseAge/.52;ctx.globalAlpha=(1-u)**2*.75;circle(t.x,t.y,body+3+u*17,null,confirmation,1.6);ctx.globalAlpha=1;}
  else if(v.contactAge<.28&&!on){const u=v.contactAge/.28;ctx.globalAlpha=(1-u)*.3;circle(t.x,t.y,body+1+u*5,null,color,.9);ctx.globalAlpha=1;}
  ctx.restore();
 }

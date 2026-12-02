@@ -20,6 +20,7 @@ function ray(nm,xyz,a={x:10,y:50},b={x:90,y:50},surfaces={}){
  return {nm,xyz,offset:0,weight:1,segments:[{a,b,power:1,dispersed:true,pathDistance:0,startSurface:'optic:p:exit',endSurface:'wall:stop:0',termination:'wall',...surfaces}]};
 }
 const brightness=p=>Math.max(...p.slice(0,3));
+const violetXYZ=[.04930633849759968,.0026914307587138113,.20506110783135761];
 
 test('radiance has a continuous soft transverse profile and stops at its actual endpoint',()=>{
  const h=harness();h.renderer.setField([ray(550,[.5,1,.1])]);h.renderer.draw(h.output,0,true);
@@ -49,12 +50,40 @@ test('weak stray radiance recedes smoothly while dense beams remain bright',()=>
  assert.ok(values[2]>120,'dense main beams must remain readable');
 });
 
-test('display radiance never favors a target color or receiver-bound path',()=>{
- const a=harness(),b=harness();
- a.renderer.setField([ray(530,[.5,1,.1],undefined,undefined,{termination:'wall',endSurface:'wall:stop:0'})]);
- b.renderer.setField([ray(650,[.5,1,.1],undefined,undefined,{termination:'receiver',endSurface:'receiver:0'})]);
- a.renderer.draw(a.output,0,true);b.renderer.draw(b.output,0,true);
+test('dim chromatic beam stays traceable while sparse stray light stays faint',()=>{
+ const h=harness(),sample=ray(410,violetXYZ);h.renderer.setField([sample]);h.renderer.draw(h.output,0,false);
+ const core=h.pixel(50,50);assert.ok(core[2]>=25&&core[2]<=50,`violet core ${core}`);
+ assert.ok(core[0]>0&&core[0]<core[2]&&core[1]===0,'the chromatic hue must be retained');
+ assert.equal(brightness(h.pixel(50,65)),0);assert.equal(brightness(h.pixel(100,50)),0);
+ sample.segments[0].power=.05;h.renderer.setField([sample]);h.renderer.draw(h.output,0,false);
+ assert.ok(brightness(h.pixel(50,50))<5,'low-power stray light must not become a bright trace');
+});
+
+test('chromatic display response is monotonic through the compensation transitions',()=>{
+ const h=harness(),sample=ray(410,violetXYZ);let previous=-1;
+ for(const power of [.025,.05,.1,.15,.2,.3,.5,.75,1,1.5,2,3,4,6,8,12,20,32,64,100]){
+  sample.segments[0].power=power;h.renderer.setField([sample]);h.renderer.draw(h.output,0,false);
+  const value=brightness(h.pixel(50,50));assert.ok(value>=previous,`power ${power}: ${value} < ${previous}`);previous=value;
+ }
+});
+
+test('equivalent split-ray quadrature preserves compensated color, power and support',()=>{
+ const a=harness(),b=harness(),whole=ray(410,violetXYZ);
+ const first=ray(410,violetXYZ),second=ray(410,violetXYZ);first.weight=second.weight=.5;
+ // Different sample identifiers deliberately prevent geometry coalescing.
+ first.offset=-1;second.offset=1;
+ a.renderer.setField([whole]);b.renderer.setField([first,second]);a.renderer.draw(a.output,0,false);b.renderer.draw(b.output,0,false);
  assert.deepEqual(a.canvases[0].image.data,b.canvases[0].image.data);
+});
+
+test('display radiance never favors a target color or receiver-bound path',()=>{
+ for(const color of [[.5,1,.1],violetXYZ]){
+  const a=harness(),b=harness();
+  a.renderer.setField([ray(530,color,undefined,undefined,{termination:'wall',endSurface:'wall:stop:0'})]);
+  b.renderer.setField([ray(650,color,undefined,undefined,{termination:'receiver',endSurface:'receiver:0'})]);
+  a.renderer.draw(a.output,0,true);b.renderer.draw(b.output,0,true);
+  assert.deepEqual(a.canvases[0].image.data,b.canvases[0].image.data);
+ }
 });
 
 test('different endpoints and disconnected paths are never filled across the gap',()=>{
