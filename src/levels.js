@@ -1,4 +1,4 @@
-/* Two static, ray-calibrated scenes; no runtime level generation. */
+/* Six static, ray-calibrated scenes; no runtime level generation. */
 (function(root){'use strict';const level={
   "name": "Spectrum Lab",
   "source": {
@@ -363,5 +363,529 @@ const level2={
   ],
   "limit": 55
 };
-root.LightLevels=[level,level2];if(typeof module!=='undefined')module.exports=root.LightLevels;
+// Branching paths deliberately use different terminal optics. Required types describe the shared optical path.
+const level3={
+  "source": {
+    "x": 65,
+    "y": 430,
+    "a": 0
+  },
+  "solution": [
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 250,
+      "y": 430,
+      "a": 0,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 411.66127067102923,
+      "y": 288.8742266767846,
+      "a": -1.9716483067145165,
+      "placed": true
+    },
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 679.9591075252995,
+      "y": 222.29693673003663,
+      "a": -0.1,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "wedge",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 370,
+          "y": 425
+        },
+        {
+          "x": 420,
+          "y": 445
+        },
+        {
+          "x": 485,
+          "y": 550
+        },
+        {
+          "x": 400,
+          "y": 530
+        }
+      ]
+    },
+    {
+      "id": "island",
+      "shape": "circle",
+      "x": 680,
+      "y": 430,
+      "r": 34
+    },
+    {
+      "id": "upper-bank",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 95,
+          "y": 115
+        },
+        {
+          "x": 300,
+          "y": 115
+        },
+        {
+          "x": 280,
+          "y": 150
+        },
+        {
+          "x": 105,
+          "y": 155
+        }
+      ]
+    },
+    {
+      "id": "left-bank",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 105,
+          "y": 270
+        },
+        {
+          "x": 185,
+          "y": 245
+        },
+        {
+          "x": 220,
+          "y": 315
+        },
+        {
+          "x": 130,
+          "y": 335
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "x": 715.798487376287,
+      "y": 105.8704940622528,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 74.97037417359483,
+      "y": 196.7373549811753,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 74.2026631136498,
+      "y": 413.0212422099064,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 881.475517045142,
+      "y": 422.2095064980059,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 807.4203703189289,
+      "y": 589.3268528964982,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "requiredTypes": [
+    "prism",
+    "concaveMirror"
+  ],
+  "name": "Split horizon",
+  "limit": 55,
+  "spacing": 182.7905145895558
+};
+const level4={
+  "source": {
+    "x": 858.3391932152152,
+    "y": 227.3931140844203,
+    "a": -3.112679498246533
+  },
+  "solution": [
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 673.4165151044726,
+      "y": 222.04492557328194,
+      "a": -3.112679498246533,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "convexMirror",
+      "x": 474.6814323007295,
+      "y": 390.6764830538053,
+      "a": -1.9026381085599458,
+      "placed": true
+    },
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 226.4940228867025,
+      "y": 391.4616120988403,
+      "a": 0,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "central-island",
+      "shape": "circle",
+      "x": 610,
+      "y": 430,
+      "r": 30
+    },
+    {
+      "id": "ridge",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 345,
+          "y": 170
+        },
+        {
+          "x": 405,
+          "y": 140
+        },
+        {
+          "x": 525,
+          "y": 220
+        },
+        {
+          "x": 480,
+          "y": 240
+        }
+      ]
+    },
+    {
+      "id": "lower-left-island",
+      "shape": "circle",
+      "x": 165,
+      "y": 515,
+      "r": 28
+    },
+    {
+      "id": "top-bank",
+      "x": 760,
+      "y": 100,
+      "w": 110,
+      "h": 32
+    }
+  ],
+  "requiredTypes": [
+    "prism",
+    "convexMirror"
+  ],
+  "targets": [
+    {
+      "x": 106.44229144013099,
+      "y": 593.312725300601,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 880.5677951629486,
+      "y": 539.8453216381864,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 875.2973146293634,
+      "y": 292.41809061507354,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 94.90775022093207,
+      "y": 217.63041447659742,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 256.94571035254637,
+      "y": 125.62380814654587,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "name": "Island return",
+  "limit": 55,
+  "spacing": 186.33710347643517
+};
+const level5={
+  "source": {
+    "x": 95,
+    "y": 450,
+    "a": 0
+  },
+  "solution": [
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 280,
+      "y": 450,
+      "a": 0,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 441.66127067102923,
+      "y": 308.8742266767846,
+      "a": -1.9716483067145165,
+      "placed": true
+    },
+    {
+      "id": "l",
+      "type": "convexLens",
+      "x": 657.1623965725303,
+      "y": 276.4493974740617,
+      "a": 0.38802735339850186,
+      "placed": true
+    },
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 604.242042134389,
+      "y": 211.46062681276044,
+      "a": 0,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "lower-island",
+      "shape": "circle",
+      "x": 365,
+      "y": 540,
+      "r": 35
+    },
+    {
+      "id": "lower-ledge",
+      "x": 85,
+      "y": 540,
+      "w": 110,
+      "h": 23
+    },
+    {
+      "id": "upper-island",
+      "shape": "circle",
+      "x": 380,
+      "y": 155,
+      "r": 32
+    },
+    {
+      "id": "far-bank",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 750,
+          "y": 300
+        },
+        {
+          "x": 870,
+          "y": 305
+        },
+        {
+          "x": 865,
+          "y": 330
+        },
+        {
+          "x": 765,
+          "y": 345
+        }
+      ]
+    }
+  ],
+  "requiredTypes": [
+    "prism",
+    "concaveMirror"
+  ],
+  "targets": [
+    {
+      "x": 433.88653667356715,
+      "y": 108.45754346847808,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 78.72631173746285,
+      "y": 137.91056208306725,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 880.773482541666,
+      "y": 196.63108597445165,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 862.1313023985385,
+      "y": 429.2524475259912,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 799.3527699640431,
+      "y": 583.7499170594979,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "name": "Lens crossover",
+  "limit": 65,
+  "spacing": 166.76514092245364
+};
+const level6={
+  "source": {
+    "x": 820,
+    "y": 140,
+    "a": 3.141592653589793
+  },
+  "solution": [
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 160,
+      "y": 140,
+      "a": 0.7853981633974483,
+      "placed": true
+    },
+    {
+      "id": "g",
+      "type": "mirror",
+      "x": 160,
+      "y": 430,
+      "a": -0.7853981633974483,
+      "placed": true
+    },
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 330,
+      "y": 430,
+      "a": 0,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 491.66127067102923,
+      "y": 288.8742266767846,
+      "a": -1.9716483067145165,
+      "placed": true
+    },
+    {
+      "id": "r",
+      "type": "mirror",
+      "x": 721.010260902036,
+      "y": 231.4066758436209,
+      "a": 0.2,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "center-island",
+      "shape": "circle",
+      "x": 340,
+      "y": 220,
+      "r": 35
+    },
+    {
+      "id": "lower-mass",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 450,
+          "y": 440
+        },
+        {
+          "x": 600,
+          "y": 445
+        },
+        {
+          "x": 635,
+          "y": 550
+        },
+        {
+          "x": 485,
+          "y": 565
+        }
+      ]
+    },
+    {
+      "id": "right-island",
+      "shape": "circle",
+      "x": 815,
+      "y": 290,
+      "r": 33
+    },
+    {
+      "id": "left-island",
+      "shape": "circle",
+      "x": 95,
+      "y": 510,
+      "r": 24
+    }
+  ],
+  "requiredTypes": [
+    "mirror",
+    "prism",
+    "concaveMirror"
+  ],
+  "targets": [
+    {
+      "x": 791.5197988658456,
+      "y": 108.45754346847518,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 556.3546118712113,
+      "y": 106.81925907224382,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 261.3800574279236,
+      "y": 99.47091711543233,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 862.1313023985387,
+      "y": 396.123189045733,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 871.0469510888709,
+      "y": 578.3258470759257,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "name": "Perimeter relay",
+  "limit": 75,
+  "spacing": 182.42066052077752
+};
+root.LightLevels=[level,level2,level3,level4,level5,level6];if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

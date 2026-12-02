@@ -1,39 +1,80 @@
-# LIGHT — Spectrum Lab · v1.5.0
-เกมแสงสำหรับ SimVerse Studio SDK v7+ / Audio SDK v9 มี 2 ด่านให้เลือก ไม่มีการวนอัตโนมัติ
-- บอทเริ่มเอง; Start / Replay หรือ Restart scene เริ่มใหม่; ปิด Bot เล่นเอง; เปิด Bot อีกครั้งระหว่างเล่นจะเริ่มฉากจากต้น
-- ผนังทึบคงที่ 15 ชิ้น ตัวรับแสง 5 สี ปริซึมและกระจกเว้าอย่างละหนึ่งชิ้น
-- จำกัด 45 วินาทีจำลอง ไม่รวม intro/สรุปผล; จบแล้วค้างหน้าสรุป
-- src/levels.js เก็บฉากคงที่; src/choreography.js เก็บ 32 คิวที่กำหนดตำแหน่งและมุมเอง รวม 31.60 วินาทีจำลอง ไม่สุ่มและไม่ค้นหาคำตอบ; กระจกลากหลบผนังก่อนวาง
-- ชนะเมื่อท่าทางครบและฟิสิกส์ตรวจรับแสงทั้งห้าสีได้จริง; เล่นเองยังลากและหมุนได้
-- คง Ray tracing, Snell, dispersion, ผนังดูดกลืนแสง, คะแนนดาว, Web Audio SDK v9, ปุ่มเปิดเสียงสดนอก Canvas, Hosted UI, recording prepareRestart/launch, cinematic intro, snapshot, แนวตั้ง/นอน/สี่เหลี่ยม
-- Snapshot schema v2 เพราะฉากเดิมถูกลบ; snapshot v1 ไม่รองรับ
-- ใช้ index.html ไฟล์เดียวสำหรับ import และเปิดโดยตรง; แยก source แล้ว build รวม ไม่มี CDN
-## v1.4.1 — Clean recording / result timeline
-- แก้ alpha ของดาวให้คูณกับ alpha แม่; ป้ายขึ้นก่อน 0.65 วินาที, ช่องกลางแสดงหลังป้ายชัด, ดาวเริ่มบินหลัง 0.85 วินาที, คะแนนเพิ่มตามดาวที่ลงช่องจริง; เวลาแสดงหลังดาวครบ
-- เสียงดาวใช้ timeline เดียวกับภาพ; เมื่อ restore ไม่เล่นเสียงเหตุการณ์เก่า
-- ลด HUD ให้เหลือชื่อเกม/สถานะสี/เวลา/ไอเทม; ตัดข้อความบรรยายบอท, ป้ายชื่อไอเทมบนกระดาน, คำสั่งเล่นซ้ำ และข้อความซ้ำในแนวตั้ง; เวอร์ชันอยู่ใน DOM controls ไม่ติดวิดีโอ
-- ตรวจคลิป v1.4.0 ที่ผู้ใช้ส่งและทดสอบลำดับการแสดงด้วย Canvas mock; ยังไม่ได้อัดคลิปจริงของรุ่นใหม่
+# LIGHT — Spectrum Lab · v1.6.0
 
-## Build / tests
-```
+เกมปริศนาแสงสำหรับ SimVerse Studio SDK v7+ / Audio SDK v9 มี **6 ด่าน** เลือกเล่นได้ทันที บอทเล่นตามท่าทางที่กำหนดไว้ หรือปิด Bot แล้วลากและหมุนอุปกรณ์เองได้ จบแล้วค้างผล ไม่เปลี่ยนด่านอัตโนมัติ
+
+## ด่าน
+
+| ด่าน | รูปแบบ | อุปกรณ์ | เวลาจำลอง |
+| --- | --- | --- | --- |
+| 1 · Spectrum Lab | แยกแสงผ่านช่องรับหลายระดับ | ปริซึม + กระจกเว้า | 45 วินาที |
+| 2 · Folded spectrum | หักเส้นทางแสงก่อนแยกสี ผ่านช่องเหลื่อมกันสามแนว | กระจกระนาบ + ปริซึม + กระจกเว้า | 55 วินาที |
+| 3 · Split horizon | แบ่งทางกลับซ้ายและออกขวา เป้าหมายกระจายบนและล่าง | ปริซึม + กระจกเว้า + กระจกระนาบ | 55 วินาที |
+| 4 · Island return | ส่งแสงจากอีกฝั่ง อ้อมเกาะและเสา กระจกนูนกางแสงก่อนส่งบางสีกลับ | ปริซึม + กระจกนูน + กระจกระนาบ | 55 วินาที |
+| 5 · Lens crossover | ใช้เลนส์ปรับทางแสงร่วมกับกระจก ปลายทางแยกอยู่หลายฝั่ง | ปริซึม + กระจกเว้า + เลนส์นูน + กระจกระนาบ | 65 วินาที |
+| 6 · Perimeter relay | หักทางเข้าหลายครั้ง แล้วแยกสีไปยังสถานีรับรอบกระดาน | กระจกระนาบ 3 ชิ้น + ปริซึม + กระจกเว้า | 75 วินาที |
+
+- ด่าน 1–2 คงตำแหน่งต้นกำเนิด อุปกรณ์ คำตอบ ช่องแสง และท่าทางบอทเดิม
+- ด่าน 3–6 ใช้เสาวงกลม เกาะรูปหลายเหลี่ยม ผนังเฉียง และกำแพงสั้น แต่ละด่านมีตำแหน่งตัวรับกระจายทั้งแนวนอนและแนวตั้ง
+- พิกัดด่านและคิวบอทเป็นข้อมูลคงที่ที่ตรวจด้วยตัวคำนวณแสงจริง ไม่มีการสุ่มฉากหรือค้นหาคำตอบขณะเล่น
+- อุปกรณ์ทุกชิ้นในด่านใหม่มีหน้าที่จริง: ถอดชิ้นใดออกจากคำตอบแล้วจะรับแสงครบทั้งห้าสีไม่ได้
+- บอทหยิบด้วยเส้นโค้งต่อเนื่อง เร่งและชะลอแบบ minimum jerk มีช่วงมองผล ทดลองหมุน และปรับละเอียด ทุกด่านมีเวลาสำรองก่อนหมดเวลา
+
+## แสงและฟิสิกส์
+
+### ผิวโค้งต่อเนื่อง
+
+กระจกเว้าและกระจกนูนใช้การหาจุดตัดกับส่วนโค้งวงกลมและคำนวณ normal จากจุดที่แสงตกกระทบจริง เลนส์นูนและเลนส์เว้าคำนวณผิววงกลมทั้งสองด้านและขอบบน/ล่างโดยตรง จึงไม่ใช้มุมสะท้อน/หักเหคงที่ของเส้นตรงย่อยที่วาดผิวโค้ง ซึ่งเคยทำให้ช่วงสีจับกลุ่มเป็นแท่ง
+
+ผนังสี่เหลี่ยม รูปหลายเหลี่ยม และเสาวงกลมดูดกลืนแสงตามรูปทรงจริง เสาวงกลมใช้จุดตัดวงกลมแบบ analytic การตรวจวางอุปกรณ์เผื่อระยะห่างจากสิ่งกีดขวาง 4 หน่วยกระดาน
+
+### สนามแสงและสี
+
+- คำนวณ **401 ความยาวคลื่น 380–780 nm** ทีละ 1 nm จากตำแหน่งขวางต้นกำเนิดสามจุด น้ำหนัก 0.25 / 0.5 / 0.25 รวม **1,203 รังสีตัวอย่าง**
+- ใช้กฎ Snell การสะท้อน การกระจายสีของแก้ว และ Fresnel transmission ของแสงไม่โพลาไรซ์ ความถี่คงที่เมื่อเปลี่ยนตัวกลาง ความยาวคลื่นในแก้วเท่ากับความยาวคลื่นในสุญญากาศหารด้วยดัชนีหักเห
+- ผสมพลังงานใน **CIE XYZ แบบเชิงเส้นก่อนแปลงเป็นสีจอ** แทนการทับเส้น RGB ที่อิ่มสีจนขาวล้น
+- หน้าตัดแสงเป็น Gaussian ขอบนุ่ม ความเข้มลดตามระยะทางและพลังงานที่เหลือ ปลายแสงหยุดที่ผนังหรือผิวรับจริง
+- สนามแสงแสดงผลถูกแคชที่ 384 × 280 แล้วขยายอย่างนุ่มนวล ตัวอย่างติดกันที่อยู่ในตำแหน่งย่อยกว่าพิกเซลสามารถรวมการวาดได้โดยเก็บพลังงาน XYZ ของทุกความยาวคลื่นไว้ เส้นทางคนละผิว ช่อง หรือปลายทางจะไม่ถูกเชื่อมข้ามกัน
+- มีการขยับช้า ๆ ของความหนาแน่นหมอกแสงเฉพาะบริเวณที่มีแสงอยู่แล้ว เพื่อให้ภาพมีความเคลื่อนไหว ไม่จำลองโฟตอนให้วิ่งช้าตามจอ และไม่เปลี่ยนคะแนนหรือทางแสง การ Pause และ Recording prepare หยุดชั้นภาพนี้ด้วย
+- ตัวรับดูดกลืนทุกความยาวคลื่นที่เข้าถึง สีที่สว่างขึ้นมาจากพลังงานที่รับจริง จะนับสำเร็จเมื่อแถบสีของตัวเองมีพลังงานมากกว่าแถบอื่นทุกแถบ และมีพลังงานผ่านอุปกรณ์ที่ต้องใช้ไม่น้อยกว่า 1 หน่วยตัวอย่าง ไม่มีการเพิ่มพลังงานให้สีเป้าหมายเป็นกรณีพิเศษ
+- เส้นทางที่แตกออกคนละแขนงไม่จำเป็นต้องผ่านกระจกปลายทางทุกชิ้น `requiredTypes` ระบุอุปกรณ์ร่วมที่แต่ละตัวรับต้องผ่าน ส่วนการทดสอบถอดอุปกรณ์ทีละชิ้นตรวจว่าทุกชิ้นจำเป็นต่อคำตอบรวม
+
+นี่เป็น **geometric optics สองมิติและภาพประกอบการกระเจิงแสง** ไม่ใช่ wave optics เต็มรูปแบบ แก้ว Cauchy เป็นวัสดุอุดมคติที่ปรับเทียบสำหรับเกม ไม่ใช่ข้อมูลแก้วจากแคตตาล็อก มีเฉพาะแขนงส่งผ่านหลักและ total internal reflection; ไม่แยกแขนงสะท้อน Fresnel ทุกจุด ไม่จำลอง interference หรือ diffraction หน่วยกระดาน ความหนาแสง หมอก และ exposure เป็นค่าการแสดงภาพ ไม่ใช่มาตรวัดรังสีที่สอบเทียบ จอ RGB แสดงสีสเปกตรัมจริงได้เพียงประมาณ
+
+อ้างอิง: [Wyman, Sloan & Shirley — CIE XYZ approximation](https://jcgt.org/published/0002/02/01/), [Physically Based Rendering — Volume Scattering](https://www.pbr-book.org/4ed/Volume_Scattering/Volume_Scattering_Processes)
+
+## การเล่นและ SimVerse
+
+- เลือกด่านใน Experiment; Start / Replay, Restart scene และ recording restart คงด่านที่เลือกไว้
+- Next level ใช้งานหลังผ่านด่าน ไม่มีการวนหรือย้ายด่านอัตโนมัติ
+- Bot เปิดอยู่เมื่อเริ่มเกม ปิดเพื่อเล่นเองได้ เปิดกลับระหว่างเล่นจะเริ่มด่านนั้นใหม่
+- เลือกภาพแนวนอน แนวตั้ง สี่เหลี่ยม หรือ Full HD โดยไม่ทำลายสถานะอุปกรณ์
+- Hosted UI ซ่อนเฉพาะแผง DOM เมื่อ Studio ยืนยันโหมด คง Canvas และ HUD ที่บันทึกวิดีโอไว้ เปิดไฟล์โดยตรงได้โดยไม่มี Studio
+- ลงทะเบียน Canvas จริง, Recording `prepareRestart` / `launch`, cinematic intro, Scene controls และ Web Audio context/stream
+- ป้ายจบขึ้นก่อน ช่องดาวและการบินของดาวตามมาทีหลัง คะแนนเพิ่มตามดาวที่ลงช่องแล้ว เสียงใช้ timeline เดียวกัน
+- Snapshot schema ยังคง `light-spectrum.v2` รองรับ snapshot เดิมของด่าน 1–2 การ restore จะ pause; ภาพแสงคำนวณใหม่ด้วยฟิสิกส์ปัจจุบัน
+- ไม่มี CDN หรือ dependency ขณะเล่น ใช้ `index.html` ไฟล์เดียวสำหรับ import หรือเปิดโดยตรง
+
+## Source / build
+
+| ไฟล์ | หน้าที่ |
+| --- | --- |
+| `src/optics.js` | ตัวคำนวณทางแสง พลังงาน ตัวรับ และการชนสิ่งกีดขวาง |
+| `src/light-renderer.js` | สนาม XYZ หน้าตัดนุ่ม การแคชและหมอกแสง |
+| `src/levels.js` | พิกัดฉากและคำตอบของทั้ง 6 ด่าน |
+| `src/choreography.js` | คิวและการเคลื่อนไหวบอทที่กำหนดไว้ |
+| `src/game.js` | การเล่น UI การวาดฉาก และ SimVerse integration |
+| `src/action-audio.js` | เสียงสังเคราะห์และการเชื่อมเสียงบันทึก |
+| `src/shell.html` | หน้า standalone และรูปแบบแผงควบคุม |
+
+```sh
 node build.mjs
-node --test tests/optics.test.cjs
+node --test tests/optics.test.cjs tests/obstacles.test.cjs tests/levels.test.cjs tests/renderer.test.cjs
 node tests/scene.test.cjs
 node tests/audio.test.cjs
 ```
-ตรวจตรรกะและท่าทางด้วย JS/DOM mock ยังไม่ได้ตรวจภาพเสียงบนอุปกรณ์จริงหรือบันทึก SimVerse จริง
 
-## Spectral / human motion update
-- 81 vacuum wavelengths from 380 to 780 nm (5 nm spacing), independent Snell/reflection ray paths, Fresnel transmission for unpolarized light, wavelength in glass = vacuum wavelength / n. Frequency stays constant at interfaces. CIE 1931 approximate display colors (Wyman et al., JCGT 2013, https://jcgt.org/published/0002/02/01/).
-- Calibrated Cauchy glass is an idealized material, not catalog-measured glass. Primary transmitted rays only: reflected Fresnel branches are not traced except total internal reflection. Board units and glow are illustrative; no optical-scale wave simulation, interference, diffraction or exact sRGB reproduction of spectral colors.
-- Deterministic minimum-jerk cursor, curved reaches, small settling movements and progressive pickup; original detector positions and solution retained.
+ชุดทดสอบหลักใช้ Node.js โดยไม่ต้องติดตั้ง package เพิ่ม ตรวจฟิสิกส์ ผิวโค้งต่อเนื่อง พลังงานสี การถอดอุปกรณ์ทีละชิ้น บอททุก 5 ms การเล่นเอง การเลือกด่าน replay snapshot recording lifecycle การเปลี่ยนสัดส่วนภาพ และลำดับดาวจบเกม ตัว renderer มีการตรวจพิกเซลของสนามแสงโดยตรงเพิ่มเติมจาก DOM mock
 
-## Continuous pickup and spectral irradiance
-- Mirror pickup is one minimum-jerk cubic reach from tray to board; grows to full size before entering the optical scene. No right-angle stop. Original static scene and final calibrated pose retained.
-- 401 wavelength samples (380–780 nm at 1 nm intervals), each traced at three source offsets with weights 0.25 / 0.5 / 0.25. Shared geometry accelerates tracing. Soft additive beam cross-sections and cached raster replace thin highlighted rays; halo is an illustrative scattering visualization.
-- Absorbing circular receivers collect incident energy for all wavelengths, stop rays at entry, and display the CIE XYZ mixture of the actual received light. No color bias or artificial reinforcement. A receiver scores when its nominal band (nearest nominal wavelength) has strictly more incident energy than any other band and receives at least 1 sample-power unit through prism and mirror. Source assumed equal power per nm; screen color and intensity approximate, not a full wave-optics or radiometric renderer.
+สำหรับเครื่องที่ติดตั้ง Playwright และ Chromium มี `node tests/browser-smoke.mjs` เป็นการตรวจ Canvas/DOM จริงเพิ่มเติม ระบุ browser executable ได้ด้วย `LIGHT_CHROMIUM` และเลือกโฟลเดอร์ผลด้วย `LIGHT_QA_OUTPUT` ผลปกติอยู่ใน `.qa-browser/`
 
-## v1.5.0 — Level 2: Folded spectrum
-- Level 1 preserved. Level 2 adds a plane mirror before the prism and concave mirror, 18 opaque wall sections in three gates, five calibrated receivers and 55 seconds. Each receiver must get sufficient guided energy through all three tool types, and its own band must dominate.
-- Select a level in Experiment controls, or use Next level after solving Level 1. Start / Replay, Restart, bot re-enable and recording restart keep the selected level. No automatic next scene; finished results stay visible. Snapshot v2 remains backward compatible with existing level-1 saves.
-- Independent deterministic human-like bot choreography; continuous curved concave mirror pickup. Same 401 wavelengths / 1203 sampled rays and soft irradiance renderer.
+การตรวจภาพ v1.6.0 ใช้ Canvas native/Skia ในสภาพแวดล้อมทดสอบ พร้อม DOM จำลอง ตรวจทั้งแนวนอน แนวตั้ง และสี่เหลี่ยม ไม่ถือเป็นการทดสอบ Safari/iPad, Chromium หรือการบันทึกผ่าน SimVerse จริง การติดตั้ง Chromium ในสภาพแวดล้อมนี้ถูกบล็อกโดยนโยบายเครือข่าย จึงยังไม่ยืนยันผลบนอุปกรณ์จริง

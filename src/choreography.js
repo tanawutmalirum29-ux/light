@@ -1,5 +1,6 @@
 /* Fixed stage directions: coordinates in board units, angles in radians, times in simulation seconds. */
 (function(root){'use strict';
+const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):[]);
 const steps=[
  ['hold',.8,'Looking at the board'],
  ['move',1.15,'Choosing prism',402,658],
@@ -73,23 +74,181 @@ const secondSteps=[
  ['move',.85,'Moving cursor aside',480,600],
  ['hold',.45,'Confirming result']
 ];
-const plans=[steps,secondSteps],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+// Each authored scene has a fixed, smoothly curved pickup and a deliberate alignment pass.
+const additionalPlans=[
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.07,"Choosing prism",324,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.63,"Lifting and placing prism","p",324,658,250,430,0.13,320,620,270,530,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",332.29963717832743,440.75963383743465],
+  ["rotate",1.15,"Adjusting the optical path","p",250,430,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",250,430,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.22,"Choosing concaveMirror",480,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.93,"Lifting and placing concaveMirror","m",480,658,411.66127067102923,288.8742266767846,-2.0916483067145166,560,630,555,365,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",370.3588669504983,216.88039744881345],
+  ["rotate",1.15,"Adjusting the optical path","m",411.66127067102923,288.8742266767846,-2.0916483067145166,-1.9416483067145165],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",411.66127067102923,288.8742266767846,-1.9416483067145165,-1.9716483067145165],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.29,"Choosing mirror",636,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.07,"Lifting and placing mirror","f",636,658,679.9591075252995,222.29693673003663,0.03,820,630,835,350,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",762.9217603264655,224.78656324684377],
+  ["rotate",1.15,"Adjusting the optical path","f",679.9591075252995,222.29693673003663,0.03,-0.1325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",679.9591075252995,222.29693673003663,-0.1325,-0.1],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ],
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.42,"Choosing prism",324,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.34,"Lifting and placing prism","p",324,658,673.4165151044726,222.04492557328194,-2.982679498246533,820,625,825,370,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",591.4623271883357,208.91057812064753],
+  ["rotate",1.15,"Adjusting the optical path","p",673.4165151044726,222.04492557328194,-2.982679498246533,-3.145179498246533],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",673.4165151044726,222.04492557328194,-3.145179498246533,-3.112679498246533],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.1,"Choosing convexMirror",480,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.69,"Lifting and placing convexMirror","m",480,658,474.6814323007295,390.6764830538053,-2.0226381085599456,480,620,490,485,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",438.44170483397846,316.00599254292405],
+  ["rotate",1.15,"Adjusting the optical path","m",474.6814323007295,390.6764830538053,-2.0226381085599456,-1.8726381085599457],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",474.6814323007295,390.6764830538053,-1.8726381085599457,-1.9026381085599458],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.34,"Choosing mirror",636,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.19,"Lifting and placing mirror","f",636,658,226.4940228867025,391.4616120988403,0.13,380,625,265,500,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",308.79366006502994,402.22124593627495],
+  ["rotate",1.15,"Adjusting the optical path","f",226.4940228867025,391.4616120988403,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",226.4940228867025,391.4616120988403,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ],
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.03,"Choosing prism",246,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.57,"Lifting and placing prism","p",246,658,280,450,0.13,265,620,285,530,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",362.29963717832743,460.75963383743465],
+  ["rotate",1.15,"Adjusting the optical path","p",280,450,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",280,450,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.19,"Choosing concaveMirror",402,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.88,"Lifting and placing concaveMirror","m",402,658,441.66127067102923,308.8742266767846,-2.0916483067145166,520,620,500,390,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",400.3588669504983,236.88039744881345],
+  ["rotate",1.15,"Adjusting the optical path","m",441.66127067102923,308.8742266767846,-2.0916483067145166,-1.9416483067145165],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",441.66127067102923,308.8742266767846,-1.9416483067145165,-1.9716483067145165],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.24,"Choosing convexLens",558,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.98,"Lifting and placing convexLens","l",558,658,657.1623965725303,276.4493974740617,0.5180273533985018,550,620,600,380,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",729.2726023085706,317.5482810197972],
+  ["rotate",1.15,"Adjusting the optical path","l",657.1623965725303,276.4493974740617,0.5180273533985018,0.35552735339850183],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","l",657.1623965725303,276.4493974740617,0.35552735339850183,0.38802735339850186],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.31,"Choosing mirror",714,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.12,"Lifting and placing mirror","f",714,658,604.242042134389,211.46062681276044,-0.12,520,640,500,350,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",686.6451589102599,201.52451360778014],
+  ["rotate",1.15,"Adjusting the optical path","f",604.242042134389,211.46062681276044,-0.12,0.03],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",604.242042134389,211.46062681276044,0.03,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ],
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.38,"Choosing mirror",168,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.25,"Lifting and placing mirror","f",168,658,160,140,0.9153981633974483,175,620,165,285,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",210.5864214884535,205.8028415875221],
+  ["rotate",1.15,"Adjusting the optical path","f",160,140,0.9153981633974483,0.7528981633974483],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",160,140,0.7528981633974483,0.7853981633974483],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.11,"Choosing mirror",324,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.72,"Lifting and placing mirror","g",324,658,160,430,-0.9053981633974483,330,615,180,545,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",211.2419096372465,364.70630431099596],
+  ["rotate",1.15,"Adjusting the optical path","g",160,430,-0.9053981633974483,-0.7553981633974483],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","g",160,430,-0.7553981633974483,-0.7853981633974483],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.1,"Choosing prism",480,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.71,"Lifting and placing prism","p",480,658,330,430,0.13,325,625,330,520,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",412.29963717832743,440.75963383743465],
+  ["rotate",1.15,"Adjusting the optical path","p",330,430,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",330,430,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.24,"Choosing concaveMirror",636,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.98,"Lifting and placing concaveMirror","m",636,658,491.66127067102923,288.8742266767846,-2.0916483067145166,755,625,720,380,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",450.3588669504983,216.88039744881345],
+  ["rotate",1.15,"Adjusting the optical path","m",491.66127067102923,288.8742266767846,-2.0916483067145166,-1.9416483067145165],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",491.66127067102923,288.8742266767846,-1.9416483067145165,-1.9716483067145165],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.28,"Choosing mirror",792,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.06,"Lifting and placing mirror","r",792,658,721.010260902036,231.4066758436209,0.33,750,620,710,400,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",799.5317754148921,258.30224720039496],
+  ["rotate",1.15,"Adjusting the optical path","r",721.010260902036,231.4066758436209,0.33,0.1675],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","r",721.010260902036,231.4066758436209,0.1675,0.2],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ]
+];
+const plans=[steps,secondSteps,...additionalPlans],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
 function reach(x0,y0,x1,y1,u,bend){const t=ease(u),dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,arc=bend*Math.sin(Math.PI*t)**2;return {x:mix(x0,x1,t)-dy/len*arc,y:mix(y0,y1,t)+dx/len*arc};}
 function sample(time,level=0){const steps=stepsFor(level);let cursor={x:480,y:658,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
- const types=level===1?[['f','mirror'],['p','prism'],['m','concaveMirror']]:[['p','prism'],['m','concaveMirror']];
+ const types=(levels[level]||levels[0]).solution.map(p=>[p.id,p.type]);
  const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:0,placed:false}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){Object.assign(cursor,reach(cursor.x,cursor.y,a[0],a[1],u,(i%2?1:-1)*Math.min(22,Math.hypot(a[0]-cursor.x,a[1]-cursor.y)*.10)));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
  // One continuous curved pickup: the mirror gains size while clearing the lower baffle.
- if(k==='lift'){const [id,x0,y0,x1,y1,angle,c1x=490,c1y=646,c2x=415,c2y=540]=a,p=tools[id],s=1-e;
+ if(k==='lift'){const [id,x0,y0,x1,y1,angle,c1x=490,c1y=646,c2x=415,c2y=540,fromAngle=angle]=a,p=tools[id],s=1-e;
   cursor.x=s*s*s*x0+3*s*s*e*c1x+3*s*e*e*c2x+e*e*e*x1;
   cursor.y=s*s*s*y0+3*s*s*e*c1y+3*s*e*e*c2y+e*e*e*y1;
   selected=id;cursor.down=!done;cursor.liftScale=.25+.75*ease(Math.max(0,Math.min(1,(658-cursor.y)/110)));
-  p.a=angle;if(cursor.y<=548||done){p.x=cursor.x;p.y=cursor.y;p.placed=true;}
+  p.a=mix(fromAngle,angle,e);if(cursor.y<=(p.type==='prism'?542:548)||done){p.x=cursor.x;p.y=cursor.y;p.placed=true;}
  }
  if(k==='drag'||k==='carry'){const [id,x0,y0,x1,y1,angle=0]=a,p=tools[id];selected=id;Object.assign(cursor,reach(x0,y0,x1,y1,u,k==='carry'?0:(i%2?1:-1)*2));cursor.down=k==='carry'||!done;p.a=angle;if(k==='drag'&&(p.placed||cursor.y<602||done)){p.x=cursor.x;p.y=cursor.y;p.placed=true;}}
  if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}

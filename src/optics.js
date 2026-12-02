@@ -35,32 +35,70 @@ function geom(p){return shapes[p.type].map(q=>add(rot(q,p.a),p));}
 function hitSeg(o,d,a,b){let e=sub(b,a),den=cross(d,e);if(Math.abs(den)<1e-10)return null;let r=sub(a,o),t=cross(r,e)/den,u=cross(r,d)/den;if(t<EPS||u< -1e-8||u>1+1e-8)return null;return {t,p:add(o,mul(d,t)),n:unit(V(e.y,-e.x))};}
 const bounds=[V(B.x,B.y),V(B.x+B.w,B.y),V(B.x+B.w,B.y+B.h),V(B.x,B.y+B.h)];
 function inside(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;}
-// Opaque wall rectangles absorb light. A tool must not overlap a wall.
-function wallPoly(w){return [V(w.x,w.y),V(w.x+w.w,w.y),V(w.x+w.w,w.y+w.h),V(w.x,w.y+w.h)];}
-function inWall(p,w,pad=0){return p.x>=w.x-pad&&p.x<=w.x+w.w+pad&&p.y>=w.y-pad&&p.y<=w.y+w.h+pad;}
-function toolFits(p,walls=[]){const poly=geom(p),n=poly.length-(isMirror(p.type)?1:0);for(const w of walls){const expanded={x:w.x-4,y:w.y-4,w:w.w+8,h:w.h+8},corners=wallPoly(expanded);if(poly.some(q=>inWall(q,expanded))||(!isMirror(p.type)&&corners.some(q=>inside(q,poly))))return false;for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],delta=sub(b,a),length=len(delta);if(length<EPS)continue;for(let j=0;j<4;j++){const h=hitSeg(a,unit(delta),corners[j],corners[(j+1)%4]);if(h&&h.t<=length+EPS)return false;}}}return true;}
+// Every obstacle uses the same geometry for light, placement and rendering.
+// Circles have analytic ray intersections; their polygon is only a drawing outline.
+function wallPoly(w){
+ if(w.shape==='polygon')return w.points;
+ if(w.shape==='circle')return Array.from({length:64},(_,i)=>V(w.x+w.r*Math.cos(i*TAU/64),w.y+w.r*Math.sin(i*TAU/64)));
+ return [V(w.x,w.y),V(w.x+w.w,w.y),V(w.x+w.w,w.y+w.h),V(w.x,w.y+w.h)];
+}
+function wallBounds(w){if(w.shape==='circle')return {x:w.x-w.r,y:w.y-w.r,w:2*w.r,h:2*w.r};if(w.shape!=='polygon')return {x:w.x,y:w.y,w:w.w,h:w.h};const xs=w.points.map(p=>p.x),ys=w.points.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys);return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};}
+function inWall(p,w,pad=0){
+ if(w.shape==='circle')return dist(p,w)<=w.r+pad;
+ if(w.shape==='polygon'){const poly=w.points;return inside(p,poly)||poly.some((a,i)=>segmentDistance(p,a,poly[(i+1)%poly.length])<=Math.max(1e-8,pad));}
+ return p.x>=w.x-pad&&p.x<=w.x+w.w+pad&&p.y>=w.y-pad&&p.y<=w.y+w.h+pad;
+}
+function segmentsCross(a,b,c,d){const ab=sub(b,a),cd=sub(d,c),den=cross(ab,cd);if(Math.abs(den)<1e-10)return false;const ac=sub(c,a),t=cross(ac,cd)/den,u=cross(ac,ab)/den;return t>=0&&t<=1&&u>=0&&u<=1;}
+function toolFits(p,walls=[]){const poly=geom(p),mirror=isMirror(p.type),n=poly.length-(mirror?1:0);for(const w of walls){
+ if(w.shape==='circle'){
+  if(poly.some(q=>inWall(q,w,4))||(!mirror&&inside(w,poly)))return false;
+  for(let i=0;i<n;i++)if(segmentDistance(w,poly[i],poly[(i+1)%poly.length])<=w.r+4)return false;
+  continue;
+ }
+ // Keep the original rectangular placement margin, including square corners.
+ const expanded=w.shape==='polygon'?w:{x:w.x-4,y:w.y-4,w:w.w+8,h:w.h+8},corners=wallPoly(expanded),pad=w.shape==='polygon'?4:0;
+ if(poly.some(q=>inWall(q,expanded,pad))||(!mirror&&corners.some(q=>inside(q,poly))))return false;
+ for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length];for(let j=0;j<corners.length;j++){const c=corners[j],d=corners[(j+1)%corners.length];if(segmentsCross(a,b,c,d))return false;if(pad&&Math.min(segmentDistance(a,c,d),segmentDistance(b,c,d),segmentDistance(c,a,b),segmentDistance(d,a,b))<=pad)return false;}}
+ }return true;}
 // Share immutable geometry across the full wavelength/beam bundle.
 function prepareScene(objects,walls=[]){
- const geoms=objects.filter(p=>p.placed).map(p=>({p,poly:geom(p)})),edges=[];
- function append(poly,n,obj=null,wall=null){for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,norm=unit(V(dy,-dx));edges.push({x:a.x,y:a.y,dx,dy,n:norm,obj,wall});}}
- append(bounds,4);for(const w of walls)append(wallPoly(w),4,null,w);
- for(const g of geoms)append(g.poly,g.poly.length-(isMirror(g.p.type)?1:0),g.p);
- return {geoms,edges,walls};
+ const geoms=objects.filter(p=>p.placed).map(p=>({p,poly:geom(p)})),edges=[],curves=[],circles=walls.filter(w=>w.shape==='circle');
+ function append(poly,n,obj=null,wall=null,label=null){for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,norm=unit(V(dy,-dx)),surface=label?label+':'+i:obj?'optic:'+obj.id+':'+i:wall?'wall:'+wall.id+':'+i:'boundary:'+i;edges.push({x:a.x,y:a.y,dx,dy,n:norm,obj,wall,surface});}}
+ function arc(p,cx,r,half,height,label){const center=add(p,rot(V(cx,0),p.a));curves.push({p,cx,r,half,height,center,cos:Math.cos(p.a),sin:Math.sin(p.a),surface:'optic:'+p.id+':'+label});}
+ append(bounds,4);for(const w of walls)if(w.shape!=='circle'){const poly=wallPoly(w);append(poly,poly.length,null,w);}
+ for(const {p,poly} of geoms){
+  if(p.type==='concaveMirror'||p.type==='convexMirror'){
+   const sign=p.type==='concaveMirror'?1:-1;arc(p,sign*160,160,-sign,70,'arc');
+  }else if(p.type==='convexLens'||p.type==='concaveLens'){
+   const convex=p.type==='convexLens',base=Math.sqrt(108*108-62*62);
+   for(const side of [-1,1])arc(p,side*(convex?6-base:25+base),108,convex?side:-side,62,'side'+side);
+   append([poly[64],poly[65]],1,p,null,'optic:'+p.id+':bottom');
+   append([poly.at(-1),poly[0]],1,p,null,'optic:'+p.id+':top');
+  }else append(poly,poly.length-(isMirror(p.type)?1:0),p);
+ }
+ return {geoms,edges,walls,circles,curves};
 }
 function trace(source,objects,nm,offset=0,walls=[],scene=prepareScene(objects,walls)){
- let d=V(Math.cos(source.a),Math.sin(source.a)),o=add(source,mul(V(-d.y,d.x),offset)),out=[],path=[],power=1,dispersed=false;
+ let d=V(Math.cos(source.a),Math.sin(source.a)),o=add(source,mul(V(-d.y,d.x),offset)),out=[],path=[],power=1,dispersed=false,startSurface='source',pathDistance=0;
  const {geoms,edges}=scene;let blockedBy=null,mediumObj=geoms.find(g=>!isMirror(g.p.type)&&inside(o,g.poly))?.p||null;
  for(let bounce=0;bounce<32&&power>.12;bounce++){
   for(const w of scene.walls)if(inWall(o,w)){blockedBy=w.id;return {segments:out,path,d,power,blockedBy};}
   let best=null,bestT=Infinity;
   for(const e of edges){const den=d.x*e.dy-d.y*e.dx;if(Math.abs(den)<1e-10)continue;const rx=e.x-o.x,ry=e.y-o.y,t=(rx*e.dy-ry*e.dx)/den;if(t<EPS||t>=bestT)continue;const u=(rx*d.y-ry*d.x)/den;if(u< -1e-8||u>1+1e-8)continue;best=e;bestT=t;}
+  for(const w of scene.circles||[]){const v=sub(o,w),b=dot(v,d),disc=b*b-dot(v,v)+w.r*w.r;if(disc<0)continue;const t=-b-Math.sqrt(disc);if(t<EPS||t>=bestT)continue;best={wall:w,surface:'wall:'+w.id,n:unit(sub(add(o,mul(d,t)),w))};bestT=t;}
+  // Optical surfaces are exact circular arcs, not constant-normal display facets.
+  // A faceted mirror groups neighboring wavelengths into visible rods; analytic
+  // normals instead vary continuously with the actual point of incidence.
+  for(const c of scene.curves||[]){const vx=o.x-c.center.x,vy=o.y-c.center.y,b=vx*d.x+vy*d.y,disc=b*b-vx*vx-vy*vy+c.r*c.r;if(disc<0)continue;const root=Math.sqrt(disc);
+   for(const t of [-b-root,-b+root]){if(t<EPS||t>=bestT)continue;const x=o.x+d.x*t,y=o.y+d.y*t,px=x-c.p.x,py=y-c.p.y,localx=px*c.cos+py*c.sin,localy=-px*c.sin+py*c.cos;if(Math.abs(localy)>c.height+1e-7||c.half*(localx-c.cx)<0)continue;best={obj:c.p,surface:c.surface,n:V((x-c.center.x)/c.r,(y-c.center.y)/c.r)};bestT=t;}
+  }
   if(!best)break;
-  const pHit=add(o,mul(d,bestT));out.push({a:o,b:pHit,power,medium:mediumObj?.id||null,dispersed,nm,mediumNm:nm/(mediumObj?glass(mediumObj.type,nm):1),changed:path.includes('prism')});
+  const pHit=add(o,mul(d,bestT));out.push({a:o,b:pHit,power,medium:mediumObj?.id||null,dispersed,nm,mediumNm:nm/(mediumObj?glass(mediumObj.type,nm):1),changed:path.includes('prism'),startSurface,endSurface:best.surface,termination:best.obj?'optic':best.wall?'wall':'boundary',pathDistance});pathDistance+=bestT;
   if(!best.obj){if(best.wall)blockedBy=best.wall.id;break;}
   const p=best.obj;path.push(p.type);
   if(isMirror(p.type)){d=reflect(d,best.n);power*=.96;}
   else{const exiting=mediumObj?.id===p.id,n1=exiting?glass(p.type,nm):1,n2=exiting?1:glass(p.type,nm),next=refract(d,best.n,n1,n2);if(!next){d=reflect(d,best.n);}else{power*=1-fresnel(d,best.n,n1,n2);d=next;mediumObj=exiting?null:p;dispersed=true;}}
-  o=add(pHit,mul(d,EPS*2));
+  o=add(pHit,mul(d,EPS*2));startSurface=best.surface;pathDistance+=EPS*2;
  }return {segments:out,path,d,power,blockedBy};
 }
 // First physical intersection with a receiver disk, never a proximity-only glow.
@@ -75,13 +113,13 @@ function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
   for(let j=0;j<ray.segments.length;j++){const s=ray.segments[j];let hit=-1,u=Infinity;
    for(let i=0;i<targets.length;i++){const k=receiverEntry(s.a,s.b,targets[i]);if(k!==null&&k<u){hit=i;u=k;}}
    if(hit<0){segments.push(s);continue;}
-   segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u))});
+   segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u)),endSurface:'receiver:'+hit,termination:'receiver'});
    const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
    q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
    const traversed=ray.path.slice(0,j);if(s.dispersed&&traversed.includes('prism')&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type)))q.guided[band]+=p;
    break; // absorbing detector terminates this ray
   }
-  samples.push({nm:c.nm,hex:c.hex,visibility:c.visibility,weight,offset,segments});
+  samples.push({nm:c.nm,hex:c.hex,xyz:c.xyz,visibility:c.visibility,weight,offset,segments});
  }}
  const hits=receivers.map((q,i)=>{q.hex=q.energy>0?xyzHex(q.xyz):'#152335';q.dominant=q.bands.indexOf(Math.max(...q.bands));q.purity=q.energy?q.bands[i]/q.energy:0;return q.guided[i]>=1&&q.bands[i]>Math.max(0,...q.bands.filter((_,j)=>j!==i));});
  return {samples,receivers,hits,count:hits.filter(Boolean).length};
@@ -95,5 +133,5 @@ function targetSet(source,objects){let rays=colors.map(c=>trace(source,objects,c
  if(targets.some(t=>t.x<B.x+10||t.x>B.x+B.w-10||t.y<B.y+10||t.y>B.y+B.h-10))return null;
  let spacing=Math.min(...targets.flatMap((a,i)=>targets.slice(i+1).map(b=>dist(a,b))));if(spacing<13)return null;
  return {targets,spacing};}
-const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
+const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall,wallPoly,wallBounds};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
 })(globalThis);

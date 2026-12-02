@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07111d"><title>LIGHT — Spectrum Lab</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#070e19;color:#e6f2ff;font:14px system-ui,-apple-system,sans-serif}body{display:flex;flex-direction:column;align-items:center;min-height:100dvh}#stage{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background:#050b14;padding:8px}#game{display:block;max-width:100%;max-height:calc(100dvh - 184px);width:auto;height:auto;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}#ui{width:100%;max-width:1440px;display:flex;gap:10px;overflow:auto;flex-wrap:wrap;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));border-top:1px solid #263a50;background:#0d1828;max-height:38dvh;align-content:start}section{border:1px solid #263c54;border-radius:10px;padding:9px;flex:1 1 180px;min-width:0}h2{margin:0 0 7px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#93bbd6}.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}.control{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11px;color:#b8cadd}.control.boolean{flex-direction:row;align-items:center;justify-content:space-between;min-height:34px}.control.status{grid-column:1/-1}output{font-size:12px;color:#92d9ee;min-height:16px}select,input,button{font:inherit;color:#eaf6ff;border:1px solid #38546e;border-radius:6px;background:#172c40;min-height:34px;max-width:100%;padding:6px;accent-color:#80d0ed}button{cursor:pointer;text-align:left}#ctrl-start{background:linear-gradient(135deg,#1b6980,#24604e);border-color:#77dbc8;font-weight:750;color:#eafff8}#ctrl-next{border-color:#6687aa}section:first-child{border-color:#496e89}button:disabled,input:disabled{opacity:.35;cursor:default}input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;flex:none}input[type=number]{width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8dd9f6}body.studio-hosted{height:100dvh;overflow:hidden}body.studio-hosted #ui{display:none!important}body.studio-hosted #stage{height:100%;padding:0}body.studio-hosted #game{max-height:100%;max-width:100%;width:auto;height:auto} @media(max-width:700px){#stage{padding:0}#game{max-height:64dvh}#ui{max-height:36dvh;gap:6px;padding:8px}section{flex-basis:145px;padding:7px}.control-grid{grid-template-columns:1fr}button,select,input{min-height:40px}}@media(min-width:701px) and (min-height:650px){#stage{min-height:50dvh}#game{max-height:65dvh}}
-#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:95%;padding:10px 16px;background:#15344b;color:#e5f9ff;border:1px solid #7fcce6;border-radius:10px;font-weight:700;box-shadow:0 4px 18px #0008}#unlock-audio[hidden]{display:none!important}#live-audio{display:none}.version{flex-basis:100%;color:#8199ad;font-size:11px;letter-spacing:.08em;padding:2px 3px}</style></head><body><main id="stage"><canvas id="game" width="1280" height="720" aria-label="Light spectrum optical puzzle" tabindex="0"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></main><aside id="ui" aria-label="Game controls"><span class="version">LIGHT · v1.5.0</span></aside><script>
+#unlock-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:95%;padding:10px 16px;background:#15344b;color:#e5f9ff;border:1px solid #7fcce6;border-radius:10px;font-weight:700;box-shadow:0 4px 18px #0008}#unlock-audio[hidden]{display:none!important}#live-audio{display:none}.version{flex-basis:100%;color:#8199ad;font-size:11px;letter-spacing:.08em;padding:2px 3px}</style></head><body><main id="stage"><canvas id="game" width="1280" height="720" aria-label="Light spectrum optical puzzle" tabindex="0"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></main><aside id="ui" aria-label="Game controls"><span class="version">LIGHT · v1.6.0</span></aside><script>
 /* LIGHT / 2D geometric optics. Coordinates are in board units; vacuum wavelengths in nm (Cauchy converts to micrometres). */
 (function(root){'use strict';
 const W=960,H=700, B={x:35,y:80,w:890,h:540}, EPS=.025, TAU=Math.PI*2;
@@ -39,32 +39,70 @@ function geom(p){return shapes[p.type].map(q=>add(rot(q,p.a),p));}
 function hitSeg(o,d,a,b){let e=sub(b,a),den=cross(d,e);if(Math.abs(den)<1e-10)return null;let r=sub(a,o),t=cross(r,e)/den,u=cross(r,d)/den;if(t<EPS||u< -1e-8||u>1+1e-8)return null;return {t,p:add(o,mul(d,t)),n:unit(V(e.y,-e.x))};}
 const bounds=[V(B.x,B.y),V(B.x+B.w,B.y),V(B.x+B.w,B.y+B.h),V(B.x,B.y+B.h)];
 function inside(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;}
-// Opaque wall rectangles absorb light. A tool must not overlap a wall.
-function wallPoly(w){return [V(w.x,w.y),V(w.x+w.w,w.y),V(w.x+w.w,w.y+w.h),V(w.x,w.y+w.h)];}
-function inWall(p,w,pad=0){return p.x>=w.x-pad&&p.x<=w.x+w.w+pad&&p.y>=w.y-pad&&p.y<=w.y+w.h+pad;}
-function toolFits(p,walls=[]){const poly=geom(p),n=poly.length-(isMirror(p.type)?1:0);for(const w of walls){const expanded={x:w.x-4,y:w.y-4,w:w.w+8,h:w.h+8},corners=wallPoly(expanded);if(poly.some(q=>inWall(q,expanded))||(!isMirror(p.type)&&corners.some(q=>inside(q,poly))))return false;for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],delta=sub(b,a),length=len(delta);if(length<EPS)continue;for(let j=0;j<4;j++){const h=hitSeg(a,unit(delta),corners[j],corners[(j+1)%4]);if(h&&h.t<=length+EPS)return false;}}}return true;}
+// Every obstacle uses the same geometry for light, placement and rendering.
+// Circles have analytic ray intersections; their polygon is only a drawing outline.
+function wallPoly(w){
+ if(w.shape==='polygon')return w.points;
+ if(w.shape==='circle')return Array.from({length:64},(_,i)=>V(w.x+w.r*Math.cos(i*TAU/64),w.y+w.r*Math.sin(i*TAU/64)));
+ return [V(w.x,w.y),V(w.x+w.w,w.y),V(w.x+w.w,w.y+w.h),V(w.x,w.y+w.h)];
+}
+function wallBounds(w){if(w.shape==='circle')return {x:w.x-w.r,y:w.y-w.r,w:2*w.r,h:2*w.r};if(w.shape!=='polygon')return {x:w.x,y:w.y,w:w.w,h:w.h};const xs=w.points.map(p=>p.x),ys=w.points.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys);return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};}
+function inWall(p,w,pad=0){
+ if(w.shape==='circle')return dist(p,w)<=w.r+pad;
+ if(w.shape==='polygon'){const poly=w.points;return inside(p,poly)||poly.some((a,i)=>segmentDistance(p,a,poly[(i+1)%poly.length])<=Math.max(1e-8,pad));}
+ return p.x>=w.x-pad&&p.x<=w.x+w.w+pad&&p.y>=w.y-pad&&p.y<=w.y+w.h+pad;
+}
+function segmentsCross(a,b,c,d){const ab=sub(b,a),cd=sub(d,c),den=cross(ab,cd);if(Math.abs(den)<1e-10)return false;const ac=sub(c,a),t=cross(ac,cd)/den,u=cross(ac,ab)/den;return t>=0&&t<=1&&u>=0&&u<=1;}
+function toolFits(p,walls=[]){const poly=geom(p),mirror=isMirror(p.type),n=poly.length-(mirror?1:0);for(const w of walls){
+ if(w.shape==='circle'){
+  if(poly.some(q=>inWall(q,w,4))||(!mirror&&inside(w,poly)))return false;
+  for(let i=0;i<n;i++)if(segmentDistance(w,poly[i],poly[(i+1)%poly.length])<=w.r+4)return false;
+  continue;
+ }
+ // Keep the original rectangular placement margin, including square corners.
+ const expanded=w.shape==='polygon'?w:{x:w.x-4,y:w.y-4,w:w.w+8,h:w.h+8},corners=wallPoly(expanded),pad=w.shape==='polygon'?4:0;
+ if(poly.some(q=>inWall(q,expanded,pad))||(!mirror&&corners.some(q=>inside(q,poly))))return false;
+ for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length];for(let j=0;j<corners.length;j++){const c=corners[j],d=corners[(j+1)%corners.length];if(segmentsCross(a,b,c,d))return false;if(pad&&Math.min(segmentDistance(a,c,d),segmentDistance(b,c,d),segmentDistance(c,a,b),segmentDistance(d,a,b))<=pad)return false;}}
+ }return true;}
 // Share immutable geometry across the full wavelength/beam bundle.
 function prepareScene(objects,walls=[]){
- const geoms=objects.filter(p=>p.placed).map(p=>({p,poly:geom(p)})),edges=[];
- function append(poly,n,obj=null,wall=null){for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,norm=unit(V(dy,-dx));edges.push({x:a.x,y:a.y,dx,dy,n:norm,obj,wall});}}
- append(bounds,4);for(const w of walls)append(wallPoly(w),4,null,w);
- for(const g of geoms)append(g.poly,g.poly.length-(isMirror(g.p.type)?1:0),g.p);
- return {geoms,edges,walls};
+ const geoms=objects.filter(p=>p.placed).map(p=>({p,poly:geom(p)})),edges=[],curves=[],circles=walls.filter(w=>w.shape==='circle');
+ function append(poly,n,obj=null,wall=null,label=null){for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,norm=unit(V(dy,-dx)),surface=label?label+':'+i:obj?'optic:'+obj.id+':'+i:wall?'wall:'+wall.id+':'+i:'boundary:'+i;edges.push({x:a.x,y:a.y,dx,dy,n:norm,obj,wall,surface});}}
+ function arc(p,cx,r,half,height,label){const center=add(p,rot(V(cx,0),p.a));curves.push({p,cx,r,half,height,center,cos:Math.cos(p.a),sin:Math.sin(p.a),surface:'optic:'+p.id+':'+label});}
+ append(bounds,4);for(const w of walls)if(w.shape!=='circle'){const poly=wallPoly(w);append(poly,poly.length,null,w);}
+ for(const {p,poly} of geoms){
+  if(p.type==='concaveMirror'||p.type==='convexMirror'){
+   const sign=p.type==='concaveMirror'?1:-1;arc(p,sign*160,160,-sign,70,'arc');
+  }else if(p.type==='convexLens'||p.type==='concaveLens'){
+   const convex=p.type==='convexLens',base=Math.sqrt(108*108-62*62);
+   for(const side of [-1,1])arc(p,side*(convex?6-base:25+base),108,convex?side:-side,62,'side'+side);
+   append([poly[64],poly[65]],1,p,null,'optic:'+p.id+':bottom');
+   append([poly.at(-1),poly[0]],1,p,null,'optic:'+p.id+':top');
+  }else append(poly,poly.length-(isMirror(p.type)?1:0),p);
+ }
+ return {geoms,edges,walls,circles,curves};
 }
 function trace(source,objects,nm,offset=0,walls=[],scene=prepareScene(objects,walls)){
- let d=V(Math.cos(source.a),Math.sin(source.a)),o=add(source,mul(V(-d.y,d.x),offset)),out=[],path=[],power=1,dispersed=false;
+ let d=V(Math.cos(source.a),Math.sin(source.a)),o=add(source,mul(V(-d.y,d.x),offset)),out=[],path=[],power=1,dispersed=false,startSurface='source',pathDistance=0;
  const {geoms,edges}=scene;let blockedBy=null,mediumObj=geoms.find(g=>!isMirror(g.p.type)&&inside(o,g.poly))?.p||null;
  for(let bounce=0;bounce<32&&power>.12;bounce++){
   for(const w of scene.walls)if(inWall(o,w)){blockedBy=w.id;return {segments:out,path,d,power,blockedBy};}
   let best=null,bestT=Infinity;
   for(const e of edges){const den=d.x*e.dy-d.y*e.dx;if(Math.abs(den)<1e-10)continue;const rx=e.x-o.x,ry=e.y-o.y,t=(rx*e.dy-ry*e.dx)/den;if(t<EPS||t>=bestT)continue;const u=(rx*d.y-ry*d.x)/den;if(u< -1e-8||u>1+1e-8)continue;best=e;bestT=t;}
+  for(const w of scene.circles||[]){const v=sub(o,w),b=dot(v,d),disc=b*b-dot(v,v)+w.r*w.r;if(disc<0)continue;const t=-b-Math.sqrt(disc);if(t<EPS||t>=bestT)continue;best={wall:w,surface:'wall:'+w.id,n:unit(sub(add(o,mul(d,t)),w))};bestT=t;}
+  // Optical surfaces are exact circular arcs, not constant-normal display facets.
+  // A faceted mirror groups neighboring wavelengths into visible rods; analytic
+  // normals instead vary continuously with the actual point of incidence.
+  for(const c of scene.curves||[]){const vx=o.x-c.center.x,vy=o.y-c.center.y,b=vx*d.x+vy*d.y,disc=b*b-vx*vx-vy*vy+c.r*c.r;if(disc<0)continue;const root=Math.sqrt(disc);
+   for(const t of [-b-root,-b+root]){if(t<EPS||t>=bestT)continue;const x=o.x+d.x*t,y=o.y+d.y*t,px=x-c.p.x,py=y-c.p.y,localx=px*c.cos+py*c.sin,localy=-px*c.sin+py*c.cos;if(Math.abs(localy)>c.height+1e-7||c.half*(localx-c.cx)<0)continue;best={obj:c.p,surface:c.surface,n:V((x-c.center.x)/c.r,(y-c.center.y)/c.r)};bestT=t;}
+  }
   if(!best)break;
-  const pHit=add(o,mul(d,bestT));out.push({a:o,b:pHit,power,medium:mediumObj?.id||null,dispersed,nm,mediumNm:nm/(mediumObj?glass(mediumObj.type,nm):1),changed:path.includes('prism')});
+  const pHit=add(o,mul(d,bestT));out.push({a:o,b:pHit,power,medium:mediumObj?.id||null,dispersed,nm,mediumNm:nm/(mediumObj?glass(mediumObj.type,nm):1),changed:path.includes('prism'),startSurface,endSurface:best.surface,termination:best.obj?'optic':best.wall?'wall':'boundary',pathDistance});pathDistance+=bestT;
   if(!best.obj){if(best.wall)blockedBy=best.wall.id;break;}
   const p=best.obj;path.push(p.type);
   if(isMirror(p.type)){d=reflect(d,best.n);power*=.96;}
   else{const exiting=mediumObj?.id===p.id,n1=exiting?glass(p.type,nm):1,n2=exiting?1:glass(p.type,nm),next=refract(d,best.n,n1,n2);if(!next){d=reflect(d,best.n);}else{power*=1-fresnel(d,best.n,n1,n2);d=next;mediumObj=exiting?null:p;dispersed=true;}}
-  o=add(pHit,mul(d,EPS*2));
+  o=add(pHit,mul(d,EPS*2));startSurface=best.surface;pathDistance+=EPS*2;
  }return {segments:out,path,d,power,blockedBy};
 }
 // First physical intersection with a receiver disk, never a proximity-only glow.
@@ -79,13 +117,13 @@ function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
   for(let j=0;j<ray.segments.length;j++){const s=ray.segments[j];let hit=-1,u=Infinity;
    for(let i=0;i<targets.length;i++){const k=receiverEntry(s.a,s.b,targets[i]);if(k!==null&&k<u){hit=i;u=k;}}
    if(hit<0){segments.push(s);continue;}
-   segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u))});
+   segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u)),endSurface:'receiver:'+hit,termination:'receiver'});
    const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
    q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
    const traversed=ray.path.slice(0,j);if(s.dispersed&&traversed.includes('prism')&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type)))q.guided[band]+=p;
    break; // absorbing detector terminates this ray
   }
-  samples.push({nm:c.nm,hex:c.hex,visibility:c.visibility,weight,offset,segments});
+  samples.push({nm:c.nm,hex:c.hex,xyz:c.xyz,visibility:c.visibility,weight,offset,segments});
  }}
  const hits=receivers.map((q,i)=>{q.hex=q.energy>0?xyzHex(q.xyz):'#152335';q.dominant=q.bands.indexOf(Math.max(...q.bands));q.purity=q.energy?q.bands[i]/q.energy:0;return q.guided[i]>=1&&q.bands[i]>Math.max(0,...q.bands.filter((_,j)=>j!==i));});
  return {samples,receivers,hits,count:hits.filter(Boolean).length};
@@ -99,10 +137,149 @@ function targetSet(source,objects){let rays=colors.map(c=>trace(source,objects,c
  if(targets.some(t=>t.x<B.x+10||t.x>B.x+B.w-10||t.y<B.y+10||t.y>B.y+B.h-10))return null;
  let spacing=Math.min(...targets.flatMap((a,i)=>targets.slice(i+1).map(b=>dist(a,b))));if(spacing<13)return null;
  return {targets,spacing};}
-const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
+const api={W,H,B,EPS,TAU,colors,spectrum,spectralPhysics,wavelengthColor,fresnel,prepareScene,receiverEntry,spectralBundle,bandFor,V,add,sub,mul,dot,cross,len,unit,rot,dist,clamp,angleDiff,TYPES,glass,reflect,refract,geom,isMirror,trace,score,segmentDistance,targetSet,P,toolFits,inWall,wallPoly,wallBounds};if(typeof module!=='undefined')module.exports=api;root.LightOptics=api;
 })(globalThis);
 
-/* Two static, ray-calibrated scenes; no runtime level generation. */
+/* A visualisation of scattered spectral radiance, not a wave-optics solver.
+ * XYZ energy is accumulated before display conversion. The ray solver remains
+ * authoritative for surfaces, apertures, receiver energy and the game score.
+ */
+(function(root){'use strict';
+const INV_SQRT_TAU=.3989422804,GAUSS_LIMIT=3.5,GAUSS_SIZE=1024;
+const gaussian=Float32Array.from({length:GAUSS_SIZE+1},(_,i)=>Math.exp(-.5*(i/GAUSS_SIZE*GAUSS_LIMIT)**2));
+const srgb=Uint8ClampedArray.from({length:4097},(_,i)=>Math.round(255*(i/4096<=.0031308?12.92*i/4096:1.055*(i/4096)**(1/2.4)-.055)));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
+function xyzFor(sample){return sample.xyz||root.LightOptics?.wavelengthColor(sample.nm).xyz||[.95,1,1.09];}
+function create(doc,width=960,height=700){
+ const scale=2.5,w=Math.ceil(width/scale),h=Math.ceil(height/scale),size=w*h;
+ const makeCanvas=(cw,ch)=>{const c=doc?.createElement?.('canvas');if(!c)return null;c.width=cw;c.height=ch;return c.getContext?.('2d')?c:null;};
+ const field=makeCanvas(w,h),halo=makeCanvas(w,h),air=makeCanvas(w,h),noise=makeCanvas(192,192);
+ // Canvas is deliberately optional in the scene's DOM-only regression harness.
+ if(!field||!halo||!air||!noise)return {setField(){},draw(){},getDiagnostics:()=>({available:false,rebuilds:0})};
+ const fc=field.getContext('2d'),hc=halo.getContext('2d'),ac=air.getContext('2d'),nc=noise.getContext('2d');
+ if(!fc.createImageData||!fc.putImageData)return {setField(){},draw(){},getDiagnostics:()=>({available:false,rebuilds:0})};
+ const xyz=new Float32Array(size*3),lit=new Uint8Array(size),blurTemp=new Float32Array(size*3),blurred=new Float32Array(size*3);
+ const pixels=fc.createImageData(w,h),bloom=hc.createImageData(w,h),fogPixels=nc.createImageData(192,192);
+ let samples=[],walls=[],targets=[],dirty=true,rebuilds=0,segmentCount=0,litPixels=0,rawSegments=0;
+ // Periodic, smooth density: drifting dust/haze reveals a steady beam. There
+ // are no moving photon markers or artificially slow light fronts.
+ for(let y=0;y<192;y++)for(let x=0;x<192;x++){
+  const a=x/192*Math.PI*2,b=y/192*Math.PI*2;
+  const density=.53+.18*Math.sin(a+b)+.12*Math.sin(2*a-b+.8)+.08*Math.cos(a-3*b+1.7)+.05*Math.cos(3*a+2*b);
+  const i=(y*192+x)*4;fogPixels.data[i]=fogPixels.data[i+1]=fogPixels.data[i+2]=255;fogPixels.data[i+3]=Math.round(255*clamp(density,.12,.94));
+ }
+ nc.putImageData(fogPixels,0,0);
+ const noisePattern=ac.createPattern(noise,'repeat');
+ function surfacePath(context,obstacle){
+  const O=root.LightOptics;context.beginPath();
+  if(obstacle.shape==='circle'){context.arc(obstacle.x,obstacle.y,obstacle.r,0,Math.PI*2);return;}
+  const poly=O?.wallPoly?O.wallPoly(obstacle):obstacle.points||[{x:obstacle.x,y:obstacle.y},{x:obstacle.x+obstacle.w,y:obstacle.y},{x:obstacle.x+obstacle.w,y:obstacle.y+obstacle.h},{x:obstacle.x,y:obstacle.y+obstacle.h}];
+  if(!poly.length)return;context.moveTo(poly[0].x,poly[0].y);for(let i=1;i<poly.length;i++)context.lineTo(poly[i].x,poly[i].y);context.closePath();
+ }
+ function cutObstacles(context){
+  context.save();context.scale(1/scale,1/scale);context.globalCompositeOperation='destination-out';context.fillStyle='#000';
+  for(const wall of walls){surfacePath(context,wall);context.fill();}
+  // Detectors absorb incident light at their disk boundary; their measured
+  // glow and hardware are drawn separately by the game.
+  for(const t of targets){context.beginPath();context.arc(t.x,t.y,t.r,0,Math.PI*2);context.fill();}
+  context.restore();
+ }
+ function addSegment(s,energy){
+  const ax=s.a.x/scale,ay=s.a.y/scale,bx=s.b.x/scale,by=s.b.y/scale,dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
+  if(length<.01||energy[0]+energy[1]+energy[2]<=0)return;
+  const ux=dx/length,uy=dy/length,distance=s.pathDistance||0;
+  // The finite aperture is sampled by optics.js; this narrow Gaussian only
+  // reconstructs each sample into a continuous cross-section on the display.
+  const sigma=(2.3+Math.min(.45,distance*.00035))/scale,invSigma=1/sigma,radius=sigma*GAUSS_LIMIT;
+  const normalizer=INV_SQRT_TAU/(sigma*scale),startTransmission=Math.exp(-distance/1900),endTransmission=Math.exp(-(distance+length*scale)/1900);
+  const terminal=s.termination==='wall'||s.termination==='receiver'||s.termination==='boundary';
+  const endFeather=terminal?Math.min(2.7/scale,length*.2):0,startFeather=s.startSurface==='source'?Math.min(.6,length*.2):0;
+  const horizontal=Math.abs(dx)>=Math.abs(dy),major0=horizontal?ax:ay,major1=horizontal?bx:by,minor0=horizontal?ay:ax;
+  const majorDelta=horizontal?dx:dy,minorDelta=horizontal?dy:dx,majorLimit=horizontal?w:h,minorLimit=horizontal?h:w;
+  const normalProjection=Math.abs(horizontal?ux:uy),minorRadius=radius/(normalProjection||1),lo=Math.max(0,Math.floor(Math.min(major0,major1)-radius)),hi=Math.min(majorLimit-1,Math.ceil(Math.max(major0,major1)+radius));
+  for(let major=lo;major<=hi;major++){
+   const along=(major+.5-major0)/majorDelta,center=minor0+minorDelta*along;
+   const bottom=Math.max(0,Math.floor(center-minorRadius)),top=Math.min(minorLimit-1,Math.ceil(center+minorRadius));
+   const transmission=startTransmission+(endTransmission-startTransmission)*clamp(along,0,1);
+   for(let minor=bottom;minor<=top;minor++){
+    const px=horizontal?major+.5:minor+.5,py=horizontal?minor+.5:major+.5;
+    const alongDistance=(px-ax)*ux+(py-ay)*uy;
+    // No longitudinal bloom or interpolation past an absorbing surface.
+    if(alongDistance<0||alongDistance>length)continue;
+    const perpendicular=Math.abs((px-ax)*uy-(py-ay)*ux),q=perpendicular*invSigma;
+    if(q>GAUSS_LIMIT)continue;
+    let weight=gaussian[Math.round(q/GAUSS_LIMIT*GAUSS_SIZE)]*normalizer*transmission;
+    if(endFeather&&alongDistance>length-endFeather)weight*=smooth((length-alongDistance)/endFeather);
+    if(startFeather&&alongDistance<startFeather)weight*=smooth(alongDistance/startFeather);
+    const p=horizontal?minor*w+major:major*w+minor,i=p*3;
+    xyz[i]+=energy[0]*weight;xyz[i+1]+=energy[1]*weight;xyz[i+2]+=energy[2]*weight;lit[p]=1;
+   }
+  }
+ }
+ function boxBlur(input,temp,output,radius){
+  const n=radius*2+1;
+  for(let y=0;y<h;y++)for(let c=0;c<3;c++){
+   let sum=0;for(let k=-radius;k<=radius;k++)sum+=input[(y*w+clamp(k,0,w-1))*3+c];
+   for(let x=0;x<w;x++){temp[(y*w+x)*3+c]=sum/n;sum+=input[(y*w+Math.min(w-1,x+radius+1))*3+c]-input[(y*w+Math.max(0,x-radius))*3+c];}
+  }
+  for(let x=0;x<w;x++)for(let c=0;c<3;c++){
+   let sum=0;for(let k=-radius;k<=radius;k++)sum+=temp[(clamp(k,0,h-1)*w+x)*3+c];
+   for(let y=0;y<h;y++){output[(y*w+x)*3+c]=sum/n;sum+=temp[(Math.min(h-1,y+radius+1)*w+x)*3+c]-temp[(Math.max(0,y-radius)*w+x)*3+c];}
+  }
+ }
+ function encode(input,data,exposure,mask){
+  for(let p=0;p<size;p++){
+   const i=p*3,j=p*4;if(mask&&!lit[p]){data[j]=data[j+1]=data[j+2]=data[j+3]=0;continue;}
+   const x=input[i],y=input[i+1],z=input[i+2];
+   const r=Math.max(0,3.2406*x-1.5372*y-.4986*z),g=Math.max(0,-.9689*x+1.8758*y+.0415*z),b=Math.max(0,.0557*x-.204*y+1.057*z);
+   const peak=Math.max(r,g,b),tone=exposure/(1+peak*exposure);
+   data[j]=srgb[Math.round(clamp(r*tone,0,1)*4096)];data[j+1]=srgb[Math.round(clamp(g*tone,0,1)*4096)];data[j+2]=srgb[Math.round(clamp(b*tone,0,1)*4096)];data[j+3]=peak>1e-6?255:0;
+  }
+ }
+ function rebuild(){
+  xyz.fill(0);lit.fill(0);segmentCount=0;rawSegments=0;const chains=new Map(),groups=[];
+  for(const ray of samples){const c=xyzFor(ray),base=(ray.weight??1);for(let j=0;j<ray.segments.length;j++){
+   const s=ray.segments[j],factor=base*s.power;rawSegments++;
+   // Display quadrature: nearby wavelengths may share a subpixel footprint,
+   // but every sample's XYZ energy is retained. Different surfaces, source
+   // offsets, apertures and receiver endpoints are never joined together.
+   const key=[ray.offset??0,j,s.startSurface??'',s.endSurface??'',s.medium??'',s.termination??'',s.dispersed?1:0].join('/');
+   let entry=chains.get(key);
+   if(!entry||ray.nm-entry.lastNm>1.01||Math.abs(s.a.x-entry.ax)>.8||Math.abs(s.a.y-entry.ay)>.8||Math.abs(s.b.x-entry.bx)>.8||Math.abs(s.b.y-entry.by)>.8){
+    entry={s,energy:[0,0,0],ax:s.a.x,ay:s.a.y,bx:s.b.x,by:s.b.y,x0:0,y0:0,x1:0,y1:0,distance:0,power:0,lastNm:ray.nm};chains.set(key,entry);groups.push(entry);
+   }
+   entry.lastNm=ray.nm;entry.power+=factor;entry.x0+=s.a.x*factor;entry.y0+=s.a.y*factor;entry.x1+=s.b.x*factor;entry.y1+=s.b.y*factor;entry.distance+=(s.pathDistance||0)*factor;
+   for(let k=0;k<3;k++)entry.energy[k]+=c[k]*factor;
+  }}
+  for(const e of groups){const p=e.power||1;addSegment({...e.s,a:{x:e.x0/p,y:e.y0/p},b:{x:e.x1/p,y:e.y1/p},pathDistance:e.distance/p},e.energy);segmentCount++;}
+  encode(xyz,pixels.data,.38,true);fc.clearRect(0,0,w,h);fc.putImageData(pixels,0,0);cutObstacles(fc);
+  // Faint camera/atmospheric bloom. Restrict it to the geometrically supported
+  // field so even a closed aperture cannot create a secondary light path.
+  boxBlur(xyz,blurTemp,blurred,3);encode(blurred,bloom.data,.17,true);hc.clearRect(0,0,w,h);hc.putImageData(bloom,0,0);cutObstacles(hc);
+  litPixels=lit.reduce((sum,v)=>sum+v,0);rebuilds++;dirty=false;
+ }
+ function setField(nextSamples,nextWalls=[],nextTargets=[]){samples=nextSamples||[];walls=nextWalls||[];targets=nextTargets||[];dirty=true;}
+ function draw(context,time=0,showHalo=true){
+  if(dirty)rebuild();
+  context.save();context.globalCompositeOperation='lighter';context.imageSmoothingEnabled=true;
+  // Source and dispersion remain continuously illuminated at every phase.
+  context.globalAlpha=1;context.drawImage(field,0,0,width,height);
+  if(showHalo){context.globalAlpha=.19;context.drawImage(halo,0,0,width,height);}
+  ac.clearRect(0,0,w,h);ac.globalCompositeOperation='source-over';ac.drawImage(field,0,0);
+  ac.globalCompositeOperation='destination-in';
+  const driftX=((time*6.5)%192+192)%192,driftY=((time*-2)%192+192)%192;
+  // A large-scale seamless density field drifts across the steady rays. Its
+  // amplitude is deliberately small and does not alter receiver measurements.
+  ac.save();ac.translate(driftX,driftY);ac.fillStyle=noisePattern;ac.fillRect(-driftX,-driftY,w,h);ac.restore();
+  ac.globalCompositeOperation='source-over';context.globalAlpha=.17;context.drawImage(air,0,0,width,height);context.restore();
+ }
+ return {setField,draw,getDiagnostics:()=>({available:true,rebuilds,segments:segmentCount,rawSegments,litPixels,width:w,height:h})};
+}
+const api={create};root.LightRenderer=api;if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+
+/* Six static, ray-calibrated scenes; no runtime level generation. */
 (function(root){'use strict';const level={
   "name": "Spectrum Lab",
   "source": {
@@ -467,11 +644,536 @@ const level2={
   ],
   "limit": 55
 };
-root.LightLevels=[level,level2];if(typeof module!=='undefined')module.exports=root.LightLevels;
+// Branching paths deliberately use different terminal optics. Required types describe the shared optical path.
+const level3={
+  "source": {
+    "x": 65,
+    "y": 430,
+    "a": 0
+  },
+  "solution": [
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 250,
+      "y": 430,
+      "a": 0,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 411.66127067102923,
+      "y": 288.8742266767846,
+      "a": -1.9716483067145165,
+      "placed": true
+    },
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 679.9591075252995,
+      "y": 222.29693673003663,
+      "a": -0.1,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "wedge",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 370,
+          "y": 425
+        },
+        {
+          "x": 420,
+          "y": 445
+        },
+        {
+          "x": 485,
+          "y": 550
+        },
+        {
+          "x": 400,
+          "y": 530
+        }
+      ]
+    },
+    {
+      "id": "island",
+      "shape": "circle",
+      "x": 680,
+      "y": 430,
+      "r": 34
+    },
+    {
+      "id": "upper-bank",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 95,
+          "y": 115
+        },
+        {
+          "x": 300,
+          "y": 115
+        },
+        {
+          "x": 280,
+          "y": 150
+        },
+        {
+          "x": 105,
+          "y": 155
+        }
+      ]
+    },
+    {
+      "id": "left-bank",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 105,
+          "y": 270
+        },
+        {
+          "x": 185,
+          "y": 245
+        },
+        {
+          "x": 220,
+          "y": 315
+        },
+        {
+          "x": 130,
+          "y": 335
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "x": 715.798487376287,
+      "y": 105.8704940622528,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 74.97037417359483,
+      "y": 196.7373549811753,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 74.2026631136498,
+      "y": 413.0212422099064,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 881.475517045142,
+      "y": 422.2095064980059,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 807.4203703189289,
+      "y": 589.3268528964982,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "requiredTypes": [
+    "prism",
+    "concaveMirror"
+  ],
+  "name": "Split horizon",
+  "limit": 55,
+  "spacing": 182.7905145895558
+};
+const level4={
+  "source": {
+    "x": 858.3391932152152,
+    "y": 227.3931140844203,
+    "a": -3.112679498246533
+  },
+  "solution": [
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 673.4165151044726,
+      "y": 222.04492557328194,
+      "a": -3.112679498246533,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "convexMirror",
+      "x": 474.6814323007295,
+      "y": 390.6764830538053,
+      "a": -1.9026381085599458,
+      "placed": true
+    },
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 226.4940228867025,
+      "y": 391.4616120988403,
+      "a": 0,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "central-island",
+      "shape": "circle",
+      "x": 610,
+      "y": 430,
+      "r": 30
+    },
+    {
+      "id": "ridge",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 345,
+          "y": 170
+        },
+        {
+          "x": 405,
+          "y": 140
+        },
+        {
+          "x": 525,
+          "y": 220
+        },
+        {
+          "x": 480,
+          "y": 240
+        }
+      ]
+    },
+    {
+      "id": "lower-left-island",
+      "shape": "circle",
+      "x": 165,
+      "y": 515,
+      "r": 28
+    },
+    {
+      "id": "top-bank",
+      "x": 760,
+      "y": 100,
+      "w": 110,
+      "h": 32
+    }
+  ],
+  "requiredTypes": [
+    "prism",
+    "convexMirror"
+  ],
+  "targets": [
+    {
+      "x": 106.44229144013099,
+      "y": 593.312725300601,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 880.5677951629486,
+      "y": 539.8453216381864,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 875.2973146293634,
+      "y": 292.41809061507354,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 94.90775022093207,
+      "y": 217.63041447659742,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 256.94571035254637,
+      "y": 125.62380814654587,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "name": "Island return",
+  "limit": 55,
+  "spacing": 186.33710347643517
+};
+const level5={
+  "source": {
+    "x": 95,
+    "y": 450,
+    "a": 0
+  },
+  "solution": [
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 280,
+      "y": 450,
+      "a": 0,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 441.66127067102923,
+      "y": 308.8742266767846,
+      "a": -1.9716483067145165,
+      "placed": true
+    },
+    {
+      "id": "l",
+      "type": "convexLens",
+      "x": 657.1623965725303,
+      "y": 276.4493974740617,
+      "a": 0.38802735339850186,
+      "placed": true
+    },
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 604.242042134389,
+      "y": 211.46062681276044,
+      "a": 0,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "lower-island",
+      "shape": "circle",
+      "x": 365,
+      "y": 540,
+      "r": 35
+    },
+    {
+      "id": "lower-ledge",
+      "x": 85,
+      "y": 540,
+      "w": 110,
+      "h": 23
+    },
+    {
+      "id": "upper-island",
+      "shape": "circle",
+      "x": 380,
+      "y": 155,
+      "r": 32
+    },
+    {
+      "id": "far-bank",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 750,
+          "y": 300
+        },
+        {
+          "x": 870,
+          "y": 305
+        },
+        {
+          "x": 865,
+          "y": 330
+        },
+        {
+          "x": 765,
+          "y": 345
+        }
+      ]
+    }
+  ],
+  "requiredTypes": [
+    "prism",
+    "concaveMirror"
+  ],
+  "targets": [
+    {
+      "x": 433.88653667356715,
+      "y": 108.45754346847808,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 78.72631173746285,
+      "y": 137.91056208306725,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 880.773482541666,
+      "y": 196.63108597445165,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 862.1313023985385,
+      "y": 429.2524475259912,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 799.3527699640431,
+      "y": 583.7499170594979,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "name": "Lens crossover",
+  "limit": 65,
+  "spacing": 166.76514092245364
+};
+const level6={
+  "source": {
+    "x": 820,
+    "y": 140,
+    "a": 3.141592653589793
+  },
+  "solution": [
+    {
+      "id": "f",
+      "type": "mirror",
+      "x": 160,
+      "y": 140,
+      "a": 0.7853981633974483,
+      "placed": true
+    },
+    {
+      "id": "g",
+      "type": "mirror",
+      "x": 160,
+      "y": 430,
+      "a": -0.7853981633974483,
+      "placed": true
+    },
+    {
+      "id": "p",
+      "type": "prism",
+      "x": 330,
+      "y": 430,
+      "a": 0,
+      "placed": true
+    },
+    {
+      "id": "m",
+      "type": "concaveMirror",
+      "x": 491.66127067102923,
+      "y": 288.8742266767846,
+      "a": -1.9716483067145165,
+      "placed": true
+    },
+    {
+      "id": "r",
+      "type": "mirror",
+      "x": 721.010260902036,
+      "y": 231.4066758436209,
+      "a": 0.2,
+      "placed": true
+    }
+  ],
+  "walls": [
+    {
+      "id": "center-island",
+      "shape": "circle",
+      "x": 340,
+      "y": 220,
+      "r": 35
+    },
+    {
+      "id": "lower-mass",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": 450,
+          "y": 440
+        },
+        {
+          "x": 600,
+          "y": 445
+        },
+        {
+          "x": 635,
+          "y": 550
+        },
+        {
+          "x": 485,
+          "y": 565
+        }
+      ]
+    },
+    {
+      "id": "right-island",
+      "shape": "circle",
+      "x": 815,
+      "y": 290,
+      "r": 33
+    },
+    {
+      "id": "left-island",
+      "shape": "circle",
+      "x": 95,
+      "y": 510,
+      "r": 24
+    }
+  ],
+  "requiredTypes": [
+    "mirror",
+    "prism",
+    "concaveMirror"
+  ],
+  "targets": [
+    {
+      "x": 791.5197988658456,
+      "y": 108.45754346847518,
+      "r": 8.5,
+      "i": 0
+    },
+    {
+      "x": 556.3546118712113,
+      "y": 106.81925907224382,
+      "r": 8.5,
+      "i": 1
+    },
+    {
+      "x": 261.3800574279236,
+      "y": 99.47091711543233,
+      "r": 8.5,
+      "i": 2
+    },
+    {
+      "x": 862.1313023985387,
+      "y": 396.123189045733,
+      "r": 8.5,
+      "i": 3
+    },
+    {
+      "x": 871.0469510888709,
+      "y": 578.3258470759257,
+      "r": 8.5,
+      "i": 4
+    }
+  ],
+  "name": "Perimeter relay",
+  "limit": 75,
+  "spacing": 182.42066052077752
+};
+root.LightLevels=[level,level2,level3,level4,level5,level6];if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
 
 /* Fixed stage directions: coordinates in board units, angles in radians, times in simulation seconds. */
 (function(root){'use strict';
+const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):[]);
 const steps=[
  ['hold',.8,'Looking at the board'],
  ['move',1.15,'Choosing prism',402,658],
@@ -545,23 +1247,181 @@ const secondSteps=[
  ['move',.85,'Moving cursor aside',480,600],
  ['hold',.45,'Confirming result']
 ];
-const plans=[steps,secondSteps],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+// Each authored scene has a fixed, smoothly curved pickup and a deliberate alignment pass.
+const additionalPlans=[
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.07,"Choosing prism",324,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.63,"Lifting and placing prism","p",324,658,250,430,0.13,320,620,270,530,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",332.29963717832743,440.75963383743465],
+  ["rotate",1.15,"Adjusting the optical path","p",250,430,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",250,430,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.22,"Choosing concaveMirror",480,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.93,"Lifting and placing concaveMirror","m",480,658,411.66127067102923,288.8742266767846,-2.0916483067145166,560,630,555,365,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",370.3588669504983,216.88039744881345],
+  ["rotate",1.15,"Adjusting the optical path","m",411.66127067102923,288.8742266767846,-2.0916483067145166,-1.9416483067145165],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",411.66127067102923,288.8742266767846,-1.9416483067145165,-1.9716483067145165],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.29,"Choosing mirror",636,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.07,"Lifting and placing mirror","f",636,658,679.9591075252995,222.29693673003663,0.03,820,630,835,350,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",762.9217603264655,224.78656324684377],
+  ["rotate",1.15,"Adjusting the optical path","f",679.9591075252995,222.29693673003663,0.03,-0.1325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",679.9591075252995,222.29693673003663,-0.1325,-0.1],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ],
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.42,"Choosing prism",324,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.34,"Lifting and placing prism","p",324,658,673.4165151044726,222.04492557328194,-2.982679498246533,820,625,825,370,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",591.4623271883357,208.91057812064753],
+  ["rotate",1.15,"Adjusting the optical path","p",673.4165151044726,222.04492557328194,-2.982679498246533,-3.145179498246533],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",673.4165151044726,222.04492557328194,-3.145179498246533,-3.112679498246533],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.1,"Choosing convexMirror",480,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.69,"Lifting and placing convexMirror","m",480,658,474.6814323007295,390.6764830538053,-2.0226381085599456,480,620,490,485,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",438.44170483397846,316.00599254292405],
+  ["rotate",1.15,"Adjusting the optical path","m",474.6814323007295,390.6764830538053,-2.0226381085599456,-1.8726381085599457],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",474.6814323007295,390.6764830538053,-1.8726381085599457,-1.9026381085599458],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.34,"Choosing mirror",636,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.19,"Lifting and placing mirror","f",636,658,226.4940228867025,391.4616120988403,0.13,380,625,265,500,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",308.79366006502994,402.22124593627495],
+  ["rotate",1.15,"Adjusting the optical path","f",226.4940228867025,391.4616120988403,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",226.4940228867025,391.4616120988403,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ],
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.03,"Choosing prism",246,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.57,"Lifting and placing prism","p",246,658,280,450,0.13,265,620,285,530,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",362.29963717832743,460.75963383743465],
+  ["rotate",1.15,"Adjusting the optical path","p",280,450,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",280,450,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.19,"Choosing concaveMirror",402,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.88,"Lifting and placing concaveMirror","m",402,658,441.66127067102923,308.8742266767846,-2.0916483067145166,520,620,500,390,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",400.3588669504983,236.88039744881345],
+  ["rotate",1.15,"Adjusting the optical path","m",441.66127067102923,308.8742266767846,-2.0916483067145166,-1.9416483067145165],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",441.66127067102923,308.8742266767846,-1.9416483067145165,-1.9716483067145165],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.24,"Choosing convexLens",558,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.98,"Lifting and placing convexLens","l",558,658,657.1623965725303,276.4493974740617,0.5180273533985018,550,620,600,380,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",729.2726023085706,317.5482810197972],
+  ["rotate",1.15,"Adjusting the optical path","l",657.1623965725303,276.4493974740617,0.5180273533985018,0.35552735339850183],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","l",657.1623965725303,276.4493974740617,0.35552735339850183,0.38802735339850186],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.31,"Choosing mirror",714,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.12,"Lifting and placing mirror","f",714,658,604.242042134389,211.46062681276044,-0.12,520,640,500,350,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",686.6451589102599,201.52451360778014],
+  ["rotate",1.15,"Adjusting the optical path","f",604.242042134389,211.46062681276044,-0.12,0.03],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",604.242042134389,211.46062681276044,0.03,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ],
+ [
+  ["hold",0.75,"Reading the optical path"],
+  ["move",1.38,"Choosing mirror",168,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.25,"Lifting and placing mirror","f",168,658,160,140,0.9153981633974483,175,620,165,285,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",210.5864214884535,205.8028415875221],
+  ["rotate",1.15,"Adjusting the optical path","f",160,140,0.9153981633974483,0.7528981633974483],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","f",160,140,0.7528981633974483,0.7853981633974483],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.11,"Choosing mirror",324,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.72,"Lifting and placing mirror","g",324,658,160,430,-0.9053981633974483,330,615,180,545,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",211.2419096372465,364.70630431099596],
+  ["rotate",1.15,"Adjusting the optical path","g",160,430,-0.9053981633974483,-0.7553981633974483],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","g",160,430,-0.7553981633974483,-0.7853981633974483],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.1,"Choosing prism",480,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.71,"Lifting and placing prism","p",480,658,330,430,0.13,325,625,330,520,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",412.29963717832743,440.75963383743465],
+  ["rotate",1.15,"Adjusting the optical path","p",330,430,0.13,-0.0325],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","p",330,430,-0.0325,0],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.24,"Choosing concaveMirror",636,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",2.98,"Lifting and placing concaveMirror","m",636,658,491.66127067102923,288.8742266767846,-2.0916483067145166,755,625,720,380,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",450.3588669504983,216.88039744881345],
+  ["rotate",1.15,"Adjusting the optical path","m",491.66127067102923,288.8742266767846,-2.0916483067145166,-1.9416483067145165],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","m",491.66127067102923,288.8742266767846,-1.9416483067145165,-1.9716483067145165],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.28,"Choosing mirror",792,658],
+  ["hold",0.25,"Inspecting the tool"],
+  ["lift",3.06,"Lifting and placing mirror","r",792,658,721.010260902036,231.4066758436209,0.33,750,620,710,400,0],
+  ["hold",0.6,"Watching the beam"],
+  ["move",0.55,"Reaching the rotation handle",799.5317754148921,258.30224720039496],
+  ["rotate",1.15,"Adjusting the optical path","r",721.010260902036,231.4066758436209,0.33,0.1675],
+  ["hold",0.7,"Comparing the receivers"],
+  ["rotate",0.9,"Fine alignment","r",721.010260902036,231.4066758436209,0.1675,0.2],
+  ["hold",0.7,"Checking the light"],
+  ["move",1.2,"Moving cursor aside",480,600],
+  ["hold",0.8,"Confirming the receivers"]
+ ]
+];
+const plans=[steps,secondSteps,...additionalPlans],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
 function reach(x0,y0,x1,y1,u,bend){const t=ease(u),dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,arc=bend*Math.sin(Math.PI*t)**2;return {x:mix(x0,x1,t)-dy/len*arc,y:mix(y0,y1,t)+dx/len*arc};}
 function sample(time,level=0){const steps=stepsFor(level);let cursor={x:480,y:658,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
- const types=level===1?[['f','mirror'],['p','prism'],['m','concaveMirror']]:[['p','prism'],['m','concaveMirror']];
+ const types=(levels[level]||levels[0]).solution.map(p=>[p.id,p.type]);
  const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:0,placed:false}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){Object.assign(cursor,reach(cursor.x,cursor.y,a[0],a[1],u,(i%2?1:-1)*Math.min(22,Math.hypot(a[0]-cursor.x,a[1]-cursor.y)*.10)));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
  // One continuous curved pickup: the mirror gains size while clearing the lower baffle.
- if(k==='lift'){const [id,x0,y0,x1,y1,angle,c1x=490,c1y=646,c2x=415,c2y=540]=a,p=tools[id],s=1-e;
+ if(k==='lift'){const [id,x0,y0,x1,y1,angle,c1x=490,c1y=646,c2x=415,c2y=540,fromAngle=angle]=a,p=tools[id],s=1-e;
   cursor.x=s*s*s*x0+3*s*s*e*c1x+3*s*e*e*c2x+e*e*e*x1;
   cursor.y=s*s*s*y0+3*s*s*e*c1y+3*s*e*e*c2y+e*e*e*y1;
   selected=id;cursor.down=!done;cursor.liftScale=.25+.75*ease(Math.max(0,Math.min(1,(658-cursor.y)/110)));
-  p.a=angle;if(cursor.y<=548||done){p.x=cursor.x;p.y=cursor.y;p.placed=true;}
+  p.a=mix(fromAngle,angle,e);if(cursor.y<=(p.type==='prism'?542:548)||done){p.x=cursor.x;p.y=cursor.y;p.placed=true;}
  }
  if(k==='drag'||k==='carry'){const [id,x0,y0,x1,y1,angle=0]=a,p=tools[id];selected=id;Object.assign(cursor,reach(x0,y0,x1,y1,u,k==='carry'?0:(i%2?1:-1)*2));cursor.down=k==='carry'||!done;p.a=angle;if(k==='drag'&&(p.placed||cursor.y<602||done)){p.x=cursor.x;p.y=cursor.y;p.placed=true;}}
  if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
@@ -628,7 +1488,8 @@ const O=LightOptics,L=LightLevels,C=LightChoreography,{W,H,B,colors,V,dist,clamp
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=s=>document.querySelector(s),ui=$('#ui');
 const state={level:0,bot:true,speed:1,paused:false,autoNext:false,hud:true,showCursor:true,showBundle:true,cinematic:true,format:innerHeight>innerWidth?'portrait':'landscape',audio:true};
 const formats={landscape:[1280,720],portrait:[1080,1920],square:[1080,1080],fullhd:[1920,1080]};
-let botStep=-1,botDone=false,waiting=false,finish=null,hitAge=[],sparks=[],lastHits=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],beamLayer=null,beamLayerDirty=true,dirty=true,hosted=false,elapsed=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
+let botStep=-1,botDone=false,waiting=false,finish=null,hitAge=[],sparks=[],lastHits=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
+const lightRenderer=LightRenderer.create(document,W,H);
 const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror'};
 function initAudio(){sound=createLightAudio(window,document);}
 function unlock(){sound?.enable();}
@@ -644,7 +1505,7 @@ function setFormat(f){if(!formats[f])return;state.format=f;const [w,h]=formats[f
 function trayPos(i){let n=objects.length;return V(480+(i-(n-1)/2)*156,658);}
 function reset(i=state.level,ready=false){botStep=-1;botDone=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;hitAge=colors.map(()=>99);lastHits=colors.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:0,placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?2.7:0;winTime=0;complete=false;prevCount=0;pointer={x:480,y:658,down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';winTime=0;phase=complete?'Spectrum complete':'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
-function recalc(){if(!dirty||!level)return;result=score(level.source,objects,level.targets,level.walls);const bundle=O.spectralBundle(level.source,objects,level.targets,level.walls,level.solution.map(p=>p.type));spectralRays=bundle.samples;receivers=bundle.receivers;result={...result,hits:bundle.hits,count:bundle.count};beamLayerDirty=true;dirty=false;let required=objects.every(p=>p.placed);let win=result.count===colors.length&&required;if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;for(let i=0;i<colors.length;i++){if(result.hits[i]&&!lastHits[i]){hitAge[i]=0;sfx('hit',[1,1.122,1.26,1.498,1.682][i]);let t=level.targets[i];for(let j=0;j<14;j++){let a=j*2.39996+i,v=32+(j%5)*13;sparks.push({x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,age:0,hex:colors[i].hex});}}}lastHits=result.hits.slice();if(win&&(!state.bot||botDone))finishRound('solved');}prevCount=result.count;uiDirty=true;}
+function recalc(){if(!dirty||!level)return;result=score(level.source,objects,level.targets,level.walls);const bundle=O.spectralBundle(level.source,objects,level.targets,level.walls,level.requiredTypes||level.solution.map(p=>p.type));spectralRays=bundle.samples;receivers=bundle.receivers;result={...result,hits:bundle.hits,count:bundle.count};lightRenderer.setField(spectralRays,level.walls,level.targets);dirty=false;let required=objects.every(p=>p.placed);let win=result.count===colors.length&&required;if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;for(let i=0;i<colors.length;i++){if(result.hits[i]&&!lastHits[i]){hitAge[i]=0;sfx('hit',[1,1.122,1.26,1.498,1.682][i]);let t=level.targets[i];for(let j=0;j<14;j++){let a=j*2.39996+i,v=32+(j%5)*13;sparks.push({x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,age:0,hex:colors[i].hex});}}}lastHits=result.hits.slice();if(win&&(!state.bot||botDone))finishRound('solved');}prevCount=result.count;uiDirty=true;}
 function changed(){dirty=true;uiDirty=true;}
 function setBot(v){v=!!v;if(v===state.bot)return;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
 function select(id){selected=objects.find(p=>p.id===id)?.id||null;uiDirty=true;}
@@ -697,43 +1558,42 @@ function drawFinish(){if(!finish)return;const t=winTime,p=resultPresentation(t),
  star(sx,sy,r,c,1,rotation);}
  if(p.done){for(let i=0;i<5;i++)if(!finish.earned[i])star(320+i*80,334,22,'#304156',.45);}
  ctx.restore();}
-// Soft cross-section, no hard centerline or boosted detector-only wavelengths.
-function beamStroke(context,s,color,alpha,width){if(alpha<=0)return;context.globalAlpha=Math.min(1,alpha*s.power);context.strokeStyle=color;context.lineWidth=width;context.beginPath();context.moveTo(s.a.x,s.a.y);context.lineTo(s.b.x,s.b.y);context.stroke();}
-function paintSpectrum(context){context.save();context.globalCompositeOperation='lighter';context.lineCap='butt';
- // Identical undispersed paths overlap to form the white source beam; avoid 401x overexposure.
- for(const r of spectralRays){if(r.nm!==555)continue;for(const s of r.segments){if(s.dispersed)continue;beamStroke(context,s,'#e4edff',.12*r.weight,22);beamStroke(context,s,'#f5f6ff',.28*r.weight,11);beamStroke(context,s,'#f8faff',.62*r.weight,5);}}
- // A dense field of independent paths, with a finite transverse profile and faint scattering.
- for(const r of spectralRays){const intensity=r.weight*r.visibility;for(const s of r.segments){if(!s.dispersed)continue;
-  if(state.showBundle)beamStroke(context,s,r.hex,.012*intensity,24);
-  beamStroke(context,s,r.hex,.038*intensity,13);
-  beamStroke(context,s,r.hex,.085*intensity,6.5);
- }}
- context.restore();
-}
-function drawSpectrum(){
- // Cache beam raster until geometry changes; display the same optical field on every frame.
- if(!beamLayer){const layer=document.createElement('canvas');layer.width=W;layer.height=H;const lc=layer.getContext?.('2d');if(lc)beamLayer={canvas:layer,ctx:lc};}
- if(beamLayer){if(beamLayerDirty){beamLayer.ctx.clearRect(0,0,W,H);paintSpectrum(beamLayer.ctx);beamLayerDirty=false;}ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(beamLayer.canvas,0,0);ctx.restore();}
- else paintSpectrum(ctx);
+// Static optical transport with a softly moving scattering visualization.
+// Its clock is part of scene playback: pause and recording preparation freeze it.
+function drawSpectrum(){lightRenderer.draw(ctx,elapsed+winTime,state.showBundle);}
+function renderObstacle(w){
+ const b=O.wallBounds(w),poly=O.wallPoly(w),round=w.shape==='circle';
+ const outline=()=>{if(round){ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,O.TAU);}else pathShape(poly,true);};
+ ctx.save();outline();ctx.shadowColor='#000711';ctx.shadowBlur=9;ctx.shadowOffsetY=3;
+ const metal=ctx.createLinearGradient(b.x,b.y,b.x+b.w*.8,b.y+b.h);
+ metal.addColorStop(0,round?'#405b6d':'#3c5465');metal.addColorStop(.24,'#263a4a');metal.addColorStop(.78,'#172635');metal.addColorStop(1,'#455e70');
+ ctx.fillStyle=metal;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle='#7a96a9';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.save();outline();ctx.clip();
+ for(let y=b.y+12;y<b.y+b.h;y+=22)line(V(b.x,y),V(b.x+b.w,y-5),'#aacada13',1);
+ if(round){circle(w.x,w.y,Math.max(1,w.r-5),null,'#9bb7c42d',1);circle(w.x-3,w.y-3,2.5,'#90acb94d');}
+ else if(w.shape==='polygon'){for(let i=0;i<poly.length;i++){const a=poly[i],c=poly[(i+1)%poly.length];if(c.x>a.x)line(a,c,'#c8dfeb46',2);}}
+ else {const vertical=b.h>b.w;if(Math.max(b.w,b.h)>18){for(const u of [6,Math.max(b.w,b.h)-6])circle(vertical?b.x+b.w/2:b.x+u,vertical?b.y+u:b.y+b.h/2,1.65,'#a2bbc8');}}
+ ctx.restore();ctx.restore();
 }
 function renderBoard(){box(B.x,B.y,B.w,B.h,17,'#0a1727','#2b435b');ctx.save();ctx.beginPath();ctx.roundRect(B.x,B.y,B.w,B.h,17);ctx.clip();for(let x=B.x;x<B.x+B.w;x+=26)line(V(x,B.y),V(x,B.y+B.h),'#7898b710',1);for(let y=B.y;y<B.y+B.h;y+=26)line(V(B.x,y),V(B.x+B.w,y),'#7898b710',1);
  // Draw a single white beam before dispersion (additive rendering of overlapping spectral samples).
  drawSpectrum();
  // Emitter and optical hardware
- const s=level.source;let housing=ctx.createLinearGradient(s.x-30,s.y-20,s.x+5,s.y+20);housing.addColorStop(0,'#8ba5ba');housing.addColorStop(.45,'#243d56');housing.addColorStop(1,'#111d30');box(s.x-27,s.y-19,30,38,6,housing,'#b0d5ed');for(let j=0;j<3;j++)line(V(s.x-22,s.y-11+j*11),V(s.x-13,s.y-11+j*11),'#a0b6cb',1.3);ctx.shadowColor='#d9f6ff';ctx.shadowBlur=18;box(s.x-5,s.y-8,10,16,3,'#f1fbff');ctx.shadowBlur=0;txt('WHITE · 380–780',s.x+3,s.y-32,10,'#d9e9f8',700,'left');
+ const s=level.source;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
+ let housing=ctx.createLinearGradient(-30,-20,5,20);housing.addColorStop(0,'#8ba5ba');housing.addColorStop(.45,'#243d56');housing.addColorStop(1,'#111d30');box(-27,-19,30,38,6,housing,'#b0d5ed');for(let j=0;j<3;j++)line(V(-22,-11+j*11),V(-13,-11+j*11),'#a0b6cb',1.3);ctx.shadowColor='#d9f6ff';ctx.shadowBlur=18;box(-5,-8,10,16,3,'#f1fbff');ctx.restore();
  for(let i=0;i<level.targets.length;i++){const t=level.targets[i],c=colors[i],on=result.hits[i],q=receivers[i],lit=q&&q.energy>0;
   circle(t.x,t.y,t.r+3,'#091420',c.hex,on?2:1.1);
   circle(t.x,t.y,t.r-1,'#152335');
   if(lit){const a=Math.min(1,Math.sqrt(q.energy/5));ctx.save();ctx.globalAlpha=a;ctx.shadowColor=q.hex;ctx.shadowBlur=12*a;circle(t.x,t.y,t.r-1,q.hex);ctx.shadowBlur=0;ctx.restore();}
   if(on&&hitAge[i]<.8){const k=hitAge[i]/.8;ctx.globalAlpha=1-k;circle(t.x,t.y,t.r+5+k*30,null,q.hex,2.2);ctx.globalAlpha=1;}
  }for(let p of sparks){ctx.globalAlpha=Math.max(0,1-p.age/.85);circle(p.x,p.y,1.8,p.hex);ctx.globalAlpha=1;}
- // Opaque steel baffles and precision apertures; never paint rays through a wall.
- for(const w of level.walls){let metal=ctx.createLinearGradient(w.x,w.y,w.x+w.w,w.y);metal.addColorStop(0,'#64849b');metal.addColorStop(.24,'#263c50');metal.addColorStop(.75,'#172737');metal.addColorStop(1,'#8aa7b6');ctx.save();ctx.shadowColor='#000b17';ctx.shadowBlur=8;box(w.x,w.y,w.w,w.h,2,metal,'#92a9b8');ctx.shadowBlur=0;for(let yy=w.y+11;yy<w.y+w.h-5;yy+=26){line(V(w.x+2,yy),V(w.x+w.w-2,yy+4),'#b3c9d22c',1);}for(let yy of [w.y+5,w.y+w.h-5]){if(w.h>15)circle(w.x+w.w/2,yy,1.8,'#b8d2dc');}ctx.restore();}
+ // Draw the same absorbing silhouettes used by the optical solver.
+ for(const w of level.walls)renderObstacle(w);
  // Wall ends are not painted with artificial colored dots.
  for(const p of objects)if(p.placed)renderObject(p);ctx.restore();}
 function draw(){if(!level||!result)return;let cw=canvas.width,ch=canvas.height,s=Math.min(cw/W,ch/H),x=(cw-W*s)/2,y=(ch-H*s)/2;layout={s,x,y};ctx.setTransform(1,0,0,1,0,0);let bg=ctx.createRadialGradient(cw*.5,ch*.46,0,cw*.5,ch*.46,Math.max(cw,ch)*.72);bg.addColorStop(0,'#132b42');bg.addColorStop(1,'#050b14');ctx.fillStyle=bg;ctx.fillRect(0,0,cw,ch);ctx.setTransform(s,0,0,s,x,y);
- const extra=y/s;if(extra>120&&state.hud&&!finish){txt('L I G H T',480,-110,56,'#f2f9ff',650,'center');for(let i=0;i<5;i++)box(350+i*54,-68,44,2,1,colors[i].hex);}
- if(state.hud&&!finish){if(extra<=120)txt('LIGHT',35,32,23,'#f0f7ff',700);for(let i=0;i<colors.length;i++){let xx=925-(4-i)*27;circle(xx,40,8,result.hits[i]?colors[i].hex:'#15283b',colors[i].hex,1.4);}txt(`${result.count}/5`,780,40,17,'#d0ddeb',700,'right');}
+ const extra=y/s,roomyHeader=extra>160;if(roomyHeader&&state.hud&&!finish){txt('L I G H T',480,-110,56,'#f2f9ff',650,'center');for(let i=0;i<5;i++)box(350+i*54,-68,44,2,1,colors[i].hex);}
+ if(state.hud&&!finish){if(!roomyHeader)txt('LIGHT',35,32,23,'#f0f7ff',700);for(let i=0;i<colors.length;i++){let xx=925-(4-i)*27;circle(xx,40,8,result.hits[i]?colors[i].hex:'#15283b',colors[i].hex,1.4);}txt(`${result.count}/5`,780,40,17,'#d0ddeb',700,'right');}
  renderBoard();
  for(let i=0;i<objects.length;i++){let p=objects[i],t=trayPos(i),held=pointer.down&&selected===p.id;let tile=ctx.createLinearGradient(t.x,632,t.x,685);tile.addColorStop(0,p.placed||held?'#142132':'#294b66');tile.addColorStop(1,'#101a29');box(t.x-70,632,140,53,10,tile,p.placed||held?'#263547':'#77a6c4');ctx.save();ctx.globalAlpha=p.placed||held?.22:1;ctx.translate(t.x-43,t.y);ctx.scale(.25,.25);renderObject({...p,x:0,y:0,a:0},true);ctx.restore();txt(names[p.type],t.x+15,t.y,12,p.placed||held?'#718599':'#e3effc',600,'center');}
  if(state.hud&&!finish){const remaining=Math.max(0,level.limit-elapsed),ratio=remaining/level.limit,col=ratio<.2?'#ff8797':'#a9d9eb';box(320,68,320,4,2,'#22384b');if(ratio>0)box(320,68,320*ratio,4,2,col);if(extra>120)txt(timeText(Math.ceil(remaining)),480,H+64,33,col,650,'center');else txt(timeText(Math.ceil(remaining)),925,695,14,col,650,'right');}
@@ -752,7 +1612,7 @@ const controls=[
 
  {id:'level',group:'Experiment',label:'Level',kind:'select',options:L.map((l,i)=>opt('Level '+(i+1)+' — '+l.name,String(i))),read:()=>String(state.level),apply:chooseLevel},action('next','Experiment','Next level',nextLevel,()=>!complete||state.level>=L.length-1||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/5`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish&&resultPresentation().done?finish.stars+'/5 · '+timeText(finish.time):'—'),
  bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
- {id:'format',group:'Video',label:'Canvas resolution',kind:'select',options:[opt('Landscape 1280 × 720','landscape'),opt('Portrait 1080 × 1920','portrait'),opt('Square 1080 × 1080','square'),opt('Full HD 1920 × 1080','fullhd')],read:()=>state.format,apply:setFormat},bool('cinematic','Video','Cinematic intro on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show recording HUD',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;beamLayerDirty=true;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
+ {id:'format',group:'Video',label:'Canvas resolution',kind:'select',options:[opt('Landscape 1280 × 720','landscape'),opt('Portrait 1080 × 1920','portrait'),opt('Square 1080 × 1080','square'),opt('Full HD 1920 × 1080','fullhd')],read:()=>state.format,apply:setFormat},bool('cinematic','Video','Cinematic intro on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show recording HUD',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
  status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>colors.map(c=>c.nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.5°',()=>rotateSelected(-.5),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.5°',()=>rotateSelected(.5),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
  ...[['x','Position X',B.x+18,B.x+B.w-18,1],['y','Position Y',B.y+18,B.y+B.h-18,1],['a','Angle (degrees)',-180,180,.25]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Fine adjustment',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{let p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a)*180/Math.PI:p[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
@@ -764,7 +1624,7 @@ function restore(s){if(!s||!Number.isInteger(s.level)||!L[s.level]||!formats[s.f
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{controls,setHostedUI},recording:{prepareRestart(){recordPrepared=true;setPause(true);reset();recalc();draw();},launch(){recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map(q=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,canvas:[canvas.width,canvas.height]}),registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map(q=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height]}),registration};requestAnimationFrame(frame);
 })();
 
 </script></body></html>
