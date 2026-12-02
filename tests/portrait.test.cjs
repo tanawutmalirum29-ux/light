@@ -27,6 +27,23 @@ test('portrait camera fills the vertical composition without distorting optical 
   }
 });
 
+test('expansion emitters launch from their authored screen edges and corners',()=>{
+  const expected=[
+    [[0,.5,0]], [[.5,0,90]], [[1,.5,180]], [[0,1,-61]],
+    [[.5,1,-90]], [[1,1,-125]], [[0,.85,-50]], [[.5,1,-90],[0,.5,0]]
+  ];
+  for(const [offset,ports] of expected.entries()){
+    const index=offset+6,sources=O.sourcesFor(L[index]);
+    assert.equal(sources.length,ports.length);
+    sources.forEach((source,i)=>{
+      const [x,y,degrees]=ports[i],p=P.project(source,index);
+      assert.ok(Math.abs((p.x-P.board.x)/P.board.w-x)<.1);
+      assert.ok(Math.abs((p.y-P.board.y)/P.board.h-y)<.1);
+      close(O.angleDiff(source.a+P.angleFor(index),degrees*Math.PI/180),0);
+    });
+  }
+});
+
 test('upright tool trays fit below the board for two through five tools with distinct hit regions',()=>{
   for(let count=2;count<=5;count++){
     let previous;

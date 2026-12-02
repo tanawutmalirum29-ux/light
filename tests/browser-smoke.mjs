@@ -45,8 +45,8 @@ try {
   await page.evaluate(index=>{__set('level',String(index));__set('bot',true);__set('start');},level);
   const timings=await page.evaluate(()=>__advance(Math.ceil((LightLevels[LightGame.getState().level].limit+2)/.24)));
   const state=await page.evaluate(()=>LightGame.getState());
-  assert.equal(state.complete,true,`Level ${level+1} bot did not solve: ${state.hits}/5`);
-  assert.equal(state.hits,5);
+  assert.equal(state.complete,true,`Level ${level+1} bot did not solve: ${state.hits}/${state.receivers.length}`);
+  assert.equal(state.hits,state.receivers.length);
   assert.equal(state.finish.reason,'solved');
   const finish=JSON.stringify(state.finish);
   await page.evaluate(()=>__advance(10));

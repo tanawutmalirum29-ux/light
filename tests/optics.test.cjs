@@ -7,12 +7,31 @@ test('total internal reflection above critical angle',()=>assert.equal(refract(V
 test('violet index exceeds red index',()=>{assert.ok(glass('prism',410)>glass('prism',650));assert.ok(glass('convexLens',410)>glass('convexLens',650));});
 test('converging and diverging lenses bend off-axis ray in opposite directions',()=>{let s={x:65,y:350,a:0};let c=trace(s,[P('l','convexLens',250,350)],530,15),d=trace(s,[P('l','concaveLens',250,350)],530,15);assert.ok(c.d.y<0);assert.ok(d.d.y>0);});
 test('curved mirrors reflect off-axis rays differently',()=>{let s={x:65,y:350,a:0};let c=trace(s,[P('m','concaveMirror',250,350,Math.PI)],530,15),d=trace(s,[P('m','convexMirror',250,350,Math.PI)],530,15);assert.ok(c.d.x<0&&d.d.x<0);assert.ok(c.d.y<0&&d.d.y>0);});
-for(const l of L)test(l.name+' — all 5 detectors hit and no white-only win',()=>{let r=score(l.source,l.solution,l.targets,l.walls);assert.equal(r.count,5);assert.equal(score(l.source,[],l.targets,l.walls).count,0);assert.ok(l.spacing>13);for(const ray of r.rays){assert.equal(ray.segments.at(-1).medium,null);for(const type of l.requiredTypes||l.solution.map(p=>p.type))assert.ok(ray.path.includes(type));}});
+for(const l of L)test(l.name+' — nominal detector rays require a guided path',()=>{
+ const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
+ const r=score(sources,optics,l.targets,l.walls);
+ assert.equal(r.count,l.targets.length);
+ assert.equal(score(sources,[],l.targets,l.walls).count,0);
+ assert.ok(l.spacing>13);
+ for(const ray of r.rays){
+  assert.equal(ray.segments.at(-1).medium,null);
+  for(const type of l.requiredTypes||l.solution.map(p=>p.type))assert.ok(ray.path.includes(type));
+ }
+});
 
 test('opaque rectangle absorbs light before a detector',()=>{const s={x:65,y:350,a:0},w={id:'wall',x:180,y:300,w:12,h:100};const r=trace(s,[],530,0,[w]);assert.equal(r.blockedBy,'wall');close(r.segments.at(-1).b.x,180);assert.ok(!O.toolFits(P('m','mirror',185,350),[w]));assert.ok(O.toolFits(P('m','mirror',250,350),[w]));});
-for(const l of L)test(l.name+' — mandatory mirror, solid apertures, distinct targets',()=>{assert.ok(l.walls.length>=4);assert.ok(l.spacing>=20);assert.equal(score(l.source,l.solution,l.targets,l.walls).count,5);assert.ok(score(l.source,l.solution.filter(p=>!O.isMirror(p.type)),l.targets,l.walls).count<5);assert.ok(l.solution.every(p=>O.toolFits(p,l.walls)));for(const t of l.targets)assert.ok(!l.walls.some(w=>O.inWall(t,w,t.r)));assert.ok(new Set(l.targets.map(t=>Math.round(t.x)+','+Math.round(t.y))).size===5);});
+for(const l of L)test(l.name+' — mandatory mirror, solid obstacles, distinct targets',()=>{
+ const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
+ assert.ok(l.walls.length>0);
+ assert.ok(l.spacing>=20);
+ assert.equal(score(sources,optics,l.targets,l.walls).count,l.targets.length);
+ assert.ok(score(sources,optics.filter(p=>!O.isMirror(p.type)),l.targets,l.walls).count<l.targets.length);
+ assert.ok(optics.every(p=>O.toolFits(p,l.walls)));
+ for(const t of l.targets)assert.ok(!l.walls.some(w=>O.inWall(t,w,t.r)));
+ assert.equal(new Set(l.targets.map(t=>Math.round(t.x)+','+Math.round(t.y))).size,l.targets.length);
+});
 
-test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,6);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
+test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,14);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
 
 test('spectral physics uses vacuum nm and preserves frequency',()=>{assert.equal(O.spectrum.length,401);assert.equal(O.spectrum[0].nm,380);assert.equal(O.spectrum.at(-1).nm,780);for(let i=1;i<O.spectrum.length;i++)assert.equal(O.spectrum[i].nm-O.spectrum[i-1].nm,1);const a=O.spectralPhysics(550),b=O.spectralPhysics(550,1.5);close(b.mediumNm,550/1.5);close(a.frequencyHz,b.frequencyHz);close(b.phaseSpeed,299792458/1.5);close(O.fresnel(V(1,0),V(-1,0),1,1.5),.04);for(const c of O.spectrum)assert.match(c.hex,/^#[0-9a-f]{6}$/);});
 test('human motion remains collision free at 5ms samples',()=>{const C=require('../src/choreography.js'),l=L[0];for(let t=0;t<=C.duration;t+=.005)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,l.walls));assert.equal(score(l.source,C.sample(C.duration).tools,l.targets,l.walls).count,5);});

@@ -5,8 +5,10 @@ const state={level:0,bot:true,speed:1,paused:false,autoNext:false,hud:true,showC
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
 const lightRenderer=LightRenderer.create(document,W,H);
-const receiverFeedback=LightReceivers.create(colors.length);
-let receiverVisuals=receiverFeedback.read(),opticalHits=colors.map(()=>false);
+let receiverFeedback;
+const bandAt=i=>level.targets[i].i??i;
+const starX=i=>320+(i-(level.targets.length-1)/2)*70;
+let receiverVisuals=[],opticalHits=[];
 // Confirmation is an instrument indicator, separate from the incident-light
 // measurement. Lift its darker colors gently in linear light so every locked
 // receiver stays readable; the actual receiving disk keeps its measured color.
@@ -25,11 +27,11 @@ function setPause(v){state.paused=!!v;sound?.setPaused(state.paused||recordPrepa
 const RESULT_TIMING=Object.freeze({panel:.65,launch:.85,stagger:.14,rise:.38,fall:.45,flight:.85});
 function resultCue(i,k){const t=RESULT_TIMING;return t.launch+i*t.stagger+[0,t.rise,t.rise+t.fall+t.flight][k];}
 function resultPresentation(time=winTime){if(!finish)return null;const earned=finish.earned,landed=earned.filter((v,i)=>v&&time>=resultCue(i,2)).length;const end=Math.max(RESULT_TIMING.launch,...earned.map((v,i)=>v?resultCue(i,2):0));return {panelAlpha:smooth(time/RESULT_TIMING.panel),slots:time>=RESULT_TIMING.panel,landed,done:time>=end,launched:earned.map((v,i)=>v&&time>=resultCue(i,0))};}
-function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!roundSound){roundSound=true;sfx(intro>0?'intro':'start');}if(finish){for(let i=0;i<5;i++){if(!finish.earned[i])continue;for(let k=0;k<3;k++){const at=resultCue(i,k),key=i*3+k;if(winTime>=at&&!starEvents.includes(key)){starEvents.push(key);sfx(['starRise','starFall','starLand'][k],[1,1.122,1.26,1.498,1.682][i],.78);}}}}else if(intro<=0){let sec=Math.ceil(level.limit-elapsed);if(sec!==lastSecond){lastSecond=sec;if(sec>0&&sec<=5)sfx(sec===5?'warning':'tick',sec===1?1.3:1);}}rotationSound=Math.max(0,rotationSound-dt);}
+function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!roundSound){roundSound=true;sfx(intro>0?'intro':'start');}if(finish){for(let i=0;i<level.targets.length;i++){if(!finish.earned[i])continue;for(let k=0;k<3;k++){const at=resultCue(i,k),key=i*3+k;if(winTime>=at&&!starEvents.includes(key)){starEvents.push(key);sfx(['starRise','starFall','starLand'][k],[1,1.122,1.26,1.498,1.682][i],.78);}}}}else if(intro<=0){let sec=Math.ceil(level.limit-elapsed);if(sec!==lastSecond){lastSecond=sec;if(sec>0&&sec<=5)sfx(sec===5?'warning':'tick',sec===1?1.3:1);}}rotationSound=Math.max(0,rotationSound-dt);}
 function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.trayPos(i,objects.length);}
-function reset(i=state.level,ready=false){botStep=-1;botDone=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;receiverFeedback.reset();receiverVisuals=receiverFeedback.read();opticalHits=colors.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false){botStep=-1;botDone=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';winTime=0;phase=complete?'Spectrum complete':'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
@@ -38,8 +40,9 @@ function syncReceiverResult(){
 }
 function recalc(){
  if(!dirty||!level)return;
- result=score(level.source,objects,level.targets,level.walls);
- const bundle=O.spectralBundle(level.source,objects,level.targets,level.walls,level.requiredTypes||level.solution.map(p=>p.type));
+ const sources=O.sourcesFor(level), optics=[...(level.fixed||[]),...objects];
+ result=score(sources,optics,level.targets,level.walls);
+ const bundle=O.spectralBundle(sources,optics,level.targets,level.walls,level.requiredTypes||level.solution.map(p=>p.type));
  spectralRays=bundle.samples;receivers=bundle.receivers;opticalHits=bundle.hits;
  receiverFeedback.sync(receivers,opticalHits);syncReceiverResult();
  lightRenderer.setField(spectralRays,level.walls,level.targets);dirty=false;
@@ -52,9 +55,9 @@ function advanceReceivers(dt,qualificationDt=dt){
  for(const i of events.locked){
   sfx('hit',[1,1.122,1.26,1.498,1.682][i],.8);
   const t=level.targets[i];
-  for(let j=0;j<7;j++){const a=j*O.TAU/7,v=19+(j%3)*7,velocity=P.unprojectVector(V(Math.cos(a)*v,Math.sin(a)*v-8),state.level);sparks.push({x:t.x,y:t.y,vx:velocity.x,vy:velocity.y,age:0,hex:colors[i].hex});}
+  for(let j=0;j<7;j++){const a=j*O.TAU/7,v=19+(j%3)*7,velocity=P.unprojectVector(V(Math.cos(a)*v,Math.sin(a)*v-8),state.level);sparks.push({x:t.x,y:t.y,vx:velocity.x,vy:velocity.y,age:0,hex:colors[bandAt(i)].hex});}
  }
- if(result.count===colors.length&&objects.every(p=>p.placed)&&(!state.bot||botDone))finishRound('solved');
+ if(result.count===level.targets.length&&objects.every(p=>p.placed)&&(!state.bot||botDone))finishRound('solved');
 }
 function changed(){dirty=true;uiDirty=true;}
 function setBot(v){v=!!v;if(v===state.bot)return;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
@@ -70,7 +73,7 @@ function handle(p){return V(p.x+Math.cos(p.a)*83,p.y+Math.sin(p.a)*83);}
 // Every motion is interpolated, including picking up tools and unsuccessful trial angles.
 function makePlan(){botStep=-1;botDone=false;queue=[];job=null;}
 function updateBot(){const pose=C.sample(elapsed,state.level);if(pose.index!==botStep){const k=pose.kind,prev=C.stepsFor(state.level)[botStep]?.[0];if(k==='lift'||k==='carry'||(k==='drag'&&prev!=='carry'))sfx('pick');if(prev==='drag'||prev==='lift')sfx('place');botStep=pose.index;uiDirty=true;}if(pose.kind==='rotate')rotateSound();
- for(let i=0;i<objects.length;i++){const p=objects[i],q=pose.tools[i];if(p.x!==q.x||p.y!==q.y||p.a!==q.a||p.placed!==q.placed){if(q.placed&&!O.toolFits(q,level.walls))continue;Object.assign(p,q);changed();}}
+ for(let i=0;i<objects.length;i++){const p=objects[i],q=pose.tools[i];if(p.x!==q.x||p.y!==q.y||p.a!==q.a||p.placed!==q.placed){if(q.placed&&!O.toolFits(q,level.walls))continue;if(p.placed||q.placed)changed();Object.assign(p,q);}}
  selected=pose.selected;pointer={...pose.cursor};phase=pose.phase;if(pose.done&&!botDone){botDone=true;selected=null;pointer.down=false;changed();}}
 function toPresentation(ev){const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*canvas.width/r.width,y=(ev.clientY-r.top)*canvas.height/r.height;return V((x-layout.x)/layout.s,(y-layout.y)/layout.s);}
 function toBoard(ev){return P.unproject(toPresentation(ev),state.level);}
@@ -97,17 +100,17 @@ function drawFinish(){if(!finish)return;const t=winTime,p=resultPresentation(t),
  ctx.fillStyle='rgba(3,9,19,'+(.82*p.panelAlpha)+')';ctx.fillRect(0,0,P.W,P.H);
  ctx.save();ctx.globalAlpha=p.panelAlpha;const panel=ctx.createLinearGradient(66,396,574,682);panel.addColorStop(0,'#192e47');panel.addColorStop(1,'#0a1323');box(66,396,508,286,24,panel,'#7396b8');
  txt(finish.reason==='solved'?'SPECTRUM COMPLETE':'TIME UP',320,441,24,'#e6f6ff',800,'center');
- if(p.slots){for(let i=0;i<5;i++)circle(180+i*70,524,27,'#0a1727','#354a65',1.2);
- txt(p.landed+' / 5',320,593,32,'#f6e6a7',800,'center');
+ if(p.slots){for(let i=0;i<level.targets.length;i++)circle(starX(i),524,27,'#0a1727','#354a65',1.2);
+ txt(p.landed+' / '+level.targets.length,320,593,32,'#f6e6a7',800,'center');
  if(p.done)txt(timeText(finish.time),320,638,21,'#d6e8f7',600,'center');}
  ctx.restore();
  // Stars only leave the sensors once the panel is fully visible.
- for(let i=0;i<5;i++){if(!p.launched[i])continue;const target=P.project(level.targets[i],state.level),u=t-resultCue(i,0),xx=180+i*70,yy=524,c=colors[i].hex;let sx,sy,r,rotation=-Math.PI/2;
+ for(let i=0;i<level.targets.length;i++){if(!p.launched[i])continue;const target=P.project(level.targets[i],state.level),u=t-resultCue(i,0),xx=starX(i),yy=524,c=colors[bandAt(i)].hex;let sx,sy,r,rotation=-Math.PI/2;
  if(u<a.rise){const k=u/a.rise;sx=target.x;sy=target.y-28*Math.sin(k*Math.PI/2);r=9+9*k;rotation+=k*.4;}
  else if(u<a.rise+a.fall){const k=(u-a.rise)/a.fall;sx=target.x;sy=target.y-28+70*k*k;r=18;rotation+=.4+k*(Math.PI-.4);}
  else{const k=smooth((u-a.rise-a.fall)/a.flight);sx=target.x+(xx-target.x)*k;sy=target.y+42+(yy-target.y-42)*k-38*Math.sin(k*Math.PI);r=18+5*k;rotation+=(1-k)*Math.PI;}
  star(sx,sy,r,c,1,rotation);}
- if(p.done){for(let i=0;i<5;i++)if(!finish.earned[i])star(180+i*70,524,21,'#304156',.45);}
+ if(p.done){for(let i=0;i<level.targets.length;i++)if(!finish.earned[i])star(starX(i),524,21,'#304156',.45);}
  ctx.restore();}
 // Static optical transport with a softly moving scattering visualization.
 // Its clock is part of scene playback: pause and recording preparation freeze it.
@@ -127,8 +130,8 @@ function renderObstacle(w){
  ctx.restore();ctx.restore();
 }
 function renderReceiver(i){
- const t=level.targets[i],c=colors[i],q=receivers[i],v=receiverVisuals[i];
- const on=result.hits[i],color=q?.energy>0?q.hex:c.hex,confirmation=confirmationColors[i],glowColor=on?confirmation:color;
+ const t=level.targets[i],c=colors[bandAt(i)],q=receivers[i],v=receiverVisuals[i];
+ const on=result.hits[i],color=q?.energy>0?q.hex:c.hex,confirmation=confirmationColors[bandAt(i)],glowColor=on?confirmation:color;
  const radius=t.r+5.5,body=radius*(1+v.pulse*.56+v.contactPulse*.11),core=q?.thresholds?.coreRadius||3.5;
  ctx.save();
  // The light collection disk never moves or grows. Only its outer housing
@@ -162,11 +165,12 @@ function renderBoard(){box(B.x,B.y,B.w,B.h,17,'#0a1727','#2b435b');ctx.save();ct
  // Draw a single white beam before dispersion (additive rendering of overlapping spectral samples).
  drawSpectrum();
  // Emitter and optical hardware
- const s=level.source;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
- let housing=ctx.createLinearGradient(-30,-20,5,20);housing.addColorStop(0,'#8ba5ba');housing.addColorStop(.45,'#243d56');housing.addColorStop(1,'#111d30');box(-27,-19,30,38,6,housing,'#b0d5ed');for(let j=0;j<3;j++)line(V(-22,-11+j*11),V(-13,-11+j*11),'#a0b6cb',1.3);ctx.shadowColor='#d9f6ff';ctx.shadowBlur=18;box(-5,-8,10,16,3,'#f1fbff');ctx.restore();
+ for(const s of O.sourcesFor(level)){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
+ let housing=ctx.createLinearGradient(-30,-20,5,20);housing.addColorStop(0,'#8ba5ba');housing.addColorStop(.45,'#243d56');housing.addColorStop(1,'#111d30');box(-27,-19,30,38,6,housing,'#b0d5ed');for(let j=0;j<3;j++)line(V(-22,-11+j*11),V(-13,-11+j*11),'#a0b6cb',1.3);ctx.shadowColor='#d9f6ff';ctx.shadowBlur=18;box(-5,-8,10,16,3,s.bandpass?O.wavelengthColor(s.bandpass).hex:'#f1fbff');ctx.restore();}
  // Draw the same absorbing silhouettes used by the optical solver.
  for(const w of level.walls)renderObstacle(w);
  // Wall ends are not painted with artificial colored dots.
+ for(const p of level.fixed||[])renderObject(p);
  for(const p of objects)if(p.placed)renderObject(p);ctx.restore();
  // Only the optical field is confined to the board. Confirmation rings may
  // breathe into its margin, so edge receivers never lose their success cue.
@@ -178,8 +182,8 @@ function drawHUD(){
  const remaining=Math.max(0,level.limit-elapsed),urgent=remaining/level.limit<.2,col=urgent?'#ff9aaa':'#c4dce9';
  circle(61,47,8,null,col,1.4);line(V(61,42),V(61,47),col,1.4);line(V(61,47),V(65,49),col,1.4);
  txt(timeText(Math.ceil(remaining)),80,47,21,col,650);
- txt(`${result.count} / 5`,442,47,17,'#c4dce9',650,'right');
- for(let i=0;i<colors.length;i++){const xx=475+i*24,on=result.hits[i];circle(xx,47,5.5,on?confirmationColors[i]:'#101f30',colors[i].hex,1.25);if(on)circle(xx,47,1.5,'#efffff');}
+ txt(`${result.count} / ${level.targets.length}`,442,47,17,'#c4dce9',650,'right');
+ for(let i=0;i<level.targets.length;i++){const xx=475+i*24,on=result.hits[i];circle(xx,47,5.5,on?confirmationColors[bandAt(i)]:'#101f30',colors[bandAt(i)].hex,1.25);if(on)circle(xx,47,1.5,'#efffff');}
 }
 function drawTray(){
  const shortNames={prism:'Prism',mirror:'Flat mirror',concaveMirror:'Concave',convexMirror:'Convex',convexLens:'Convex lens',concaveLens:'Concave lens'};
@@ -222,17 +226,17 @@ const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
 const controls=[
 
- {id:'level',group:'Experiment',label:'Level',kind:'select',options:L.map((l,i)=>opt('Level '+(i+1)+' — '+l.name,String(i))),read:()=>String(state.level),apply:chooseLevel},action('next','Experiment','Next level',nextLevel,()=>!complete||state.level>=L.length-1||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/5`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish&&resultPresentation().done?finish.stars+'/5 · '+timeText(finish.time):'—'),
+ {id:'level',group:'Experiment',label:'Level',kind:'select',options:L.map((l,i)=>opt('Level '+(i+1)+' — '+l.name,String(i))),read:()=>String(state.level),apply:chooseLevel},action('next','Experiment','Next level',nextLevel,()=>!complete||state.level>=L.length-1||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish&&resultPresentation().done?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
  bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
  status('format','Video','Portrait canvas',()=> '1080 × 1920 · 9:16'),bool('cinematic','Video','Soft scene fade on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show timer and progress',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
- status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>colors.map(c=>c.nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
+ status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
  ...[['x','Position X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','Position Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','Angle (degrees)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Fine adjustment',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
 function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){let section=document.createElement('section');let h=document.createElement('h2');h.textContent=group;section.append(h);let grid=document.createElement('div');grid.className='control-grid';section.append(grid);for(const c of controls.filter(c=>c.group===group)){let wrap=document.createElement('label');wrap.className='control '+c.kind;let label=document.createElement('span');label.textContent=c.label;wrap.append(label);let el;if(c.kind==='action'){el=document.createElement('button');el.textContent=c.label;label.hidden=true;el.onclick=()=>{unlock();c.apply();syncUI();};}else if(c.kind==='status'){el=document.createElement('output');}else if(c.kind==='select'){el=document.createElement('select');for(let o of c.options){let op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.append(op);}el.onchange=()=>{unlock();c.apply(el.value);syncUI();};}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':'number';if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;}el.onchange=()=>{unlock();if(c.kind==='boolean')c.apply(el.checked);else if(el.value!==''&&Number.isFinite(Number(el.value)))c.apply(clamp(Number(el.value),c.min,c.max));syncUI();};}el.id='ctrl-'+c.id;wrap.append(el);grid.append(wrap);}ui.append(section);}}
 function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*1000)/1000):c.read();}}
 function setHostedUI(enabled){hosted=enabled===true;document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;}
 function save(){return {level:state.level,bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
-function restore(s){if(s?.receiverFeedback!==undefined&&!LightReceivers.validateSaved(s.receiverFeedback,colors.length))throw Error('Invalid receiver feedback');if(!s||!Number.isInteger(s.level)||!L[s.level]||!legacyFormats.has(s.format)||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==5||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==5)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';winTime=Math.min(s.winTime||0,6);phase=complete?'Spectrum complete':'Time expired';}if(finish){for(let i=0;i<5;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.durationFor(state.level);const pose=C.sample(elapsed,state.level);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}
+function restore(s){if(s?.receiverFeedback!==undefined&&!LightReceivers.validateSaved(s.receiverFeedback,L[s.level]?.targets.length))throw Error('Invalid receiver feedback');if(!s||!Number.isInteger(s.level)||!L[s.level]||!legacyFormats.has(s.format)||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==L[s.level].targets.length||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==L[s.level].targets.length)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';winTime=Math.min(s.winTime||0,6);phase=complete?'Spectrum complete':'Time expired';}if(finish){for(let i=0;i<level.targets.length;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.durationFor(state.level);const pose=C.sample(elapsed,state.level);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}
  if(s.receiverFeedback!==undefined)receiverFeedback.restore(s.receiverFeedback,receivers,opticalHits);else receiverFeedback.prime(receivers,opticalHits,{locked:!!s.finish});
  syncReceiverResult();sparks=[];draw();syncUI();}
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
