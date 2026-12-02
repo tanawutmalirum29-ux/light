@@ -1,4 +1,4 @@
-# LIGHT — Spectrum Lab · v1.1.0
+# LIGHT — Spectrum Lab · v1.2.0
 เกมปริศนาแสง 2 มิติสำหรับดูบอทเล่นอัตโนมัติ หรือเล่นด้วยตนเอง รองรับ SimVerse Studio SDK v7 ขึ้นไป
 
 ## เปิดเกม
@@ -10,6 +10,15 @@
 - ปุ่ม Fine adjustment ช่วยตั้งพิกัดและมุมละเอียด; ลากกลับไปยังคลังเพื่อคืนอุปกรณ์
 - เลือก Canvas landscape 1280×720, portrait 1080×1920, square 1080×1080 หรือ Full HD 1920×1080 ได้โดยไม่รีเซ็ตเกม
 - เสียงเป็น Web Audio สังเคราะห์ ต้องแตะเกมหรือปุ่มหนึ่งครั้งเพื่อปลดล็อกตามนโยบายเบราว์เซอร์
+
+## v1.2.0 — Procedural audio / SDK v9
+- ศึกษา Source ของ Ball-Arena: game/index.html, game/js/game.js, game/js/action-audio.js, game/css/style.css และเอกสาร SDK/Hosted UI ของ SimVerse
+- เสียงสังเคราะห์หลายชั้น: intro, start, pick, place, rotate, return, prism, reflect, lens, hit (5 pitch), starRise/Fall/Land, tick, warning, win, timeout, next
+- AudioContext เดียว → Game Mix → compressor → Direct Output / MediaStream capture. HTML Audio เล่น stream เดียวกันเมื่อได้รับสิทธิ์และปิด direct gain เมื่อเล่นสำเร็จ; pause/waiting/error/ended คืน direct gain. ปุ่มเปิดเสียงสดนอก Hosted controls และนอก Canvas; gesture โดยตรง, audioSession, visibility/pageshow/focus recovery
+- Pause/reset/restore/prepareRestart ยกเลิกเสียงค้าง; launch เริ่มเสียงตามภาพ; จำกัด 32 voice และ throttle ต่อเหตุการณ์; ไม่เปลี่ยน stream ระหว่างบันทึก
+- ปรับ Game volume ผ่าน Scene SDK ได้; ค่าเริ่มต้น 78%; เปิดเสียงเป็นค่าเริ่มต้น
+- ใช้ HTML inline ต่อไปเพื่อให้เปิดเดี่ยวและนำเข้าด้วย manifest แบบ html ได้; Source แยก action-audio.js และ build รวมไฟล์
+- ทดสอบตรรกะด้วย mock; ยังไม่ยืนยันเสียงจากลำโพงจริง, Safari/iPadOS, การกลับจากพักเครื่องจริง หรือเสียงในไฟล์วิดีโอที่ Studio บันทึก
 
 ## v1.1.0 — Spectrum celebration
 - เวลาจำกัด 22 / 38 / 55 วินาทีตามจำนวนเครื่องมือ (เวลาจำลอง ไม่รวม intro และหน้าสรุป)
@@ -37,5 +46,6 @@ Ray tracing เชิงเรขาคณิต 2D: กฎ Snell, การส�
 node build.mjs
 node --test tests/optics.test.cjs
 node tests/scene.test.cjs
+node tests/audio.test.cjs
 ```
 ผลทดสอบของ v1.0.0: ฟิสิกส์ 14/14 ผ่าน; บอทผ่านทั้ง 7 ด่านใน DOM mock. v1.1.0 เพิ่ม regression tests สำหรับ timer, result lock, manual start, auto next, snapshots และ hosted UI. ยังไม่ได้ยืนยันการบันทึกวิดีโอบน Studio จริงหรือ Safari/iOS จริง
