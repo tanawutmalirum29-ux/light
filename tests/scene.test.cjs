@@ -94,7 +94,7 @@ assert.throws(()=>reg.snapshot.restore({...parked,room:[2]}),/Invalid room contr
 reg.snapshot.restore({...parked,sceneRevision:undefined,room:undefined});
 assert.equal(get().level,idsByNumber[18]);assert.equal(get().room[0],rail.initial);assert.equal(get().elapsed,0);
 reg.snapshot.restore(resume);assert.equal(get().level,legacyCampaign[63]);
-set('bot',true);set('level',String(g.LightLevelOrder[63]));set('start');step(Math.ceil(g.LightChoreography.durationFor(g.LightLevelOrder[63])/.24)+7);
+set('bot',true);set('level',String(g.LightLevelOrder[63]));set('start');step(Math.ceil((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightLevelOrder[63]))/.24)+7);
 const starterSave=reg.snapshot.save();assert.equal(starterSave.level,g.LightLevelOrder[63]);
 set('next');assert.equal(get().level,g.LightLevelOrder[64]);assert.equal(get().complete,false);
 reg.snapshot.restore(starterSave);assert.ok(get().complete&&get().paused);assert.equal(get().level,g.LightLevelOrder[63]);
@@ -224,7 +224,7 @@ console.log('Classic flying-star result animates and persists: PASS');
 
 set('next');assert.equal(get().level,firstCampaign,'explicit next from a restored legacy scene enters the current puzzle collection');
 set('level',String(firstCampaign));
-set('bot',true);set('start');step(Math.ceil(g.LightChoreography.durationFor(firstCampaign)/.24)+7);assert.ok(get().complete);
+set('bot',true);set('start');step(Math.ceil((get().openingRoute?.duration??g.LightChoreography.durationFor(firstCampaign))/.24)+7);assert.ok(get().complete);
 // Stateful new campaign action sequences are covered by campaign.test.cjs.
 const subset=process.env.LIGHT_SCENE_HARBOR ? legacyCampaign.slice(0,36) : [...Array.from({length:215},(_,i)=>i+1),...legacyCampaign.slice(0,36)];
 for(const index of subset) {
@@ -242,7 +242,7 @@ for(const index of subset) {
   console.log('Level '+(index+1)+' portrait bot, manual, snapshot and recording: PASS');
 }
 
-set('bot',true);set('level',String(g.LightLevelOrder.at(-1)));set('start');step(Math.ceil(g.LightChoreography.durationFor(g.LightLevelOrder.at(-1))/.24)+7);
+set('bot',true);set('level',String(g.LightLevelOrder.at(-1)));set('start');step(Math.ceil((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightLevelOrder.at(-1)))/.24)+7);
 assert.ok(get().complete);
 assert.equal(reg.scene.controls.find(control=>control.id==='next').disabled(),true);
 set('next');assert.equal(get().level,g.LightLevelOrder.at(-1));

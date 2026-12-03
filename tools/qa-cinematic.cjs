@@ -55,7 +55,7 @@ async function video(number){
  const encoder=spawn(process.env.LIGHT_FFMPEG||'ffmpeg',['-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${width}x${height}`,'-r',String(fps),'-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',file],{stdio:['pipe','ignore','pipe']});
  const encodingDone=once(encoder,'close');let encoderErrors='';encoder.stderr.on('data',data=>encoderErrors+=data);
  let frameCount=0,solvedAt=null;
- const maximum=Math.ceil((g.LightChoreography.durationFor(order[number-1])+12)*fps);
+ const maximum=Math.ceil(((motion.get().openingRoute?.duration??g.LightChoreography.durationFor(order[number-1]))+motion.get().openingLook+12)*fps);
  try{
   while(frameCount<maximum){
    motion.step(1,1000/fps);

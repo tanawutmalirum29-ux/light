@@ -482,6 +482,9 @@ function campaignPlan(level){
  plan.push(['hold',1,'ตรวจตัวรับทุกจุดพร้อมกัน'],['move',2.2,'วางมือข้างสนาม',480,600],['hold',.8,'ยืนยันผล']);
  return plan;
 }
+// Keep the authored v4 timeline intact for old saves. Only the live creator
+// route can extend marked decision beats; authored waits are never retimed.
+const decisionHolds=new WeakMap(),FIRST_LOOK_SECONDS=1.6;
 function cinematicPlan(level,index){
  const p=director.profile(level),pose=replay.initial(level),plan=[['hold',p.openingHold,level.puzzle?.opening||'ดูเส้นทางที่ยังขาด']];
  const actions=replay.actionsFor(level),words={gate:'เปิดทางเชื่อม',rail:'เลื่อนช่องทางแสง',weight:'ถ่วงประตูไว้',tunnel:'หมุนทางผ่าน',filter:'แยกสีที่ต้องการ',source:'ส่งแสงไปอีกห้อง'};
@@ -493,7 +496,7 @@ function cinematicPlan(level,index){
   if(distance>.5)plan.push(['move',timing('move',{distance}),label,x,y]);
   cursor=destination;
  };
- const hold=(critical,label)=>plan.push(['hold',timing('hold',{critical}),label|| (critical?'ดูผลของจุดเปลี่ยน':'แสงเดินทางต่อ')]);
+ const hold=(critical,label)=>{const step=['hold',timing('hold',{critical}),label|| (critical?'ดูผลของจุดเปลี่ยน':'แสงเดินทางต่อ')];decisionHolds.set(step,critical);plan.push(step);};
  for(const [actionIndex,action] of actions.entries()){
   const critical=p.turningPoints.includes(actionIndex);
   if(action.kind==='wait'){
@@ -613,7 +616,7 @@ function pickupPosition(start,end,u){
 // Optional creator opening: replace only the editorial opening hold and the
 // first reach, never the authored optical action or dependency waits.
 // The origin is in fixed portrait screen coordinates (the previous Next button).
-function openingFrom(level,origin,legacy=false){
+function openingFrom(level,origin,legacy=false,pacing='classic'){
  const original=stepsFor(level,legacy),scene=levels[level];
  if(!director?.isCinematic(scene)||original[0]?.[0]!=='hold')return null;
  if(!origin||![origin.x,origin.y].every(Number.isFinite))return null;
@@ -635,8 +638,13 @@ function openingFrom(level,origin,legacy=false){
  // Cover a real reach at comfortable speed, rather than traveling to the old
  // tray-center parking point. Preserve any real dependency wait before touching.
  move[1]=Math.min(original[0][1]+(kind==='move'?action[1]:0),Math.max(.28,.34+distance/470));
- const steps=[move,...original.slice(1,first),...rest],duration=steps.reduce((sum,step)=>sum+step[1],0);
- return {origin:{x:origin.x,y:origin.y},target,steps,duration,firstMoveDuration:move[1]};
+ const paced=pacing==='thoughtful';
+ const steps=[move,...original.slice(1,first),...rest].map(step=>{
+  if(!paced||!decisionHolds.has(step))return step;
+  const copy=step.slice();copy[1]=Number((copy[1]+(decisionHolds.get(step)?.12:.18)).toFixed(4));return copy;
+ });
+ const duration=steps.reduce((sum,step)=>sum+step[1],0);
+ return {origin:{x:origin.x,y:origin.y},target,steps,duration,firstMoveDuration:move[1],pacing:paced?'thoughtful':'classic'};
 }
 function sample(time,level=0,legacy=false,opening=null){const steps=opening?.steps||stepsFor(level,legacy),oldTopDrop=level===7&&legacy;
  const scene=levels[level]||levels[0],inventory=scene.solution,types=inventory.map(p=>[p.id,p.type]);
@@ -670,5 +678,5 @@ function sample(time,level=0,legacy=false,opening=null){const steps=opening?.ste
  return {tools:Object.values(tools),room,roomPreview,cursor,selected,index,phase,kind,done:time>=(opening?.duration??durationFor(level,legacy))};
 }
 const timelineFor=(i,legacy=false)=>director?director.timeline(stepsFor(i,legacy),levels[i]):{duration:durationFor(i,legacy),estimatedClipDuration:durationFor(i,legacy)+3.2,beats:[]};
-const api={steps,duration,sample,stepsFor,durationFor,timelineFor,openingFrom};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
+const api={steps,duration,sample,stepsFor,durationFor,timelineFor,openingFrom,firstLookSeconds:FIRST_LOOK_SECONDS};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

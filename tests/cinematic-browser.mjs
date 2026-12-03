@@ -57,7 +57,7 @@ try{
   const id=entry.order[number-1];assert.ok(id!==undefined,'Valid puzzle number');
   const result=await page.evaluate(index=>{
    __set('level',String(index));__set('bot',true);__set('start');
-   __advance(Math.ceil((LightChoreography.durationFor(index)+1)/.06));
+   __advance(Math.ceil(((LightGame.getState().openingRoute?.duration??LightChoreography.durationFor(index))+1)/.06));
    return LightGame.getState();
   },id);
   assert.equal(result.finish?.reason,'solved',`Puzzle ${number} physically solves in Chromium`);

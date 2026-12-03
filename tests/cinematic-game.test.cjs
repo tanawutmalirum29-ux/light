@@ -14,7 +14,7 @@ function select(id,{bot=true,speed=1}={}){
 }
 function solve(id,{speed=1}={}){
  select(id,{speed});
- step(Math.ceil((g.LightChoreography.durationFor(id)+1)/(.06*speed)));
+ step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(id))+1)/(.06*speed)));
  const state=get();
  assert.equal(state.finish?.reason,'solved',`${g.LightLevels[id].name}: ${state.phase}`);
  assert.equal(state.hits,g.LightLevels[id].targets.length);
@@ -184,7 +184,7 @@ test('relaxed creator preset, optical board hold, slow stars and safe next-shot 
  set('relaxedPace');assert.equal(control('speed').read(),.5);assert.equal(get().finalHold,5);
  assert.match(control('shotDuration').read(),/^\d+:\d{2}/);assert.match(control('twoShotDuration').read(),/^\d+:\d{2}/);
  set('finalHold',2);set('autoNext',true);set('start');
- for(let i=0;i<Math.ceil((g.LightChoreography.durationFor(order[0])+1)/.03)&&!get().finish;i++)step();
+ for(let i=0;i<Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(order[0]))+1)/.03)&&!get().finish;i++)step();
  assert.equal(get().finish?.reason,'solved');assert.equal(get().finish.relaxed,true);
  assert.equal(get().presentation.boardVisible,true);assert.equal(get().presentation.panelAlpha,0);assert.ok(!get().presentation.launched.some(Boolean));
  const saved=registration.snapshot.save();
@@ -232,6 +232,40 @@ test('all cinematic openings begin at Next and go straight to the first real int
    assert.ok(route.duration<=C.durationFor(id)+1e-6);
   }
  }
+});
+test('new decision holds preserve every original movement and authored dependency wait',()=>{
+ const C=g.LightChoreography;
+ for(const id of order){
+  const origin={x:320,y:717},old=C.openingFrom(id,origin),route=C.openingFrom(id,origin,false,'thoughtful');
+  assert.equal(route.pacing,'thoughtful');assert.equal(route.firstMoveDuration,old.firstMoveDuration);
+  assert.equal(route.steps.length,old.steps.length);
+  for(let i=0;i<route.steps.length;i++){
+   const a=old.steps[i],b=route.steps[i];
+   if(a[0]!=='hold')assert.deepEqual(b,a);
+   else{assert.equal(b[0],a[0]);assert.equal(b[2],a[2]);assert.ok(b[1]>=a[1]&&b[1]-a[1]<=.181);}
+  }
+ }
+});
+test('first look is stationary, pause-safe, and excluded from the stopwatch; next puzzle has no extra first look',()=>{
+ clearFilters();select(order[0],{speed:.5});set('cinematic',true);set('start');
+ const origin=get().portrait.pointer,initial=get().openingLook;
+ assert.equal(initial,1.6);assert.equal(get().playTime,0);
+ step(40,16);assert.ok(get().openingLook>0);assert.equal(get().elapsed,0);
+ assert.equal(get().playTime,0);assert.ok(Math.hypot(get().portrait.pointer.x-origin.x,get().portrait.pointer.y-origin.y)<1e-6);
+ set('pause',true);const saved=registration.snapshot.save();step(60,16);assert.equal(get().openingLook,saved.openingLook);
+ registration.snapshot.restore(saved);assert.equal(get().openingLook,saved.openingLook);
+ assert.throws(()=>registration.snapshot.restore({...saved,openingLook:10}));
+ assert.throws(()=>registration.snapshot.restore({...saved,openingPace:'invalid'}));
+ set('pause',false);step(150,16);assert.ok(get().elapsed>0&&get().playTime>0);assert.equal(get().openingLook,0);
+ set('clipCount',2);set('finalHold',5);registration.recording.prepareRestart();registration.recording.launch();
+ let sawMotion=false,prior=get();
+ for(let i=0;i<8000&&get().level===order[0];i++){
+  step(1,16);const now=get();
+  if(now.nextButton.moving&&!prior.nextButton.moving){sawMotion=true;assert.ok(now.presentation.done&&now.winTime<now.presentation.hold);}
+  if(now.level!==prior.level){assert.equal(now.openingLook,0);assert.ok(prior.winTime>=4.98);assert.ok(Math.hypot(now.portrait.pointer.x-prior.portrait.pointer.x,now.portrait.pointer.y-prior.portrait.pointer.y)<1e-6);}
+  prior=now;
+ }
+ assert.ok(sawMotion&&get().level===order[1]);set('cinematic',false);set('clipCount',1);set('start');
 });
 test('a two-puzzle take has no tray-center waypoint and resumes opening snapshots at the same pointer',()=>{
  clearFilters();select(order[1],{speed:.5});set('clipCount',2);set('endCard',true);registration.recording.prepareRestart();registration.recording.launch();

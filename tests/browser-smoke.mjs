@@ -51,12 +51,12 @@ try {
   const early=await page.evaluate(first=>{
    __set('level',String(first));__set('bot',true);__set('speed',1);__set('start');
    let stableAt=null;
-   for(let i=0;i<Math.ceil((LightChoreography.durationFor(first)+2)/.06)&&!LightGame.getState().finish;i++){
+   for(let i=0;i<Math.ceil(((LightGame.getState().openingRoute?.duration??LightChoreography.durationFor(first))+2)/.06)&&!LightGame.getState().finish;i++){
     __advance();const state=LightGame.getState();
     if(state.receivers.every(r=>r.eligible))stableAt??=state.elapsed;
     else stableAt=null;
    }
-   const state=LightGame.getState(), total=LightChoreography.durationFor(first);
+   const state=LightGame.getState(), total=state.openingRoute?.duration??LightChoreography.durationFor(first);
    __advance();
    return {stableAt,finish:state.finish,pointerVisible:state.pointer.visible,total,
     panel:LightGame.getState().presentation?.panelAlpha,stars:LightGame.getState().presentation?.launched.some(Boolean),
@@ -78,7 +78,7 @@ try {
   await page.evaluate(index=>{__set('level',String(index));__set('bot',true);__set('start');},level);
   const timings=await page.evaluate(()=>{
    const id=LightGame.getState().level;
-   return __advance(Math.ceil((LightChoreography.durationFor(id)+1.25)/.24));
+   return __advance(Math.ceil(((LightGame.getState().openingRoute?.duration??LightChoreography.durationFor(id))+1.25)/.24));
   });
   const state=await page.evaluate(()=>LightGame.getState());
   assert.equal(state.complete,true,`Level ${number} bot did not solve: ${state.hits}/${state.receivers.length}`);
@@ -103,7 +103,7 @@ try {
   // Freeze a genuine solved optical arrangement just before bot completion, without the end card.
   await page.evaluate(index=>{
    const snapshot=LightGame.registration.snapshot.save();
-   Object.assign(snapshot,{level:index,objects:LightLevels[index].solution.map(p=>({...p})),bot:true,elapsed:LightChoreography.durationFor(index)-.1,finish:null,winTime:0,waiting:false,selected:null,format:'portrait',showCursor:false});
+   Object.assign(snapshot,{level:index,objects:LightLevels[index].solution.map(p=>({...p})),bot:true,elapsed:(LightGame.getState().openingRoute?.duration??LightChoreography.durationFor(index))-.1,finish:null,winTime:0,waiting:false,selected:null,format:'portrait',showCursor:false});
    LightGame.registration.snapshot.restore(snapshot);LightGame.registration.scene.setHostedUI(true);
   },level);
   await page.locator('#game').screenshot({path:path.join(out,'level-'+number+'-portrait.png')});

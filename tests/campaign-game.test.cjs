@@ -41,7 +41,7 @@ function manualAction(action,l){
 for(const id of g.LightCampaignOrder){
  const l=g.LightLevels[id];
  test(l.displayNumber+' · bot executes timed mechanism actions using the live game',()=>{
-  selectLevel(id,true);step(Math.ceil((g.LightChoreography.durationFor(id)+1)/.24));
+  selectLevel(id,true);step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(id))+1)/.24));
   assert.equal(get().complete,true,l.name+' bot: '+get().phase);assert.equal(get().hits,l.targets.length);
   const snapshot=registration.snapshot.save();registration.snapshot.restore(snapshot);assert.ok(get().complete&&get().paused);
   assert.deepEqual(Array.from(get().room),Array.from(snapshot.room));
@@ -68,9 +68,9 @@ test('a dark latched key survives save/restore and undo restores the previous mo
 });
 
 test('puzzle navigation reaches 201 and stops at 220 without exposing legacy teaching scenes',()=>{
- selectLevel(g.LightCampaignOrder[199],true);step(Math.ceil((g.LightChoreography.durationFor(g.LightCampaignOrder[199])+1)/.24));
+ selectLevel(g.LightCampaignOrder[199],true);step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightCampaignOrder[199]))+1)/.24));
  set('next');assert.equal(get().level,g.LightCampaignOrder[200]);
- selectLevel(g.LightCampaignOrder.at(-1),true);step(Math.ceil((g.LightChoreography.durationFor(g.LightCampaignOrder.at(-1))+1)/.24));
+ selectLevel(g.LightCampaignOrder.at(-1),true);step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightCampaignOrder.at(-1)))+1)/.24));
  assert.ok(get().complete);set('next');assert.equal(get().level,g.LightCampaignOrder.at(-1));
  assert.equal(g.LightLevelOrder.length,220);assert.ok(!registration.scene.controls.some(c=>c.id==='area'));
  selectLevel(g.LightCampaignOrder[0],false);set('next');assert.equal(get().level,g.LightCampaignOrder[1],'recording navigation does not require solving');
