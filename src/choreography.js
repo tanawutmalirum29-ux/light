@@ -238,6 +238,8 @@ const additionalPlans=[
 function alignmentPlan(level){
  const plan=[['hold',.8,'Reading the board']];
  for(const [i,p] of level.solution.entries()){
+  // Exact preset poses keep familiar optics out of the pickup choreography.
+  if(level.starts?.[p.id]?.placed)continue;
   const trayX=480+(i-(level.solution.length-1)/2)*156;
   const approach=p.a+(i%2?-.035:.035);
   plan.push(
@@ -324,7 +326,11 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):alignmentPlan(l))];
+// Older Top Drop bot snapshots refer to the original four-pickup timeline.
+const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
+const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;
+const durationFor=(i,legacy=false)=>stepsFor(i,legacy).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
@@ -332,7 +338,8 @@ const ease=u=>u*u*u*(10+u*(-15+6*u));
 // midpoint burst while preserving the authored observation and placement times.
 function cruiseEase(u){const ramp=.18,integral=v=>v*v*v*(1-v/2);if(u<ramp)return ramp*integral(u/ramp)/(1-ramp);if(u>1-ramp)return 1-ramp*integral((1-u)/ramp)/(1-ramp);return (u-ramp/2)/(1-ramp);}
 function reach(x0,y0,x1,y1,u,bend,timing=ease){const t=timing(u),dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,arc=bend*Math.sin(Math.PI*t)**2;return {x:mix(x0,x1,t)-dy/len*arc,y:mix(y0,y1,t)+dx/len*arc};}
-const firstPickupAngles=plans.map(plan=>{const angles=new Map();for(const [kind,,,...args] of plan)if((kind==='drag'||kind==='lift')&&!angles.has(args[0]))angles.set(args[0],args[5]||0);return angles;});
+const pickupAngles=plan=>{const angles=new Map();for(const [kind,,,...args] of plan)if((kind==='drag'||kind==='lift')&&!angles.has(args[0]))angles.set(args[0],args[5]||0);return angles;};
+const firstPickupAngles=plans.map(pickupAngles),legacyTopDropAngles=pickupAngles(legacyTopDropPlan);
 // Pick the upright angle's equivalent nearest the authored endpoint. This takes
 // the short visual rotation without a 2π change when the tool enters the board.
 function uprightAngle(endAngle,level){const delta=endAngle+portrait.angleFor(level);return endAngle-Math.atan2(Math.sin(delta),Math.cos(delta));}
@@ -351,12 +358,12 @@ function pickupPosition(start,end,u){
  const c2={x:end.x-dx*.12,y:end.y+Math.min(130,rise*.3)};
  return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
 }
-function sample(time,level=0){const steps=stepsFor(level);
+function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),oldTopDrop=level===7&&legacy;
  const scene=levels[level]||levels[0],inventory=scene.solution,types=inventory.map(p=>[p.id,p.type]);
  const start=portrait.unproject(portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=scene.initialSelection??null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
- const initialAngles=firstPickupAngles[level]||firstPickupAngles[0];
- const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...scene.starts?.[id]}]));
+ const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]||firstPickupAngles[0]);
+ const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...(oldTopDrop?undefined:scene.starts?.[id])}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
@@ -369,7 +376,7 @@ function sample(time,level=0){const steps=stepsFor(level);
  if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
  if(!done)break;rest-=d;
  }
- return {tools:Object.values(tools),cursor,selected,index,phase,kind,done:time>=durationFor(level)};
+ return {tools:Object.values(tools),cursor,selected,index,phase,kind,done:time>=durationFor(level,legacy)};
 }
 const api={steps,duration,sample,stepsFor,durationFor};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

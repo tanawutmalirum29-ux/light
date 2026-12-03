@@ -36,6 +36,8 @@ try{
  assert.equal(cs.find(x=>x.id==='levelNumber').label,`Level number (1–${order.length})`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 1 / ${order.length} — `));
+ assert.match(cs.find(c=>c.id==='chapter').value,/Flat mirrors/);
+ assert.match(cs.find(c=>c.id==='lessonFocus').value,/Turn the mirror/);
  const command=async (type,payload,result)=>{
   await page.evaluate(({type,payload})=>send(type,payload),{type,payload});
   await page.waitForFunction(id=>messages.some(x=>x.requestId===id),payload.requestId);

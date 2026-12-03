@@ -78,21 +78,25 @@ assert.ok(get().objects[0].placed);assert.equal(get().selected,'p');assert.equal
 set('start');step(110);assert.ok(get().complete&&get().hits===2);
 set('next');assert.equal(get().level,21);assert.equal(get().portrait.inventory[0].count,1);
 set('start');step(115);assert.ok(get().complete&&get().hits===3);
+set('next');assert.equal(get().level,15);assert.equal(get().portrait.inventory.length,1);
+set('start');step(110);assert.ok(get().complete&&get().hits===2);
 set('next');assert.equal(get().level,22);assert.equal(get().portrait.inventory.length,2);
 set('start');step(145);assert.ok(get().complete&&get().hits===2);
 set('next');assert.equal(get().level,23);assert.equal(get().selected,'m');assert.equal(get().hits,0);
 set('start');step(110);assert.ok(get().complete&&get().hits===1);
 set('next');assert.equal(get().level,24);assert.equal(get().portrait.inventory[0].count,1);
 set('start');step(115);assert.ok(get().complete&&get().hits===1);
+set('next');assert.equal(get().level,33);
+set('start');step(145);assert.ok(get().complete&&get().hits===1);
 set('next');assert.equal(get().level,14);
 set('bot',true);
 set('speed',4);set('cinematic',false);set('start');step(110);
 assert.ok(get().complete&&get().hits===2);
 const starterSave=reg.snapshot.save();assert.equal(starterSave.level,14);
-set('next');assert.equal(get().level,0);assert.equal(get().complete,false);
+set('next');assert.equal(get().level,25);assert.equal(get().complete,false);
 reg.snapshot.restore(starterSave);assert.ok(get().complete&&get().paused);assert.equal(get().level,14);
-set('next');assert.equal(get().level,0);
-set('start');step(250);
+set('next');assert.equal(get().level,25);
+set('level','0');set('start');step(320);
 assert.ok(get().complete&&get().hits===5);
 const firstFinish=JSON.stringify(get().finish);step(300);
 assert.equal(JSON.stringify(get().finish),firstFinish);assert.equal(get().level,0);
@@ -111,7 +115,7 @@ assert.throws(()=>reg.snapshot.restore({...firstSnapshot,format:'unknown-format'
 set('cinematic',true);reg.recording.prepareRestart();const frozenIntro=get().intro;
 labels.length=0;step(100);assert.equal(get().intro,frozenIntro);noBranding();
 reg.recording.launch();step(300);assert.ok(get().complete);portrait();
-set('cinematic',false);set('bot',false);set('start');step(210);
+set('cinematic',false);set('bot',false);set('start');step(340);
 assert.equal(get().finish.reason,'timeout');assert.equal(get().finish.stars,0);
 console.log('Hosted UI, legacy snapshot migration, frozen recording intro and timeout: PASS');
 
@@ -177,19 +181,34 @@ assert.equal(mirrors().count,total);assert.equal(get().objects[firstIndex].place
 console.log('Grouped inventory count, Canvas badge, pickup, cancellation, placement and return: PASS');
 set('level','0');
 
-set('bot',true);set('start');let frames=0;while(!get().finish&&frames++<300)step();assert.ok(get().finish);
+// At normal speed the bot wins as soon as stable optical acquisition ends,
+// while its planned cursor retreat is still in the future.
+set('bot',true);set('level','16');set('speed',1);set('start');
+let stableAt=null;
+for(let i=0;i<165&&!get().finish;i++){
+ step();const s=get();
+ if(s.receivers.every(r=>r.eligible))stableAt??=s.elapsed;
+ else stableAt=null;
+}
+assert.ok(stableAt!==null&&get().finish?.reason==='solved');
+assert.ok(get().finish.time-stableAt>=.18&&get().finish.time-stableAt<=.36);
+assert.equal(get().pointer.visible,false);
+assert.ok(get().finish.time<g.LightChoreography.durationFor(16)-1.3);
+const settled=JSON.stringify(get().objects);step(40);assert.equal(JSON.stringify(get().objects),settled);
+set('level','0');set('speed',4);set('start');let frames=0;while(!get().finish&&frames++<300)step();assert.ok(get().finish);
 let presentation=get().presentation;
 assert.equal(presentation.slots,false);assert.equal(presentation.landed,0);assert.ok(!presentation.launched.some(Boolean));
-step(8);assert.equal(get().presentation.slots,false);assert.ok(!get().presentation.launched.some(Boolean));
-step(4);assert.ok(get().presentation.slots);assert.ok(!get().presentation.launched.some(Boolean));
-step(4);assert.ok(get().presentation.launched.some(Boolean));assert.equal(get().presentation.landed,0);
-step(35);assert.ok(get().presentation.landed>0);step(40);assert.equal(get().presentation.landed,5);assert.ok(get().presentation.done);
+assert.match(reg.scene.controls.find(c=>c.id==='stars').read(),/^5\/5/);
+step();assert.ok(get().presentation.panelAlpha>0);assert.ok(!get().presentation.launched.some(Boolean));
+step(3);assert.ok(get().presentation.slots);
+step();assert.ok(get().presentation.launched.some(Boolean));assert.equal(get().presentation.landed,0);
+step(11);assert.ok(get().presentation.landed>0);step(6);assert.equal(get().presentation.landed,5);assert.ok(get().presentation.done);
 labels.length=0;step();noBranding();
 assert.ok(!labels.some(label=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(label)));
 console.log('Panel precedes stars, delayed incremental score and clean result: PASS');
 
-set('next');assert.equal(get().level,15);
-set('bot',true);set('start');step(90);assert.ok(get().complete);
+set('next');assert.equal(get().level,3);
+set('bot',true);set('start');step(145);assert.ok(get().complete);
 set('next');assert.equal(get().level,1);
 for(let index=1;index<g.LightLevels.length;index++) {
   const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
@@ -206,17 +225,28 @@ for(let index=1;index<g.LightLevels.length;index++) {
   console.log('Level '+(index+1)+' portrait bot, manual, snapshot and recording: PASS');
 }
 
-set('bot',true);set('level','13');set('start');step(310);
+set('bot',true);set('level',String(g.LightLevelOrder.at(-1)));set('start');step(310);
 assert.ok(get().complete);
 assert.equal(reg.scene.controls.find(control=>control.id==='next').disabled(),true);
-set('next');assert.equal(get().level,13);
+set('next');assert.equal(get().level,g.LightLevelOrder.at(-1));
 console.log('Last campaign stage never jumps to the new storage slot: PASS');
 
+set('bot',true);set('level','7');set('start');
+const currentTop=reg.snapshot.save(), oldPose=g.LightChoreography.sample(5,7,true);
+assert.equal(currentTop.objects.filter(p=>p.placed).length,3);
+assert.equal(currentTop.botPlan,'current');
+reg.snapshot.restore({...currentTop,botPlan:undefined,elapsed:5,objects:oldPose.tools});
+assert.equal(reg.snapshot.save().botPlan,'legacy');
+set('pause',false);step();
+assert.equal(get().objects.filter(p=>p.placed).length,g.LightChoreography.sample(get().elapsed,7,true).tools.filter(p=>p.placed).length);
+set('start');assert.equal(reg.snapshot.save().botPlan,'current');
 const order=Array.from(g.LightLevelOrder);
 set('level',String(order[20]));const lateSave=reg.snapshot.save();assert.equal(lateSave.level,order[20]);
 reg.scene.setHostedUI(true);
 const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value:c.read(),options:c.options.slice(0,20)}:{id:c.id,kind:c.kind,value:c.read?.(),max:c.max});
 assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
+assert.match(host().find(c=>c.id==='chapter').value,/Concave lenses/);
+assert.ok(host().find(c=>c.id==='lessonFocus').value.length>0);
 assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
 assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`Level number (1–${order.length})`);
 assert.equal(host().filter(c=>c.id==='currentLevel').length,1);

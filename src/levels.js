@@ -1745,6 +1745,44 @@ const spectrumBranches={
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
 root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,34,35,...legacyLevels.slice(5).map((_,i)=>i+5)]);
+// Start the lens application with familiar pieces ready on the board.
+// Keeping them movable preserves the same four tool IDs in existing saves.
+level8.starts=Object.fromEntries(level8.solution.filter(p=>p.id!=='tool3').map(p=>[p.id,{x:p.x,y:p.y,a:p.a,placed:true}]));
+level8.targets=level8.targets.map(t=>({...t,r:6,precision:{coreRadius:5.2,nominalWindow:13,centroidTolerance:8,purity:.76}}));
+// Open-ended mixed puzzles leave time to recover from a wrong route.
+const revisedLimits=[74,86,92,85,102,125,76,68,90,97,110,100,94,114];
+legacyLevels.forEach((l,id)=>{l.limit=revisedLimits[id];});
+
+const chapters=[
+ ['1 · Flat mirrors','mirror',[
+  [16,'Turn the mirror already in the beam'],[17,'Place one flat mirror'],[18,'Send light to the mounted mirror'],[19,'Build a two-mirror relay']
+ ]],
+ ['2 · Prisms','prism',[
+  [20,'Turn the prism to spread white light'],[21,'Place the prism and collect three colors'],[15,'Feed a mounted prism through a bend'],[22,'Turn the spread spectrum as a group']
+ ]],
+ ['3 · Concave mirrors','concaveMirror',[
+  [23,'Turn the curved mirror to focus three rays'],[24,'Place a mirror to converge two rays'],[33,'Use a flat mirror before the focus'],[14,'Return two colors from a mounted prism']
+ ]],
+ ['4 · Convex mirrors','convexMirror',[
+  [25,'Turn the curved mirror to spread two rays'],[26,'Place it between two separate feeds'],[34,'Steer two outbound branches independently']
+ ]],
+ ['5 · Convex lenses','convexLens',[
+  [27,'Slide the lens to focus three rays'],[28,'Place the lens to pass through a slit'],[7,'Place the lens; familiar tools are ready']
+ ]],
+ ['6 · Concave lenses','concaveLens',[
+  [29,'Slide the lens to spread two rays'],[30,'Place the lens and split the paths'],[31,'Turn the feed, then spread it'],[32,'Cross at the slit, then widen the beams']
+ ]],
+ ['7 · Mixed routes',null,[
+  [6,'Relay the beam into a side corridor'],[35,'Aim the red and violet branches separately'],[0,'Collect the full five-color spectrum'],
+  [3,'Route a convex reflection around the island'],[1,'Fold the beam through offset gaps'],[2,'Cover both sides of the board'],
+  [8,'Build a three-mirror return'],[12,'Aim through the ring opening'],[9,'Leave the chamber in four directions'],[11,'Use a lens after a corner launch']
+ ]],
+ ['8 · Final challenges',null,[
+  [4,'Combine a lens with a curved reflection'],[10,'Follow the zigzag to the mounted prism'],[13,'Solve two different light feeds'],[5,'Deliver five colors around the perimeter']
+ ]]
+];
+root.LightLevelOrder=Object.freeze(chapters.flatMap(([, , entries])=>entries.map(([id])=>id)));
+root.LightLevelLessons=Object.freeze(Object.fromEntries(chapters.flatMap(([chapter,introduces,entries])=>
+ entries.map(([id,focus])=>[id,Object.freeze({chapter,focus,introduces})]))));
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

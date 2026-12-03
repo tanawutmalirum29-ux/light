@@ -68,7 +68,6 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,34,35,...Array.from({length:9},(_,i)=>i+5)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -369,4 +368,39 @@ test('Spectrum Branches separates white light before steering each endpoint inde
   const moved=l.solution.map(q=>p===q?{...p,a:p.a+d*Math.PI/180}:q);
   assert.equal(solve(moved).count,2);
  }
+});
+
+
+test('chapters introduce each optic before remixing it, with a guided exercise followed by pickup',()=>{
+ const order=globalThis.LightLevelOrder,lesson=globalThis.LightLevelLessons;
+ assert.deepEqual([...order].sort((a,b)=>a-b),L.map((_,i)=>i));
+ const first=new Map(), chapters=new Set();
+ for(const [i,id] of order.entries()){
+  const defs=lesson[id], l=L[id];
+  assert.ok(defs.chapter&&defs.focus);
+  chapters.add(defs.chapter);
+  for(const p of [...(l.fixed||[]),...l.solution])if(!first.has(p.type)){
+   assert.equal(defs.introduces,p.type);
+   assert.equal(l.solution.length,1);
+   assert.ok(l.starts?.[l.solution[0].id]?.placed,'first new tool is already on the board');
+   const pickup=L[order[i+1]];
+   assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
+   assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
+   first.set(p.type,id);
+  }
+ }
+ assert.deepEqual([...first.keys()],['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens']);
+ assert.equal(chapters.size,8);
+ assert.equal(order.at(-1),5,'Perimeter is the final challenge, not an early leap');
+});
+
+test('Top Drop keeps the old hardware and saves while only asking beginners to add a lens',()=>{
+ const l=L[7], optics=l.solution, seed=optics.filter(p=>l.starts[p.id]?.placed), lens=optics.find(p=>p.type==='convexLens');
+ assert.deepEqual(seed.map(p=>p.id),['tool1','tool2','tool4']);
+ const solve=(p)=>O.spectralBundle(l.source,p,l.targets,l.walls);
+ assert.ok(solve(seed).count<3);
+ for(const d of [-1,0,1])assert.equal(solve([...seed,{...lens,a:lens.a+d*Math.PI/180}]).count,3);
+ assert.ok(C.durationFor(7)<C.durationFor(7,true));
+ assert.ok(C.sample(0,7,true).tools.every(p=>!p.placed));
+ assert.equal(C.sample(0,7).tools.filter(p=>p.placed).length,3);
 });

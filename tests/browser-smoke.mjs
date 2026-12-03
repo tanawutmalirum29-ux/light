@@ -46,6 +46,31 @@ try {
  const only=process.env.LIGHT_QA_LEVEL;
  const selected=only?order.filter((_,i)=>String(i+1)===only):order;
  assert.ok(selected.length,'LIGHT_QA_LEVEL must identify a displayed level');
+ if(selected.includes(order[0])){
+  const early=await page.evaluate(first=>{
+   __set('level',String(first));__set('bot',true);__set('speed',1);__set('start');
+   let stableAt=null;
+   for(let i=0;i<165&&!LightGame.getState().finish;i++){
+    __advance();const state=LightGame.getState();
+    if(state.receivers.every(r=>r.eligible))stableAt??=state.elapsed;
+    else stableAt=null;
+   }
+   const state=LightGame.getState(), total=LightChoreography.durationFor(first);
+   __advance();
+   return {stableAt,finish:state.finish,pointerVisible:state.pointer.visible,total,
+    panel:LightGame.getState().presentation?.panelAlpha,stars:LightGame.getState().presentation?.launched.some(Boolean),
+    chapter:document.querySelector('#ctrl-chapter').value,focus:document.querySelector('#ctrl-lessonFocus').value};
+  },order[0]);
+  assert.ok(early.stableAt!==null&&early.finish?.reason==='solved');
+  assert.ok(early.finish.time-early.stableAt>=.18&&early.finish.time-early.stableAt<=.36);
+  assert.ok(early.finish.time<early.total-1.3&&!early.pointerVisible);
+  assert.ok(early.panel>0&&!early.stars);
+  assert.match(early.chapter,/Flat mirrors/);assert.match(early.focus,/Turn the mirror/);
+  await page.evaluate(()=>{__advance(4);});
+  await page.locator('#game').screenshot({path:path.join(out,'first-result-portrait.png')});
+  await page.evaluate(()=>__set('speed',4));
+  console.log('Immediate result after optical lock, no cursor retreat; chapter and focus visible.');
+ }
  for(const level of selected){
   const number=order.indexOf(level)+1;
   await page.evaluate(index=>{__set('level',String(index));__set('bot',true);__set('start');},level);
