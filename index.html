@@ -307,8 +307,24 @@ function trayRect(index,count){const p=trayPos(index,count),{width}=trayMetrics(
 const trayBounds=Object.freeze({x:board.x,y:991,w:board.w,h:90});
 const contains=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 function trayIndex(p,count){for(let i=0;i<count;i++)if(contains(p,trayRect(i,count)))return i;return -1;}
+// Slots follow the first appearance of each optical type, not individual IDs.
+ // Keep positions stable even when all copies are placed or one is held.
+function trayGroups(tools,heldId=null){
+ const groups=[],byType=new Map();
+ for(const tool of tools){
+  let group=byType.get(tool.type);
+  if(!group){group={type:tool.type,tools:[],available:[]};byType.set(tool.type,group);groups.push(group);}
+  group.tools.push(tool);
+  if(!tool.placed&&tool.id!==heldId)group.available.push(tool);
+ }
+ return groups;
+}
+function toolTrayPos(index,tools){
+ const groups=trayGroups(tools),slot=groups.findIndex(group=>group.type===tools[index]?.type);
+ return trayPos(Math.max(0,slot),groups.length);
+}
 const restPoint=Object.freeze({x:600,y:1055});
-const api={W,H,board,center,turns,angleFor,project,unproject,unprojectVector,apply,fit,trayMetrics,trayPos,trayRect,trayBounds,trayIndex,contains,restPoint};
+const api={W,H,board,center,turns,angleFor,project,unproject,unprojectVector,apply,fit,trayMetrics,trayPos,trayRect,trayBounds,trayIndex,trayGroups,toolTrayPos,contains,restPoint};
 root.LightPortrait=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 
@@ -2114,9 +2130,9 @@ const firstPickupAngles=plans.map(plan=>{const angles=new Map();for(const [kind,
 // the short visual rotation without a 2π change when the tool enters the board.
 function uprightAngle(endAngle,level){const delta=endAngle+portrait.angleFor(level);return endAngle-Math.atan2(Math.sin(delta),Math.cos(delta));}
 function authoredTrayIndex(x,y,count){if(Math.abs(y-658)>1e-6)return -1;const i=Math.round((x-480)/156+(count-1)/2);return i>=0&&i<count&&Math.abs(x-(480+(i-(count-1)/2)*156))<1e-6?i:-1;}
-function moveDestination(x,y,index,steps,count,level){
- const tray=authoredTrayIndex(x,y,count);
- if(tray>=0)return portrait.unproject(portrait.trayPos(tray,count),level);
+function moveDestination(x,y,index,steps,inventory,level){
+ const tray=authoredTrayIndex(x,y,inventory.length);
+ if(tray>=0)return portrait.unproject(portrait.toolTrayPos(tray,inventory),level);
  if(index===steps.length-2&&x===480&&y===600)return portrait.unproject(portrait.restPoint,level);
  return {x,y};
 }
@@ -2129,16 +2145,16 @@ function pickupPosition(start,end,u){
  return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
 }
 function sample(time,level=0){const steps=stepsFor(level);
- const types=(levels[level]||levels[0]).solution.map(p=>[p.id,p.type]);
- const count=types.length,start=portrait.unproject(portrait.trayPos((count-1)/2,count),level);
+ const inventory=(levels[level]||levels[0]).solution,types=inventory.map(p=>[p.id,p.type]);
+ const start=portrait.unproject(portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
  const initialAngles=firstPickupAngles[level]||firstPickupAngles[0];
  const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
- if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,count,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
+ if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
  if((k==='lift'||k==='drag')&&!tools[a[0]].placed){const [id,,,x1,y1,angle=0]=a,p=tools[id],slot=types.findIndex(([toolId])=>toolId===id);
-  const screen=pickupPosition(portrait.trayPos(slot,count),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
+  const screen=pickupPosition(portrait.toolTrayPos(slot,inventory),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
   Object.assign(cursor,position);selected=id;cursor.down=!done;cursor.liftScale=.28+.72*ease(Math.min(1,u/.84));
   p.x=position.x;p.y=position.y;p.a=done?angle:mix(uprightAngle(angle,level),angle,e);p.placed=done;
  }
@@ -2234,7 +2250,8 @@ function resultPresentation(time=winTime){if(!finish)return null;const earned=fi
 function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!roundSound){roundSound=true;sfx(intro>0?'intro':'start');}if(finish){for(let i=0;i<level.targets.length;i++){if(!finish.earned[i])continue;for(let k=0;k<3;k++){const at=resultCue(i,k),key=i*3+k;if(winTime>=at&&!starEvents.includes(key)){starEvents.push(key);sfx(['starRise','starFall','starLand'][k],[1,1.122,1.26,1.498,1.682][i],.78);}}}}else if(intro<=0){let sec=Math.ceil(level.limit-elapsed);if(sec!==lastSecond){lastSecond=sec;if(sec>0&&sec<=5)sfx(sec===5?'warning':'tick',sec===1?1.3:1);}}rotationSound=Math.max(0,rotationSound-dt);}
 function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
-function trayPos(i){return P.trayPos(i,objects.length);}
+function trayPos(i){return P.toolTrayPos(i,objects);}
+function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
 function reset(i=state.level,ready=false){botStep=-1;botDone=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false}));selected=null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';winTime=0;phase=complete?'Spectrum complete':'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
@@ -2282,7 +2299,7 @@ function updateBot(){const pose=C.sample(elapsed,state.level);if(pose.index!==bo
 function toPresentation(ev){const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*canvas.width/r.width,y=(ev.clientY-r.top)*canvas.height/r.height;return V((x-layout.x)/layout.s,(y-layout.y)/layout.s);}
 function toBoard(ev){return P.unproject(toPresentation(ev),state.level);}
 function within(p){return p.x>=B.x&&p.x<=B.x+B.w&&p.y>=B.y&&p.y<=B.y+B.h;}
-canvas.addEventListener('pointerdown',e=>{const blocked=sound?.needsGesture();unlock();if(blocked&&state.bot)return;if(recordPrepared||finish||waiting)return;const screen=toPresentation(e),q=P.unproject(screen,state.level),slot=P.trayIndex(screen,objects.length);if(!within(q)&&slot<0)return;e.preventDefault();setBot(false);intro=0;pointer={...q,down:true,visible:true};let p=active();if(within(q)&&p?.placed&&dist(q,handle(p))<25){drag={kind:'rotate',id:p.id,lastAngle:Math.atan2(q.y-p.y,q.x-p.x)};rotateSound();}else{p=slot>=0&&!objects[slot].placed?objects[slot]:within(q)?[...objects].reverse().find(o=>o.placed&&(dist(q,o)<52||geom(o).some(v=>dist(q,v)<20))):null;if(p){select(p.id);sfx('pick');if(!p.placed)p.a=-P.angleFor(state.level);drag={kind:'move',id:p.id,ox:p.placed?p.x-q.x:0,oy:p.placed?p.y-q.y:0,initial:p.placed,start:{...q}};}else select(null);}try{canvas.setPointerCapture(e.pointerId)}catch{};});
+canvas.addEventListener('pointerdown',e=>{const blocked=sound?.needsGesture();unlock();if(blocked&&state.bot)return;if(recordPrepared||finish||waiting)return;const screen=toPresentation(e),q=P.unproject(screen,state.level),groups=trayInventory(),slot=P.trayIndex(screen,groups.length);if(!within(q)&&slot<0)return;if(slot>=0&&!groups[slot].available.length)return;e.preventDefault();setBot(false);intro=0;pointer={...q,down:true,visible:true};let p=active();if(within(q)&&p?.placed&&dist(q,handle(p))<25){drag={kind:'rotate',id:p.id,lastAngle:Math.atan2(q.y-p.y,q.x-p.x)};rotateSound();}else{p=slot>=0?groups[slot].available[0]:within(q)?[...objects].reverse().find(o=>o.placed&&(dist(q,o)<52||geom(o).some(v=>dist(q,v)<20))):null;if(p){select(p.id);sfx('pick');if(!p.placed)p.a=-P.angleFor(state.level);drag={kind:'move',id:p.id,ox:p.placed?p.x-q.x:0,oy:p.placed?p.y-q.y:0,initial:p.placed,start:{...q}};}else select(null);}try{canvas.setPointerCapture(e.pointerId)}catch{};});
 canvas.addEventListener('pointermove',e=>{if(state.bot||recordPrepared||finish||waiting)return;let q=toBoard(e);pointer={...q,visible:true,down:!!drag};if(!drag)return;let p=objects.find(o=>o.id===drag.id);if(!p)return;if(drag.kind==='rotate'){const a=Math.atan2(q.y-p.y,q.x-p.x),delta=angleDiff(drag.lastAngle,a)*(e.shiftKey ? .2 : 1);drag.lastAngle=a;if(turn(p,p.a+delta))rotateSound();}else if(within(q))place(p,q.x+drag.ox,q.y+drag.oy);});
 function endPointer(e){if(!drag)return;const screen=toPresentation(e),p=objects.find(o=>o.id===drag.id);if(drag.kind==='move'&&p&&P.contains(screen,P.trayBounds)){p.placed=false;p.a=-P.angleFor(state.level);changed();sfx('return');}else if(drag.kind==='move'&&p?.placed)sfx('place');drag=null;pointer.down=false;try{canvas.releasePointerCapture(e.pointerId)}catch{};}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',()=>{drag=null;pointer.down=false;});
@@ -2391,12 +2408,16 @@ function drawHUD(){
 }
 function drawTray(){
  const shortNames={prism:'Prism',mirror:'Flat mirror',concaveMirror:'Concave',convexMirror:'Convex',convexLens:'Convex lens',concaveLens:'Concave lens'};
- for(let i=0;i<objects.length;i++){
-  const p=objects[i],t=trayPos(i),r=P.trayRect(i,objects.length),held=pointer.down&&selected===p.id,used=p.placed||held;
+ const groups=trayInventory();
+ for(let i=0;i<groups.length;i++){
+  const group=groups[i],p=group.tools[0],count=group.available.length,t=P.trayPos(i,groups.length),r=P.trayRect(i,groups.length),used=count===0;
   const tile=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);tile.addColorStop(0,used?'#111e2d':'#223e53');tile.addColorStop(1,'#0d1826');
   box(r.x,r.y,r.w,r.h,11,tile,used?'#253a4a':'#688fa9');
-  ctx.save();ctx.globalAlpha=used?.2:1;ctx.translate(t.x,t.y);ctx.scale(.28,.28);renderObject({...p,x:0,y:0,a:0},true);ctx.restore();
-  txt(shortNames[p.type],t.x,r.y+r.h-12,12,used?'#7890a3':'#d7e9f4',550,'center');
+  ctx.save();ctx.globalAlpha=used?.2:1;ctx.translate(t.x,t.y-4);ctx.scale(.28,.28);renderObject({...p,x:0,y:0,a:0},true);ctx.restore();
+  const badgeW=27,badgeH=19,bx=r.x+r.w-badgeW-6,by=r.y+r.h-badgeH-5;
+  txt(shortNames[p.type],r.x+8,r.y+r.h-14,10.5,used?'#7890a3':'#d7e9f4',550,'left');
+  box(bx,by,badgeW,badgeH,6,used?'#172637':'#274c64',used?'#253a4a':'#507b96');
+  txt('×'+count,bx+badgeW/2,by+badgeH/2,12,used?'#7890a3':'#e5f5ff',700,'center');
  }
 }
 function draw(){
@@ -2446,7 +2467,7 @@ function restore(s){if(s?.receiverFeedback!==undefined&&!LightReceivers.validate
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{controls,setHostedUI},recording:{prepareRestart(){recordPrepared=true;setPause(true);reset();recalc();draw();},launch(){recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),pointer:P.project(pointer,state.level)}}),registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),registration};requestAnimationFrame(frame);
 })();
 
 </script>

@@ -66,7 +66,7 @@ for(let index=0;index<L.length;index++)test('level '+(index+1)+' picks up each t
   for(const step of steps){
     const [kind,duration,,...args]=step;
     if((kind==='drag'||kind==='lift')&&args[2]===658){
-      const id=args[0],toolIndex=level.solution.findIndex(p=>p.id===id),tray=P.trayPos(toolIndex,level.solution.length);
+      const id=args[0],toolIndex=level.solution.findIndex(p=>p.id===id),tray=P.toolTrayPos(toolIndex,level.solution);
       const begin=C.sample(start+1e-7,index),held=C.sample(start+duration*.5,index),before=C.sample(start+duration-1e-5,index),after=C.sample(start+duration+1e-5,index);
       const beginTool=begin.tools[toolIndex],endTool=after.tools[toolIndex];
       assert.equal(begin.selected,id);assert.ok(begin.cursor.down);assert.equal(beginTool.placed,false);
@@ -86,4 +86,19 @@ for(let index=0;index<L.length;index++)test('level '+(index+1)+' picks up each t
   assert.equal(pickups,level.solution.length,'every tray tool has an authored pickup');
   const final=C.sample(C.durationFor(index),index);
   for(let i=0;i<level.solution.length;i++)for(const key of ['x','y','a'])close(final.tools[i][key],level.solution[i][key]);
+});
+
+
+test('grouped inventory counts copies, held tools and returns without shifting any slot',()=>{
+ const tools=[{id:'m1',type:'mirror',placed:false},{id:'p',type:'prism',placed:false},{id:'m2',type:'mirror',placed:false},{id:'m3',type:'mirror',placed:false}];
+ const groups=()=>P.trayGroups(tools),counts=held=>P.trayGroups(tools,held).map(g=>g.available.length);
+ assert.deepEqual(groups().map(g=>g.type),['mirror','prism']);
+ assert.deepEqual(counts(),[3,1]);
+ const pos=P.toolTrayPos(0,tools);
+ assert.deepEqual(P.toolTrayPos(2,tools),pos);assert.deepEqual(P.toolTrayPos(3,tools),pos);
+ assert.deepEqual(counts('m1'),[2,1]);
+ tools[0].placed=true;assert.deepEqual(counts(),[2,1]);assert.deepEqual(counts('m2'),[1,1]);
+ tools[2].placed=tools[3].placed=true;assert.deepEqual(counts(),[0,1]);
+ assert.deepEqual(P.toolTrayPos(0,tools),pos);assert.equal(groups()[0].available.length,0);
+ tools[2].placed=false;assert.deepEqual(counts(),[1,1]);assert.equal(groups()[0].available[0].id,'m2');
 });
