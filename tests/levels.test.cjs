@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('twenty-eight authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,28);
- assert.equal(new Set(L.map(l=>l.name)).size,28);
+test('twenty-nine authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,29);
+ assert.equal(new Set(L.map(l=>l.name)).size,29);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,...Array.from({length:10},(_,i)=>i+4)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,...Array.from({length:10},(_,i)=>i+4)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -238,4 +238,16 @@ test('Lens Window focuses transmitted beams without crediting unprocessed light 
  for(const e of sources)assert.equal(solve([p],sources.filter(x=>x!==e)).count,0);
  assert.equal(solve([{...p,type:'concaveLens'}],sources,[]).count,0);
  assert.equal(O.spectralBundle(sources,[p],[{...t,minReflections:1}],l.walls,l.requiredTypes).count,0);
+});
+
+test('Golden Aperture focuses two otherwise blocked beams through a physical slot',()=>{
+ const l=L[28],p=l.solution[0],sources=O.sourcesFor(l);
+ const solve=(tool=p,emitters=sources,types=l.requiredTypes)=>O.spectralBundle(emitters,[tool],l.targets,l.walls,types);
+ assert.equal(l.starts,undefined);
+ assert.deepEqual(sources.map(e=>O.trace(e,[],590,0,l.walls).blockedBy),['left-edge','right-edge']);
+ for(const dx of [-4,0,4])assert.equal(solve({...p,x:p.x+dx}).count,1);
+ for(const dy of [-5,5])assert.equal(solve({...p,y:p.y+dy}).count,1);
+ for(const dy of [-35,35])assert.equal(solve({...p,y:p.y+dy}).count,0);
+ for(const source of sources)assert.equal(solve(p,[source]).count,0);
+ assert.equal(solve({...p,type:'concaveLens'},sources,[]).count,0);
 });

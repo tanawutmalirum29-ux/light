@@ -1572,10 +1572,26 @@ const lensWindow={
  requiredTypes:["convexLens"],
  limit:59
 };
+// A physical aperture blocks both inputs until the player places the lens
+// close enough to focus the transmitted beams through the opening.
+const goldenAperture={
+ name:"Golden Aperture",
+ source:{x:500,y:580,a:-Math.PI/2,bandpass:590},
+ extraSources:[{x:580,y:580,a:-Math.PI/2,bandpass:590}],
+ solution:[{id:"l",type:"convexLens",x:540,y:360,a:-Math.PI/2,placed:true}],
+ targets:[{x:540,y:260.426605670993,i:1,r:14,minReflections:0,precision:{coreRadius:10,minEnergy:30,minBandEnergy:28}}],
+ walls:[
+  {id:"left-edge",x:380,y:279,w:138,h:16},
+  {id:"right-edge",x:562,y:279,w:135,h:16},
+  {id:"outer-post",shape:"circle",x:656,y:452,r:27}
+ ],
+ requiredTypes:["convexLens"],
+ limit:67
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,...legacyLevels.slice(4).map((_,i)=>i+4)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,...legacyLevels.slice(4).map((_,i)=>i+4)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
