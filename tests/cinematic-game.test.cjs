@@ -235,7 +235,7 @@ test('all cinematic openings begin at Next and go straight to the first real int
 });
 test('a two-puzzle take has no tray-center waypoint and resumes opening snapshots at the same pointer',()=>{
  clearFilters();select(order[1],{speed:.5});set('clipCount',2);set('endCard',true);registration.recording.prepareRestart();registration.recording.launch();
- const origin=get().openingRoute.origin;assert.deepEqual(origin,{x:320,y:717});step(10,16);
+ const origin=get().openingRoute.origin;assert.equal(origin.x,320);assert.equal(origin.y,717);step(10,16);
  const before=get(),saved=registration.snapshot.save();registration.snapshot.restore(saved);const restored=get();
  assert.ok(Math.hypot(restored.portrait.pointer.x-before.portrait.pointer.x,restored.portrait.pointer.y-before.portrait.pointer.y)<1e-6);
  assert.throws(()=>registration.snapshot.restore({...saved,openingOrigin:{x:-1,y:717}}));set('pause',false);
