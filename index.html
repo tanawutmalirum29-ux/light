@@ -6055,10 +6055,428 @@ const dichroicFoundations=[
 ];
 // END calibrated dichroic roadmap
 
+// BEGIN calibrated synthesis roadmap
+// Static puzzle geometry; indices before these scenes remain unchanged.
+const synthesisFinale=[
+ // Campaign level 185.
+ {
+  name:"The Folded Corridor",
+  source:{"x":103,"y":144,"a":0.03254664,"bandpass":530},
+  solution:[
+   {"id":"m1","type":"mirror","x":318,"y":151,"a":2.37540033,"placed":true},
+   {"id":"m2","type":"mirror","x":316.12290619,"y":471.04449537,"a":2.38283506,"placed":true},
+   {"id":"m3","type":"mirror","x":576.87950347,"y":483.41783246,"a":1.08059099,"placed":true},
+  ],
+  targets:[
+   {"x":716.40913346,"y":252.20692257,"i":2,"r":23,"minReflections":3,"minFilters":0,"minSplits":0,"precision":{"coreRadius":19.09,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"lower-partition","x":220,"y":202,"w":24,"h":309},
+   {"id":"upper-partition","x":473,"y":133,"w":25,"h":286},
+   {"id":"court-island","shape":"circle","x":605,"y":338,"r":32},
+  ],
+  requiredTypes:[],
+  limit:147,
+  spacing:30,
+ },
+ // Campaign level 186.
+ {
+  name:"Chromatic Focus Bench",
+  source:{"x":86,"y":149,"a":0.47876933},
+  solution:[
+   {"id":"p1","type":"prism","x":296,"y":258,"a":0.49776933,"placed":true},
+   {"id":"c2","type":"concaveMirror","x":492.4992908,"y":206.18376215,"a":2.00030257,"placed":true},
+   {"id":"l3","type":"convexLens","x":577.30969545,"y":393.10825894,"a":0.97816984,"placed":true},
+  ],
+  targets:[
+   {"x":640.9106669,"y":568.33718619,"i":0,"r":11,"minReflections":1,"minFilters":0,"minSplits":0,"precision":{"coreRadius":9.13,"purity":0.52,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":662.84522783,"y":527.19867705,"i":4,"r":9,"minReflections":1,"minFilters":0,"minSplits":0,"precision":{"coreRadius":7.47,"purity":0.51,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"bench-divider","shape":"circle","x":628,"y":289,"r":29},
+   {"id":"outer-bench","x":195,"y":502,"w":108,"h":23},
+  ],
+  requiredTypes:[],
+  limit:161,
+  spacing:46.62083115,
+ },
+ // Campaign level 187.
+ {
+  name:"The Paired Apertures",
+  source:{"x":95.23313246,"y":485.0018118,"a":0.01554279,"bandpass":470},
+  extraSources:[
+   {"x":94.76686754,"y":514.9981882,"a":0.01554279,"bandpass":470},
+  ],
+  solution:[
+   {"id":"m1","type":"mirror","x":288,"y":503,"a":0.97255489,"placed":true},
+   {"id":"v2","type":"convexMirror","x":371.61327134,"y":296.83871846,"a":1.05661042,"placed":true},
+   {"id":"d3","type":"concaveLens","x":499.28543499,"y":266.37373173,"a":0.0238781,"placed":true},
+  ],
+  targets:[
+   {"x":717.25363579,"y":337.8497502,"i":3,"r":19,"minReflections":2,"minFilters":0,"minSplits":0,"precision":{"coreRadius":15.77,"purity":0.87,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":541.50340866,"y":430.054888,"i":3,"r":18,"minReflections":2,"minFilters":0,"minSplits":0,"precision":{"coreRadius":14.94,"purity":0.87,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"entry-island","shape":"circle","x":262,"y":295,"r":37},
+   {"id":"edge-bank","x":453,"y":539,"w":116,"h":17},
+   {"id":"aperture-2-0","shape":"polygon","points":[{"x":648.3349931,"y":267.89229656},{"x":640.38934345,"y":292.12278668},{"x":653.69235763,"y":296.48510414},{"x":661.63800729,"y":272.25461402}]},
+   {"id":"aperture-2-1","shape":"polygon","points":[{"x":628.23717339,"y":329.18118334},{"x":620.29152373,"y":353.41167346},{"x":633.59453792,"y":357.77399092},{"x":641.54018757,"y":333.5435008}]},
+   {"id":"second-aperture-0","shape":"polygon","points":[{"x":506.85518558,"y":348.16152296},{"x":494.94841279,"y":366.06344358},{"x":506.60547737,"y":373.81669098},{"x":518.51225016,"y":355.91477036}]},
+   {"id":"second-aperture-1","shape":"polygon","points":[{"x":464.48922658,"y":411.85905446},{"x":452.58245379,"y":429.76097508},{"x":464.23951838,"y":437.51422247},{"x":476.14629117,"y":419.61230186}]},
+  ],
+  requiredTypes:[],
+  limit:164,
+  spacing:198.46896425,
+ },
+ // Campaign level 188.
+ {
+  name:"Near and Far Width",
+  source:{"x":111,"y":241,"a":0.10487694,"bandpass":650},
+  extraSources:[
+   {"x":109.01098909,"y":259.89560361,"a":0.10487694,"bandpass":650},
+  ],
+  solution:[
+   {"id":"c1","type":"concaveMirror","x":310.146086,"y":265.05548497,"a":2.01942863,"placed":true},
+   {"id":"l2","type":"convexLens","x":374.73267511,"y":342.00799418,"a":0.68930613,"placed":true},
+   {"id":"d3","type":"concaveLens","x":492.32856426,"y":403.88792322,"a":0.79245629,"placed":true},
+  ],
+  targets:[
+   {"x":512.89103109,"y":496.63359914,"i":0,"r":17,"minReflections":1,"minFilters":0,"minSplits":0,"precision":{"coreRadius":14.11,"purity":0.87,"minEnergy":6.25,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":399.37875665,"y":410.7199696,"i":0,"r":10,"minReflections":1,"minFilters":0,"minSplits":0,"precision":{"coreRadius":8.3,"purity":0.87,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"width-island","shape":"circle","x":495,"y":217,"r":33},
+   {"id":"right-bank","x":177,"y":538,"w":92,"h":19},
+  ],
+  requiredTypes:[],
+  limit:170,
+  spacing:142.35936284,
+ },
+ // Campaign level 189.
+ {
+  name:"Two Optical Rooms",
+  source:{"x":109,"y":153,"a":0.61533954},
+  extraSources:[
+   {"x":137,"y":534,"a":-0.05999857,"bandpass":650},
+  ],
+  solution:[
+   {"id":"service-fold","type":"mirror","x":283,"y":276,"a":2.56330082,"placed":true},
+   {"id":"red-fold","type":"mirror","x":420,"y":517,"a":1.00402308,"placed":true},
+   {"id":"spectrum","type":"prism","x":306.18372948,"y":389.71067315,"a":4.52226209,"placed":true},
+   {"id":"selection","type":"redDichroic","x":510.65555542,"y":349.96535458,"a":0.70538194,"placed":true},
+  ],
+  targets:[
+   {"x":205.47636499,"y":541.01149277,"i":4,"r":10,"minReflections":1,"minFilters":0,"minSplits":0,"precision":{"coreRadius":8.3,"purity":0.51,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":649.23502028,"y":243.01567287,"i":0,"r":20,"minReflections":2,"minFilters":1,"minSplits":0,"precision":{"coreRadius":16.6,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"room-divider","x":523,"y":372,"w":64,"h":20},
+   {"id":"right-pillar","shape":"circle","x":623,"y":501,"r":37},
+   {"id":"entry-slats","x":449,"y":168,"w":16,"h":92},
+  ],
+  requiredTypes:[],
+  limit:175,
+  spacing:534.53087173,
+ },
+ // Campaign level 190.
+ {
+  name:"Three Loads",
+  source:{"x":84,"y":286,"a":0.0747269,"bandpass":530},
+  solution:[
+   {"id":"b1","type":"beamSplitter","x":271,"y":300,"a":2.23998626,"placed":true},
+   {"id":"m2","type":"mirror","x":334.50587025,"y":500.21989647,"a":2.07010125,"placed":true},
+   {"id":"b3","type":"beamSplitter","x":516.36333446,"y":318.3694475,"a":1.04842171,"placed":true},
+   {"id":"m4","type":"mirror","x":580.49976635,"y":186.04325733,"a":1.14978506,"placed":true},
+  ],
+  targets:[
+   {"x":516.95447204,"y":450.69808103,"i":2,"r":19,"minReflections":2,"minFilters":0,"minSplits":1,"precision":{"coreRadius":15.77,"purity":0.9,"minEnergy":7.8,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":775.68759834,"y":337.78409827,"i":2,"r":18,"minReflections":0,"minFilters":0,"minSplits":2,"precision":{"coreRadius":14.94,"purity":0.9,"minEnergy":3.85,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":764.24325614,"y":238.37329137,"i":2,"r":19,"minReflections":2,"minFilters":0,"minSplits":2,"precision":{"coreRadius":15.77,"purity":0.9,"minEnergy":3.85,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"wattage-island","shape":"circle","x":472,"y":395,"r":24},
+   {"id":"switchyard-divider","x":268,"y":186,"w":115,"h":20},
+  ],
+  requiredTypes:[],
+  limit:178,
+  spacing:100.06738478,
+ },
+ // Campaign level 191.
+ {
+  name:"Color Switchyard",
+  source:{"x":76,"y":235,"a":0.06472428},
+  solution:[
+   {"id":"b1","type":"beamSplitter","x":292,"y":249,"a":2.22591873,"placed":true},
+   {"id":"k2","type":"redDichroic","x":345.06462171,"y":406.34277366,"a":2.24025116,"placed":true},
+   {"id":"g3","type":"greenDichroic","x":473.66880821,"y":260.77483016,"a":1.29875327,"placed":true},
+   {"id":"p4","type":"prism","x":774.08844408,"y":280.24647323,"a":3.21531694,"placed":true},
+  ],
+  targets:[
+   {"x":572.12087138,"y":427.60922572,"i":0,"r":18,"minReflections":2,"minFilters":1,"minSplits":1,"precision":{"coreRadius":14.94,"purity":0.52,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":611.52508355,"y":164.66837956,"i":2,"r":17,"minReflections":1,"minFilters":1,"minSplits":1,"precision":{"coreRadius":14.11,"purity":0.52,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":870.07761,"y":383.55103258,"i":4,"r":9,"minReflections":0,"minFilters":0,"minSplits":1,"precision":{"coreRadius":7.47,"purity":0.51,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"color-yard","shape":"circle","x":490,"y":471,"r":26},
+   {"id":"left-rail","x":348,"y":142,"w":105,"h":16},
+  ],
+  requiredTypes:[],
+  limit:183,
+  spacing:265.87700261,
+ },
+ // Campaign level 192.
+ {
+  name:"Gather Then Fan",
+  source:{"x":75.88905595,"y":508.57432362,"a":-0.2776152,"bandpass":470},
+  extraSources:[
+   {"x":84.11094405,"y":537.42567638,"a":-0.2776152,"bandpass":470},
+  ],
+  solution:[
+   {"id":"m1","type":"mirror","x":273,"y":468,"a":0.78622583,"placed":true},
+   {"id":"c2","type":"concaveMirror","x":342.08314465,"y":245.92871236,"a":1.0925206,"placed":true},
+   {"id":"l3","type":"convexLens","x":468.82770095,"y":282.38347203,"a":0.51265367,"placed":true},
+   {"id":"v4","type":"convexMirror","x":661.36703716,"y":371.88409172,"a":2.07214448,"placed":true},
+   {"id":"d5","type":"concaveLens","x":736.38594282,"y":428.82859399,"a":0.85858151,"placed":true},
+  ],
+  targets:[
+   {"x":769.47562763,"y":527.19039435,"i":3,"r":19,"minReflections":3,"minFilters":0,"minSplits":0,"precision":{"coreRadius":15.77,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":680.83970895,"y":306.30359958,"i":3,"r":18,"minReflections":2,"minFilters":0,"minSplits":0,"precision":{"coreRadius":14.94,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"relay-island","shape":"circle","x":387,"y":367,"r":29},
+   {"id":"clearing-edge","x":483,"y":158,"w":94,"h":20},
+  ],
+  requiredTypes:[],
+  limit:187,
+  spacing:238.00693726,
+ },
+ // Campaign level 193.
+ {
+  name:"The Broken Ring",
+  source:{"x":93,"y":170,"a":0.25845494},
+  solution:[
+   {"id":"m1","type":"mirror","x":267,"y":216,"a":2.11194417,"placed":true},
+   {"id":"k2","type":"redDichroic","x":398.15972048,"y":357.65249812,"a":2.04439925,"placed":true},
+   {"id":"m3","type":"mirror","x":560.96296901,"y":377.83924546,"a":1.22320396,"placed":true},
+   {"id":"p4","type":"prism","x":489.2343671,"y":456.01311647,"a":0.84184075,"placed":true},
+   {"id":"l5","type":"convexLens","x":647.88247976,"y":432.06134409,"a":-0.07947344,"placed":true},
+  ],
+  targets:[
+   {"x":694.23688471,"y":235.42237183,"i":0,"r":18,"minReflections":3,"minFilters":1,"minSplits":0,"precision":{"coreRadius":14.94,"purity":0.52,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":737.13345145,"y":423.82141937,"i":4,"r":8,"minReflections":1,"minFilters":0,"minSplits":0,"precision":{"coreRadius":6.64,"purity":0.52,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"center-post","shape":"circle","x":454,"y":269,"r":25},
+   {"id":"ring-1","shape":"polygon","points":[{"x":710.67285716,"y":255.91055344},{"x":723.11147,"y":252.13154424},{"x":724.22670234,"y":285.75953251},{"x":711.56504303,"y":282.81294405}]},
+   {"id":"ring-2","shape":"polygon","points":[{"x":711.56504303,"y":282.81294405},{"x":724.22670234,"y":285.75953251},{"x":708.37852773,"y":315.43984079},{"x":698.88650334,"y":306.55719068}]},
+   {"id":"ring-3","shape":"polygon","points":[{"x":698.88650334,"y":306.55719068},{"x":708.37852773,"y":315.43984079},{"x":679.81345178,"y":333.21965445},{"x":676.03444258,"y":320.78104161}]},
+   {"id":"ring-4","shape":"polygon","points":[{"x":676.03444258,"y":320.78104161},{"x":679.81345178,"y":333.21965445},{"x":646.18546352,"y":334.33488679},{"x":649.13205197,"y":321.67322748}]},
+   {"id":"ring-7","shape":"polygon","points":[{"x":611.16395441,"y":286.14262703},{"x":598.72534157,"y":289.92163623},{"x":597.61010924,"y":256.29364797},{"x":610.27176855,"y":259.24023642}]},
+   {"id":"ring-8","shape":"polygon","points":[{"x":610.27176855,"y":259.24023642},{"x":597.61010924,"y":256.29364797},{"x":613.45828384,"y":226.61333968},{"x":622.95030823,"y":235.49598979}]},
+   {"id":"ring-9","shape":"polygon","points":[{"x":622.95030823,"y":235.49598979},{"x":613.45828384,"y":226.61333968},{"x":642.02335979,"y":208.83352602},{"x":645.80236899,"y":221.27213886}]},
+   {"id":"ring-10","shape":"polygon","points":[{"x":645.80236899,"y":221.27213886},{"x":642.02335979,"y":208.83352602},{"x":675.65134806,"y":207.71829369},{"x":672.7047596,"y":220.379953}]},
+   {"id":"aperture-2-0","shape":"polygon","points":[{"x":609.95104127,"y":259.63173266},{"x":631.85571294,"y":280.13015599},{"x":641.42164383,"y":269.90797588},{"x":619.51697216,"y":249.40955254}]},
+   {"id":"aperture-2-1","shape":"polygon","points":[{"x":653.76038461,"y":300.62857932},{"x":675.66505627,"y":321.12700265},{"x":685.23098716,"y":310.90482254},{"x":663.32631549,"y":290.40639921}]},
+  ],
+  requiredTypes:[],
+  limit:194,
+  spacing:193.22090092,
+ },
+ // Campaign level 194.
+ {
+  name:"Yellow Junction",
+  source:{"x":77,"y":200,"a":-0.01612763,"bandpass":650,"power":5.32},
+  extraSources:[
+   {"x":253,"y":554,"a":-1.36127629,"bandpass":530,"power":2},
+  ],
+  solution:[
+   {"id":"split-hearth","type":"beamSplitter","x":263,"y":197,"a":2.15103353,"placed":true},
+   {"id":"green-coupler","type":"beamSplitter","x":269.6392367,"y":475.74953162,"a":1.05125259,"placed":true},
+   {"id":"red-coating","type":"redDichroic","x":341.36833877,"y":385.40065281,"a":2.04185746,"placed":true},
+   {"id":"green-coating","type":"greenDichroic","x":285.88096576,"y":399.36844946,"a":0.72762712,"placed":true},
+   {"id":"yellow-focus","type":"convexLens","x":473.15468463,"y":377.5674513,"a":-0.20447978,"placed":true},
+   {"id":"outer-fold","type":"mirror","x":469.97308017,"y":193.66172451,"a":1.39719332,"placed":true},
+  ],
+  targets:[
+   {"x":649.34069875,"y":349.11950306,"i":0,"r":17,"mode":"mixed","minFilters":1,"minSplits":1,"components":[{"nm":650,"halfWidth":10,"minEnergy":26},{"nm":530,"halfWidth":10,"minEnergy":12}],"componentPurity":0.92,"ratio":[2.15,3.26],"precision":{"coreRadius":13}},
+   {"x":600.5259092,"y":148.78677233,"i":0,"r":19,"minReflections":1,"minFilters":0,"minSplits":1,"precision":{"coreRadius":15.77,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":417.65962383,"y":525.16175171,"i":2,"r":18,"minReflections":1,"minFilters":0,"minSplits":1,"precision":{"coreRadius":14.94,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"junction-courtyard","shape":"circle","x":204,"y":350,"r":35},
+   {"id":"side-feed-stop","x":458,"y":521,"w":96,"h":17},
+  ],
+  requiredTypes:[],
+  limit:202,
+  spacing:206.19429353,
+ },
+ // Campaign level 195.
+ {
+  name:"Three-Mirror Chamber",
+  source:{"x":97,"y":161,"a":0.16309529},
+  solution:[
+   {"id":"m1","type":"mirror","x":255,"y":187,"a":2.27563836,"placed":true},
+   {"id":"p2","type":"prism","x":306.6222788,"y":340.60775642,"a":4.40618143,"placed":true},
+   {"id":"c3","type":"concaveMirror","x":264.11001671,"y":504.32415668,"a":-0.5812126,"placed":true},
+   {"id":"v4","type":"convexMirror","x":384.454967,"y":525.51513513,"a":-2.03309832,"placed":true},
+   {"id":"m5","type":"mirror","x":507.67408934,"y":401.48460694,"a":1.24450158,"placed":true},
+  ],
+  targets:[
+   {"x":675.76799915,"y":433.14751874,"i":0,"r":10,"minReflections":4,"minFilters":0,"minSplits":0,"precision":{"coreRadius":8.3,"purity":0.51,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":632.03277877,"y":485.86119755,"i":4,"r":10,"minReflections":4,"minFilters":0,"minSplits":0,"precision":{"coreRadius":8.3,"purity":0.51,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"chamber-island","shape":"circle","x":584,"y":347,"r":25},
+   {"id":"lower-bank","x":185,"y":269,"w":17,"h":171},
+   {"id":"top-edge","x":675,"y":136,"w":85,"h":18},
+  ],
+  requiredTypes:[],
+  limit:207,
+  spacing:68.4945358,
+ },
+ // Campaign level 196.
+ {
+  name:"Balance the Two Loads",
+  source:{"x":87,"y":527,"a":-0.33011856,"bandpass":530},
+  solution:[
+   {"id":"m1","type":"mirror","x":230,"y":478,"a":0.85038965,"placed":true},
+   {"id":"b2","type":"beamSplitter","x":299.73633689,"y":337.28203449,"a":1.10013172,"placed":true},
+   {"id":"c3","type":"concaveMirror","x":346.35767782,"y":220.51118832,"a":1.04037625,"placed":true},
+   {"id":"l4","type":"convexLens","x":476.10444231,"y":221.77696678,"a":0.28075651,"placed":true},
+   {"id":"d5","type":"concaveLens","x":439.02834239,"y":377.33374734,"a":0.19136559,"placed":true},
+  ],
+  targets:[
+   {"x":635.13147066,"y":255.0228334,"i":2,"r":18,"minReflections":2,"minFilters":0,"minSplits":1,"precision":{"coreRadius":14.94,"purity":0.9,"minEnergy":7.3,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":578.86606545,"y":363.27038985,"i":2,"r":18,"minReflections":2,"minFilters":0,"minSplits":1,"precision":{"coreRadius":14.94,"purity":0.9,"minEnergy":8.2,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"two-load-divider","shape":"circle","x":509,"y":452,"r":28},
+   {"id":"outer-stop","x":333,"y":494,"w":105,"h":18},
+  ],
+  requiredTypes:[],
+  limit:212,
+  spacing:121.9972512,
+ },
+ // Campaign level 197.
+ {
+  name:"Crossing Color Feeds",
+  source:{"x":93.8994878,"y":145.67583845,"a":0.65913841,"bandpass":650},
+  extraSources:[
+   {"x":126.94496931,"y":181.39692678,"a":0.65913841,"bandpass":530,"power":1.25},
+   {"x":159.55609908,"y":219.31149147,"a":0.65913841,"bandpass":470},
+  ],
+  solution:[
+   {"id":"b1","type":"beamSplitter","x":271,"y":293,"a":2.50833817,"placed":true},
+   {"id":"k2","type":"redDichroic","x":311.81525349,"y":426.17685921,"a":2.28196045,"placed":true},
+   {"id":"g3","type":"greenDichroic","x":384.08391375,"y":380.60896615,"a":1.44920104,"placed":true},
+   {"id":"m4","type":"mirror","x":588.99387857,"y":552.00779317,"a":1.14093658,"placed":true},
+   {"id":"p5","type":"prism","x":596.10883877,"y":415.1426046,"a":1.64473474,"placed":true},
+   {"id":"m6","type":"mirror","x":365.01665867,"y":546.73170533,"a":1.90529724,"placed":true},
+  ],
+  targets:[
+   {"x":369.61212515,"y":438.27744293,"i":0,"r":17,"minReflections":2,"minFilters":1,"minSplits":1,"precision":{"coreRadius":14.11,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":498.15514579,"y":236.17158691,"i":2,"r":19,"minReflections":1,"minFilters":1,"minSplits":1,"precision":{"coreRadius":15.77,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":781.88243646,"y":235.1399087,"i":3,"r":9,"minReflections":1,"minFilters":0,"minSplits":1,"precision":{"coreRadius":7.47,"purity":0.53,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":821.07289963,"y":426.56728843,"i":2,"r":12,"minReflections":2,"minFilters":0,"minSplits":1,"precision":{"coreRadius":9.96,"purity":0.46,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"crossing-marker","shape":"circle","x":509,"y":327,"r":26},
+   {"id":"outer-bank","x":229,"y":582,"w":93,"h":17},
+  ],
+  requiredTypes:[],
+  limit:220,
+  spacing:195.39788667,
+ },
+ // Campaign level 198.
+ {
+  name:"No Spare Optics",
+  source:{"x":89,"y":515,"a":-0.23040244},
+  solution:[
+   {"id":"m1","type":"mirror","x":251,"y":477,"a":0.78574228,"placed":true},
+   {"id":"p2","type":"prism","x":287.65774536,"y":321.20458221,"a":1.82288699,"placed":true},
+   {"id":"c3","type":"concaveMirror","x":417.66757857,"y":204.91866816,"a":1.56570687,"placed":true},
+   {"id":"l4","type":"convexLens","x":502.30859541,"y":298.39685295,"a":0.74664392,"placed":true},
+   {"id":"v5","type":"convexMirror","x":576.90111335,"y":462.41215038,"a":-1.02540716,"placed":true},
+   {"id":"d6","type":"concaveLens","x":679.71688223,"y":459.1577281,"a":0.10175959,"placed":true},
+  ],
+  targets:[
+   {"x":635.98302153,"y":582.0867107,"i":0,"r":15,"minReflections":2,"minFilters":0,"minSplits":0,"precision":{"coreRadius":12.45,"purity":0.58,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":778.55989802,"y":503.7951977,"i":4,"r":9,"minReflections":3,"minFilters":0,"minSplits":0,"precision":{"coreRadius":7.47,"purity":0.51,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"efficiency-island","shape":"circle","x":389,"y":397,"r":33},
+   {"id":"turn-bank","x":132,"y":145,"w":111,"h":18},
+  ],
+  requiredTypes:[],
+  limit:226,
+  spacing:162.65831278,
+ },
+ // Campaign level 199.
+ {
+  name:"Interlocked Rooms",
+  source:{"x":84,"y":145,"a":0.10998382},
+  solution:[
+   {"id":"m1","type":"mirror","x":247,"y":163,"a":2.20770101,"placed":true},
+   {"id":"b2","type":"beamSplitter","x":319.45656207,"y":331.09922401,"a":2.04705149,"placed":true},
+   {"id":"m3","type":"mirror","x":383.2048785,"y":478.99531812,"a":2.29940744,"placed":true},
+   {"id":"l4","type":"convexLens","x":521.05869292,"y":541.53593172,"a":0.31339668,"placed":true},
+   {"id":"k5","type":"redDichroic","x":454.43576391,"y":302.14378287,"a":1.14219282,"placed":true},
+   {"id":"d6","type":"concaveLens","x":538.58125866,"y":262.51250466,"a":-0.62389179,"placed":true},
+   {"id":"p7","type":"prism","x":726.25930535,"y":296.22577178,"a":0.16067975,"placed":true},
+  ],
+  targets:[
+   {"x":641.92312544,"y":580.21502243,"i":2,"r":20,"minReflections":2,"minFilters":0,"minSplits":1,"mode":"broadband","precision":{"coreRadius":16.6,"minEnergy":85,"minBandEnergy":8}},
+   {"x":603.81026489,"y":163.27438812,"i":0,"r":18,"minReflections":3,"minFilters":1,"minSplits":1,"precision":{"coreRadius":14.94,"purity":0.52,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":689.5248759,"y":234.20589254,"i":4,"r":8,"minReflections":2,"minFilters":0,"minSplits":1,"precision":{"coreRadius":6.8,"minEnergy":1.1,"minBandEnergy":0.55,"purity":0.56,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"room-island","shape":"circle","x":579,"y":355,"r":27},
+   {"id":"hall-divider","x":361,"y":206,"w":103,"h":18},
+   {"id":"east-room","x":173,"y":474,"w":104,"h":18},
+  ],
+  requiredTypes:[],
+  limit:232,
+  spacing:111.25768674,
+ },
+ // Campaign level 200.
+ {
+  name:"The Spectrum Lab",
+  source:{"x":87,"y":336,"a":-0.00636934},
+  extraSources:[
+   {"x":152.12606748,"y":355.58558998,"a":-0.00636934,"power":0.73,"bandpass":650},
+  ],
+  solution:[
+   {"id":"m1","type":"mirror","x":244,"y":335,"a":1.65958338,"placed":true},
+   {"id":"b2","type":"beamSplitter","x":367.92354274,"y":358.05554283,"a":1.07131987,"placed":true},
+   {"id":"c3","type":"concaveMirror","x":418.94936164,"y":210.75438946,"a":0.94112563,"placed":true},
+   {"id":"d4","type":"concaveLens","x":569.44241336,"y":238.0377071,"a":0.13733072,"placed":true},
+   {"id":"k5","type":"redDichroic","x":502.66151602,"y":383.12307275,"a":2.15148406,"placed":true},
+   {"id":"v6","type":"convexMirror","x":560.19827009,"y":479.69012123,"a":-1.02529599,"placed":true},
+   {"id":"p7","type":"prism","x":707.20172281,"y":421.17706471,"a":0.19994346,"placed":true},
+   {"id":"l8","type":"convexLens","x":805.94201672,"y":329.52794811,"a":-0.75896036,"placed":true},
+  ],
+  targets:[
+   {"x":695.27941223,"y":207.36664007,"i":2,"r":21,"minReflections":3,"minFilters":0,"minSplits":1,"mode":"broadband","precision":{"coreRadius":17.43,"minEnergy":85,"minBandEnergy":8}},
+   {"x":717.33267237,"y":537.72677787,"i":0,"r":20,"minReflections":3,"minFilters":1,"minSplits":1,"precision":{"coreRadius":16.6,"purity":0.52,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":895.77785901,"y":236.38571913,"i":4,"r":9,"minReflections":1,"minFilters":0,"minSplits":1,"precision":{"coreRadius":7.47,"purity":0.51,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+   {"x":403.28724778,"y":467.53121469,"i":0,"r":16,"minReflections":5,"minFilters":1,"minSplits":1,"precision":{"coreRadius":13.28,"purity":0.9,"minEnergy":1.7,"minBandEnergy":0.65,"nominalWindow":16,"centroidTolerance":18}},
+  ],
+  walls:[
+   {"id":"lab-core","shape":"circle","x":520,"y":330,"r":27},
+   {"id":"central-divider","x":260,"y":410,"w":80,"h":19},
+   {"id":"left-lab-rail","x":420,"y":110,"w":82,"h":17},
+  ],
+  requiredTypes:[],
+  limit:240,
+  spacing:202.58759614,
+ },
+];
+// END calibrated synthesis roadmap
+
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches,...reflectionFoundations,...prismFoundations,...concaveFoundations,...convexFoundations,...lensFoundations,...divergingFoundations,...splitterFoundations,...dichroicFoundations];
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches,...reflectionFoundations,...prismFoundations,...concaveFoundations,...convexFoundations,...lensFoundations,...divergingFoundations,...splitterFoundations,...dichroicFoundations,...synthesisFinale];
 // Start the lens application with familiar pieces ready on the board.
 // Keeping them movable preserves the same four tool IDs in existing saves.
 level8.starts=Object.fromEntries(level8.solution.filter(p=>p.id!=='tool3').map(p=>[p.id,{x:p.x,y:p.y,a:p.a,placed:true}]));
@@ -6148,16 +6566,25 @@ const chapters=[
   [194,"Gather enough green to balance the red light"],[195,"Review splitting and dispersion without color selection"],[196,"Route three selected bands and keep a second complete feed"],
   [197,"Focus the selected green band and fan out the other colors"],[198,"Use separate branches for color and beam width"],[199,"Build a color-routing network with all eight optic types"],
  ]],
- ['9 · Mixed routes',null,[
+ ['9 · Synthesis and finale',null,[
+  [200,"Fold the green beam three times around the corridor partitions"],[201,"Control red and violet separately after dispersing the white feed"],[202,"Widen a blue pair through two apertures without a splitter"],
+  [203,"Use both lenses to control where the narrow and wide beams land"],[204,"Send the violet spectrum and selected red through independent rooms"],[205,"Allocate half power to one receiver and a quarter to each of the other two"],
+  [206,"Use two coatings to pick bands while the prism routes the remaining light"],[207,"Gather the blue pencils, then spread them again without a prism"],[208,"Send red through the ring slot and steer the leftover spectrum separately"],
+  [209,"Balance red and green at the yellow junction while keeping both single-color exits"],[210,"Fit all three mirror shapes into a small passage after the prism"],[211,"Shape the two half-power branches with a different lens on each"],
+  [212,"Keep three sources on course as their routes cross"],[213,"Use the six available optics to keep the spectral exits from interfering"],[214,"Feed three different receivers in separate rooms from the same split"],
+  [215,"Complete the campaign with all eight optic types and four receivers"],
+ ]],
+ ['Archive · Mixed routes',null,[
   [29,'Slide the lens to spread two rays'],[32,'Cross at the slit, then widen the beams'],
   [15,'Feed a mounted prism through a bend'],[6,'Relay the beam into a side corridor'],[35,'Aim the red and violet branches separately'],[23,'Focus three green rays with a concave mirror'],[25,'Spread the blue rays with a convex mirror'],[27,'Slide the lens to focus three rays'],[7,'Place the lens; familiar tools are ready'],
   [3,'Route a convex reflection around the island'],
   [8,'Build a three-mirror return'],[11,'Use a lens after a corner launch']
  ]],
- ['10 · Final challenges',null,[
+ ['Archive · Final challenges',null,[
   [4,'Combine a lens with a curved reflection'],[10,'Follow the zigzag to the mounted prism'],[13,'Solve two different light feeds'],[5,'Deliver five colors around the perimeter']
  ]]
 ];
+root.LightCampaignLength=chapters.slice(0,9).reduce((total,[,,entries])=>total+entries.length,0);
 root.LightLevelOrder=Object.freeze(chapters.flatMap(([, , entries])=>entries.map(([id])=>id)));
 root.LightLevelLessons=Object.freeze(Object.fromEntries(chapters.flatMap(([chapter,introduces,entries])=>
  entries.map(([id,focus])=>[id,Object.freeze({chapter,focus,introduces})]))));
@@ -6672,7 +7099,7 @@ root.createLightAudio=createLightAudio;if(typeof module!=='undefined')module.exp
 (function(){'use strict';
 const O=LightOptics,L=LightLevels,C=LightChoreography,P=LightPortrait,{W,H,B,colors,V,dist,clamp,angleDiff,geom,isMirror,score}=O;
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=s=>document.querySelector(s),ui=$('#ui');
-const order=globalThis.LightLevelOrder,lessons=globalThis.LightLevelLessons;
+const order=globalThis.LightLevelOrder,campaign=globalThis.LightCampaignLength,lessons=globalThis.LightLevelLessons;
 let levelJump=1,legacyTopDrop=false;
 const state={level:order[0],bot:true,speed:1,paused:false,autoNext:false,hud:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
@@ -6710,7 +7137,7 @@ function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.heig
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
 function reset(i=state.level,ready=false){botStep=-1;botDone=false;legacyTopDrop=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];levelJump=order.indexOf(state.level)+1;waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
-function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?'Spectrum complete':'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
+function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
  result={...result,hits,count:hits.filter(Boolean).length};
@@ -6785,11 +7212,12 @@ function renderObject(p,mini=false){let pts=geom(p),mirror=isMirror(p.type);ctx.
 function star(x,y,r,color,alpha=1,rotation=-Math.PI/2){ctx.save();ctx.globalAlpha*=alpha;ctx.shadowColor=color;ctx.shadowBlur=14;ctx.beginPath();for(let j=0;j<10;j++){let a=rotation+j*Math.PI/5,rr=j%2?r*.45:r;let xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff80';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();}
 function smooth(v){v=clamp(v,0,1);return v*v*(3-2*v);}
 function timeText(t){let n=Math.max(0,Math.floor(t));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+function isCampaignFinale(){return state.level===order[campaign-1];}
 function drawFinish(){if(!finish)return;const t=winTime,p=resultPresentation(t),a=RESULT_TIMING;ctx.save();
  // Screen-space panel and vertical star arcs stay upright in every scene.
  ctx.fillStyle='rgba(3,9,19,'+(.82*p.panelAlpha)+')';ctx.fillRect(0,0,P.W,P.H);
  ctx.save();ctx.globalAlpha=p.panelAlpha;const panel=ctx.createLinearGradient(66,396,574,682);panel.addColorStop(0,'#192e47');panel.addColorStop(1,'#0a1323');box(66,396,508,286,24,panel,'#7396b8');
- txt(finish.reason==='solved'?'SPECTRUM COMPLETE':'TIME UP',320,441,24,'#e6f6ff',800,'center');
+ txt(finish.reason==='solved'?(isCampaignFinale()?'CAMPAIGN COMPLETE':'SPECTRUM COMPLETE'):'TIME UP',320,441,24,'#e6f6ff',800,'center');
  if(p.slots){for(let i=0;i<level.targets.length;i++)circle(starX(i),524,27,'#0a1727','#354a65',1.2);
  txt(finish.stars+' / '+level.targets.length,320,593,32,'#f6e6a7',800,'center');
  txt(timeText(finish.time),320,638,21,'#d6e8f7',600,'center');}
@@ -6885,17 +7313,21 @@ function drawHUD(){
  txt(`${result.count} / ${level.targets.length}`,442,47,17,'#c4dce9',650,'right');
  for(let i=0;i<level.targets.length;i++){const xx=475+i*24,on=result.hits[i];circle(xx,47,5.5,on?detectorLock(i):'#101f30',detectorColor(i),1.25);if(on)circle(xx,47,1.5,'#efffff');}
 }
+const compactToolNames={mirror:'Plane',prism:'Prism',concaveMirror:'C-Mirror',convexMirror:'V-Mirror',convexLens:'C-Lens',concaveLens:'D-Lens',beamSplitter:'Split',redDichroic:'Red coat',greenDichroic:'Green coat',blueDichroic:'Blue coat'};
 function drawTray(){
- const groups=trayInventory();
+ const groups=trayInventory(),dense=groups.length>=7;
  for(let i=0;i<groups.length;i++){
   const group=groups[i],p=group.tools[0],count=group.available.length,t=P.trayPos(i,groups.length),r=P.trayRect(i,groups.length),used=count===0;
   const tile=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);tile.addColorStop(0,used?'#111e2d':'#223e53');tile.addColorStop(1,'#0d1826');
   box(r.x,r.y,r.w,r.h,11,tile,used?'#253a4a':'#688fa9');
-  ctx.save();ctx.globalAlpha=used?.2:1;ctx.translate(t.x,t.y-13);ctx.scale(.28,.28);renderObject({...p,x:0,y:0,a:0},true);ctx.restore();
-  const badgeW=27,badgeH=19,bx=r.x+r.w-badgeW-6,by=r.y+r.h-badgeH-5;
+  ctx.save();ctx.globalAlpha=used?.2:1;ctx.translate(t.x,t.y-(dense?15:13));ctx.scale(.28,.28);renderObject({...p,x:0,y:0,a:0},true);ctx.restore();
+  const badgeW=27,badgeH=19,bx=dense?t.x-badgeW/2:r.x+r.w-badgeW-6,by=r.y+r.h-badgeH-5;
   const words=names[p.type].split(' '),color=used?'#7890a3':'#d7e9f4';
-  if(words.length>1)txt(words[0],r.x+8,r.y+r.h-25,10.5,color,600,'left');
-  const category=words.at(-1);txt(category[0].toUpperCase()+category.slice(1),r.x+8,r.y+r.h-13,10.5,color,600,'left');
+  if(dense)txt(compactToolNames[p.type],t.x,by-6,10.5,color,700,'center');
+  else{
+   if(words.length>1)txt(words[0],r.x+8,r.y+r.h-25,10.5,color,600,'left');
+   const category=words.at(-1);txt(category[0].toUpperCase()+category.slice(1),r.x+8,r.y+r.h-13,10.5,color,600,'left');
+  }
   box(bx,by,badgeW,badgeH,6,used?'#172637':'#274c64',used?'#253a4a':'#507b96');
   txt('×'+count,bx+badgeW/2,by+badgeH/2,12,used?'#7890a3':'#e5f5ff',700,'center');
  }
@@ -6926,14 +7358,15 @@ function frame(now){
 }
 function startExperiment(){setPause(false);reset(state.level);}
 function chooseLevel(v){const i=Number(v);if(!Number.isInteger(i)||!L[i]||recordPrepared)return;setPause(false);reset(i);}
-function nextLevelId(){return order[order.indexOf(state.level)+1];}
+function nextLevelId(){const next=order.indexOf(state.level)+1;return next===campaign?undefined:order[next];}
 function nextLevel(){const next=nextLevelId();if(complete&&next!==undefined)chooseLevel(next);}
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
-const currentLevel=status('currentLevel','Experiment','Current level',()=>`Level ${order.indexOf(state.level)+1} / ${order.length} — ${level.name}`);
+const levelHeading=(i,total)=>i<campaign?`Level ${i+1}${total?' / '+campaign:''}`:`Archive ${i+1-campaign}${total?' / '+(order.length-campaign):''}`;
+const currentLevel=status('currentLevel','Experiment','Current level',()=>`${levelHeading(order.indexOf(state.level),true)} — ${level.name}`);
 const controls=[
 
- {id:'level',group:'Experiment',label:`Level (${order.length} total)`,kind:'select',options:order.map((id,i)=>opt('Level '+(i+1)+' — '+L[id].name,String(id))),read:()=>String(state.level),apply:chooseLevel},currentLevel,status('chapter','Experiment','Chapter',()=>lessons[state.level].chapter),status('lessonFocus','Experiment','What to practice',()=>lessons[state.level].focus),action('next','Experiment','Next level',nextLevel,()=>!complete||nextLevelId()===undefined||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
+ {id:'level',group:'Experiment',label:`Level (${campaign} + ${order.length-campaign} archive)`,kind:'select',options:order.map((id,i)=>opt(levelHeading(i,false)+' — '+L[id].name,String(id))),read:()=>String(state.level),apply:chooseLevel},currentLevel,status('chapter','Experiment','Chapter',()=>lessons[state.level].chapter),status('lessonFocus','Experiment','What to practice',()=>lessons[state.level].focus),action('next','Experiment','Next level',nextLevel,()=>!complete||nextLevelId()===undefined||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
  bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
  status('format','Video','Portrait canvas',()=> '1080 × 1920 · 9:16'),bool('cinematic','Video','Soft scene fade on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show timer and progress',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
  status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
@@ -6942,7 +7375,7 @@ const controls=[
 // SimVerse forwards at most 20 choices. Keep the full named local menu
 // but use an indexed jump in the hosted panel so every scene remains reachable.
 const hostedControls=[
- {id:'levelNumber',group:'Experiment',label:`Level number (1–${order.length})`,kind:'number',min:1,max:order.length,step:1,
+ {id:'levelNumber',group:'Experiment',label:`Level number (1–${campaign}; archive ${campaign+1}–${order.length})`,kind:'number',min:1,max:order.length,step:1,
   disabled:()=>recordPrepared,read:()=>levelJump,apply:v=>{if(Number.isInteger(v)&&v>=1&&v<=order.length)levelJump=v;}},
  action('goToLevel','Experiment','Go to level',()=>chooseLevel(order[levelJump-1]),()=>recordPrepared),
  currentLevel,
@@ -6952,7 +7385,7 @@ function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){le
 function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*1000)/1000):c.read();}}
 function setHostedUI(enabled){hosted=enabled===true;document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;}
 function save(){return {level:state.level,botPlan:legacyTopDrop?'legacy':'current',bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
-function restore(s){if(s?.receiverFeedback!==undefined&&!LightReceivers.validateSaved(s.receiverFeedback,L[s.level]?.targets.length))throw Error('Invalid receiver feedback');if(!s||!Number.isInteger(s.level)||!L[s.level]||!legacyFormats.has(s.format)||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==L[s.level].targets.length||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==L[s.level].targets.length)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';if(state.bot)botDone=true;winTime=Math.min(s.winTime||0,6);phase=complete?'Spectrum complete':'Time expired';}if(finish){for(let i=0;i<level.targets.length;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.durationFor(state.level,legacyTopDrop);const pose=C.sample(elapsed,state.level,legacyTopDrop);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}
+function restore(s){if(s?.receiverFeedback!==undefined&&!LightReceivers.validateSaved(s.receiverFeedback,L[s.level]?.targets.length))throw Error('Invalid receiver feedback');if(!s||!Number.isInteger(s.level)||!L[s.level]||!legacyFormats.has(s.format)||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==L[s.level].targets.length||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==L[s.level].targets.length)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';if(state.bot)botDone=true;winTime=Math.min(s.winTime||0,6);phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';}if(finish){for(let i=0;i<level.targets.length;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.durationFor(state.level,legacyTopDrop);const pose=C.sample(elapsed,state.level,legacyTopDrop);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}
  if(s.receiverFeedback!==undefined)receiverFeedback.restore(s.receiverFeedback,receivers,opticalHits);else receiverFeedback.prime(receivers,opticalHits,{locked:!!s.finish});
  syncReceiverResult();sparks=[];draw();syncUI();}
 initAudio();buildUI();reset();setFormat(state.format);syncUI();

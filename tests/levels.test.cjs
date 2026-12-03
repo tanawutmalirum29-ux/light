@@ -7,9 +7,10 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('200 authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,200);
- assert.equal(new Set(L.map(l=>l.name)).size,200);
+test('200 campaign scenes and 16 archive scenes retain distinct identities',()=>{
+ assert.equal(L.length,216);
+ assert.equal(globalThis.LightCampaignLength,200);
+ assert.equal(new Set(L.map(l=>l.name)).size,216);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -818,7 +819,7 @@ test('color selection roadmap 161–184 uses the exact hardware, with physically
  }));
  assert.equal(at(165).solution[0].type,'greenDichroic');
  assert.equal(at(166).solution[0].type,'blueDichroic');
- assert.equal(globalThis.LightLevelLessons[globalThis.LightLevelOrder[184]].chapter,'9 · Mixed routes');
+ assert.equal(globalThis.LightLevelLessons[globalThis.LightLevelOrder[184]].chapter,'9 · Synthesis and finale');
  for(let n=161;n<=184;n++){
   const l=at(n),s=O.sourcesFor(l),o=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minSplits:0,minFilters:0,minReflections:0}));
   const solve=(p,t=l.targets)=>O.spectralBundle(s,p,t,l.walls);
@@ -833,4 +834,55 @@ test('color selection roadmap 161–184 uses the exact hardware, with physically
   const path=O.trace(level.source,level.solution,band,0,level.walls).path;
   assert.ok(path.indexOf(first)>=0&&path.indexOf(first)<path.lastIndexOf(last));
  }
+});
+
+test('campaign 185–200 matches the syllabus and every optic does physical work',()=>{
+ const at=n=>L[globalThis.LightLevelOrder[n-1]];
+ const kinds=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter'];
+ const plan=['30000000','01101000','10010100','00101100','21000001','20000020','01000012','10111100',
+  '21001001','10001022','21110000','10101110','21000012','11111100','21001111','11111111'];
+ assert.deepEqual(plan,Array.from({length:16},(_,i)=>{
+  const a=at(185+i).solution;
+  return [...kinds.map(k=>a.filter(p=>p.type===k).length),a.filter(p=>O.isDichroic(p.type)).length].join('');
+ }));
+ const order=globalThis.LightLevelOrder;
+ assert.equal(new Set(order).size,L.length);
+ assert.deepEqual(order.slice(184,200),Array.from({length:16},(_,i)=>200+i));
+ assert.deepEqual(order.slice(200),[29,32,15,6,35,23,25,27,7,3,8,11,4,10,13,5]);
+ for(let n=185;n<=200;n++){
+  const l=at(n),s=O.sourcesFor(l),o=l.solution,open=l.targets.map(t=>({...t,minSplits:0,minFilters:0,minReflections:0}));
+  const solve=(p,t=l.targets)=>O.spectralBundle(s,p,t,l.walls);
+  for(const p of o){
+   assert.ok(solve(o.filter(q=>q!==p),open).count<l.targets.length,l.name+' physically needs '+p.id);
+   for(const d of [-.05,.05])assert.equal(solve(o.map(q=>q===p?{...q,a:q.a+d*Math.PI/180}:q)).count,l.targets.length,l.name+' accepts fine rotation on '+p.id);
+  }
+ }
+});
+
+test('synthesis challenges use two slits, finite branch energy, additive yellow and independent final arms',()=>{
+ const at=n=>L[globalThis.LightLevelOrder[n-1]];
+ for(const [n,ids] of [[187,['aperture-2','second-aperture']],[193,['aperture-2']]]){
+  const l=at(n);
+  for(const id of ids){
+   const [a,b]=l.walls.filter(w=>w.id.startsWith(id)).map(w=>w.points);
+   assert.equal(O.spectralBundle(O.sourcesFor(l),l.solution,l.targets,[...l.walls,{id:'sealed',shape:'polygon',points:[a[0],b[1],b[2],a[3]]}]).count,1,id+' carries one required path');
+  }
+ }
+ const b=at(190),loads=O.spectralBundle(b.source,b.solution,b.targets,b.walls).receivers.map(r=>r.bandEnergy);
+ assert.deepEqual(b.targets.map(t=>t.minSplits),[1,2,2]);
+ assert.ok(loads[0]>loads[1]*1.8&&loads[0]>loads[2]*1.8);
+ assert.ok(loads[0]>b.targets[0].precision.minEnergy&&loads[1]<b.targets[0].precision.minEnergy&&loads[2]<b.targets[0].precision.minEnergy);
+ const y=at(194),mix=O.spectralBundle(O.sourcesFor(y),y.solution,y.targets,y.walls).receivers[0];
+ assert.ok(mix.mixedCore.every((p,i)=>p>=y.targets[0].components[i].minEnergy));
+ assert.ok(mix.mixRatio>2.5&&mix.mixRatio<2.8);
+ assert.match(mix.hex,/^#ff[fF][0-9a-f]00$/);
+ const x=at(197);assert.equal(new Set(O.sourcesFor(x).map(e=>e.bandpass)).size,3);
+ const f=at(200),forms=O.sourcesFor(f);
+ const flatten=n=>[n,...n.children.flatMap(flatten)];
+ const ids=(e,nm,arm)=>[...new Set(flatten(O.traceTree(e,f.solution,nm,0,f.walls)).find(n=>n.branch===arm).segments
+  .map(p=>p.endSurface.split(':')).filter(([kind])=>kind==='optic').map(([,id])=>id))];
+ assert.deepEqual(ids(forms[0],530,'R'),['c3','d4']);
+ assert.deepEqual(ids(forms[0],410,'T'),['k5','p7','l8']);
+ for(const e of forms)assert.deepEqual(ids(e,650,'T'),['k5','v6']);
+ assert.deepEqual(O.spectralBundle(forms,f.solution,f.targets,f.walls).hits,[true,true,true,true]);
 });
