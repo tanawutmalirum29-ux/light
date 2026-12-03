@@ -402,8 +402,10 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
   }
  }
  assert.deepEqual([...first.keys()],['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter','redDichroic']);
- assert.equal(chapters.size,10);
- assert.equal(order.at(-1),5,'Perimeter is the final challenge, not an early leap');
+ assert.equal(chapters.size,11);
+ assert.equal(new Set(order.slice(0,globalThis.LightCampaignLength).map(id=>lesson[id].chapter)).size,9);
+ assert.equal(L[order[globalThis.LightCampaignLength-1]].name,'The Spectrum Lab');
+ assert.equal(order.at(-1),5,'Perimeter still ends the archive, outside the campaign');
 });
 
 test('Top Drop keeps the old hardware and saves while only asking beginners to add a lens',()=>{
