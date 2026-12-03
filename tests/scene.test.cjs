@@ -200,12 +200,13 @@ let presentation=get().presentation;
 assert.equal(presentation.slots,false);assert.equal(presentation.landed,0);assert.ok(!presentation.launched.some(Boolean));
 assert.match(reg.scene.controls.find(c=>c.id==='stars').read(),/^5\/5/);
 step();assert.ok(get().presentation.panelAlpha>0);assert.ok(!get().presentation.launched.some(Boolean));
-step(3);assert.ok(get().presentation.slots);
+labels.length=0;step(3);assert.ok(get().presentation.slots);
+assert.ok(labels.includes('5 / 5'),'panel shows earned score immediately even while the stars are still flying');
 step();assert.ok(get().presentation.launched.some(Boolean));assert.equal(get().presentation.landed,0);
 step(11);assert.ok(get().presentation.landed>0);step(6);assert.equal(get().presentation.landed,5);assert.ok(get().presentation.done);
 labels.length=0;step();noBranding();
 assert.ok(!labels.some(label=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(label)));
-console.log('Panel precedes stars, delayed incremental score and clean result: PASS');
+console.log('Panel shows final score before the star animation: PASS');
 
 set('next');assert.equal(get().level,3);
 set('bot',true);set('start');step(145);assert.ok(get().complete);

@@ -2882,8 +2882,8 @@ function drawFinish(){if(!finish)return;const t=winTime,p=resultPresentation(t),
  ctx.save();ctx.globalAlpha=p.panelAlpha;const panel=ctx.createLinearGradient(66,396,574,682);panel.addColorStop(0,'#192e47');panel.addColorStop(1,'#0a1323');box(66,396,508,286,24,panel,'#7396b8');
  txt(finish.reason==='solved'?'SPECTRUM COMPLETE':'TIME UP',320,441,24,'#e6f6ff',800,'center');
  if(p.slots){for(let i=0;i<level.targets.length;i++)circle(starX(i),524,27,'#0a1727','#354a65',1.2);
- txt(p.landed+' / '+level.targets.length,320,593,32,'#f6e6a7',800,'center');
- if(p.done)txt(timeText(finish.time),320,638,21,'#d6e8f7',600,'center');}
+ txt(finish.stars+' / '+level.targets.length,320,593,32,'#f6e6a7',800,'center');
+ txt(timeText(finish.time),320,638,21,'#d6e8f7',600,'center');}
  ctx.restore();
  // Stars only leave the sensors once the panel is fully visible.
  for(let i=0;i<level.targets.length;i++){if(!p.launched[i])continue;const target=P.project(level.targets[i],state.level),u=t-resultCue(i,0),xx=starX(i),yy=524,c=colors[bandAt(i)].hex;let sx,sy,r,rotation=-Math.PI/2;
