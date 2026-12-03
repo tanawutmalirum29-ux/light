@@ -1,0 +1,117 @@
+{
+  "version": "4.0.0",
+  "baseCommit": "a697802cf7bbcbdff5fd4e32264889589b60f530",
+  "runtime": "Node.js v24.22.3",
+  "command": "LIGHT_SCENE_HARBOR=1 node --test tests/*.test.cjs",
+  "results": {
+    "tests": 3072.0,
+    "pass": 3072.0,
+    "fail": 0.0,
+    "skipped": 0.0,
+    "duration_ms": 211465.370377
+  },
+  "legacyCoverage": "The separate full run also completed the 251 legacy/Harbor pointer, bot, snapshot and recording cases; five Canvas mock failures in feedback.test.cjs were corrected and passed in the final release suite.",
+  "content": {
+    "version": "4.0.0",
+    "puzzles": 216,
+    "packs": 12,
+    "families": 18,
+    "themes": 7,
+    "movableOptics": 482,
+    "minimumEstimatedSeconds": 7.5,
+    "medianEstimatedSeconds": 12.55,
+    "maximumEstimatedSeconds": 24.4,
+    "durationClasses": {
+      "quick": 73,
+      "standard": 142,
+      "complex": 1
+    },
+    "difficulty": {
+      "medium": 145,
+      "mega": 7,
+      "hard": 3,
+      "easy": 61
+    },
+    "diagnosis": [
+      {
+        "number": 44,
+        "source": 209,
+        "name": "หางพัดบนดาดฟ้า",
+        "category": "diagnosis"
+      },
+      {
+        "number": 133,
+        "source": 202,
+        "name": "เงาของปั้นจั่น",
+        "category": "diagnosis"
+      },
+      {
+        "number": 163,
+        "source": 201,
+        "name": "เวรเช้าหลังพายุ",
+        "category": "diagnosis"
+      },
+      {
+        "number": 165,
+        "source": 203,
+        "name": "ธงสีซีด",
+        "category": "diagnosis"
+      },
+      {
+        "number": 177,
+        "source": 207,
+        "name": "ชายคาคับแคบ",
+        "category": "diagnosis"
+      }
+    ],
+    "preservedLegacyScenes": 432
+  },
+  "physicalEnrichedRooms": 163,
+  "curatedRooms": 53,
+  "threeOrMoreActionRooms": 211,
+  "intentionalDiagnosisRooms": 5,
+  "motionFrames": 50507,
+  "motionFailures": 0,
+  "visualRooms": 216,
+  "contactSheets": 24,
+  "videos": [
+    {
+      "number": 1,
+      "name": "รุ้งที่ขาดหาย",
+      "file": "001-native-silent.mp4",
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "logicalCanvas": [
+        1080,
+        1920
+      ],
+      "seconds": 9.333333333333334,
+      "solveSeconds": 6.333333333333333,
+      "audio": false,
+      "engine": "native Canvas at half raster scale; production controller and optics"
+    },
+    {
+      "number": 216,
+      "name": "คืนแรกที่ประภาคาร",
+      "file": "216-native-silent.mp4",
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "logicalCanvas": [
+        1080,
+        1920
+      ],
+      "seconds": 16.1,
+      "solveSeconds": 13.1,
+      "audio": false,
+      "engine": "native Canvas at half raster scale; production controller and optics"
+    }
+  ],
+  "hashes": {
+    "src/cinematic-puzzles.js": "77b432bc145f6e14dc8174a8bd772d3c95edd6c62a17010baba546c026fad5ea",
+    "index.html": "07ac1f186e983a846371c4c5a0b527cd7bc7db1f02a224a3016334ae4e801a03"
+  },
+  "authoringReproducible": true,
+  "browserValidation": "Not executed: installed Chromium wrapper has no executable; Playwright browser download returned403. Native rendering does not validate browser DOM, WebAudio, iPad or real Studio capture."
+}

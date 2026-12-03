@@ -2,9 +2,11 @@
 const R=LightRoomControls,O=LightOptics,L=LightLevels,C=LightChoreography,P=LightPortrait,{W,H,B,colors,V,dist,clamp,angleDiff,geom,isMirror,score}=O;
 const canvas=document.querySelector('#game'),$=s=>document.querySelector(s),ui=$('#ui');
 let ctx=canvas.getContext('2d'),preview=null,previewRenderer=null;
-const order=globalThis.LightLevelOrder,campaign=globalThis.LightCampaignLength,lessons=globalThis.LightLevelLessons;
+const order=globalThis.LightLevelOrder,campaign=globalThis.LightCampaignLength;
+const catalog=globalThis.LightPuzzleCatalog,director=globalThis.LightCinematicDirector;
+const filterDefaults=Object.freeze({packId:'all',category:'all',difficulty:'all',durationClass:'all'});
 let legacyTopDrop=false;
-const state={level:order[0],bot:true,speed:1,paused:false,autoNext:false,hud:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true};
+const state={level:order[0],bot:true,speed:1,paused:false,autoNext:false,hud:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:true,finalHold:3,filters:{...filterDefaults}};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
 const lightRenderer=LightRenderer.create(document,W,H);
@@ -30,12 +32,19 @@ function dropScreen(i,cancel=false){
 }
 function rememberMove(){if(!state.bot&&!finish&&!waiting){undoStack.push({room:room.slice(),objects:objects.map(p=>({...p})),selected});if(undoStack.length>80)undoStack.shift();}}
 function undoMove(){
- if(!undoStack.length||finish||waiting)return;
+ if(recordPrepared||!undoStack.length||finish||waiting)return;
  const previous=undoStack.pop();setBot(false);room=previous.room;objects=previous.objects;selected=previous.selected;roomPreview=null;drag=null;
  activeWalls=R.walls(level,room);pointer.down=false;receiverFeedback=LightReceivers.create(level.targets.length);changed();recalc();sfx('return');
 }
-function requestHint(){hintStep=Math.min(hintStep+1,level.hints?.length||0);uiDirty=true;}
-function hintText(){return hintStep?level.hints[hintStep-1]:'แตะขอคำใบ้เมื่อต้องการ เริ่มจากดูว่าลำแสงหยุดที่ไหน';}
+const puzzleMeta=(scene=level)=>scene?.puzzle||null;
+const levelTitle=scene=>scene.nameTh||scene.name;
+const collection=()=>order.filter(id=>{
+ const meta=puzzleMeta(L[id]);
+ return Object.entries(state.filters).every(([key,value])=>value==='all'||meta&&(key==='category'?(meta.category===value||meta.secondaryCategories?.includes(value)):String(meta[key])===value));
+});
+const palette=scene=>director?.themeFor(scene)||{background:'#10263a',board:'#0a1727',border:'#2b435b',accent:'#93dace',muted:'#9db5c6',grid:'#7898b710'};
+const introDuration=()=>level?.revision==='cinematic-216-1'?.24:.8;
+const elapsedLimit=()=>state.timer?level.limit:1e8;
 function tunnelKnob(c,value){return O.add(c.anchor,O.rot(V(0,-(c.width||70)*.5-12),(c.a||0)+Math.round(value)*Math.PI/2));}
 function roomControlAt(q){
  let nearest=-1,best=Infinity;
@@ -71,14 +80,14 @@ function setPause(v){state.paused=!!v;syncPauseAudio();uiDirty=true;}
 // Single timeline drives rendering, score reveal and matching sound cues.
 const RESULT_TIMING=Object.freeze({panel:.18,launch:.24,stagger:.085,rise:.16,fall:.16,flight:.34});
 function resultCue(i,k){const t=RESULT_TIMING;return t.launch+i*t.stagger+[0,t.rise,t.rise+t.fall+t.flight][k];}
-function resultPresentation(time=winTime){if(!finish)return null;const earned=finish.earned,landed=earned.filter((v,i)=>v&&time>=resultCue(i,2)).length;const end=Math.max(RESULT_TIMING.launch,...earned.map((v,i)=>v?resultCue(i,2):0));return {panelAlpha:smooth(time/RESULT_TIMING.panel),slots:time>=RESULT_TIMING.panel,landed,done:time>=end,launched:earned.map((v,i)=>v&&time>=resultCue(i,0))};}
-function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!roundSound){roundSound=true;sfx(intro>0?'intro':'start');}if(finish){for(let i=0;i<level.targets.length;i++){if(!finish.earned[i])continue;for(let k=0;k<3;k++){const at=resultCue(i,k),key=i*3+k;if(winTime>=at&&!starEvents.includes(key)){starEvents.push(key);sfx(['starRise','starFall','starLand'][k],[1,1.122,1.26,1.498,1.682][i],.78);}}}}else if(intro<=0){let sec=Math.ceil(level.limit-elapsed);if(sec!==lastSecond){lastSecond=sec;if(sec>0&&sec<=5)sfx(sec===5?'warning':'tick',sec===1?1.3:1);}}rotationSound=Math.max(0,rotationSound-dt);}
+function resultPresentation(time=winTime){if(!finish)return null;const earned=finish.earned,landed=earned.filter((v,i)=>v&&time>=resultCue(i,2)).length;const end=Math.max(RESULT_TIMING.launch,...earned.map((v,i)=>v?resultCue(i,2):0));return {kind:'board',boardVisible:true,hold:state.finalHold,panelAlpha:smooth(time/RESULT_TIMING.panel),slots:time>=RESULT_TIMING.panel,landed,done:time>=end,launched:earned.map((v,i)=>v&&time>=resultCue(i,0))};}
+function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!roundSound){roundSound=true;sfx(intro>0?'intro':'start');}if(finish){for(let i=0;i<level.targets.length;i++){if(!finish.earned[i])continue;for(let k=0;k<3;k++){const at=resultCue(i,k),key=i*3+k;if(winTime>=at&&!starEvents.includes(key)){starEvents.push(key);sfx(['starRise','starFall','starLand'][k],[1,1.122,1.26,1.498,1.682][i],.78);}}}}else if(state.timer&&intro<=0){let sec=Math.ceil(level.limit-elapsed);if(sec!==lastSecond){lastSecond=sec;if(sec>0&&sec<=5)sfx(sec===5?'warning':'tick',sec===1?1.3:1);}}rotationSound=Math.max(0,rotationSound-dt);}
 function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
-function reset(i=state.level,ready=false,musicOffset=0){botStep=-1;botDone=false;legacyTopDrop=false;sound?.stopAll();sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
-function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
+function reset(i=state.level,ready=false,musicOffset=0){botStep=-1;botDone=false;legacyTopDrop=false;sound?.stopAll();sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,elapsedLimit())};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Puzzle complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
  result={...result,hits,count:hits.filter(Boolean).length};
@@ -104,20 +113,20 @@ function advanceReceivers(dt,qualificationDt=dt){
   for(let j=0;j<7;j++){const a=j*O.TAU/7,v=19+(j%3)*7,velocity=P.unprojectVector(V(Math.cos(a)*v,Math.sin(a)*v-8),state.level);sparks.push({x:t.x,y:t.y,vx:velocity.x,vy:velocity.y,age:0,hex:detectorColor(i)});}
  }
  // The physical receivers decide success, not the tail of the bot animation.
- if(result.count===level.targets.length&&objects.every(p=>p.placed)&&!roomPreview&&drag?.kind!=='rail')finishRound('solved');
+ if(result.count===level.targets.length&&objects.every(p=>p.optional||p.placed)&&!roomPreview&&drag?.kind!=='rail')finishRound('solved');
 }
 function changed(){dirty=true;uiDirty=true;}
-function setBot(v){v=!!v;if(v===state.bot)return;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){if(roomPreview)updateRoom(room);pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
+function setBot(v){if(recordPrepared)return;v=!!v;if(v===state.bot)return;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){if(roomPreview)updateRoom(room);pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
 function select(id){selected=objects.find(p=>p.id===id)?.id||null;uiDirty=true;}
 function active(){return objects.find(p=>p.id===selected);}
 function place(p,x,y){if(p.lockedPosition)return false;const q={...p,x:clamp(x,B.x+18,B.x+B.w-18),y:clamp(y,B.y+18,B.y+B.h-18),placed:true};if(!O.toolFits(q,R.placementWalls(level,room,roomPreview)))return false;Object.assign(p,q);changed();return true;}
 function turn(p,a){if(p.lockedAngle||!O.toolFits({...p,a},R.placementWalls(level,room,roomPreview)))return false;p.a=a;changed();return true;}
-function putBack(){if(finish||waiting)return;const p=active();if(p&&!p.lockedPosition){setBot(false);rememberMove();p.placed=false;p.a=-P.angleFor(state.level);selected=null;changed();sfx('return');}}
-function editSelected(prop,v){if(finish||waiting)return;const p=active();if(!p||!p.placed||!Number.isFinite(Number(v)))return;setBot(false);rememberMove();if(prop==='a'){if(turn(p,Number(v)*Math.PI/180-P.angleFor(state.level)))rotateSound();}else{const q=P.project(p,state.level);q[prop]=Number(v);const next=P.unproject(q,state.level);if(place(p,next.x,next.y))sfx('place',1,.55);}}
-function rotateSelected(deg){if(finish||waiting)return;const p=active();if(p?.placed){setBot(false);rememberMove();if(turn(p,p.a+deg*Math.PI/180))rotateSound();}}
+function putBack(){if(recordPrepared||finish||waiting)return;const p=active();if(p&&!p.lockedPosition){setBot(false);rememberMove();p.placed=false;p.a=-P.angleFor(state.level);selected=null;changed();sfx('return');}}
+function editSelected(prop,v){if(recordPrepared||finish||waiting)return;const p=active();if(!p||!p.placed||!Number.isFinite(Number(v)))return;setBot(false);rememberMove();if(prop==='a'){if(turn(p,Number(v)*Math.PI/180-P.angleFor(state.level)))rotateSound();}else{const q=P.project(p,state.level);q[prop]=Number(v);const next=P.unproject(q,state.level);if(place(p,next.x,next.y))sfx('place',1,.55);}}
+function rotateSelected(deg){if(recordPrepared||finish||waiting)return;const p=active();if(p?.placed){setBot(false);rememberMove();if(turn(p,p.a+deg*Math.PI/180))rotateSound();}}
 function handle(p){return V(p.x+Math.cos(p.a)*83,p.y+Math.sin(p.a)*83);}
 // A reference-guided bot uses the same placement/rotation state and actual optical score.
-// Every motion is interpolated, including picking up tools and unsuccessful trial angles.
+// Every motion is interpolated; cinematic scenes show purposeful actions and real light-driven turning points.
 function makePlan(){botStep=-1;botDone=false;queue=[];job=null;}
 function updateBot(){const pose=C.sample(elapsed,state.level,legacyTopDrop);updateRoom(pose.room,pose.roomPreview);if(pose.index!==botStep){const k=pose.kind,prev=C.stepsFor(state.level,legacyTopDrop)[botStep]?.[0];if(k==='switch')sfx('rotate',.75);if(k==='rail')sfx('pick',.75);if(k==='lift'||k==='carry'||(k==='drag'&&prev!=='carry'))sfx('pick');if(prev==='drag'||prev==='lift'||prev==='rail')sfx('place');botStep=pose.index;uiDirty=true;}if(pose.kind==='rotate')rotateSound();
  for(let i=0;i<objects.length;i++){const p=objects[i],q=pose.tools[i];if(p.x!==q.x||p.y!==q.y||p.a!==q.a||p.placed!==q.placed){if(q.placed&&!O.toolFits(q,activeWalls))continue;if(p.placed||q.placed)changed();Object.assign(p,q);}}
@@ -134,7 +143,7 @@ canvas.addEventListener('pointerdown',e=>{const blocked=sound?.needsGesture();un
 canvas.addEventListener('pointermove',e=>{if(state.bot||recordPrepared||finish||waiting)return;let q=toBoard(e);pointer={...q,visible:true,down:!!drag};if(!drag)return;if(drag.kind==='rail'){moveScreen(drag.index,q);return;}let p=objects.find(o=>o.id===drag.id);if(!p)return;if(drag.kind==='rotate'){const a=Math.atan2(q.y-p.y,q.x-p.x),delta=angleDiff(drag.lastAngle,a)*(e.shiftKey ? .2 : 1);drag.lastAngle=a;if(turn(p,p.a+delta))rotateSound();}else if(within(q))place(p,q.x+drag.ox,q.y+drag.oy);});
 function endPointer(e){if(!drag)return;if(drag.kind==='rail'){dropScreen(drag.index);sfx('place',.85);drag=null;pointer.down=false;try{canvas.releasePointerCapture(e.pointerId)}catch{};return;}const screen=toPresentation(e),p=objects.find(o=>o.id===drag.id);if(drag.kind==='move'&&p&&P.contains(screen,P.trayBounds)){p.placed=false;p.a=-P.angleFor(state.level);changed();sfx('return');}else if(drag.kind==='move'&&p?.placed)sfx('place');drag=null;pointer.down=false;try{canvas.releasePointerCapture(e.pointerId)}catch{};}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',()=>{if(drag?.kind==='rail')dropScreen(drag.index,true);drag=null;pointer.down=false;});
-window.addEventListener('keydown',e=>{if(preview?.isOpen()||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target?.tagName))return;if(e.key==='q'||e.key==='Q')rotateSelected(e.shiftKey?-.5:-.05);else if(e.key==='e'||e.key==='E')rotateSelected(e.shiftKey ? .5 : .05);else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoMove();}else if(e.key==='h'||e.key==='H')requestHint();else if(e.key==='Delete'||e.key==='Backspace')putBack();else if(e.key===' '){e.preventDefault();setPause(!state.paused);}else if(e.key.startsWith('Arrow')){const p=active();if(p?.placed){e.preventDefault();const q=P.project(p,state.level),d=e.shiftKey?1:.1,prop=e.key==='ArrowLeft'||e.key==='ArrowRight'?'x':'y';editSelected(prop,q[prop]+(['ArrowLeft','ArrowUp'].includes(e.key)?-d:d));}}});
+window.addEventListener('keydown',e=>{if(recordPrepared||preview?.isOpen()||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target?.tagName))return;if(e.key==='q'||e.key==='Q')rotateSelected(e.shiftKey?-.5:-.05);else if(e.key==='e'||e.key==='E')rotateSelected(e.shiftKey ? .5 : .05);else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoMove();}else if(e.key==='Delete'||e.key==='Backspace')putBack();else if(e.key===' '){e.preventDefault();setPause(!state.paused);}else if(e.key.startsWith('Arrow')){const p=active();if(p?.placed){e.preventDefault();const q=P.project(p,state.level),d=e.shiftKey?1:.1,prop=e.key==='ArrowLeft'||e.key==='ArrowRight'?'x':'y';editSelected(prop,q[prop]+(['ArrowLeft','ArrowUp'].includes(e.key)?-d:d));}}});
 function line(a,b,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
 function circle(x,y,r,fill,stroke,w=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}}
 function box(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
@@ -159,32 +168,33 @@ function star(x,y,r,color,alpha=1,rotation=-Math.PI/2){ctx.save();ctx.globalAlph
 function smooth(v){v=clamp(v,0,1);return v*v*(3-2*v);}
 function timeText(t){let n=Math.max(0,Math.floor(t));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function isCampaignFinale(){return state.level===order[campaign-1];}
-function drawLighthouseFinish(){
- const p=resultPresentation();ctx.save();ctx.globalAlpha=p.panelAlpha;
- box(57,995,526,123,18,'#142b37f2','#ebcf89');
- txt('ประภาคารสว่างแล้ว',320,1021,23,'#ffe7a0',800,'center');
- txt('216 ด่าน · แสงถึงทุ่นและยอดหอพร้อมกัน',320,1050,14,'#d7ebe9',600,'center');
- for(let i=0;i<level.targets.length;i++)if(p.launched[i])star(287+i*40,1082,13,detectorColor(i));
- txt(timeText(finish.time),530,1086,14,'#accbd1',600,'right');ctx.restore();
+// The solved optical arrangement is the final shot. The result strip replaces
+// the tray, outside the entire board; it never darkens or covers a light path.
+function fittedText(value,x,y,size,width,color,weight=600,align='left'){
+ let text=String(value||'');ctx.font=`${weight} ${size}px system-ui, sans-serif`;
+ while(text.length>1&&ctx.measureText(text).width>width)text=text.slice(0,-2)+'…';
+ txt(text,x,y,size,color,weight,align);
 }
-function drawFinish(){if(!finish)return;const t=winTime,p=resultPresentation(t),a=RESULT_TIMING;ctx.save();
- if(finish.reason==='solved'&&isCampaignFinale()){ctx.restore();drawLighthouseFinish();return;}
- // Screen-space panel and vertical star arcs stay upright in every scene.
- ctx.fillStyle='rgba(3,9,19,'+(.82*p.panelAlpha)+')';ctx.fillRect(0,0,P.W,P.H);
- ctx.save();ctx.globalAlpha=p.panelAlpha;const panel=ctx.createLinearGradient(66,396,574,682);panel.addColorStop(0,'#192e47');panel.addColorStop(1,'#0a1323');box(66,396,508,286,24,panel,'#7396b8');
- txt(finish.reason==='solved'?(isCampaignFinale()?'CAMPAIGN COMPLETE':'SPECTRUM COMPLETE'):'TIME UP',320,441,24,'#e6f6ff',800,'center');
- if(p.slots){for(let i=0;i<level.targets.length;i++)circle(starX(i),524,27,'#0a1727','#354a65',1.2);
- txt(finish.stars+' / '+level.targets.length,320,593,32,'#f6e6a7',800,'center');
- txt(timeText(finish.time),320,638,21,'#d6e8f7',600,'center');}
+function drawFinish(){
+ if(!finish||!state.endCard)return;
+ const p=resultPresentation(),theme=palette(level),solved=finish.reason==='solved';
+ ctx.save();ctx.globalAlpha=p.panelAlpha;
+ const accent=solved?theme.accent:'#ecb08d';
+ box(50,995,540,103,16,'#0b1828ed',accent);
+ line(V(72,1012),V(72,1080),accent,3);
+ const heading=solved?(isCampaignFinale()?'ประภาคารสว่างแล้ว':'ปริศนาคลี่คลาย'):'จบช่วงจับเวลา';
+ fittedText(heading,90,1023,22,450,solved?'#edf9f5':'#ffe1d2',750);
+ const ending=solved?(puzzleMeta()?.ending||'แสงถึงจุดรับครบทุกจุด'):'กดเล่นซ้ำเพื่อเริ่มช็อตใหม่';
+ fittedText(ending,90,1053,13.5,450,theme.muted,500);
+ const spacing=Math.min(26,260/Math.max(1,level.targets.length));
+ for(let i=0;i<level.targets.length;i++){
+  const x=97+i*spacing,on=finish.earned[i],u=clamp((winTime-resultCue(i,0))/.45,0,1);
+  circle(x,1080,5.5,on?detectorLock(i):'#142638',detectorColor(i),1.1);
+  if(on&&u>0&&u<1){ctx.save();ctx.globalAlpha=(1-u)*.7;circle(x,1080,5.5+u*13,null,detectorColor(i),1.2);ctx.restore();}
+ }
+ txt(`${finish.stars} / ${level.targets.length}`,539,1080,13,'#d7e9ee',650,'right');
  ctx.restore();
- // Stars only leave the sensors once the panel is fully visible.
- for(let i=0;i<level.targets.length;i++){if(!p.launched[i])continue;const target=P.project(level.targets[i],state.level),u=t-resultCue(i,0),xx=starX(i),yy=524,c=detectorColor(i);let sx,sy,r,rotation=-Math.PI/2;
- if(u<a.rise){const k=u/a.rise;sx=target.x;sy=target.y-28*Math.sin(k*Math.PI/2);r=9+9*k;rotation+=k*.4;}
- else if(u<a.rise+a.fall){const k=(u-a.rise)/a.fall;sx=target.x;sy=target.y-28+70*k*k;r=18;rotation+=.4+k*(Math.PI-.4);}
- else{const k=smooth((u-a.rise-a.fall)/a.flight);sx=target.x+(xx-target.x)*k;sy=target.y+42+(yy-target.y-42)*k-38*Math.sin(k*Math.PI);r=18+5*k;rotation+=(1-k)*Math.PI;}
- star(sx,sy,r,c,1,rotation);}
- if(p.done){for(let i=0;i<level.targets.length;i++)if(!finish.earned[i])star(starX(i),524,21,'#304156',.45);}
- ctx.restore();}
+}
 // Static optical transport with a softly moving scattering visualization.
 // Its clock is part of scene playback: pause and recording preparation freeze it.
 function drawSpectrum(){lightRenderer.draw(ctx,elapsed+winTime,state.showBundle);}
@@ -300,12 +310,17 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
     roomText(['○','R','G','B'][v],a,index,17,color);roomText('↻',O.add(a,O.rot(V(19,-20),-P.angleFor(index))),index,11,'#d9e8ec');
     for(let k=0;k<4;k++){const point=O.add(a,O.rot(V(0,-27),k*Math.PI/2));circle(point.x,point.y,2.5,k===v?color:'#526979');}
    }
-  }else if(c.kind==='source'&&front){
-   for(const [k,angle] of c.angles.entries()){
-    const d=V(Math.cos(angle),Math.sin(angle)),p=O.add(a,O.mul(d,38));line(O.add(a,O.mul(d,25)),p,k===v?'#fff0ba':'#708797',k===v?3:1.5);
-    line(p,O.add(O.add(a,O.mul(d,32)),O.rot(d,Math.PI/2)),k===v?'#fff0ba':'#708797',2);
+  }else if(c.kind==='source'){
+   const emitter=O.sourcesFor(scene)[c.sourceIndex||0],remote=emitter&&dist(a,emitter)>10;
+   if(!front){if(remote)roomWire(a,emitter,tint);}
+   else{
+    if(remote){circle(a.x,a.y,23,'#162e3b',tint,1.7);roomText('↻',a,index,21,tint);roomText(label,O.add(a,O.rot(V(0,-46),-P.angleFor(index))),index,10,tint);}
+    for(const [k,angle] of c.angles.entries()){
+     const d=V(Math.cos(angle),Math.sin(angle)),p=O.add(a,O.mul(d,38));line(O.add(a,O.mul(d,25)),p,k===v?'#fff0ba':'#708797',k===v?3:1.5);
+     line(p,O.add(O.add(a,O.mul(d,32)),O.rot(d,Math.PI/2)),k===v?'#fff0ba':'#708797',2);
+    }
+    circle(a.x,a.y,28,null,'#beaf785c',1.5);
    }
-   circle(a.x,a.y,28,null,'#beaf785c',1.5);
   }
  }
 }
@@ -341,8 +356,38 @@ function renderReceiver(i,scene,values,visuals,hits){
  else if(v.contactAge<.28&&!on){const u=v.contactAge/.28;ctx.globalAlpha=(1-u)*.3;circle(t.x,t.y,body+1+u*5,null,color,.9);ctx.globalAlpha=1;}
  ctx.restore();
 }
+// Receiver names live in portrait space. Pick a free side instead of letting
+// the next receiver or a wall paint over the previous name in dense layouts.
+function receiverLabel(scene,index,i,label,previous,walls,placed){
+ const receiver=scene.targets[i],center=P.project(receiver,index),radius=receiver.r+17;
+ ctx.font='700 9px system-ui, sans-serif';const width=ctx.measureText(label).width+6,height=13;
+ const candidates=[V(center.x,center.y+radius),V(center.x,center.y-radius),V(center.x+receiver.r+12+width/2,center.y),V(center.x-receiver.r-12-width/2,center.y)];
+ const circleOverlaps=(rect,p,r)=>{const x=clamp(p.x,rect.x,rect.x+rect.w),y=clamp(p.y,rect.y,rect.y+rect.h);return Math.hypot(p.x-x,p.y-y)<r;};
+ const rectOverlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+ let best=null;
+ for(const [preference,point] of candidates.entries()){
+  const rect={x:point.x-width/2,y:point.y-height/2,w:width,h:height};let penalty=preference*.05;
+  if(rect.x<P.board.x+3||rect.x+width>P.board.x+P.board.w-3||rect.y<P.board.y+3||rect.y+height>P.board.y+P.board.h-3)penalty+=1000;
+  for(const [j,t] of scene.targets.entries())if(j!==i&&circleOverlaps(rect,P.project(t,index),t.r+9))penalty+=100;
+  for(const rect2 of previous)if(rectOverlaps(rect,rect2))penalty+=60;
+  for(const tool of [...(scene.fixed||[]),...placed].filter(t=>t.placed))if(circleOverlaps(rect,P.project(tool,index),23))penalty+=20;
+  for(const p of [point,V(rect.x,point.y),V(rect.x+width,point.y)])if(walls.some(w=>!w.spectralFilter&&O.inWall(P.unproject(p,index),w,2)))penalty+=8;
+  if(!best||penalty<best.penalty)best={point,rect,penalty};
+ }
+ previous.push(best.rect);return P.unproject(best.point,index);
+}
+const receiverLabelCache=new Map();
+function receiverLabels(scene,index){
+ if(receiverLabelCache.has(index))return receiverLabelCache.get(index);
+ const previous=[],walls=R.walls(scene,R.initial(scene));
+ const labels=scene.targets.map((t,i)=>{
+  const band=colors[bandAt(i,scene)],text=t.mode==='mixed'?t.components.map(m=>colors[O.bandFor(m.nm)].name[0]).join('+'):t.mode==='broadband'?'WHITE':band.name;
+  return {text,point:receiverLabel(scene,index,i,text,previous,walls,scene.solution),color:t.mode==='mixed'?'#ffe88b':band.hex};
+ });
+ receiverLabelCache.set(index,labels);return labels;
+}
 function renderBoard({scene=level,index=state.level,placed=objects,walls=activeWalls,positions=room,dragPreview=roomPreview,sensorValues=roomSensors,sources=activeSources,
- values=receivers,visuals=receiverVisuals,hits=result?.hits,particles=sparks,drawField=drawSpectrum,showSelection=true}={}){box(B.x,B.y,B.w,B.h,17,'#0a1727','#2b435b');ctx.save();ctx.beginPath();ctx.roundRect(B.x,B.y,B.w,B.h,17);ctx.clip();for(let x=B.x;x<B.x+B.w;x+=26)line(V(x,B.y),V(x,B.y+B.h),'#7898b710',1);for(let y=B.y;y<B.y+B.h;y+=26)line(V(B.x,y),V(B.x+B.w,y),'#7898b710',1);
+ values=receivers,visuals=receiverVisuals,hits=result?.hits,particles=sparks,drawField=drawSpectrum,showSelection=true}={}){const theme=palette(scene);box(B.x,B.y,B.w,B.h,17,theme.board,theme.border);ctx.save();ctx.beginPath();ctx.roundRect(B.x,B.y,B.w,B.h,17);ctx.clip();for(let x=B.x;x<B.x+B.w;x+=26)line(V(x,B.y),V(x,B.y+B.h),theme.grid,1);for(let y=B.y;y<B.y+B.h;y+=26)line(V(B.x,y),V(B.x+B.w,y),theme.grid,1);
  renderRoomFurniture(false,scene,index,positions,dragPreview,sensorValues);
  // Draw a single white beam before dispersion (additive rendering of overlapping spectral samples).
  drawField();
@@ -366,22 +411,24 @@ function renderBoard({scene=level,index=state.level,placed=objects,walls=activeW
  for(const p of placed)if(p.placed)renderObject(p,false,showSelection&&selected===p.id&&!finish);ctx.restore();
  // Only the optical field is confined to the board. Confirmation rings may
  // breathe into its margin, so edge receivers never lose their success cue.
- for(let i=0;i<scene.targets.length;i++){
-  renderReceiver(i,scene,values,visuals,hits);
-  if(scene.revision&&scene.targets.length>1){
-   const t=scene.targets[i],band=colors[bandAt(i,scene)],label=t.mode==='mixed'?t.components.map(m=>colors[O.bandFor(m.nm)].name[0]).join('+'):t.mode==='broadband'?'WHITE':band.name;
-   roomText(label,O.add(t,O.rot(V(0,t.r+17),-P.angleFor(index))),index,9,t.mode==='mixed'?'#ffe88b':band.hex);
-  }
- }
+ for(let i=0;i<scene.targets.length;i++)renderReceiver(i,scene,values,visuals,hits);
+ if(scene.revision&&scene.targets.length>1)for(const label of receiverLabels(scene,index))roomText(label.text,label.point,index,9,label.color);
  for(const p of particles){ctx.globalAlpha=Math.max(0,1-p.age/.65)*.8;circle(p.x,p.y,1.25,p.hex);ctx.globalAlpha=1;}
 }
 function drawHUD(){
- if(!state.hud||finish)return;
- const remaining=Math.max(0,level.limit-elapsed),urgent=remaining/level.limit<.2,col=urgent?'#ff9aaa':'#c4dce9';
- circle(61,47,8,null,col,1.4);line(V(61,42),V(61,47),col,1.4);line(V(61,47),V(65,49),col,1.4);
- txt(timeText(Math.ceil(remaining)),80,47,21,col,650);
- txt(`${result.count} / ${level.targets.length}`,442,47,17,'#c4dce9',650,'right');
- for(let i=0;i<level.targets.length;i++){const xx=475+i*24,on=result.hits[i];circle(xx,47,5.5,on?detectorLock(i):'#101f30',detectorColor(i),1.25);if(on)circle(xx,47,1.5,'#efffff');}
+ if(!state.hud)return;
+ const meta=puzzleMeta(),theme=palette(level),number=order.indexOf(state.level)+1;
+ txt(number>0?String(number).padStart(3,'0')+' / '+campaign:'ARCHIVE',50,35,13,theme.accent,750);
+ fittedText(levelTitle(level),170,35,20,state.timer?300:420,'#e8f2f8',700);
+ const detail=meta?.packTitle||'ปริศนาแสง';
+ fittedText(detail,50,66,11.5,330,theme.muted,500);
+ const n=level.targets.length,spacing=Math.min(19,100/Math.max(1,n));
+ txt(`${result.count} / ${n}`,458,66,12,theme.muted,650,'right');
+ for(let i=0;i<n;i++)circle(480+i*spacing,66,4,result.hits[i]?detectorLock(i):'#101f30',detectorColor(i),1.1);
+ if(state.timer&&!finish){
+  const remaining=Math.max(0,level.limit-elapsed),col=remaining<6?'#ff9aaa':theme.muted;
+  txt(timeText(Math.ceil(remaining)),590,35,16,col,650,'right');
+ }
 }
 const compactToolNames={mirror:'Plane',prism:'Prism',concaveMirror:'C-Mirror',convexMirror:'V-Mirror',convexLens:'C-Lens',concaveLens:'D-Lens',beamSplitter:'Split',redDichroic:'Red coat',greenDichroic:'Green coat',blueDichroic:'Blue coat'};
 function drawTray(groups=trayInventory()){
@@ -402,10 +449,10 @@ function drawTray(groups=trayInventory()){
   txt('×'+count,bx+badgeW/2,by+badgeH/2,12,used?'#7890a3':'#e5f5ff',700,'center');
  }
 }
-function backdrop(surface,{s,x,y}=P.fit(surface.width,surface.height)){
+function backdrop(surface,{s,x,y}=P.fit(surface.width,surface.height),scene=level){
  const {width:cw,height:ch}=surface;
  ctx.setTransform(1,0,0,1,0,0);const bg=ctx.createRadialGradient(cw*.5,ch*.45,0,cw*.5,ch*.45,ch*.7);
- bg.addColorStop(0,'#10263a');bg.addColorStop(1,'#050c15');ctx.fillStyle=bg;ctx.fillRect(0,0,cw,ch);ctx.setTransform(s,0,0,s,x,y);
+ bg.addColorStop(0,palette(scene).background);bg.addColorStop(1,'#050c15');ctx.fillStyle=bg;ctx.fillRect(0,0,cw,ch);ctx.setTransform(s,0,0,s,x,y);
 }
 function paintLevelPreview(surface,index,solved){
  const scene=L[index],pose=solved?LightCampaignReplay.replay(scene):LightCampaignReplay.initial(scene),simulation=pose.result||LightCampaignReplay.resolve(scene,pose);
@@ -417,7 +464,7 @@ function paintLevelPreview(surface,index,solved){
  // clock, cursor, scene state, audio and light renderer are never reassigned.
  const liveContext=ctx;ctx=target;
  try{
-  backdrop(surface);ctx.save();
+  backdrop(surface,undefined,scene);ctx.save();
   try{P.apply(ctx,index);renderBoard({scene,index,placed,walls,positions,dragPreview:null,sensorValues:simulation.sensors,sources:simulation.sources,values:field.receivers,visuals:feedback.read(),
    hits:feedback.hits(),particles:[],showSelection:false,drawField:()=>previewRenderer.draw(ctx,0,true)});}
   finally{ctx.restore();}
@@ -435,7 +482,7 @@ function studioPreview(number,solved=false){
  if(image.length>90000)image=previewSurface.toDataURL('image/jpeg',.72);
  if(image.length>90000)throw Error('Preview exceeds size limit');
  previewIndex=number;previewSolved=solved;
- const l=L[id];previewFrame={image,title:levelHeading(number-1,false)+' · '+l.name,detail:lessons[id].chapter+' · '+l.targets.length+' จุดรับแสง'};
+ const l=L[id];previewFrame={image,title:levelHeading(number-1,false)+' · '+levelTitle(l),detail:previewDetail(l)};
 }
 function openLevelPreview(){
  if(recordPrepared||!preview)return;
@@ -444,54 +491,113 @@ function openLevelPreview(){
 function draw(){
  if(!level||!result)return;
  layout=P.fit(canvas.width,canvas.height);backdrop(canvas,layout);
- drawHUD();ctx.save();P.apply(ctx,state.level);renderBoard();ctx.restore();drawTray();
+ drawHUD();ctx.save();P.apply(ctx,state.level);renderBoard();ctx.restore();if(!finish)drawTray();
  if(pointer.down&&pointer.visible){const p=active();if(p&&!p.placed){const q=P.project(pointer,state.level),lift=state.bot?(pointer.liftScale??.28):.28+.72*smooth(dist(pointer,drag?.start||pointer)/54);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(P.angleFor(state.level));ctx.scale(lift,lift);renderObject({...p,x:0,y:0},true);ctx.restore();}}
  if(state.showCursor&&pointer.visible){const q=P.project(pointer,state.level);ctx.save();ctx.translate(q.x,q.y);if(pointer.down)circle(0,0,17,'#a2e5ff22','#a4e7ff',1.2);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,22);ctx.lineTo(7,16);ctx.lineTo(13,26);ctx.lineTo(18,23);ctx.lineTo(12,13);ctx.lineTo(22,12);ctx.closePath();ctx.fillStyle='#f5fbff';ctx.strokeStyle='#142536';ctx.lineWidth=1.4;ctx.fill();ctx.stroke();ctx.restore();}
- if(waiting){box(80,449,480,180,18,'#09192def','#6ba1c6');txt('READY',320,491,26,'#e9f8ff',750,'center');txt('Press Start / Replay to begin',320,539,18,'#b7d6e8',550,'center');txt('Time limit '+timeText(level.limit),320,583,15,'#a5c6db',500,'center');}
+ if(waiting){box(50,995,540,82,16,'#09192def',palette(level).border);txt('พร้อมบันทึก',320,1022,22,'#e9f8ff',750,'center');txt('กดเล่นซ้ำเพื่อเริ่มปริศนา',320,1052,14,palette(level).muted,500,'center');}
  drawFinish();
  // A brief scene fade replaces the title card, keeping the recording focused on play.
- if(intro>0&&!waiting){ctx.save();ctx.globalAlpha=smooth(intro/.8);ctx.fillStyle='#06111d';ctx.fillRect(0,0,P.W,P.H);ctx.restore();}
+ if(intro>0&&!waiting){ctx.save();ctx.globalAlpha=smooth(intro/introDuration());ctx.fillStyle='#06111d';ctx.fillRect(0,0,P.W,P.H);ctx.restore();}
 }
 function frame(now){
  const dt=last?Math.min(.06,(now-last)/1000):0;last=now;clock+=dt;
  if(!state.paused&&!recordPrepared&&!waiting&&!preview?.isOpen()){
   const d=dt*state.speed;
   const gravity=P.unprojectVector(V(0,60),state.level);for(const p of sparks){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx+=gravity.x*dt;p.vy+=gravity.y*dt;}sparks=sparks.filter(p=>p.age<.65);
-  if(finish){winTime=Math.min(6,winTime+dt);advanceReceivers(dt,0);uiDirty=true;}
+  if(finish){winTime=Math.min(30,winTime+dt);advanceReceivers(dt,0);uiDirty=true;if(state.autoNext&&complete&&winTime>=state.finalHold&&nextLevelId()!==undefined)chooseLevel(nextLevelId());}
   else if(intro>0){intro=Math.max(0,intro-d);if(intro===0)sfx('start');}
-  else{elapsed=Math.min(level.limit,elapsed+d);if(state.bot)updateBot(d);recalc();advanceReceivers(dt,d);if(!finish&&elapsed>=level.limit)finishRound('timeout');}
+  else{elapsed=Math.min(elapsedLimit(),elapsed+d);if(state.bot)updateBot(d);recalc();advanceReceivers(dt,d);if(!finish&&state.timer&&elapsed>=level.limit)finishRound('timeout');}
   updateSound(dt);
  }
  recalc();draw();if(uiDirty){syncUI();uiDirty=false;}const audioStatus=$('#ctrl-audioStatus');if(audioStatus)audioStatus.value=sound?.status()||'Unavailable';requestAnimationFrame(frame);
 }
-function startExperiment(){preview?.close();state.paused=false;reset(state.level);}
+function startExperiment(){if(recordPrepared)return;preview?.close();state.paused=false;reset(state.level);}
 function chooseLevel(v){const i=Number(v);if(!Number.isInteger(i)||!L[i]||recordPrepared)return;preview?.close();state.paused=false;reset(i);}
-function nextLevelId(){const position=order.indexOf(state.level),next=position+1;return position<0||next===campaign?undefined:order[next];}
-function nextLevel(){const next=nextLevelId();if(complete&&next!==undefined)chooseLevel(next);}
+function adjacentLevelId(direction){
+ const ids=collection(),position=ids.indexOf(state.level);
+ return position<0?ids[0]:ids[position+direction];
+}
+function nextLevelId(){return adjacentLevelId(1);}
+function nextLevel(){const next=nextLevelId();if(next!==undefined&&!recordPrepared)chooseLevel(next);}
+function previousLevel(){const previous=adjacentLevelId(-1);if(previous!==undefined&&!recordPrepared)chooseLevel(previous);}
+const filterValues={
+ packId:()=>['all',...(catalog?.packs||[]).map(p=>String(p.id))],
+ category:()=>['all',...(catalog?.families||[]).map(p=>String(p.id))],
+ difficulty:()=>['all','easy','medium','hard','mega'],
+ durationClass:()=>['all','quick','standard','complex','epic']
+};
+function changeFilter(key,value){
+ if(recordPrepared||!filterValues[key]?.().includes(value))return;
+ state.filters[key]=value;const ids=collection();
+ if(ids.length&&!ids.includes(state.level))chooseLevel(ids[0]);
+ uiDirty=true;
+}
+function clearFilters(){if(recordPrepared)return;state.filters={...filterDefaults};uiDirty=true;}
+function previewDetail(scene){
+ const meta=puzzleMeta(scene);
+ return (meta?.packTitle||'ฉากที่บันทึกไว้')+' · '+scene.targets.length+' จุดรับแสง';
+}
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
-const levelHeading=(i,total)=>i<0?'Legacy scene':i<campaign?`Level ${i+1}${total?' / '+campaign:''}`:`Archive ${i+1-campaign}${total?' / '+(order.length-campaign):''}`;
-const currentLevel=status('currentLevel','Experiment','Current level',()=>`${levelHeading(order.indexOf(state.level),true)} — ${level.name}`);
+const levelHeading=(i,total)=>i<0?'Saved scene':`Puzzle ${i+1}${total?' / '+campaign:''}`;
+const currentLevel=status('currentLevel','เลือกปริศนา','ปริศนาที่เลือก',()=>`${levelHeading(order.indexOf(state.level),true)} — ${levelTitle(level)}`);
+const filterControl=(id,key,label,options)=>({id,group:'ค้นหาช็อต',label,kind:'select',options:[opt('ทั้งหมด','all'),...options],read:()=>state.filters[key],apply:v=>changeFilter(key,v),disabled:()=>recordPrepared,lockDuringRecording:true});
 const controls=[
- {id:'area',group:'Experiment',label:'พื้นที่ในแคมเปญ',kind:'select',options:[...globalThis.LightCampaignAreas.map(a=>opt(`${a.id} · ${a.name} (${a.start}–${a.end})`,String(a.id))),opt('Archive · 16 ฉากเดิม','archive')],
-  read:()=>String(level.area||'archive'),apply:v=>{const area=globalThis.LightCampaignAreas.find(a=>String(a.id)===v);chooseLevel(area?order[area.start-1]:globalThis.LightArchiveOrder[0]);}},
- {id:'level',group:'Experiment',label:`Level (${campaign} + ${order.length-campaign} archive)`,kind:'select',options:order.map((id,i)=>opt(levelHeading(i,false)+' — '+L[id].name,String(id))),read:()=>String(state.level),apply:chooseLevel},currentLevel,status('chapter','Experiment','Chapter',()=>lessons[state.level]?.chapter||'Legacy scene'),status('lessonFocus','Experiment','What to practice',()=>lessons[state.level]?.focus||level.name),action('next','Experiment','Next level',nextLevel,()=>!complete||nextLevelId()===undefined||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',startExperiment),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
- status('objective','คู่มือห้อง','เป้าหมาย',()=>level.objective||lessons[state.level]?.focus||level.name),
- status('lessonNumber','คู่มือห้อง','บทเรียน',()=>level.lessonId?`${level.lessonId} / 73 · ${level.nameTh}`:'Archive'),
- action('hint','คู่มือห้อง','ขอคำใบ้ทีละขั้น',requestHint,()=>!level.hints||hintStep>=level.hints.length),
- status('hintText','คู่มือห้อง','คำใบ้',hintText),
- action('undo','คู่มือห้อง','ย้อนการขยับ (Ctrl / ⌘ Z)',undoMove,()=>!undoStack.length||finish||waiting||recordPrepared),
- {...action('previewLevels','Level preview','ดูพรีวิวด่าน',openLevelPreview,()=>recordPrepared||!preview),lockDuringRecording:true},
- bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
- status('format','Video','Portrait canvas',()=> '1080 × 1920 · 9:16'),bool('cinematic','Video','Soft scene fade on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show timer and progress',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Game audio',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},{id:'musicVolume',group:'Audio',label:'Music volume',kind:'number',min:0,max:100,step:4,read:()=>Math.round((sound?.getMusicVolume()??.56)*100),apply:v=>{sound?.setMusicVolume(v/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
- status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
- ...[['x','Position X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','Position Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','Angle (degrees)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Fine adjustment',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
+ {id:'level',group:'เลือกปริศนา',label:`Puzzle (${campaign})`,kind:'select',get options(){return collection().map(id=>opt(levelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(state.level),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
+ currentLevel,
+ action('previous','เลือกปริศนา','ปริศนาก่อนหน้า',previousLevel,()=>adjacentLevelId(-1)===undefined||recordPrepared),
+ action('next','เลือกปริศนา','ปริศนาถัดไป',nextLevel,()=>nextLevelId()===undefined||recordPrepared),
+ action('start','เลือกปริศนา','เล่น / เล่นซ้ำ',startExperiment,()=>recordPrepared),
+ action('restart','เลือกปริศนา','เริ่มช็อตใหม่',startExperiment,()=>recordPrepared),
+ status('progress','เลือกปริศนา','จุดรับแสง',()=>`${result?.count||0} / ${level.targets.length}`),
+ status('shotIdea','เลือกปริศนา','โจทย์ของช็อต',()=>puzzleMeta()?.opening||levelTitle(level)),
+ status('shotDuration','เลือกปริศนา','เวลาตามแผนโดยประมาณ',()=>timeText(Math.ceil(C.durationFor(state.level)/state.speed+(state.cinematic?introDuration()/state.speed:0)+state.finalHold))+' · รวมภาพจบ'),
+ status('stars','เลือกปริศนา','ผลลัพธ์',()=>finish?finish.stars+' / '+level.targets.length+' · '+timeText(finish.time):'—'),
+ filterControl('pack','packId','ชุดคอนเทนต์',(catalog?.packs||[]).map(p=>opt(p.title||p.name,String(p.id)))),
+ filterControl('category','category','ชนิดปริศนา',(catalog?.families||[]).map(p=>opt(p.name||p.title,String(p.id)))),
+ filterControl('difficulty','difficulty','ความซับซ้อน',[opt('ดูง่าย','easy'),opt('ปานกลาง','medium'),opt('ซับซ้อน','hard'),opt('ชุดใหญ่','mega')]),
+ filterControl('durationClass','durationClass','ความยาวโดยประมาณที่ 1×',[opt('ต่ำกว่า 12 วินาที','quick'),opt('12–20 วินาที','standard'),opt('20–35 วินาที','complex'),opt('35 วินาทีขึ้นไป','epic')]),
+ status('filterCount','ค้นหาช็อต','ผลการค้นหา',()=>collection().length?collection().length+' / '+campaign+' ปริศนา':'ไม่พบปริศนา ลองลดตัวกรองหรือแสดงทั้งหมด'),
+ action('clearFilters','ค้นหาช็อต','แสดงปริศนาทั้งหมด',clearFilters,()=>recordPrepared),
+ {...action('previewLevels','พรีวิว','ดูภาพก่อนเริ่ม / หลังเฉลย',openLevelPreview,()=>recordPrepared||!preview),lockDuringRecording:true},
+ bool('bot','การเล่น','เล่นปริศนาอัตโนมัติ',()=>state.bot,setBot),
+ bool('pause','การเล่น','พักภาพ',()=>state.paused,setPause),
+ {id:'speed',group:'การเล่น',label:'ความเร็วการเล่น',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{if(Number.isFinite(Number(v)))state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
+ status('format','วิดีโอ','ขนาดภาพ',()=> '1080 × 1920 · 9:16'),
+ bool('cinematic','วิดีโอ','เฟดเปิดช็อตสั้น ๆ',()=>state.cinematic,v=>{state.cinematic=!!v;uiDirty=true;}),
+ bool('hud','วิดีโอ','แสดงชื่อและความคืบหน้า',()=>state.hud,v=>{state.hud=!!v;uiDirty=true;}),
+ bool('cursor','วิดีโอ','แสดงเคอร์เซอร์',()=>state.showCursor,v=>{state.showCursor=!!v;uiDirty=true;}),
+ bool('endCard','วิดีโอ','แสดงแถบผลลัพธ์ใต้กระดาน',()=>state.endCard,v=>{state.endCard=!!v;uiDirty=true;}),
+ bool('timer','วิดีโอ','ใช้เวลานับถอยหลัง',()=>state.timer,v=>{state.timer=!!v;uiDirty=true;}),
+ bool('autoNext','วิดีโอ','เล่นปริศนาต่อเนื่อง',()=>state.autoNext,v=>{state.autoNext=!!v;uiDirty=true;}),
+ {id:'finalHold',group:'วิดีโอ',label:'ค้างภาพจบก่อนช็อตถัดไป (วินาที)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
+ status('endingMode','วิดีโอ','เมื่อจบปริศนา',()=>state.autoNext?'ค้างภาพ '+state.finalHold+' วินาที แล้วเล่นปริศนาถัดไป':'ค้างภาพลำแสงจนกว่าจะสั่งเล่นใหม่'),
+ bool('bundle','ภาพแสง','แสดงแสงฟุ้ง',()=>state.showBundle,v=>{state.showBundle=!!v;uiDirty=true;}),
+ bool('audio','เสียง','เปิดเสียง',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),
+ {id:'volume',group:'เสียง',label:'ระดับเสียงเกม',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},
+ {id:'musicVolume',group:'เสียง',label:'ระดับเสียงเพลง',kind:'number',min:0,max:100,step:4,read:()=>Math.round((sound?.getMusicVolume()??.56)*100),apply:v=>{sound?.setMusicVolume(v/100);uiDirty=true;}},
+ status('audioStatus','เสียง','สถานะเสียง',()=>sound?.status()||'Unavailable'),
+ status('spectrumRange','ข้อมูลแสง','ช่วงความยาวคลื่น',()=> '380–780 nm · 1 nm samples'),
+ status('detectorWavelengths','ข้อมูลแสง','แสงที่จุดรับต้องการ',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),
+ action('undo','การจัดช็อตด้วยมือ','ย้อนการขยับ (Ctrl / ⌘ Z)',undoMove,()=>!undoStack.length||finish||waiting||recordPrepared),
+ status('selection','การจัดช็อตด้วยมือ','เครื่องมือที่เลือก',()=>active()?names[active().type]:'—'),
+ action('rotateLeft','การจัดช็อตด้วยมือ','หมุน −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),
+ action('rotateRight','การจัดช็อตด้วยมือ','หมุน +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),
+ action('returnTool','การจัดช็อตด้วยมือ','เก็บเครื่องมือกลับถาด',putBack,()=>!active()?.placed),
+ ...[['x','ตำแหน่ง X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','ตำแหน่ง Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','มุม (องศา)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'การจัดช็อตด้วยมือ',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
-// SimVerse forwards at most 20 choices. Keep the full named local menu
-// but use an indexed jump in the hosted panel so every scene remains reachable.
+// Preparing a recording freezes its configuration as well as its clock. These
+// guards also apply to direct Studio control calls, not only disabled HTML.
+for(const c of controls)if(c.apply){
+ const apply=c.apply,disabled=c.disabled;c.apply=value=>{if(!recordPrepared)apply(value);};
+ c.disabled=()=>recordPrepared||(typeof disabled==='function'?disabled():!!disabled);
+ c.lockDuringRecording=true;
+}
+// Studio forwards at most 20 choices; all 216 puzzles are directly addressable
+// through a confirmed number, without progress gates or a lesson sequence.
 const hostedControls=[
- {id:'levelNumber',group:'Experiment',label:`Level number (1–${campaign}; archive ${campaign+1}–${order.length})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
-  disabled:()=>recordPrepared,read:()=>order.indexOf(state.level)+1,
+ {id:'levelNumber',group:'เลือกปริศนา',label:`เลขปริศนา (1–${campaign})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
+  disabled:()=>recordPrepared,lockDuringRecording:true,read:()=>Math.max(1,order.indexOf(state.level)+1),
   apply:v=>{if(Number.isInteger(v)&&v>=1&&v<=order.length&&order[v-1]!==state.level)chooseLevel(order[v-1]);}},
  currentLevel,
  ...controls.filter(c=>c.id!=='level'&&c.id!=='currentLevel')
@@ -507,13 +613,21 @@ const studioPreviewControls=[
 ];
 const hostedDockControls=[...hostedControls.filter(c=>c.id!=='previewLevels'),...studioPreviewControls];
 function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){let section=document.createElement('section');let h=document.createElement('h2');h.textContent=group;section.append(h);let grid=document.createElement('div');grid.className='control-grid';section.append(grid);for(const c of controls.filter(c=>c.group===group)){let wrap=document.createElement('label');wrap.className='control '+c.kind;let label=document.createElement('span');label.textContent=c.label;wrap.append(label);let el;if(c.kind==='action'){el=document.createElement('button');el.textContent=c.label;label.hidden=true;el.onclick=()=>{if(c.id!=='previewLevels')unlock();c.apply();syncUI();};}else if(c.kind==='status'){el=document.createElement('output');}else if(c.kind==='select'){el=document.createElement('select');for(let o of c.options){let op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.append(op);}el.onchange=()=>{unlock();c.apply(el.value);syncUI();};}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':'number';if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;}el.onchange=()=>{unlock();if(c.kind==='boolean')c.apply(el.checked);else if(el.value!==''&&Number.isFinite(Number(el.value)))c.apply(clamp(Number(el.value),c.min,c.max));syncUI();};}el.id='ctrl-'+c.id;wrap.append(el);grid.append(wrap);}ui.append(section);}}
-function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*1000)/1000):c.read();}}
+function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;
+ if(c.dynamicOptions){
+  const options=c.options,key=options.map(o=>o.value).join(',');
+  if(e.optionKey!==key){
+   e.optionKey=key;const children=options.map(o=>{const option=document.createElement('option');option.value=o.value;option.textContent=o.label;return option;});
+   if(typeof e.replaceChildren==='function')e.replaceChildren(...children);else{e.textContent='';e.append(...children);}
+  }
+ }
+ e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*1000)/1000):c.read();}}
 function setHostedUI(enabled,options){
  hosted=enabled===true;sidePreview=hosted&&options?.sidePreview===true;preview?.close();
  if(!sidePreview){previewIndex=null;previewSolved=false;previewFrame=null;}
  document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;
 }
-function save(){return {snapshotVersion:3,level:state.level,hintStep,...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
+function save(){return {snapshotVersion:4,level:state.level,hintStep,timerEnabled:state.timer,endCard:state.endCard,finalHold:state.finalHold,filters:{...state.filters},...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
 function validateSnapshot(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid Light snapshot');
  let s=input;
@@ -523,7 +637,15 @@ function validateSnapshot(input){
   !Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||settings.some(k=>typeof s[k]!=='boolean')||
   !Array.isArray(s.objects)||s.objects.length!==target.solution.length)throw Error('Invalid Light snapshot');
  if(s.sceneRevision!==undefined&&s.sceneRevision!==target.revision)throw Error('Unsupported scene revision');
- if(s.snapshotVersion!==undefined&&(!Number.isInteger(s.snapshotVersion)||s.snapshotVersion<1||s.snapshotVersion>3))throw Error('Unsupported snapshot version');
+ if(s.snapshotVersion!==undefined&&(!Number.isInteger(s.snapshotVersion)||s.snapshotVersion<1||s.snapshotVersion>4))throw Error('Unsupported snapshot version');
+ if(s.endCard!==undefined&&typeof s.endCard!=='boolean')throw Error('Invalid result strip setting');
+ if(s.timerEnabled!==undefined&&typeof s.timerEnabled!=='boolean')throw Error('Invalid timer setting');
+ if(s.finalHold!==undefined&&(!Number.isFinite(s.finalHold)||s.finalHold<2||s.finalHold>10))throw Error('Invalid final hold');
+ if(s.filters!==undefined&&(!s.filters||typeof s.filters!=='object'||Array.isArray(s.filters)||
+  Object.keys(s.filters).some(key=>!Object.hasOwn(filterDefaults,key))||
+  Object.keys(filterDefaults).some(key=>!filterValues[key]().includes(s.filters[key]))))throw Error('Invalid puzzle filters');
+ const savedTimer=s.timerEnabled??((s.snapshotVersion??1)<4);
+ if(savedTimer&&s.elapsed>target.limit)throw Error('Timed snapshot exceeds scene limit');
  const restart=!!target.revision&&s.sceneRevision===undefined;
  if(s.room!==undefined&&!R.valid(target,s.room)||target.revision&&!restart&&!R.valid(target,s.room))throw Error('Invalid room controls');
  if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');
@@ -544,7 +666,7 @@ function validateSnapshot(input){
  if(s.finish!=null){
   const f=s.finish;
   if(!['solved','timeout'].includes(f.reason)||!Array.isArray(f.earned)||f.earned.length!==target.targets.length||f.earned.some(x=>typeof x!=='boolean')||
-   f.stars!==f.earned.filter(Boolean).length||!Number.isFinite(f.time)||f.time<0||f.time>target.limit||s.waiting||
+   f.stars!==f.earned.filter(Boolean).length||!Number.isFinite(f.time)||f.time<0||f.time>(savedTimer?target.limit:1e8)||s.waiting||
    f.reason==='solved'&&f.stars!==target.targets.length)throw Error('Invalid result');
  }
  return {s,restart};
@@ -554,15 +676,16 @@ function restore(input){
  // changing any setting. A rejected save must leave the current game intact.
  const {s,restart}=validateSnapshot(input);
  for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];
+ state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
  if(restart){syncUI();return;}
  legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';room=s.room?.slice()||R.initial(level);
  hintStep=Math.min(s.hintStep||0,level.hints?.length||0);activeWalls=R.walls(level,room);
  objects=s.objects.map(({id,type,x,y,a,placed},i)=>({...level.solution[i],id,type,x,y,a,placed}));
- selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();
+ selected=s.selected;elapsed=Math.min(s.elapsed,elapsedLimit());intro=0;complete=false;changed();recalc();
  if(s.finish){
-  finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';if(state.bot)botDone=true;winTime=Math.min(s.winTime||0,6);
-  phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';
+  finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';if(state.bot)botDone=true;winTime=Math.min(s.winTime||0,30);
+  phase=complete?(isCampaignFinale()?'Campaign complete':'Puzzle complete'):'Time expired';
   for(let i=0;i<level.targets.length;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);
  }
  roundSound=true;
@@ -575,11 +698,11 @@ function restore(input){
 }
 const previewDialog=$('#level-preview');
 if(previewDialog&&typeof previewDialog.querySelector==='function')preview=LightLevelPreview.create(previewDialog,{
- levels:L,order,lessons,campaign,current:()=>state.level,paint:paintLevelPreview,
+ levels:L,order,campaign,detail:previewDetail,current:()=>state.level,paint:paintLevelPreview,
  onVisibility:()=>{last=0;syncPauseAudio();}
 });
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{get controls(){return hosted?(sidePreview?hostedDockControls:hostedControls):controls;},setHostedUI},recording:{prepareRestart(){recordPrepared=true;preview?.close();setPause(true);reset();recalc();draw();},launch(){preview?.close();recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,timerEnabled:state.timer,endCard:state.endCard,finalHold:state.finalHold,autoNext:state.autoNext,filters:{...state.filters},filteredIds:collection(),catalog:puzzleMeta(),paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
 })();

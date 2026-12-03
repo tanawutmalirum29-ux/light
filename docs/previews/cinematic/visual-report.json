@@ -1,0 +1,1991 @@
+{
+  "complete": true,
+  "engine": "@napi-rs/canvas (not a browser)",
+  "dimensions": [
+    1080,
+    1920
+  ],
+  "rendered": [
+    {
+      "number": 1,
+      "name": "รุ้งที่ขาดหาย",
+      "category": "spectrum",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.50987188252111,
+      "boardBrightnessWithCaption": 45.50987188252111
+    },
+    {
+      "number": 2,
+      "name": "คนละฟากเกาะ",
+      "category": "crossfire",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.30033092101269,
+      "boardBrightnessWithCaption": 41.30033092101269
+    },
+    {
+      "number": 3,
+      "name": "กุญแจหลังบานแรก",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 40.92415790155458,
+      "boardBrightnessWithCaption": 40.92415790155458
+    },
+    {
+      "number": 4,
+      "name": "สองห้องยืมแดง",
+      "category": "balance",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.77681817521151,
+      "boardBrightnessWithCaption": 42.77681817521151
+    },
+    {
+      "number": 5,
+      "name": "พัดพ้นสะพาน",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.89271489811652,
+      "boardBrightnessWithCaption": 42.89271489811652
+    },
+    {
+      "number": 6,
+      "name": "สองสีคนละเวลา",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.49737747613001,
+      "boardBrightnessWithCaption": 44.49737747613001
+    },
+    {
+      "number": 7,
+      "name": "ฝากไฟก่อนย้าย",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.777177114545474,
+      "boardBrightnessWithCaption": 41.777177114545474
+    },
+    {
+      "number": 8,
+      "name": "ประตูสองตา",
+      "category": "dual",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.15440633576602,
+      "boardBrightnessWithCaption": 44.15440633576602
+    },
+    {
+      "number": 9,
+      "name": "เลี้ยวหลังผ่าน",
+      "category": "misdirection",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.1854503264679,
+      "boardBrightnessWithCaption": 42.1854503264679
+    },
+    {
+      "number": 10,
+      "name": "คร่อมเสา",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.286572577690485,
+      "boardBrightnessWithCaption": 43.286572577690485
+    },
+    {
+      "number": 11,
+      "name": "สองห้องอยากได้ไฟ",
+      "category": "timing",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.326885139692784,
+      "boardBrightnessWithCaption": 43.326885139692784
+    },
+    {
+      "number": 12,
+      "name": "ทางบายพาส",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.643835087336626,
+      "boardBrightnessWithCaption": 41.643835087336626
+    },
+    {
+      "number": 13,
+      "name": "แดงสองสถานี",
+      "category": "energy",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.713430567598806,
+      "boardBrightnessWithCaption": 46.713430567598806
+    },
+    {
+      "number": 14,
+      "name": "ปากบ่อคู่",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.90374357585251,
+      "boardBrightnessWithCaption": 41.90374357585251
+    },
+    {
+      "number": 15,
+      "name": "เก็บเขียวจากสองฝั่ง",
+      "category": "crossfire",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.87566036260557,
+      "boardBrightnessWithCaption": 43.87566036260557
+    },
+    {
+      "number": 16,
+      "name": "ทางส่งสำรอง",
+      "category": "timing",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.38725046207128,
+      "boardBrightnessWithCaption": 45.38725046207128
+    },
+    {
+      "number": 17,
+      "name": "ห้องทำงานกะดึก",
+      "category": "mega",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 48.202440024341335,
+      "boardBrightnessWithCaption": 48.202440024341335
+    },
+    {
+      "number": 18,
+      "name": "ทางรอดใต้ท่า",
+      "category": "locks",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.070034256473576,
+      "boardBrightnessWithCaption": 45.070034256473576
+    },
+    {
+      "number": 19,
+      "name": "ชานชาลาเยื้อง",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.07816710979116,
+      "boardBrightnessWithCaption": 37.07816710979116
+    },
+    {
+      "number": 20,
+      "name": "ใต้กันสาดสุดท้าย",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 34.80618688345626,
+      "boardBrightnessWithCaption": 34.80618688345626
+    },
+    {
+      "number": 21,
+      "name": "ท่าน้ำต่างระดับ",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.52070541897721,
+      "boardBrightnessWithCaption": 38.52070541897721
+    },
+    {
+      "number": 22,
+      "name": "รีเลย์ที่ว่างเปล่า",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.99089380437313,
+      "boardBrightnessWithCaption": 35.99089380437313
+    },
+    {
+      "number": 23,
+      "name": "ช่องใกล้ทางตัน",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.506408544433,
+      "boardBrightnessWithCaption": 36.506408544433
+    },
+    {
+      "number": 24,
+      "name": "แสงอีกฝั่ง",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.413686254860124,
+      "boardBrightnessWithCaption": 35.413686254860124
+    },
+    {
+      "number": 25,
+      "name": "ปีกขวา",
+      "category": "misdirection",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.44289476797879,
+      "boardBrightnessWithCaption": 37.44289476797879
+    },
+    {
+      "number": 26,
+      "name": "บันไดที่ขาดหาย",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.15170304774923,
+      "boardBrightnessWithCaption": 36.15170304774923
+    },
+    {
+      "number": 27,
+      "name": "รหัสหลังช่องแคบ",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.03107133050952,
+      "boardBrightnessWithCaption": 36.03107133050952
+    },
+    {
+      "number": 28,
+      "name": "นาฬิกาทราย",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.44607981471428,
+      "boardBrightnessWithCaption": 35.44607981471428
+    },
+    {
+      "number": 29,
+      "name": "หลังฉากพับ",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 34.63442463148984,
+      "boardBrightnessWithCaption": 34.63442463148984
+    },
+    {
+      "number": 30,
+      "name": "ช่องของอีกห้อง",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.30170684677691,
+      "boardBrightnessWithCaption": 36.30170684677691
+    },
+    {
+      "number": 31,
+      "name": "ห้องไร้รอยนำ",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.533487562038914,
+      "boardBrightnessWithCaption": 35.533487562038914
+    },
+    {
+      "number": 32,
+      "name": "หมุดคนละฝั่ง",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.96055492381825,
+      "boardBrightnessWithCaption": 35.96055492381825
+    },
+    {
+      "number": 33,
+      "name": "เห็นมืออีกฝั่ง",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.510287165900394,
+      "boardBrightnessWithCaption": 35.510287165900394
+    },
+    {
+      "number": 34,
+      "name": "ย้อนรอยแสงหาย",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 34.77119143235667,
+      "boardBrightnessWithCaption": 34.77119143235667
+    },
+    {
+      "number": 35,
+      "name": "สัญญาณเหนือเงา",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.59760933427653,
+      "boardBrightnessWithCaption": 35.59760933427653
+    },
+    {
+      "number": 36,
+      "name": "ทางกลับบ้าน",
+      "category": "return",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.021709015584065,
+      "boardBrightnessWithCaption": 35.021709015584065
+    },
+    {
+      "number": 37,
+      "name": "สองระเบียง",
+      "category": "spectrum",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.9224470947603,
+      "boardBrightnessWithCaption": 45.9224470947603
+    },
+    {
+      "number": 38,
+      "name": "ส่งแดงขึ้นชั้น",
+      "category": "spectrum",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.72575037868445,
+      "boardBrightnessWithCaption": 46.72575037868445
+    },
+    {
+      "number": 39,
+      "name": "สีที่หายไป",
+      "category": "spectrum",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.48201624866392,
+      "boardBrightnessWithCaption": 44.48201624866392
+    },
+    {
+      "number": 40,
+      "name": "ขาวหลังหัวมุม",
+      "category": "return",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.842994422636906,
+      "boardBrightnessWithCaption": 46.842994422636906
+    },
+    {
+      "number": 41,
+      "name": "ชิดหน้าจอ",
+      "category": "spectrum",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.8221459358832,
+      "boardBrightnessWithCaption": 45.8221459358832
+    },
+    {
+      "number": 42,
+      "name": "กุญแจริมพัด",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.01839574987477,
+      "boardBrightnessWithCaption": 44.01839574987477
+    },
+    {
+      "number": 43,
+      "name": "ม่านที่ปากปล่อง",
+      "category": "spectrum",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.214362171167906,
+      "boardBrightnessWithCaption": 46.214362171167906
+    },
+    {
+      "number": 44,
+      "name": "หางพัดบนดาดฟ้า",
+      "category": "diagnosis",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.334016946074804,
+      "boardBrightnessWithCaption": 46.334016946074804
+    },
+    {
+      "number": 45,
+      "name": "ปลายรุ้งคนละฝั่ง",
+      "category": "spectrum",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.58029740611351,
+      "boardBrightnessWithCaption": 46.58029740611351
+    },
+    {
+      "number": 46,
+      "name": "กุญแจสีม่วง",
+      "category": "keys",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.666948767977075,
+      "boardBrightnessWithCaption": 46.666948767977075
+    },
+    {
+      "number": 47,
+      "name": "ครัวหลังโถง",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.58641038987556,
+      "boardBrightnessWithCaption": 47.58641038987556
+    },
+    {
+      "number": 48,
+      "name": "สองวงหลังกลอน",
+      "category": "keys",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.54502206404128,
+      "boardBrightnessWithCaption": 44.54502206404128
+    },
+    {
+      "number": 49,
+      "name": "สามสีที่หลงทาง",
+      "category": "spectrum",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.72157197964489,
+      "boardBrightnessWithCaption": 47.72157197964489
+    },
+    {
+      "number": 50,
+      "name": "เงาบนราง",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.2285113955217,
+      "boardBrightnessWithCaption": 46.2285113955217
+    },
+    {
+      "number": 51,
+      "name": "ห้องเก็บสี",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.260805075579995,
+      "boardBrightnessWithCaption": 45.260805075579995
+    },
+    {
+      "number": 52,
+      "name": "ผนังกว้าง",
+      "category": "spectrum",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.88610770719175,
+      "boardBrightnessWithCaption": 46.88610770719175
+    },
+    {
+      "number": 53,
+      "name": "ขาวหนึ่งห้อง รุ้งหนึ่งห้อง",
+      "category": "energy",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.307626804422725,
+      "boardBrightnessWithCaption": 46.307626804422725
+    },
+    {
+      "number": 54,
+      "name": "รางหน้าเวที",
+      "category": "spectrum",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.67566915885887,
+      "boardBrightnessWithCaption": 45.67566915885887
+    },
+    {
+      "number": 55,
+      "name": "เปิดบน จบล่าง",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.19925754223559,
+      "boardBrightnessWithCaption": 43.19925754223559
+    },
+    {
+      "number": 56,
+      "name": "ฟ้าที่แยกออก",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.38016244232667,
+      "boardBrightnessWithCaption": 44.38016244232667
+    },
+    {
+      "number": 57,
+      "name": "สองฝั่งคลอง",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.846532130556305,
+      "boardBrightnessWithCaption": 46.846532130556305
+    },
+    {
+      "number": 58,
+      "name": "ส่งกุญแจขึ้นหิ้ง",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.159410095171516,
+      "boardBrightnessWithCaption": 43.159410095171516
+    },
+    {
+      "number": 59,
+      "name": "สามที่นั่ง",
+      "category": "spread",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.45934354139711,
+      "boardBrightnessWithCaption": 46.45934354139711
+    },
+    {
+      "number": 60,
+      "name": "สะท้อนข้าม ส่งผ่านลง",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.919905161400855,
+      "boardBrightnessWithCaption": 46.919905161400855
+    },
+    {
+      "number": 61,
+      "name": "ประตูสองชั้น",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.156257970128664,
+      "boardBrightnessWithCaption": 45.156257970128664
+    },
+    {
+      "number": 62,
+      "name": "ประตูส่งต่อ",
+      "category": "chain",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.810405480859686,
+      "boardBrightnessWithCaption": 47.810405480859686
+    },
+    {
+      "number": 63,
+      "name": "อ่านจากปลายทาง",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.25320797912759,
+      "boardBrightnessWithCaption": 43.25320797912759
+    },
+    {
+      "number": 64,
+      "name": "ชายคา",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.98539400965396,
+      "boardBrightnessWithCaption": 44.98539400965396
+    },
+    {
+      "number": 65,
+      "name": "เก็บทางบนไว้",
+      "category": "keys",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.10653349154971,
+      "boardBrightnessWithCaption": 46.10653349154971
+    },
+    {
+      "number": 66,
+      "name": "ดาดฟ้าไร้รอยนำ",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.67559650457194,
+      "boardBrightnessWithCaption": 44.67559650457194
+    },
+    {
+      "number": 67,
+      "name": "ประตูจำแสง",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.16244752076413,
+      "boardBrightnessWithCaption": 43.16244752076413
+    },
+    {
+      "number": 68,
+      "name": "ที่ว่างให้ลำใหญ่",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.59971172296653,
+      "boardBrightnessWithCaption": 44.59971172296653
+    },
+    {
+      "number": 69,
+      "name": "ระเบียงตื้น",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.84476659102303,
+      "boardBrightnessWithCaption": 44.84476659102303
+    },
+    {
+      "number": 70,
+      "name": "เลี้ยวกลับหลังไข",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.08080305957826,
+      "boardBrightnessWithCaption": 44.08080305957826
+    },
+    {
+      "number": 71,
+      "name": "ข้ามฟากไปไข",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.5739275203635,
+      "boardBrightnessWithCaption": 43.5739275203635
+    },
+    {
+      "number": 72,
+      "name": "ยืมเลนส์",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.05373602658058,
+      "boardBrightnessWithCaption": 45.05373602658058
+    },
+    {
+      "number": 73,
+      "name": "สลับฝั่งโรงไฟ",
+      "category": "crossfire",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.91603814891894,
+      "boardBrightnessWithCaption": 44.91603814891894
+    },
+    {
+      "number": 74,
+      "name": "สองชานชาลา",
+      "category": "crossfire",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.66965075135272,
+      "boardBrightnessWithCaption": 44.66965075135272
+    },
+    {
+      "number": 75,
+      "name": "เลี้ยวเข้าท่า",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.116636853281584,
+      "boardBrightnessWithCaption": 46.116636853281584
+    },
+    {
+      "number": 76,
+      "name": "สองชั้นในบ่อเดียว",
+      "category": "crossfire",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.370868717317855,
+      "boardBrightnessWithCaption": 46.370868717317855
+    },
+    {
+      "number": 77,
+      "name": "ช่องว่างกลางพัด",
+      "category": "misdirection",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 49.45311787566471,
+      "boardBrightnessWithCaption": 49.45311787566471
+    },
+    {
+      "number": 78,
+      "name": "แดงกลางสี่แยก",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.17328042286413,
+      "boardBrightnessWithCaption": 44.17328042286413
+    },
+    {
+      "number": 79,
+      "name": "เก็บทางกว้างไว้",
+      "category": "crossfire",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 49.140287349681635,
+      "boardBrightnessWithCaption": 49.140287349681635
+    },
+    {
+      "number": 80,
+      "name": "คัดสีที่ข้อศอก",
+      "category": "crossfire",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.733403874866674,
+      "boardBrightnessWithCaption": 46.733403874866674
+    },
+    {
+      "number": 81,
+      "name": "ส่งด่วนริมคลอง",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.70917560793554,
+      "boardBrightnessWithCaption": 45.70917560793554
+    },
+    {
+      "number": 82,
+      "name": "ฝากเวร",
+      "category": "timing",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.39244041865204,
+      "boardBrightnessWithCaption": 46.39244041865204
+    },
+    {
+      "number": 83,
+      "name": "ช่องส่งน้ำเงิน",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.72777137810464,
+      "boardBrightnessWithCaption": 43.72777137810464
+    },
+    {
+      "number": 84,
+      "name": "ดวงเข้มอยู่ที่พื้น",
+      "category": "balance",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.47812115597787,
+      "boardBrightnessWithCaption": 44.47812115597787
+    },
+    {
+      "number": 85,
+      "name": "ทางตรงมีสิทธิ์ก่อน",
+      "category": "misdirection",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.18203859835738,
+      "boardBrightnessWithCaption": 44.18203859835738
+    },
+    {
+      "number": 86,
+      "name": "ทางอ้อมที่สว่างกว่า",
+      "category": "crossfire",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.91603814891894,
+      "boardBrightnessWithCaption": 44.91603814891894
+    },
+    {
+      "number": 87,
+      "name": "เก็บเขียวใต้สะพาน",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.24682327719114,
+      "boardBrightnessWithCaption": 45.24682327719114
+    },
+    {
+      "number": 88,
+      "name": "สามกิ่ง",
+      "category": "balance",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.619862945682364,
+      "boardBrightnessWithCaption": 46.619862945682364
+    },
+    {
+      "number": 89,
+      "name": "สถานีริมราง",
+      "category": "crossfire",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.59062008999252,
+      "boardBrightnessWithCaption": 45.59062008999252
+    },
+    {
+      "number": 90,
+      "name": "หอชั้นลอย",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.11642034900962,
+      "boardBrightnessWithCaption": 46.11642034900962
+    },
+    {
+      "number": 91,
+      "name": "รูเข็ม",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.94018792453059,
+      "boardBrightnessWithCaption": 41.94018792453059
+    },
+    {
+      "number": 92,
+      "name": "สัญญาณก้นบ่อ",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.16332582000149,
+      "boardBrightnessWithCaption": 41.16332582000149
+    },
+    {
+      "number": 93,
+      "name": "ระเบียงหันกลับ",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.48507306123759,
+      "boardBrightnessWithCaption": 42.48507306123759
+    },
+    {
+      "number": 94,
+      "name": "แอ่งยาว",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.95467355816382,
+      "boardBrightnessWithCaption": 41.95467355816382
+    },
+    {
+      "number": 95,
+      "name": "ฝนสามสาย",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.26860763196082,
+      "boardBrightnessWithCaption": 44.26860763196082
+    },
+    {
+      "number": 96,
+      "name": "ห้องข้างบ่อ",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 40.063234473248755,
+      "boardBrightnessWithCaption": 40.063234473248755
+    },
+    {
+      "number": 97,
+      "name": "หน้าต่างแฝด",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.043062644059326,
+      "boardBrightnessWithCaption": 46.043062644059326
+    },
+    {
+      "number": 98,
+      "name": "เงาใต้ระเบียง",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.02190713184295,
+      "boardBrightnessWithCaption": 42.02190713184295
+    },
+    {
+      "number": 99,
+      "name": "โถงคู่",
+      "category": "focus",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.97392218946661,
+      "boardBrightnessWithCaption": 43.97392218946661
+    },
+    {
+      "number": 100,
+      "name": "ปากบ่อ",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.857300119475646,
+      "boardBrightnessWithCaption": 41.857300119475646
+    },
+    {
+      "number": 101,
+      "name": "รีเลย์หลังม่านแก้ว",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.300025619874724,
+      "boardBrightnessWithCaption": 42.300025619874724
+    },
+    {
+      "number": 102,
+      "name": "ริมแอ่ง",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 39.914652661211754,
+      "boardBrightnessWithCaption": 39.914652661211754
+    },
+    {
+      "number": 103,
+      "name": "อีกฟากของคาน",
+      "category": "return",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.35854894541194,
+      "boardBrightnessWithCaption": 42.35854894541194
+    },
+    {
+      "number": 104,
+      "name": "จุดรวมที่ซ่อนอยู่",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.55615954639822,
+      "boardBrightnessWithCaption": 41.55615954639822
+    },
+    {
+      "number": 105,
+      "name": "หน้าต่างเฉียง",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 42.755052351740176,
+      "boardBrightnessWithCaption": 42.755052351740176
+    },
+    {
+      "number": 106,
+      "name": "พับข้อศอก",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 40.057494421849356,
+      "boardBrightnessWithCaption": 40.057494421849356
+    },
+    {
+      "number": 107,
+      "name": "เลื่อนปากช่อง",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.736729211155435,
+      "boardBrightnessWithCaption": 41.736729211155435
+    },
+    {
+      "number": 108,
+      "name": "พับลงชั้นล่าง",
+      "category": "focus",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 40.81206547998618,
+      "boardBrightnessWithCaption": 40.81206547998618
+    },
+    {
+      "number": 109,
+      "name": "รวมที่สี่แยก",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.77801605200751,
+      "boardBrightnessWithCaption": 37.77801605200751
+    },
+    {
+      "number": 110,
+      "name": "สองปล่องคนละสี",
+      "category": "mix",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 39.23061080945288,
+      "boardBrightnessWithCaption": 39.23061080945288
+    },
+    {
+      "number": 111,
+      "name": "ลอกน้ำเงินออก",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.47186021707493,
+      "boardBrightnessWithCaption": 37.47186021707493
+    },
+    {
+      "number": 112,
+      "name": "ครึ่งที่หายไป",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.177532001076266,
+      "boardBrightnessWithCaption": 37.177532001076266
+    },
+    {
+      "number": 113,
+      "name": "สัญญาณสีปน",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.150283408537156,
+      "boardBrightnessWithCaption": 37.150283408537156
+    },
+    {
+      "number": 114,
+      "name": "ใครต้องแบ่งครึ่ง",
+      "category": "balance",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.82930869033683,
+      "boardBrightnessWithCaption": 37.82930869033683
+    },
+    {
+      "number": 115,
+      "name": "เก็บทั้งคู่หลังเลี้ยว",
+      "category": "mix",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.963479000320014,
+      "boardBrightnessWithCaption": 38.963479000320014
+    },
+    {
+      "number": 116,
+      "name": "จุดตัดก่อนถึงแกน",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.50732556077992,
+      "boardBrightnessWithCaption": 36.50732556077992
+    },
+    {
+      "number": 117,
+      "name": "กรองที่แขนข้าง",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.5153868853813,
+      "boardBrightnessWithCaption": 37.5153868853813
+    },
+    {
+      "number": 118,
+      "name": "หน้าต่างริมบ่อ",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.40916670753656,
+      "boardBrightnessWithCaption": 36.40916670753656
+    },
+    {
+      "number": 119,
+      "name": "ของเหลือมีปลายทาง",
+      "category": "balance",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.039805014159064,
+      "boardBrightnessWithCaption": 37.039805014159064
+    },
+    {
+      "number": 120,
+      "name": "นัดกันที่มุมบ่อ",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.209211853322266,
+      "boardBrightnessWithCaption": 38.209211853322266
+    },
+    {
+      "number": 121,
+      "name": "ก่อนถึงวงล้อ",
+      "category": "mix",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.89435352148038,
+      "boardBrightnessWithCaption": 36.89435352148038
+    },
+    {
+      "number": 122,
+      "name": "สีที่คัดออกยังมีงาน",
+      "category": "crossfire",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 39.06085188983093,
+      "boardBrightnessWithCaption": 39.06085188983093
+    },
+    {
+      "number": 123,
+      "name": "ย้อนหาจุดรวม",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.763438898653284,
+      "boardBrightnessWithCaption": 36.763438898653284
+    },
+    {
+      "number": 124,
+      "name": "โต๊ะแบ่งอยู่ไหน",
+      "category": "mix",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.561704659606434,
+      "boardBrightnessWithCaption": 38.561704659606434
+    },
+    {
+      "number": 125,
+      "name": "หรี่เฉพาะแดง",
+      "category": "balance",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.00049096861495,
+      "boardBrightnessWithCaption": 38.00049096861495
+    },
+    {
+      "number": 126,
+      "name": "ปากท่อแนวดิ่ง",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.566330239324024,
+      "boardBrightnessWithCaption": 38.566330239324024
+    },
+    {
+      "number": 127,
+      "name": "สะท้อนกลับนอกหอ",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.39384292749198,
+      "boardBrightnessWithCaption": 38.39384292749198
+    },
+    {
+      "number": 128,
+      "name": "สองหน้าต่างหนึ่งทางรอด",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.22136718030255,
+      "boardBrightnessWithCaption": 36.22136718030255
+    },
+    {
+      "number": 129,
+      "name": "น้ำหนักของทางออก",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.81941610384164,
+      "boardBrightnessWithCaption": 36.81941610384164
+    },
+    {
+      "number": 130,
+      "name": "พ้นข้อศอก",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.30119858375783,
+      "boardBrightnessWithCaption": 35.30119858375783
+    },
+    {
+      "number": 131,
+      "name": "ช่องรับจากฟ้า",
+      "category": "spread",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.62073243083454,
+      "boardBrightnessWithCaption": 35.62073243083454
+    },
+    {
+      "number": 132,
+      "name": "หน้าต่างขีดยาว",
+      "category": "balance",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.08822589055033,
+      "boardBrightnessWithCaption": 38.08822589055033
+    },
+    {
+      "number": 133,
+      "name": "เงาของปั้นจั่น",
+      "category": "diagnosis",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.702220901223214,
+      "boardBrightnessWithCaption": 37.702220901223214
+    },
+    {
+      "number": 134,
+      "name": "สองชั้นในบานเดียว",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.17302840075197,
+      "boardBrightnessWithCaption": 36.17302840075197
+    },
+    {
+      "number": 135,
+      "name": "ช่องกลางพัด",
+      "category": "spread",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.63673089638176,
+      "boardBrightnessWithCaption": 38.63673089638176
+    },
+    {
+      "number": 136,
+      "name": "จอดหลังเสา",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.38452385196962,
+      "boardBrightnessWithCaption": 36.38452385196962
+    },
+    {
+      "number": 137,
+      "name": "สะพานทางแสง",
+      "category": "spread",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 34.99318287204072,
+      "boardBrightnessWithCaption": 34.99318287204072
+    },
+    {
+      "number": 138,
+      "name": "ด่านตรวจทิศตะวันตก",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 37.01716494607795,
+      "boardBrightnessWithCaption": 37.01716494607795
+    },
+    {
+      "number": 139,
+      "name": "เงาที่ขวางทาง",
+      "category": "maze",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.310764251605846,
+      "boardBrightnessWithCaption": 35.310764251605846
+    },
+    {
+      "number": 140,
+      "name": "รางข้ามลำ",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.34913848938987,
+      "boardBrightnessWithCaption": 35.34913848938987
+    },
+    {
+      "number": 141,
+      "name": "ช่องจอด",
+      "category": "misdirection",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.365649958722535,
+      "boardBrightnessWithCaption": 35.365649958722535
+    },
+    {
+      "number": 142,
+      "name": "สายเหนือสายใต้",
+      "category": "dual",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 38.93723561833529,
+      "boardBrightnessWithCaption": 38.93723561833529
+    },
+    {
+      "number": 143,
+      "name": "ข้ามชั้น",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 35.44328413383616,
+      "boardBrightnessWithCaption": 35.44328413383616
+    },
+    {
+      "number": 144,
+      "name": "บานรางหน้าโกดัง",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 36.37064761458934,
+      "boardBrightnessWithCaption": 36.37064761458934
+    },
+    {
+      "number": 145,
+      "name": "สองชั้นฝั่งน้ำ",
+      "category": "chain",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.61560091303136,
+      "boardBrightnessWithCaption": 47.61560091303136
+    },
+    {
+      "number": 146,
+      "name": "แสงข้ามบานเกล็ด",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.1072105099218,
+      "boardBrightnessWithCaption": 46.1072105099218
+    },
+    {
+      "number": 147,
+      "name": "ยืมแดงเปิดห้อง",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.67837255862807,
+      "boardBrightnessWithCaption": 43.67837255862807
+    },
+    {
+      "number": 148,
+      "name": "สองแกนสองหอ",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.908509083162535,
+      "boardBrightnessWithCaption": 45.908509083162535
+    },
+    {
+      "number": 149,
+      "name": "ทางเดินคับ",
+      "category": "spread",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.66709830288284,
+      "boardBrightnessWithCaption": 45.66709830288284
+    },
+    {
+      "number": 150,
+      "name": "เขียวหนึ่งต้นสองโต๊ะ",
+      "category": "balance",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.743665848689815,
+      "boardBrightnessWithCaption": 45.743665848689815
+    },
+    {
+      "number": 151,
+      "name": "สี่แยกแรก",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.56676503304352,
+      "boardBrightnessWithCaption": 44.56676503304352
+    },
+    {
+      "number": 152,
+      "name": "ประตูคนละบาน",
+      "category": "misdirection",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.716536034944355,
+      "boardBrightnessWithCaption": 45.716536034944355
+    },
+    {
+      "number": 153,
+      "name": "สีน้ำเงินไปกลับ",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 41.999514935562615,
+      "boardBrightnessWithCaption": 41.999514935562615
+    },
+    {
+      "number": 154,
+      "name": "คอขวดกับคานคู่",
+      "category": "misdirection",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.85756340951399,
+      "boardBrightnessWithCaption": 46.85756340951399
+    },
+    {
+      "number": 155,
+      "name": "สวนหลังประตู",
+      "category": "chain",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.12700953570376,
+      "boardBrightnessWithCaption": 47.12700953570376
+    },
+    {
+      "number": 156,
+      "name": "ทางเข้าผิดมุม",
+      "category": "return",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.50872920506125,
+      "boardBrightnessWithCaption": 43.50872920506125
+    },
+    {
+      "number": 157,
+      "name": "ไขกลอนคนละมุม",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.30407153485461,
+      "boardBrightnessWithCaption": 44.30407153485461
+    },
+    {
+      "number": 158,
+      "name": "ยืมแสงต้นเดียว",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.06185787792301,
+      "boardBrightnessWithCaption": 44.06185787792301
+    },
+    {
+      "number": 159,
+      "name": "บานเกล็ดสามช่อง",
+      "category": "spread",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 49.428666847738825,
+      "boardBrightnessWithCaption": 49.428666847738825
+    },
+    {
+      "number": 160,
+      "name": "ฟ้าร่วมหลังแผ่นกั้น",
+      "category": "balance",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.95380724900273,
+      "boardBrightnessWithCaption": 43.95380724900273
+    },
+    {
+      "number": 161,
+      "name": "กุญแจสีบนหอ",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.990475011644364,
+      "boardBrightnessWithCaption": 47.990475011644364
+    },
+    {
+      "number": 162,
+      "name": "แขนงใต้",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.79058813851172,
+      "boardBrightnessWithCaption": 45.79058813851172
+    },
+    {
+      "number": 163,
+      "name": "เวรเช้าหลังพายุ",
+      "category": "diagnosis",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.256246593792945,
+      "boardBrightnessWithCaption": 45.256246593792945
+    },
+    {
+      "number": 164,
+      "name": "ดวงแฝดในเงามืด",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.063577966242356,
+      "boardBrightnessWithCaption": 45.063577966242356
+    },
+    {
+      "number": 165,
+      "name": "ธงสีซีด",
+      "category": "diagnosis",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.646572896500814,
+      "boardBrightnessWithCaption": 44.646572896500814
+    },
+    {
+      "number": 166,
+      "name": "สถานีสูบน้ำ",
+      "category": "dual",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.95168455170956,
+      "boardBrightnessWithCaption": 45.95168455170956
+    },
+    {
+      "number": 167,
+      "name": "เลื่อนใต้ปล่อง",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.41324458158867,
+      "boardBrightnessWithCaption": 45.41324458158867
+    },
+    {
+      "number": 168,
+      "name": "ทางคู่ขนาน",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.440330631986654,
+      "boardBrightnessWithCaption": 46.440330631986654
+    },
+    {
+      "number": 169,
+      "name": "ก่อนถึงเกาะ",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.67889862198855,
+      "boardBrightnessWithCaption": 46.67889862198855
+    },
+    {
+      "number": 170,
+      "name": "เทียบสีทุ่น",
+      "category": "mix",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.229374370490675,
+      "boardBrightnessWithCaption": 45.229374370490675
+    },
+    {
+      "number": 171,
+      "name": "สองช่องหลังเลนส์",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.82379529172261,
+      "boardBrightnessWithCaption": 44.82379529172261
+    },
+    {
+      "number": 172,
+      "name": "ตัดหนึ่งเติมหนึ่ง",
+      "category": "crossfire",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.48882012324509,
+      "boardBrightnessWithCaption": 45.48882012324509
+    },
+    {
+      "number": 173,
+      "name": "เลนแซงสีแดง",
+      "category": "mix",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.61820345080198,
+      "boardBrightnessWithCaption": 45.61820345080198
+    },
+    {
+      "number": 174,
+      "name": "จุดนัดถัดไป",
+      "category": "return",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.459093899300846,
+      "boardBrightnessWithCaption": 45.459093899300846
+    },
+    {
+      "number": 175,
+      "name": "งบแสงของประภาคาร",
+      "category": "dual",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.440791311992896,
+      "boardBrightnessWithCaption": 46.440791311992896
+    },
+    {
+      "number": 176,
+      "name": "สะพานคนละฝั่ง",
+      "category": "balance",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.106086131787166,
+      "boardBrightnessWithCaption": 44.106086131787166
+    },
+    {
+      "number": 177,
+      "name": "ชายคาคับแคบ",
+      "category": "diagnosis",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.78222335441958,
+      "boardBrightnessWithCaption": 45.78222335441958
+    },
+    {
+      "number": 178,
+      "name": "จดหมายถึงหอไฟ",
+      "category": "mix",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.828654633759996,
+      "boardBrightnessWithCaption": 43.828654633759996
+    },
+    {
+      "number": 179,
+      "name": "ร่องน้ำลึก",
+      "category": "energy",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.4370221868715,
+      "boardBrightnessWithCaption": 45.4370221868715
+    },
+    {
+      "number": 180,
+      "name": "ผ่านลานกลาง",
+      "category": "reuse",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.682613549441925,
+      "boardBrightnessWithCaption": 45.682613549441925
+    },
+    {
+      "number": 181,
+      "name": "ส่งสัญญาณคืนทาง",
+      "category": "reuse",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.75783944144836,
+      "boardBrightnessWithCaption": 43.75783944144836
+    },
+    {
+      "number": 182,
+      "name": "ทางแยกใต้ระเบียง",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.945609040564655,
+      "boardBrightnessWithCaption": 43.945609040564655
+    },
+    {
+      "number": 183,
+      "name": "เวรยามข้ามอ่าว",
+      "category": "return",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.85594927854875,
+      "boardBrightnessWithCaption": 43.85594927854875
+    },
+    {
+      "number": 184,
+      "name": "แบ่งสามแล้วคืนสอง",
+      "category": "balance",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.83948325698467,
+      "boardBrightnessWithCaption": 46.83948325698467
+    },
+    {
+      "number": 185,
+      "name": "ป้ายปลายราง",
+      "category": "reuse",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.20186411296596,
+      "boardBrightnessWithCaption": 45.20186411296596
+    },
+    {
+      "number": 186,
+      "name": "สี่แยกจดจำ",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.99031114038437,
+      "boardBrightnessWithCaption": 45.99031114038437
+    },
+    {
+      "number": 187,
+      "name": "ช่องเหลื่อมริมอ่าว",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.17205406561509,
+      "boardBrightnessWithCaption": 44.17205406561509
+    },
+    {
+      "number": 188,
+      "name": "สองเที่ยวจากโคมเดียว",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.9374576116837,
+      "boardBrightnessWithCaption": 43.9374576116837
+    },
+    {
+      "number": 189,
+      "name": "ด้านหนึ่งกว้าง ด้านหนึ่งแคบ",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 48.491963610105714,
+      "boardBrightnessWithCaption": 48.491963610105714
+    },
+    {
+      "number": 190,
+      "name": "สองทางถึงดวงเดียว",
+      "category": "balance",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.332570734969856,
+      "boardBrightnessWithCaption": 46.332570734969856
+    },
+    {
+      "number": 191,
+      "name": "สายคู่คนละผนัง",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.618527670533794,
+      "boardBrightnessWithCaption": 45.618527670533794
+    },
+    {
+      "number": 192,
+      "name": "หน้าต่างคนเฝ้าท่า",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.448589844185385,
+      "boardBrightnessWithCaption": 43.448589844185385
+    },
+    {
+      "number": 193,
+      "name": "กลับทางในหอคอย",
+      "category": "reuse",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.94448335426883,
+      "boardBrightnessWithCaption": 46.94448335426883
+    },
+    {
+      "number": 194,
+      "name": "เงาของเสาสามเหลี่ยม",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.93680218717806,
+      "boardBrightnessWithCaption": 43.93680218717806
+    },
+    {
+      "number": 195,
+      "name": "โฟกัสวกกลับ",
+      "category": "return",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.88415754002011,
+      "boardBrightnessWithCaption": 47.88415754002011
+    },
+    {
+      "number": 196,
+      "name": "ซอกเรือ",
+      "category": "return",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.54390088890927,
+      "boardBrightnessWithCaption": 44.54390088890927
+    },
+    {
+      "number": 197,
+      "name": "เฉลียงสองชั้น",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.01949047779377,
+      "boardBrightnessWithCaption": 46.01949047779377
+    },
+    {
+      "number": 198,
+      "name": "แยกส่งข้ามแกน",
+      "category": "energy",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.5491604808137,
+      "boardBrightnessWithCaption": 45.5491604808137
+    },
+    {
+      "number": 199,
+      "name": "คืนแสงให้หอดูดาว",
+      "category": "mega",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 48.34268901217127,
+      "boardBrightnessWithCaption": 48.34268901217127
+    },
+    {
+      "number": 200,
+      "name": "สถานีผลัดเวร",
+      "category": "mega",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.49486231152946,
+      "boardBrightnessWithCaption": 44.49486231152946
+    },
+    {
+      "number": 201,
+      "name": "โรงพิมพ์สองสูตร",
+      "category": "mega",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.09789345331265,
+      "boardBrightnessWithCaption": 45.09789345331265
+    },
+    {
+      "number": 202,
+      "name": "อ้อมหลังเสา",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 43.68527724027378,
+      "boardBrightnessWithCaption": 43.68527724027378
+    },
+    {
+      "number": 203,
+      "name": "กุญแจสีของอู่",
+      "category": "keys",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.73132397938085,
+      "boardBrightnessWithCaption": 44.73132397938085
+    },
+    {
+      "number": 204,
+      "name": "เปิดโรงเครื่อง",
+      "category": "chain",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.416599239330274,
+      "boardBrightnessWithCaption": 46.416599239330274
+    },
+    {
+      "number": 205,
+      "name": "เปิดช่องซ่อม",
+      "category": "chain",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.015594998040235,
+      "boardBrightnessWithCaption": 46.015594998040235
+    },
+    {
+      "number": 206,
+      "name": "เก็บไฟให้พอ",
+      "category": "chain",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.558544721033044,
+      "boardBrightnessWithCaption": 46.558544721033044
+    },
+    {
+      "number": 207,
+      "name": "แผนที่ในห้องเวร",
+      "category": "chain",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 46.54916312081999,
+      "boardBrightnessWithCaption": 46.54916312081999
+    },
+    {
+      "number": 208,
+      "name": "พิธีเปิดท่า",
+      "category": "mega",
+      "targets": 3,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.34857447220563,
+      "boardBrightnessWithCaption": 47.34857447220563
+    },
+    {
+      "number": 209,
+      "name": "เปลี่ยนกะยาม",
+      "category": "timing",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.486555437264315,
+      "boardBrightnessWithCaption": 45.486555437264315
+    },
+    {
+      "number": 210,
+      "name": "ยืมไฟบนสะพาน",
+      "category": "timing",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.03570593496093,
+      "boardBrightnessWithCaption": 47.03570593496093
+    },
+    {
+      "number": 211,
+      "name": "โคมเดียวสองเวร",
+      "category": "timing",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.389822929347865,
+      "boardBrightnessWithCaption": 45.389822929347865
+    },
+    {
+      "number": 212,
+      "name": "อุโมงค์เฝ้าเวร",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.5332176170176,
+      "boardBrightnessWithCaption": 44.5332176170176
+    },
+    {
+      "number": 213,
+      "name": "สี่แยกในผนัง",
+      "category": "locks",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.42989388313422,
+      "boardBrightnessWithCaption": 45.42989388313422
+    },
+    {
+      "number": 214,
+      "name": "ห้องเวรผลัดกัน",
+      "category": "reuse",
+      "targets": 1,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 44.31388980177632,
+      "boardBrightnessWithCaption": 44.31388980177632
+    },
+    {
+      "number": 215,
+      "name": "สัญญาณก่อนคืนสุดท้าย",
+      "category": "mega",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 45.74726809486048,
+      "boardBrightnessWithCaption": 45.74726809486048
+    },
+    {
+      "number": 216,
+      "name": "คืนแรกที่ประภาคาร",
+      "category": "mega",
+      "targets": 2,
+      "completed": true,
+      "boardBrightnessWithoutCaption": 47.70911015602456,
+      "boardBrightnessWithCaption": 47.70911015602456
+    }
+  ],
+  "videos": [
+    {
+      "number": 1,
+      "name": "รุ้งที่ขาดหาย",
+      "file": "001-native-silent.mp4",
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "logicalCanvas": [
+        1080,
+        1920
+      ],
+      "seconds": 9.333333333333334,
+      "solveSeconds": 6.333333333333333,
+      "audio": false,
+      "engine": "native Canvas at half raster scale; production controller and optics"
+    },
+    {
+      "number": 216,
+      "name": "คืนแรกที่ประภาคาร",
+      "file": "216-native-silent.mp4",
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "logicalCanvas": [
+        1080,
+        1920
+      ],
+      "seconds": 16.1,
+      "solveSeconds": 13.1,
+      "audio": false,
+      "engine": "native Canvas at half raster scale; production controller and optics"
+    }
+  ],
+  "limitations": [
+    "No DOM layout, browser event loop, WebAudio, hardware or real SimVerse capture is validated by this script."
+  ]
+}

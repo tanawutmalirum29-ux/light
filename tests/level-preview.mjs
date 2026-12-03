@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import http from 'node:http';
+import path from 'node:path';
 import {createRequire} from 'node:module';
-const {chromium}=createRequire(import.meta.url)('playwright');
+const require=createRequire(import.meta.url);let chromium;
+try{({chromium}=require('playwright'));}catch{({chromium}=require(path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'','playwright')));}
 const html=await fs.readFile(new URL('../index.html',import.meta.url),'utf8');
 const server=http.createServer((req,res)=>{res.setHeader('content-type','text/html; charset=utf-8');res.end(html);});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -22,13 +24,13 @@ try{
  await action.click();assert.ok(await dock.isVisible());
  const st=await stage.boundingBox(), d=await dock.boundingBox();assert.ok(st.x+st.width<=d.x+.5);
  const number=page.getByRole('spinbutton',{name:'เลขด่านพรีวิว'});
- assert.equal(await number.getAttribute('max'),'232');
+ assert.equal(await number.getAttribute('max'),'216');
  await number.fill('13');await dock.getByRole('button',{name:'ดู',exact:true}).click();
  assert.match(await page.locator('#preview-heading').textContent(),/ด่าน 13/);
  const initial=await pixels('#preview-canvas');
  await dock.getByRole('checkbox',{name:'แสดงคำตอบ'}).check();assert.notEqual(await pixels('#preview-canvas'),initial);
- await number.fill('232');await number.press('Enter');
- assert.match(await page.locator('#preview-heading').textContent(),/Archive 16/);
+ await number.fill('216');await number.press('Enter');
+ assert.match(await page.locator('#preview-heading').textContent(),/ด่าน 216/);
  assert.ok(await dock.getByRole('button',{name:'ด่านถัดไป'}).isDisabled());
  await page.evaluate(()=>advance(20));
  assert.deepEqual(await snap(),base);assert.equal(await pixels('#game'),before);
@@ -41,5 +43,5 @@ try{
  assert.ok(await noScroll());
  await page.evaluate(()=>{LightGame.registration.recording.prepareRestart();advance();});
  assert.ok(!await dock.isVisible());assert.deepEqual(errors,[]);
- console.log('PASS: separate dock on desktop and mobile; no scroll, no overlay, unchanged game state, 232 selectable scenes.');
+ console.log('PASS: separate dock on desktop and mobile; no scroll, no overlay, unchanged game state, 216 directly selectable puzzles.');
 }finally{await browser?.close();server.close();}

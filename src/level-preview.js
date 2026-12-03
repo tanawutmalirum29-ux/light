@@ -1,6 +1,6 @@
 /* Fallback for standalone and older Studio: a dock, never a modal overlay. */
 (function(root){'use strict';
-function create(dock,{levels,order,lessons,campaign,current,paint,onVisibility}){
+function create(dock,{levels,order,campaign,detail,current,paint,onVisibility}){
  const get=id=>dock.querySelector('#preview-'+id),canvas=get('canvas'), input=get('number'),
  solved=get('solved'),closeButton=get('close');
  let selected=0,previousFocus=null;
@@ -8,9 +8,9 @@ function create(dock,{levels,order,lessons,campaign,current,paint,onVisibility})
   const id=order[selected],l=levels[id];
   const label=selected<campaign?'ด่าน '+(selected+1):'Archive '+(selected-campaign+1);
   input.value=String(selected+1);get('previous').disabled=selected===0;get('next').disabled=selected===order.length-1;
-  get('heading').textContent=label+' · '+l.name;
-  get('detail').textContent=lessons[id].chapter+' · '+l.targets.length+' จุดรับแสง';
-  canvas.setAttribute('aria-label',label+' '+l.name+(solved.checked?' แสดงคำตอบ':' ก่อนเริ่ม'));
+  get('heading').textContent=label+' · '+(l.nameTh||l.name);
+  get('detail').textContent=detail?detail(l):l.targets.length+' จุดรับแสง';
+  canvas.setAttribute('aria-label',label+' '+(l.nameTh||l.name)+(solved.checked?' แสดงคำตอบ':' ก่อนเริ่ม'));
   paint(canvas,id,solved.checked);
  }
  function select(i){if(Number.isInteger(i)&&i>=0&&i<order.length){selected=i;refresh();}}

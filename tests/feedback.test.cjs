@@ -104,7 +104,7 @@ test('zero time freezes feedback; restored locks are coherent without replaying 
 // RAF updates and cue routing. Only drawing and audio output are stubbed.
 function scene() {
   const noop = ()=>{};
-  const ctx = new Proxy({globalAlpha:1}, {
+  const ctx = new Proxy({globalAlpha:1,measureText:value=>({width:String(value).length*8})}, {
     get(target,key) {if(key==='createLinearGradient'||key==='createRadialGradient')return ()=>({addColorStop:noop});return target[key]??noop;},
     set(target,key,value) {target[key]=value;return true;}
   });
@@ -124,7 +124,7 @@ function scene() {
   let pending=[],now=0;
   const context={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>pending.push(fn),console};
   vm.createContext(context);
-  for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','campaign-replay.js','choreography.js','receiver-feedback.js']) {
+  for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','receiver-feedback.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),context,{filename});
   }
   context.createLightAudio=()=>({setPaused:noop,setEnabled:noop,stopAll:noop,enable:noop,needsGesture:()=>false,status:()=> 'Test',getVolume:()=>.78,setVolume:noop,restartMusic:noop,musicPosition:()=>0,getMusicVolume:()=>.56,setMusicVolume:noop,play:(name,...args)=>cues.push({name,args})});
