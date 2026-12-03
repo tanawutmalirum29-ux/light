@@ -1674,10 +1674,29 @@ const crossoverSlit={
  spacing:309.77,
  limit:78
 };
+// Bend both amber feeds with a plane mirror, then use the concave mirror
+// to reunite the two beams on their way back past the central divider.
+const foldedFocus={
+ name:"Folded Focus",
+ source:{x:160,y:526.3603676228882,a:-.740929762310433,bandpass:590},
+ extraSources:[{x:160,y:416.04850085496156,a:-.5579650287384781,bandpass:590}],
+ solution:[
+  {id:"f",type:"mirror",x:375,y:304,a:1.414422920955726,placed:true},
+  {id:"c",type:"concaveMirror",x:683,y:412,a:3.059266026224626,placed:true}
+ ],
+ targets:[{x:519,y:502,i:1,r:18,minReflections:2,precision:{coreRadius:15,minEnergy:27,minBandEnergy:23}}],
+ walls:[
+  {id:"straight-stop",x:478,y:174,w:28,h:92},
+  {id:"relay-divider",shape:"polygon",points:[{x:530,y:404},{x:584,y:427},{x:544,y:454},{x:510,y:439}]},
+  {id:"feed-post",shape:"circle",x:243,y:408,r:22}
+ ],
+ requiredTypes:["mirror","concaveMirror"],
+ limit:76
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,...legacyLevels.slice(5).map((_,i)=>i+5)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,...legacyLevels.slice(5).map((_,i)=>i+5)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
