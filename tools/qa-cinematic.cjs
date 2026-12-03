@@ -40,7 +40,7 @@ function sheetShot(number,mode,level){
  ctx.fillText(String(number).padStart(3,'0')+' '+level.nameTh,x+5,y+16,170);
 }
 function brightness(){
- // Record the physical board only, excluding header/tray/result caption.
+ // Measure the physical board; the optional star panel intentionally overlays it.
  const P=g.LightPortrait,board=P.board,fit=P.fit(canvas.width,canvas.height),ctx=canvas.getContext('2d');
  const {data}=ctx.getImageData(Math.round((fit.x+board.x*fit.s)),Math.round((fit.y+board.y*fit.s)),Math.round(board.w*fit.s),Math.round(board.h*fit.s));
  let sum=0;for(let i=0;i<data.length;i+=4)sum+=(data[i]*.2126+data[i+1]*.7152+data[i+2]*.0722);
@@ -88,14 +88,17 @@ async function main(){
   physical.set('pause',false);physical.step(8);
   if(!physical.get().complete)throw Error('Physical receivers did not acquire puzzle '+number);
   const settled=physical.registration.snapshot.save();registration.snapshot.restore({...settled,winTime:3});
-  const withCaption=brightness();
+  if(get().presentation.kind!=='stars'||!get().presentation.done||get().presentation.landed!==level.targets.length)throw Error('Star result did not settle in puzzle '+number);
+  const withStars=brightness();
+  if(individual)fs.writeFileSync(path.join(out,String(number).padStart(3,'0')+'-stars.png'),canvas.toBuffer('image/png'));
+  set('endCard',false);step();
+  if(!get().presentation.boardVisible)throw Error('Board-only ending is unavailable in puzzle '+number);
   sheetShot(number,'solved',level);
   if(individual)fs.writeFileSync(path.join(out,String(number).padStart(3,'0')+'-solved.png'),canvas.toBuffer('image/png'));
-  // Compare the identical earned arrangement with/without the result caption.
-  // A dark full-board result overlay would fail this check.
-  set('endCard',false);step();const withoutCaption=brightness();
-  if(withCaption<withoutCaption*.85)throw Error(`Final result darkens puzzle ${number}: ${withoutCaption.toFixed(2)} → ${withCaption.toFixed(2)}`);
-  report.rendered.push({number,name:level.nameTh,category:metadata.category,targets:level.targets.length,completed:get().complete,boardBrightnessWithoutCaption:withoutCaption,boardBrightnessWithCaption:withCaption});
+  // Board-only mode remains available for clear optical reference images.
+  const withoutStars=brightness();
+  if(withoutStars<=0)throw Error('Board-only render is blank in puzzle '+number);
+  report.rendered.push({number,name:level.nameTh,category:metadata.category,targets:level.targets.length,completed:get().complete,boardBrightnessWithoutStars:withoutStars,boardBrightnessWithStars:withStars});
   console.log(`Rendered ${number}: ${level.nameTh}`);
   if(!only&&number%18===0){
    for(const mode of ['start','solved']){const key=String(number/18).padStart(2,'0')+'-'+mode;fs.writeFileSync(path.join(out,'pack-'+key+'.jpg'),sheets.get(key).toBuffer('image/jpeg',88));}

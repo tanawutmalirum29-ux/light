@@ -37,7 +37,7 @@ for(const id of order){
  const level=g.LightLevels[id];
  test(`${level.displayNumber} · directed puzzle solves through physical receivers at normal speed`,()=>{
   const state=solve(id);
-  assert.equal(state.presentation.kind,'board','the completed optical arrangement remains the result scene');
+  assert.equal(state.presentation.kind,'stars','the classic star result is restored');
   assert.equal(state.pointer.visible,false,'the pointer leaves the reveal unobstructed');
   assert.ok(state.receivers.every(q=>q.eligible&&q.status==='locked'),'every receiver has acquired actual light');
   const saved=registration.snapshot.save();
@@ -107,7 +107,7 @@ test('a finished take remains visible indefinitely unless auto-next is explicitl
  clearFilters();solve(order[0]);
  const frozen=JSON.stringify({objects:get().objects,room:get().room,finish:get().finish});
  step(180);
- assert.equal(get().level,order[0]);assert.equal(get().presentation.kind,'board');
+ assert.equal(get().level,order[0]);assert.equal(get().presentation.kind,'stars');
  assert.equal(JSON.stringify({objects:get().objects,room:get().room,finish:get().finish}),frozen);
  set('finalHold',2);set('autoNext',true);set('start');
  while(!get().finish)step();
@@ -117,11 +117,11 @@ test('a finished take remains visible indefinitely unless auto-next is explicitl
  set('autoNext',false);set('finalHold',3);
 });
 
-test('the creator may hide the end caption without altering the earned physical result',()=>{
+test('the creator may hide the star ending without altering the earned physical result',()=>{
  clearFilters();solve(order[17]);
  const before=JSON.stringify({objects:get().objects,room:get().room,finish:get().finish});
  set('endCard',false);step(20);
- assert.equal(get().endCard,false);assert.equal(get().presentation.kind,'board');
+ assert.equal(get().endCard,false);assert.equal(get().presentation.kind,'board');assert.equal(get().presentation.boardVisible,true);
  assert.equal(JSON.stringify({objects:get().objects,room:get().room,finish:get().finish}),before);
  const saved=registration.snapshot.save();set('endCard',true);registration.snapshot.restore(saved);
  assert.equal(get().endCard,false);assert.ok(get().complete);set('endCard',true);
@@ -192,4 +192,16 @@ test('hosted creator number selection reaches every puzzle without 20-option tru
  set('next');assert.equal(get().level,order[215]);
  assert.ok(control('next').disabled());
  registration.scene.setHostedUI(false);
+});
+
+test('classic star sequence launches, settles and can be hidden, including the finale',()=>{
+ clearFilters();for(const id of [order[0],order.at(-1)]){
+  select(id,{speed:4});let guard=0;while(!get().finish&&guard++<2000)step();
+  assert.equal(get().finish?.reason,'solved');assert.equal(get().presentation.kind,'stars');
+  assert.equal(get().presentation.boardVisible,false);assert.equal(get().presentation.landed,0);assert.ok(!get().presentation.launched.some(Boolean));
+  step(6);assert.ok(get().presentation.launched.some(Boolean));assert.equal(get().presentation.landed,0);
+  step(30);assert.equal(get().presentation.landed,g.LightLevels[id].targets.length);assert.ok(get().presentation.done);
+  set('endCard',false);step();assert.equal(get().presentation.kind,'board');assert.ok(get().presentation.boardVisible);
+  set('endCard',true);step();assert.equal(get().presentation.kind,'stars');
+ }
 });

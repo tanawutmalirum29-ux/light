@@ -211,15 +211,16 @@ const settled=JSON.stringify(get().objects);step(40);assert.equal(JSON.stringify
 set('level','0');set('speed',4);set('start');let frames=0;while(!get().finish&&frames++<300)step();assert.ok(get().finish);
 let presentation=get().presentation;
 assert.equal(presentation.slots,false);assert.equal(presentation.landed,0);assert.ok(!presentation.launched.some(Boolean));
-assert.match(reg.scene.controls.find(c=>c.id==='stars').read(),/^5 \/ 5/);assert.equal(presentation.kind,'board');assert.equal(presentation.boardVisible,true);
+assert.match(reg.scene.controls.find(c=>c.id==='stars').read(),/^5 \/ 5/);assert.equal(presentation.kind,'stars');assert.equal(presentation.boardVisible,false);
 step();assert.ok(get().presentation.panelAlpha>0);assert.ok(!get().presentation.launched.some(Boolean));
 labels.length=0;step(3);assert.ok(get().presentation.slots);
-assert.ok(labels.includes('5 / 5'),'the unobtrusive result caption shows earned receivers');
+assert.ok(labels.includes('5 / 5'),'the classic star panel shows earned receivers');
+assert.ok(labels.includes('SPECTRUM COMPLETE'),'the classic result heading is drawn');
 step();assert.ok(get().presentation.launched.some(Boolean));assert.equal(get().presentation.landed,0);
 step(11);assert.ok(get().presentation.landed>0);step(6);assert.equal(get().presentation.landed,5);assert.ok(get().presentation.done);
 labels.length=0;step();noBranding();
 assert.ok(!labels.some(label=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(label)));
-console.log('Final optical arrangement remains visible with its compact result caption: PASS');
+console.log('Classic flying-star result animates and persists: PASS');
 
 set('next');assert.equal(get().level,firstCampaign,'explicit next from a restored legacy scene enters the current puzzle collection');
 set('level',String(firstCampaign));
