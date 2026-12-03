@@ -267,6 +267,29 @@ test('brisk decision holds shorten idle gaps in all 220 creator puzzles without 
  }
  assert.ok(shortened>220);
 });
+test('cinematic cursor rests without twitching and joins every next action continuously across all 220 puzzles',()=>{
+ const C=g.LightChoreography,P=g.LightPortrait;
+ assert.equal(order.length,220);
+ let holds=0,boundaries=0;
+ for(const id of order){
+  for(const [origin,pacing] of [[{x:320,y:717},'brisk'],[{x:320,y:1028},'brisk'],[{x:320,y:717},'concise'],[{x:320,y:717},'thoughtful'],[{x:320,y:717},'classic']]){
+   const route=C.openingFrom(id,origin,false,pacing);
+   const at=time=>P.project(C.sample(time,id,false,route).cursor,id);
+   const close=(a,b,msg)=>assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-5,msg);
+   let t=0;
+   for(const [i,[kind,d]] of route.steps.entries()){
+    if(kind==='hold'){
+     const start=at(t+d*.01);
+     for(let j=1;j<10;j++)close(start,at(t+d*j/10),id+' '+pacing+' idle twitch at step '+i);
+     holds++;
+    }
+    t+=d;
+    if(i<route.steps.length-1){close(at(t-1e-7),at(t+1e-7),id+' cursor jump at '+i);boundaries++;}
+   }
+  }
+ }
+ assert.ok(holds>1000&&boundaries>2000);
+});
 test('first look is stationary, pause-safe, and excluded from the stopwatch; next puzzle has no extra first look',()=>{
  clearFilters();select(order[0],{speed:.5});set('cinematic',true);set('start');
  const origin=get().portrait.pointer,initial=get().openingLook;
