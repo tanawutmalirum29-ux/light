@@ -94,8 +94,14 @@ try {
    function screenPointer(type,p){const r=canvas.getBoundingClientRect(),fit=P.fit(canvas.width,canvas.height),px=fit.x+p.x*fit.s,py=fit.y+p.y*fit.s;canvas.dispatchEvent(new PointerEvent(type,{clientX:r.left+px*r.width/canvas.width,clientY:r.top+py*r.height/canvas.height,pointerId:1,bubbles:true}));}
    const pointer=(type,x,y)=>screenPointer(type,P.project({x,y},index));
    for(let i=0;i<n;i++){
+    const p=l.solution[i],seed=l.starts?.[p.id];
+    if(seed?.placed){
+      const handle=a=>({x:p.x+83*Math.cos(a),y:p.y+83*Math.sin(a)});
+      const start=handle(seed.a),end=handle(p.a);
+      pointer('pointerdown',start.x,start.y);pointer('pointermove',end.x,end.y);pointer('pointerup',end.x,end.y);__advance(1);continue;
+    }
     screenPointer('pointerdown',P.toolTrayPos(i,l.solution));
-    const p=l.solution[i],initial=LightGame.getState().objects[i],occupied=LightGame.getState().objects.filter(q=>q.placed),clear=q=>occupied.every(other=>O.dist(other,q)>=145);let stage={x:p.x,y:p.y};
+    const initial=LightGame.getState().objects[i],occupied=LightGame.getState().objects.filter(q=>q.placed),clear=q=>occupied.every(other=>O.dist(other,q)>=145);let stage={x:p.x,y:p.y};
     if(!O.toolFits({...p,a:initial.a},l.walls)||!clear(stage)){
      stage=null;
      for(let y=170;y<=535&&!stage;y+=25)for(let x=115;x<=845&&!stage;x+=25)if(clear({x,y})&&O.toolFits({...p,x,y,a:initial.a},l.walls)&&O.toolFits({...p,x,y},l.walls))stage={x,y};

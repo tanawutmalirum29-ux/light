@@ -83,7 +83,7 @@ for(let index=0;index<L.length;index++)test('level '+(index+1)+' picks up each t
     }
     start+=duration;
   }
-  assert.equal(pickups,level.solution.length,'every tray tool has an authored pickup');
+  assert.equal(pickups,level.solution.filter(p=>!level.starts?.[p.id]?.placed).length,'each tool originally in the tray has an authored pickup');
   const final=C.sample(C.durationFor(index),index);
   for(let i=0;i<level.solution.length;i++)for(const key of ['x','y','a'])close(final.tools[i][key],level.solution[i][key]);
 });

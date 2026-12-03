@@ -252,6 +252,19 @@ function alignmentPlan(level){
  plan.push(['move',2.2,'Moving cursor aside',480,600],['hold',.8,'Confirming the receivers']);
  return plan;
 }
+function firstBouncePlan(level){
+ const p=level.solution[0],start=level.starts[p.id].a,trial=p.a-.065;
+ return [
+  ['hold',.7,'Following the green beam'],
+  ['move',1.55,'Reaching the mirror handle',...handle(p.x,p.y,start)],
+  ['rotate',1.6,'Trying the direction of reflection',p.id,p.x,p.y,start,trial],
+  ['hold',.55,'Checking the angle'],
+  ['rotate',.82,'Settling on the receiver',p.id,p.x,p.y,trial,p.a],
+  ['hold',.6,'Watching the receiver lock'],
+  ['move',1.5,'Moving the cursor aside',480,600],
+  ['hold',.6,'Confirming the result']
+ ];
+}
 function lightBendPlan(level){
  const p=level.solution[0], approach=p.a-.115, near=p.a+.018;
  return [
@@ -285,7 +298,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
@@ -313,11 +326,11 @@ function pickupPosition(start,end,u){
  return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
 }
 function sample(time,level=0){const steps=stepsFor(level);
- const inventory=(levels[level]||levels[0]).solution,types=inventory.map(p=>[p.id,p.type]);
+ const scene=levels[level]||levels[0],inventory=scene.solution,types=inventory.map(p=>[p.id,p.type]);
  const start=portrait.unproject(portrait.trayPos(0,1),level);
- let cursor={...start,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
+ let cursor={...start,visible:true,down:false},selected=scene.initialSelection??null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
  const initialAngles=firstPickupAngles[level]||firstPickupAngles[0];
- const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false}]));
+ const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...scene.starts?.[id]}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
