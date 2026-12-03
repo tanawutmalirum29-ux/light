@@ -2,7 +2,7 @@
 const O=LightOptics,L=LightLevels,C=LightChoreography,P=LightPortrait,{W,H,B,colors,V,dist,clamp,angleDiff,geom,isMirror,score}=O;
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=s=>document.querySelector(s),ui=$('#ui');
 const order=globalThis.LightLevelOrder,campaign=globalThis.LightCampaignLength,lessons=globalThis.LightLevelLessons;
-let levelJump=1,legacyTopDrop=false;
+let legacyTopDrop=false;
 const state={level:order[0],bot:true,speed:1,paused:false,autoNext:false,hud:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
@@ -38,7 +38,7 @@ function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
-function reset(i=state.level,ready=false,musicOffset=0){botStep=-1;botDone=false;legacyTopDrop=false;sound?.stopAll();sound?.restartMusic(false);sound?.setPaused(state.paused||recordPrepared);sound?.restartMusic(!ready,musicOffset);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];levelJump=order.indexOf(state.level)+1;waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false,musicOffset=0){botStep=-1;botDone=false;legacyTopDrop=false;sound?.stopAll();sound?.restartMusic(false);sound?.setPaused(state.paused||recordPrepared);sound?.restartMusic(!ready,musicOffset);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
@@ -277,9 +277,9 @@ const controls=[
 // SimVerse forwards at most 20 choices. Keep the full named local menu
 // but use an indexed jump in the hosted panel so every scene remains reachable.
 const hostedControls=[
- {id:'levelNumber',group:'Experiment',label:`Level number (1–${campaign}; archive ${campaign+1}–${order.length})`,kind:'number',min:1,max:order.length,step:1,
-  disabled:()=>recordPrepared,read:()=>levelJump,apply:v=>{if(Number.isInteger(v)&&v>=1&&v<=order.length)levelJump=v;}},
- action('goToLevel','Experiment','Go to level',()=>chooseLevel(order[levelJump-1]),()=>recordPrepared),
+ {id:'levelNumber',group:'Experiment',label:`Level number (1–${campaign}; archive ${campaign+1}–${order.length})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
+  disabled:()=>recordPrepared,read:()=>order.indexOf(state.level)+1,
+  apply:v=>{if(Number.isInteger(v)&&v>=1&&v<=order.length&&order[v-1]!==state.level)chooseLevel(order[v-1]);}},
  currentLevel,
  ...controls.filter(c=>c.id!=='level'&&c.id!=='currentLevel')
 ];
