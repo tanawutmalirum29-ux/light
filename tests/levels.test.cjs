@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('thirty-two authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,32);
- assert.equal(new Set(L.map(l=>l.name)).size,32);
+test('thirty-three authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,33);
+ assert.equal(new Set(L.map(l=>l.name)).size,33);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,...Array.from({length:9},(_,i)=>i+5)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,...Array.from({length:9},(_,i)=>i+5)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -284,4 +284,30 @@ test('Twin Turn needs the mirror to change heading before the concave lens widen
  for(const dy of [-30,30])assert.equal(solve([mirror,{...lens,y:lens.y+dy}]).count,0);
  assert.equal(solve([mirror,{...lens,type:'convexLens'}]).count,0);
  for(const e of sources)assert.equal(solve(l.solution,[e]).count,1);
+});
+
+test('Crossover Slit crosses colors at a shared aperture before widening onto opposite exits',()=>{
+ const l=L[32], [positive,negative]=l.solution, sources=O.sourcesFor(l);
+ // Deliberately omit type gates here: geometry alone should require both lenses.
+ const solve=(optics,input=sources)=>O.spectralBundle(input,optics,l.targets,l.walls);
+ const crossX=(ray,y)=>{
+  const s=ray.segments.find(({a,b})=>a.y>y&&b.y<y);
+  assert.ok(s);
+  return s.a.x+(s.b.x-s.a.x)*(y-s.a.y)/(s.b.y-s.a.y);
+ };
+ for(const [i,source] of sources.entries()){
+  const ray=O.trace(source,l.solution,source.bandpass,0,l.walls);
+  assert.deepEqual(ray.path,['convexLens','convexLens','concaveLens','concaveLens']);
+  for(const y of [322,337])assert.ok(Math.abs(crossX(ray,y)-480)<18);
+  assert.equal(Math.sign(crossX(ray,150)-480),i===0?1:-1);
+  assert.equal(solve(l.solution,[source]).count,1);
+  assert.match(O.trace(source,[negative],source.bandpass,0,l.walls).blockedBy,/^slit-/);
+ }
+ assert.equal(solve([positive]).count,0);
+ assert.equal(solve([negative]).count,0);
+ assert.equal(solve([{...positive,type:'concaveLens'},{...negative,type:'convexLens'}]).count,0);
+ for(const p of l.solution)for(const delta of [-2,2])for(const axis of ['x','y','a']){
+  const moved=l.solution.map(q=>q===p?{...p,[axis]:p[axis]+delta*(axis==='a'?Math.PI/180:1)}:q);
+  assert.equal(solve(moved).count,2);
+ }
 });
