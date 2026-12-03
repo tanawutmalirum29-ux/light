@@ -73,7 +73,7 @@ body.studio-hosted #stage{width:100%;height:100%}
 </nav>
 <aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v2.1.0</span>
+<span class="version">LIGHT · v2.2.0</span>
 </aside>
 <script>
 (function(){
@@ -1664,8 +1664,8 @@ const level7 = {
     {id: "south-pillar", shape: "circle", x: 380, y: 430, r: 23}
   ],
   targets: [
-    {x: 796.0172268785632, y: 588.582009097071, r: 5, i: 0},
-    {x: 464.2828688703812, y: 568.3648013229009, r: 5, i: 2},
+    {x: 796.0172268785632, y: 588.582009097071, r: 5, i: 0, precision: {purity: .67}},
+    {x: 464.2828688703812, y: 568.3648013229009, r: 5, i: 2, precision: {purity: .74}},
     {x: 156.4977513025802, y: 564.4444290965512, r: 5, i: 4}
   ],
   requiredTypes: [],
@@ -1881,11 +1881,32 @@ const firstReflection={
   spacing:497.01,
   limit:50
 };
+// Turn the white beam *before* dispersion. The stop hides the direct route;
+// the short triangular island makes the approach leg readable without a tight gate.
+const foldPrecision=Object.freeze({coreRadius:4.5,nominalWindow:16,centroidTolerance:11,purity:.58});
+const lightBend={
+ name:"Light Bend",
+ choreography:"lightBend",
+ source:{x:65,y:420,a:0},
+ fixed:[{id:"mounted-prism",mounted:true,type:"prism",x:535.06400767008,y:365.3974938423611,a:-.36,placed:true}],
+ solution:[{id:"f",type:"mirror",x:390,y:420,a:1.3907963267948966,placed:true}],
+ targets:[
+  {x:680.314608325227,y:108,i:0,r:5.5,precision:foldPrecision},
+  {x:622.5597523607187,y:145,i:4,r:5.5,precision:foldPrecision}
+ ],
+ walls:[
+  {id:"straight-path-stop",x:478,y:416,w:16,h:115},
+  {id:"triangle-guide",shape:"polygon",points:[{x:437,y:326},{x:463,y:306},{x:459,y:351}]}
+ ],
+ requiredTypes:["mirror","prism"],
+ spacing:68.6,
+ limit:58
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection];
-root.LightLevelOrder=Object.freeze([legacyLevels.length,...legacyLevels.map((_,i)=>i)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend];
+root.LightLevelOrder=Object.freeze([14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
 
@@ -2143,6 +2164,22 @@ function alignmentPlan(level){
  plan.push(['move',2.2,'Moving cursor aside',480,600],['hold',.8,'Confirming the receivers']);
  return plan;
 }
+function lightBendPlan(level){
+ const p=level.solution[0], approach=p.a-.115, near=p.a+.018;
+ return [
+  ['hold',1,'Checking where the source stops'],
+  ['move',1.4,'Reaching for the flat mirror',480,658],
+  ['lift',2.6,'Lifting the flat mirror into the white beam',p.id,480,658,p.x,p.y,approach],
+  ['hold',.7,'Watching the first bounce'],
+  ['move',.6,'Reaching the mirror handle',...handle(p.x,p.y,approach)],
+  ['rotate',1.15,'Folding the beam toward the prism',p.id,p.x,p.y,approach,near],
+  ['hold',.6,'Checking the fan after the bend'],
+  ['rotate',.75,'Refining the angle',p.id,p.x,p.y,near,p.a],
+  ['hold',.7,'Checking both receivers'],
+  ['move',1.6,'Moving the cursor aside',480,600],
+  ['hold',.6,'Confirming the result']
+ ];
+}
 function firstReflectionPlan(level){
  const p=level.solution[0], firstAngle=p.a+.095, nearAngle=p.a+.027;
  return [
@@ -2160,7 +2197,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));

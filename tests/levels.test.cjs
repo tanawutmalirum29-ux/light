@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('fifteen authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,15);
- assert.equal(new Set(L.map(l=>l.name)).size,15);
+test('sixteen authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,16);
+ assert.equal(new Set(L.map(l=>l.name)).size,16);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[14,...Array.from({length:14},(_,i)=>i)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -78,4 +78,18 @@ test('First Reflection is a forgiving first step without accepting the wrong opt
  assert.equal(solve([],l.fixed).count,0);
  assert.equal(solve([p],[]).count,0);
  assert.ok(l.targets.every(t=>!l.walls.some(w=>O.inWall(t,w,t.r+2))));
+});
+
+test('Light Bend requires moving white light around the physical stop before splitting it',()=>{
+ const l=L[15],f=l.solution[0],solve=(tools, fixed=l.fixed)=>O.spectralBundle(l.source,[...tools,...fixed],l.targets,l.walls,l.requiredTypes);
+ assert.equal(O.trace(l.source,l.fixed,650,0,l.walls).blockedBy,'straight-path-stop');
+ assert.equal(solve([]).count,0);assert.equal(solve([f],[]).count,0);
+ for(const deg of [-.1,0,.1])assert.equal(solve([{...f,a:f.a+deg*Math.PI/180}]).count,2);
+ for(const deg of [-1,1])assert.equal(solve([{...f,a:f.a+deg*Math.PI/180}]).count,0);
+ assert.deepEqual(O.trace(l.source,[f,...l.fixed],650,0,l.walls).path.slice(0,2),['mirror','prism']);
+});
+test('Side Corridor tuning accepts small final-mirror offsets without accepting a wrong route',()=>{
+ const l=L[6],solve=deg=>O.spectralBundle(l.source,l.solution.map((p,i)=>i===2?{...p,a:p.a+deg*Math.PI/180}:p),l.targets,l.walls,l.requiredTypes);
+ for(const deg of [-.15,0,.15])assert.equal(solve(deg).count,3);
+ for(const deg of [-.5,.5])assert.ok(solve(deg).count<3);
 });

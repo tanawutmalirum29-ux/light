@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,15);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,16);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -148,6 +148,8 @@ labels.length=0;step();noBranding();
 assert.ok(!labels.some(label=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(label)));
 console.log('Panel precedes stars, delayed incremental score and clean result: PASS');
 
+set('next');assert.equal(get().level,15);
+set('bot',true);set('start');step(90);assert.ok(get().complete);
 set('next');assert.equal(get().level,1);
 for(let index=1;index<g.LightLevels.length;index++) {
   const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
