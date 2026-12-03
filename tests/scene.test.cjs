@@ -26,7 +26,7 @@ const document={querySelector(selector){return selector==='#game'?canvas:selecto
 const window={addEventListener:(name,handler)=>{windowHandlers[name]=handler;},SimVerse:{register(value){reg=value;}}};
 const g={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>raf.push(fn),console};
 vm.createContext(g);
-for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','room-controls.js','harbor-levels.js','levels.js','choreography.js','music.js','action-audio.js','game.js']) {
+for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','campaign-replay.js','choreography.js','music.js','action-audio.js','game.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),g,{filename});
 }
 function set(id,value){const control=reg.scene.controls.find(item=>item.id===id);assert.equal(typeof control?.apply,'function','Missing actionable control '+id);control.apply(value);}
@@ -43,22 +43,23 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,216);assert.equal(g.LightCampaignLength,200);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,432);assert.equal(g.LightCampaignLength,216);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
 assert.equal(format.kind,'status');assert.match(format.read(),/1080.*1920/);
 assert.ok(!reg.scene.controls.some(control=>control.options?.some(option=>['landscape','square','fullhd'].includes(option.value))));
 const levelsControl=reg.scene.controls.find(control=>control.id==='level');
-assert.equal(get().level,16);
-assert.equal(levelsControl.options[0].value,'16');
-assert.equal(levelsControl.label,`Level (200 + 16 archive)`);
+const firstCampaign=g.LightLevelOrder[0];
+assert.equal(get().level,firstCampaign);
+assert.equal(levelsControl.options[0].value,String(firstCampaign));
+assert.equal(levelsControl.label,`Level (216 + 16 archive)`);
 assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`Level 1 / ${g.LightCampaignLength} — Ceiling Dot`);
 assert.match(JSON.stringify(levelsControl.options[0]),/Level 1.*Ceiling Dot/);
 assert.ok(get().objects[0].placed);assert.equal(get().selected,'m1');
 assert.equal(get().hits,0);assert.equal(get().portrait.inventory[0].count,0);
 set('speed',4);set('cinematic',false);set('bot',false);set('start');
-const seed=g.LightLevels[16].starts.m1, goal=g.LightLevels[16].solution[0];
+const seed=g.LightLevels[firstCampaign].starts.m1, goal=g.LightLevels[firstCampaign].solution[0];
 const handleOf=a=>({x:seed.x+83*Math.cos(a),y:seed.y+83*Math.sin(a)});
 const from=handleOf(seed.a),to=handleOf(goal.a);
 pointer('pointerdown',from.x,from.y);pointer('pointermove',to.x,to.y);pointer('pointerup',to.x,to.y);
@@ -83,6 +84,9 @@ pointer('pointerdown',ra.x,ra.y);pointer('pointermove',rb.x,rb.y);pointer('point
 const parked=reg.snapshot.save();assert.equal(parked.room[0],rail.answer);
 set('start');assert.equal(get().room[0],rail.initial);
 reg.snapshot.restore(parked);assert.equal(get().room[0],rail.answer);
+const oldHarborId=Number(Object.keys(g.LightLegacyHarborIds).find(id=>g.LightLegacyHarborIds[id]===parked.level));
+reg.snapshot.restore({...parked,level:oldHarborId,sceneRevision:'harbor-1'});
+assert.equal(get().level,parked.level);assert.equal(get().room[0],rail.answer,'v2.35 Harbor state migrates without losing the parked screen');
 assert.throws(()=>reg.snapshot.restore({...parked,room:[2]}),/Invalid room controls/);
 reg.snapshot.restore({...parked,sceneRevision:undefined,room:undefined});
 assert.equal(get().level,idsByNumber[18]);assert.equal(get().room[0],rail.initial);assert.equal(get().elapsed,0);
@@ -188,7 +192,7 @@ set('level','0');
 
 // At normal speed the bot wins as soon as stable optical acquisition ends,
 // while its planned cursor retreat is still in the future.
-set('bot',true);set('level','16');set('speed',1);set('start');
+set('bot',true);set('level',String(firstCampaign));set('speed',1);set('start');
 let stableAt=null;
 for(let i=0;i<165&&!get().finish;i++){
  step();const s=get();
@@ -198,7 +202,7 @@ for(let i=0;i<165&&!get().finish;i++){
 assert.ok(stableAt!==null&&get().finish?.reason==='solved');
 assert.ok(get().finish.time-stableAt>=.18&&get().finish.time-stableAt<=.36);
 assert.equal(get().pointer.visible,false);
-assert.ok(get().finish.time<g.LightChoreography.durationFor(16)-1.3);
+assert.ok(get().finish.time<g.LightChoreography.durationFor(firstCampaign)-1.3);
 const settled=JSON.stringify(get().objects);step(40);assert.equal(JSON.stringify(get().objects),settled);
 set('level','0');set('speed',4);set('start');let frames=0;while(!get().finish&&frames++<300)step();assert.ok(get().finish);
 let presentation=get().presentation;
@@ -213,9 +217,11 @@ labels.length=0;step();noBranding();
 assert.ok(!labels.some(label=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(label)));
 console.log('Panel shows final score before the star animation: PASS');
 
-set('next');assert.equal(get().level,g.LightLevelOrder[g.LightLevelOrder.indexOf(0)+1]);
+set('next');assert.equal(get().level,0,'a restored legacy-only scene cannot jump into an unrelated campaign');
+set('level',String(firstCampaign));
 set('bot',true);set('start');step(240);assert.ok(get().complete);
-const subset=process.env.LIGHT_SCENE_HARBOR ? [ ...g.LightLevelOrder.slice(0,36), g.LightLevelOrder[36] ] : g.LightLevels.map((_,i)=>i).slice(1);
+// Stateful new campaign action sequences are covered by campaign.test.cjs.
+const subset=process.env.LIGHT_SCENE_HARBOR ? Array.from(g.LightLevelOrder).slice(0,36) : [...Array.from({length:215},(_,i)=>i+1),...g.LightLevelOrder.slice(0,36)];
 for(const index of subset) {
   const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
   set('bot',true);set('level',String(index));set('start');step(Math.ceil(duration/.24)+6);
@@ -235,7 +241,7 @@ set('bot',true);set('level',String(g.LightLevelOrder.at(-1)));set('start');step(
 assert.ok(get().complete);
 assert.equal(reg.scene.controls.find(control=>control.id==='next').disabled(),true);
 set('next');assert.equal(get().level,g.LightLevelOrder.at(-1));
-console.log('Last campaign stage never jumps to the new storage slot: PASS');
+console.log('Last Archive stage never jumps to the new storage slot: PASS');
 
 set('bot',true);set('level','7');set('start');
 const currentTop=reg.snapshot.save(), oldPose=g.LightChoreography.sample(5,7,true);
@@ -251,10 +257,10 @@ set('level',String(order[20]));const lateSave=reg.snapshot.save();assert.equal(l
 reg.scene.setHostedUI(true);
 const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value:c.read(),options:c.options.slice(0,20)}:{id:c.id,kind:c.kind,value:c.read?.(),max:c.max});
 assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
-assert.match(host().find(c=>c.id==='chapter').value,/room controls/);
+assert.match(host().find(c=>c.id==='chapter').value,/Harbor Greenhouse/);
 assert.ok(host().find(c=>c.id==='lessonFocus').value.length>0);
 assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
-assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`Level number (1–200; archive 201–216)`);
+assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`Level number (1–216; archive 217–232)`);
 assert.equal(host().filter(c=>c.id==='currentLevel').length,1);
 assert.equal(host().find(c=>c.id==='levelNumber').value,21);
 assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').input,'keypad');

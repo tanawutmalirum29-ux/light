@@ -1,5 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const crypto=require('node:crypto');
 const O=require('../src/optics.js');
 const L=require('../src/levels.js');
 const C=require('../src/choreography.js');
@@ -7,10 +8,12 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('200 campaign scenes and 16 archive scenes retain distinct identities',()=>{
- assert.equal(L.length,216);
- assert.equal(globalThis.LightCampaignLength,200);
- assert.equal(new Set(L.map(l=>l.name)).size,216);
+test('the 216 new campaign scenes append to 216 stable legacy identities',()=>{
+ assert.equal(L.length,432);
+ assert.equal(globalThis.LightCampaignLength,216);
+ assert.equal(new Set(L.slice(0,216).map(l=>l.name)).size,216);
+ assert.deepEqual(Array.from(globalThis.LightCampaignOrder),Array.from({length:216},(_,i)=>216+i));
+ assert.equal(globalThis.LightLevelOrder.length,232);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -22,6 +25,16 @@ test('200 campaign scenes and 16 archive scenes retain distinct identities',()=>
   assert.ok(l.walls.some(w=>w.shape==='circle'));
   assert.ok(l.walls.some(w=>w.shape==='polygon'));
  }
+});
+
+test('all original scene lessons remain paired with their restored legacy geometry',()=>{
+ const lessons=Object.fromEntries(Array.from({length:216},(_,id)=>[id,globalThis.LightLevelLessons[id]]));
+ // The original 216-stage release, before Harbor replaced its first 36 menu
+ // entries (commit 65134d4). Old saves must retain their original instructions.
+ const hash=crypto.createHash('sha256').update(JSON.stringify(lessons)).digest('hex');
+ assert.equal(hash,'935b10d7e5d72dd28bbc839b45abf583d6e09a79338a31d48741234101574b95');
+ assert.equal(globalThis.LightLevelLessons[20].introduces,'prism');
+ assert.equal(globalThis.LightLevelLessons[20].focus,'Turn the mounted-fed prism toward red and violet');
 });
 
 for(let i=2;i<L.length;i++){
@@ -295,31 +308,36 @@ test('Spectrum Branches separates white light before steering each endpoint inde
 });
 
 
-test('chapters introduce each optic before remixing it, with a guided exercise followed by pickup',()=>{
- const order=globalThis.LightLevelOrder,lesson=globalThis.LightLevelLessons;
- assert.deepEqual([...order].sort((a,b)=>a-b),L.map((_,i)=>i));
- const first=new Map(), chapters=new Set();
- for(const [i,id] of order.entries()){
-  const defs=lesson[id], l=L[id];
-  assert.ok(defs.chapter&&defs.focus);
-  chapters.add(defs.chapter);
-  for(const p of [...(l.fixed||[]),...l.solution])if(!first.has(O.isDichroic(p.type)?'redDichroic':p.type)){
-   assert.equal(defs.introduces,p.type);
-   assert.equal(l.solution.length,1);
-   assert.ok(l.starts?.[l.solution[0].id]?.placed,'first new tool is already on the board');
-   if(p.type==='concaveMirror')assert.equal(L[order[i+1]].choreography,'firstBounce');
-   if(p.type==='convexMirror')assert.equal(L[order[i+1]].choreography,'slideFocus');
-   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens','beamSplitter','redDichroic'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:p.type==='mirror'?4:1)]];
-   assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
-   assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
-   first.set(p.type,id);
-  }
+test('legacy lesson metadata and archive order remain available after the append-only redesign',()=>{
+ const order=globalThis.LightLegacyLevelOrder,lesson=globalThis.LightLevelLessons;
+ assert.deepEqual([...order].sort((a,b)=>a-b),L.slice(0,216).map((_,i)=>i));
+ const chapters=new Set();
+ for(const id of order){
+  assert.ok(lesson[id].chapter&&lesson[id].focus);
+  chapters.add(lesson[id].chapter);
  }
- assert.deepEqual([...first.keys()],['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter','redDichroic']);
  assert.equal(chapters.size,11);
- assert.equal(new Set(order.slice(0,globalThis.LightCampaignLength).map(id=>lesson[id].chapter)).size,9);
- assert.equal(L[order[globalThis.LightCampaignLength-1]].name,'The Spectrum Lab');
+ assert.equal(new Set(order.slice(0,200).map(id=>lesson[id].chapter)).size,9);
+ assert.equal(L[order[199]].name,'The Spectrum Lab');
  assert.equal(order.at(-1),5,'Perimeter still ends the archive, outside the campaign');
+});
+
+test('the new curriculum introduces each optical family in a prepared lesson before tray pickup',()=>{
+ const order=globalThis.LightCampaignOrder,normalize=type=>O.isDichroic(type)?'dichroic':type;
+ const expected=[['mirror',1,5],['prism',25,27],['concaveMirror',37,38],['convexLens',46,47],
+  ['convexMirror',73,74],['concaveLens',82,83],['beamSplitter',109,110],['dichroic',145,146]];
+ const first=new Map();
+ for(const [i,id] of order.entries())for(const tool of [...(L[id].fixed||[]),...L[id].solution]){
+  const type=normalize(tool.type);if(!first.has(type))first.set(type,i+1);
+ }
+ assert.deepEqual([...first],expected.map(([type,number])=>[type,number]));
+ for(const [type,intro,pickup] of expected){
+  const lesson=L[order[intro-1]],practice=L[order[pickup-1]];
+  assert.equal(lesson.solution.length,1);
+  assert.ok(lesson.starts?.[lesson.solution[0].id]?.placed,type+' arrives on the board');
+  assert.deepEqual(practice.solution.map(p=>normalize(p.type)),[type]);
+  assert.ok(!practice.starts?.[practice.solution[0].id]?.placed,type+' later requires a tray pickup');
+ }
 });
 
 test('Top Drop keeps the old hardware and saves while only asking beginners to add a lens',()=>{
@@ -334,7 +352,7 @@ test('Top Drop keeps the old hardware and saves while only asking beginners to a
 });
 
 test('concave roadmap 41–64 has the exact inventory and each curved surface is necessary',()=>{
- const order=globalThis.LightLevelOrder,chapter=order.slice(40,64).map(id=>L[id]);
+ const order=globalThis.LightLegacyLevelOrder,chapter=order.slice(40,64).map(id=>L[id]);
  const expected=[
   [0,0,1,''],[0,0,1,'mirror'],[0,0,1,''],[0,0,1,'prism'],
   [0,0,1,''],[0,0,1,''],[0,0,1,''],[0,0,1,''],
@@ -368,7 +386,7 @@ test('concave roadmap 41–64 has the exact inventory and each curved surface is
 });
 
 test('concave exercises cover position, focal distance, divergence and separate curved paths',()=>{
- const q=n=>L[globalThis.LightLevelOrder[n-1]], optics=l=>[...(l.fixed||[]),...l.solution];
+ const q=n=>L[globalThis.LightLegacyLevelOrder[n-1]], optics=l=>[...(l.fixed||[]),...l.solution];
  const l=q(41),p=l.solution[0],seed=l.starts[p.id];
  assert.equal(seed.a,p.a);assert.ok(O.dist(seed,p)>35);
  assert.equal(O.spectralBundle(O.sourcesFor(l),[{...p,...seed}],l.targets,l.walls,l.requiredTypes).count,0);
@@ -394,7 +412,7 @@ test('concave exercises cover position, focal distance, divergence and separate 
 });
 
 test('convex roadmap 65–88 has exact optics, including a review without the new tool',()=>{
- const ids=globalThis.LightLevelOrder,chapter=ids.slice(64,88).map(i=>L[i]);
+ const ids=globalThis.LightLegacyLevelOrder,chapter=ids.slice(64,88).map(i=>L[i]);
  const kinds=['mirror','prism','concaveMirror','convexMirror'];
  const expected=[
  [0,0,0,1,'mirror'],[0,0,0,1,''],[0,0,0,1,'concaveMirror'],[0,0,0,1,''],
@@ -422,7 +440,7 @@ test('convex roadmap 65–88 has exact optics, including a review without the ne
 });
 
 test('convex exercises really widen light and distinguish the narrow and wide branches',()=>{
- const stage=n=>L[globalThis.LightLevelOrder[n-1]];
+ const stage=n=>L[globalThis.LightLegacyLevelOrder[n-1]];
  const optics=l=>[...(l.fixed||[]),...l.solution], trace=(l,e,nm=e.bandpass)=>O.trace(e,optics(l),nm,0,l.walls);
  const at=(p)=>Math.atan2(p.b.y-p.a.y,p.b.x-p.a.x);
  const width=(z,i)=>Math.abs(O.angleDiff(at(z[0].segments.at(i)),at(z[1].segments.at(i))));
@@ -452,7 +470,7 @@ test('convex exercises really widen light and distinguish the narrow and wide br
 });
 
 test('convex-lens roadmap 89–112 uses the exact inventory and each optic has a physical role',()=>{
- const ids=globalThis.LightLevelOrder,chapter=ids.slice(88,112).map(i=>L[i]), kinds=['mirror','prism','concaveMirror','convexMirror','convexLens'];
+ const ids=globalThis.LightLegacyLevelOrder,chapter=ids.slice(88,112).map(i=>L[i]), kinds=['mirror','prism','concaveMirror','convexMirror','convexLens'];
  const expected=[
  [0,0,0,0,1,'mirror'],[0,0,0,0,1,''],[0,0,0,0,1,'concaveMirror'],[0,0,0,0,1,''],
  [0,0,0,0,1,''],[0,0,0,0,1,''],[0,0,0,0,1,'prism'],[0,0,0,0,1,''],
@@ -477,7 +495,7 @@ test('convex-lens roadmap 89–112 uses the exact inventory and each optic has a
 });
 
 test('positive lenses transmit and refocus on both sides of a crossover, including two-lens trains',()=>{
- const stage=n=>L[globalThis.LightLevelOrder[n-1]],optic=l=>[...(l.fixed||[]),...l.solution];
+ const stage=n=>L[globalThis.LightLegacyLevelOrder[n-1]],optic=l=>[...(l.fixed||[]),...l.solution];
  const trace=(l,e,b=e.bandpass)=>O.trace(e,optic(l),b,0,l.walls);
  const q=stage(89),p=q.solution[0],start=q.starts[p.id];
  assert.equal(start.a,p.a);assert.ok(O.dist(start,p)>40);
@@ -508,7 +526,7 @@ test('positive lenses transmit and refocus on both sides of a crossover, includi
 });
 
 test('concave-lens roadmap 113–136 uses the planned inventories, with no unused hardware',()=>{
- const ids=globalThis.LightLevelOrder, kinds=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens'];
+ const ids=globalThis.LightLegacyLevelOrder, kinds=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens'];
  const expected=[
   ['000001','mirror'],['000001',''],['000001','convexLens'],['000001',''],
   ['000001',''],['000001',''],['000001','prism'],['000001',''],
@@ -536,7 +554,7 @@ test('concave-lens roadmap 113–136 uses the planned inventories, with no unuse
 });
 
 test('negative lenses change the measured spread rather than just meeting a type gate',()=>{
- const stage=n=>L[globalThis.LightLevelOrder[n-1]],all=l=>[...(l.fixed||[]),...l.solution];
+ const stage=n=>L[globalThis.LightLegacyLevelOrder[n-1]],all=l=>[...(l.fixed||[]),...l.solution];
  const rays=(l,o=all(l),s=O.sourcesFor(l))=>s.map(e=>O.trace(e,o,e.bandpass,0,l.walls));
  const measure=(l,complete,other,dist)=>{
   const axis=O.unit(O.add(complete[0].d,complete[1].d));
@@ -577,7 +595,7 @@ test('negative lenses change the measured spread rather than just meeting a type
 });
 
 test('wall-window exercises put actual barriers across the intended light routes',()=>{
- const stage=n=>L[globalThis.LightLevelOrder[n-1]];
+ const stage=n=>L[globalThis.LightLegacyLevelOrder[n-1]];
  // Bridge a window from its first bank through its last. The beams must stop,
  // not simply pass over decorative marks in the board art.
  function seal(l,data){
@@ -596,7 +614,7 @@ test('wall-window exercises put actual barriers across the intended light routes
 });
 
 test('beam splitter roadmap 137–160 matches each planned inventory and each optic changes the physical result',()=>{
- const at=n=>L[globalThis.LightLevelOrder[n-1]];
+ const at=n=>L[globalThis.LightLegacyLevelOrder[n-1]];
  const kinds=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter'];
  const expected=[
   ['0000001',''],['0000001','mirror'],['0000001','convexLens'],['0000001',''],
@@ -631,7 +649,7 @@ test('beam splitter roadmap 137–160 matches each planned inventory and each op
 });
 
 test('color selection roadmap 161–184 uses the exact hardware, with physically distinct jobs',()=>{
- const at=n=>L[globalThis.LightLevelOrder[n-1]],k=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter'];
+ const at=n=>L[globalThis.LightLegacyLevelOrder[n-1]],k=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter'];
  const plan=[
   ['00000001','mirror'],['00000001',''],['00000001','prism'],['00000001',''],
   ['00000001',''],['00000001',''],['00000002',''],['00000001','mirror'],
@@ -645,7 +663,7 @@ test('color selection roadmap 161–184 uses the exact hardware, with physically
  }));
  assert.equal(at(165).solution[0].type,'greenDichroic');
  assert.equal(at(166).solution[0].type,'blueDichroic');
- assert.equal(globalThis.LightLevelLessons[globalThis.LightLevelOrder[184]].chapter,'9 · Synthesis and finale');
+ assert.equal(globalThis.LightLevelLessons[globalThis.LightLegacyLevelOrder[184]].chapter,'9 · Synthesis and finale');
  for(let n=161;n<=184;n++){
   const l=at(n),s=O.sourcesFor(l),o=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minSplits:0,minFilters:0,minReflections:0}));
   const solve=(p,t=l.targets)=>O.spectralBundle(s,p,t,l.walls);
@@ -663,7 +681,7 @@ test('color selection roadmap 161–184 uses the exact hardware, with physically
 });
 
 test('campaign 185–200 matches the syllabus and every optic does physical work',()=>{
- const at=n=>L[globalThis.LightLevelOrder[n-1]];
+ const at=n=>L[globalThis.LightLegacyLevelOrder[n-1]];
  const kinds=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter'];
  const plan=['30000000','01101000','10010100','00101100','21000001','20000020','01000012','10111100',
   '21001001','10001022','21110000','10101110','21000012','11111100','21001111','11111111'];
@@ -671,8 +689,8 @@ test('campaign 185–200 matches the syllabus and every optic does physical work
   const a=at(185+i).solution;
   return [...kinds.map(k=>a.filter(p=>p.type===k).length),a.filter(p=>O.isDichroic(p.type)).length].join('');
  }));
- const order=globalThis.LightLevelOrder;
- assert.equal(new Set(order).size,L.length);
+ const order=globalThis.LightLegacyLevelOrder;
+ assert.equal(new Set(order).size,216);
  assert.deepEqual(order.slice(184,200),Array.from({length:16},(_,i)=>200+i));
  assert.deepEqual(order.slice(200),[29,32,15,6,35,23,25,27,7,3,8,11,4,10,13,5]);
  for(let n=185;n<=200;n++){
@@ -686,7 +704,7 @@ test('campaign 185–200 matches the syllabus and every optic does physical work
 });
 
 test('synthesis challenges use two slits, finite branch energy, additive yellow and independent final arms',()=>{
- const at=n=>L[globalThis.LightLevelOrder[n-1]];
+ const at=n=>L[globalThis.LightLegacyLevelOrder[n-1]];
  for(const [n,ids] of [[187,['aperture-2','second-aperture']],[193,['aperture-2']]]){
   const l=at(n);
   for(const id of ids){

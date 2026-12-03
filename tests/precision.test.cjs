@@ -7,7 +7,9 @@ const bundle=(l,objects=l.solution,targets=l.targets,walls=l.walls)=>O.spectralB
 const nudged=(l,prop,delta)=>l.solution.map(p=>p.id==='m'?{...p,[prop]:p[prop]+delta}:{...p});
 const transportedLength=b=>b.samples.reduce((n,r)=>n+r.segments.filter(s=>s.dispersed&&!s.medium).reduce((v,s)=>v+O.dist(s.a,s.b)*r.weight*r.visibility*s.power,0),0);
 
-for(const l of L)test(l.name+' satisfies the finite-band precision detector at its authored solution',()=>{
+// Dynamic campaign states are replayed in campaign.test.cjs; retain the exact
+// precision calibration checks for every original scene and the Harbor rooms.
+for(const l of L.filter(l=>!l.revision||l.displayNumber<=36))test(l.name+' satisfies the finite-band precision detector at its authored solution',()=>{
  const b=bundle(l);
  assert.equal(b.count,l.targets.length);
  for(const [i,t] of l.targets.entries()){

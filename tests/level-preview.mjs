@@ -22,12 +22,12 @@ try{
  await action.click();assert.ok(await dock.isVisible());
  const st=await stage.boundingBox(), d=await dock.boundingBox();assert.ok(st.x+st.width<=d.x+.5);
  const number=page.getByRole('spinbutton',{name:'เลขด่านพรีวิว'});
- assert.equal(await number.getAttribute('max'),'216');
+ assert.equal(await number.getAttribute('max'),'232');
  await number.fill('13');await dock.getByRole('button',{name:'ดู',exact:true}).click();
  assert.match(await page.locator('#preview-heading').textContent(),/ด่าน 13/);
  const initial=await pixels('#preview-canvas');
  await dock.getByRole('checkbox',{name:'แสดงคำตอบ'}).check();assert.notEqual(await pixels('#preview-canvas'),initial);
- await number.fill('216');await number.press('Enter');
+ await number.fill('232');await number.press('Enter');
  assert.match(await page.locator('#preview-heading').textContent(),/Archive 16/);
  assert.ok(await dock.getByRole('button',{name:'ด่านถัดไป'}).isDisabled());
  await page.evaluate(()=>advance(20));
@@ -41,5 +41,5 @@ try{
  assert.ok(await noScroll());
  await page.evaluate(()=>{LightGame.registration.recording.prepareRestart();advance();});
  assert.ok(!await dock.isVisible());assert.deepEqual(errors,[]);
- console.log('PASS: separate dock on desktop and mobile; no scroll, no overlay, unchanged game state, 216 levels.');
+ console.log('PASS: separate dock on desktop and mobile; no scroll, no overlay, unchanged game state, 232 selectable scenes.');
 }finally{await browser?.close();server.close();}

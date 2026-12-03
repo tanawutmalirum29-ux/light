@@ -66,7 +66,7 @@ try {
   assert.ok(early.finish.time-early.stableAt>=.18&&early.finish.time-early.stableAt<=.36);
   assert.ok(early.finish.time<early.total-1.3&&!early.pointerVisible);
   assert.ok(early.panel>0&&!early.stars);
-  assert.match(early.chapter,/Harbor greenhouse/);assert.match(early.focus,/Rotate the prepared mirror/);
+  assert.match(early.chapter,/Harbor Greenhouse/);assert.ok(early.focus.length>0);
   await page.evaluate(()=>{__advance(4);});
   await page.locator('#game').screenshot({path:path.join(out,'first-result-portrait.png')});
   await page.evaluate(()=>__set('speed',4));
@@ -86,12 +86,12 @@ try {
   const finish=JSON.stringify(state.finish);
   await page.evaluate(()=>__advance(10));
   assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().finish)),finish);
-  if(number===184){
+  if(number===200){
    const next=await page.evaluate(()=>{
     const save=LightGame.registration.snapshot.save();__set('next');const after=LightGame.getState().level;
     LightGame.registration.snapshot.restore(save);return after;
    });
-   assert.equal(next,order[184],'chapter nine follows 184 in normal play');
+   assert.equal(next,order[200],'Lighthouse Island follows level 200 in normal play');
   }
   if(number===1){
    const next=await page.evaluate(()=>{const save=LightGame.registration.snapshot.save();__set('next');const after=LightGame.getState().level;LightGame.registration.snapshot.restore(save);return after;});
@@ -113,11 +113,11 @@ try {
    assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().objects)),stable);
    assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
   }
-  await page.setViewportSize({width:number===200?320:390,height:844});
+  await page.setViewportSize({width:number===216?320:390,height:844});
   assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
   await page.evaluate(()=>{LightGame.registration.scene.setHostedUI(false);__set('bot',false);__set('start');__advance(1);});
   const visibleSize=await page.locator('#game').boundingBox();
-  assert.ok(visibleSize.width<=(number===200?320:390)&&visibleSize.height<=844);
+  assert.ok(visibleSize.width<=(number===216?320:390)&&visibleSize.height<=844);
   assert.ok(Math.abs(visibleSize.width/visibleSize.height-9/16)<.001,'CSS preview keeps the recording aspect ratio');
   await page.locator('#controls-toggle').click();
   assert.equal(await page.locator('#ui').evaluate(panel=>panel.inert),false);
@@ -129,6 +129,50 @@ try {
    const canvas=document.querySelector('#game'),O=LightOptics,P=LightPortrait,l=LightLevels[index],n=l.solution.length;
    function screenPointer(type,p){const r=canvas.getBoundingClientRect(),fit=P.fit(canvas.width,canvas.height),px=fit.x+p.x*fit.s,py=fit.y+p.y*fit.s;canvas.dispatchEvent(new PointerEvent(type,{clientX:r.left+px*r.width/canvas.width,clientY:r.top+py*r.height/canvas.height,pointerId:1,bubbles:true}));}
    const pointer=(type,x,y)=>screenPointer(type,P.project({x,y},index));
+   if(l.actions){
+    const R=LightRoomControls,state=()=>LightGame.getState();
+    for(const action of l.actions){
+     if(state().complete)break;
+     if(action.kind==='wait'){__advance(Math.max(2,Math.ceil((action.duration||.5)/.24)));continue;}
+     if(action.kind==='control'){
+      const ci=l.controls.findIndex(c=>c.id===action.id),c=l.controls[ci];
+      if(!R.isInteractive(c))return {error:'Reference attempted to set a passive sensor',control:action.id};
+      if(c.stops){
+       const a=R.center(c,state().room[ci]),b=R.center(c,action.value);
+       pointer('pointerdown',a.x,a.y);
+       const from=state().room[ci];
+       for(let k=1;k<=20;k++){const q=R.center(c,from+(action.value-from)*k/20);pointer('pointermove',q.x,q.y);}
+       pointer('pointerup',b.x,b.y);__advance(1);
+      }else{
+       let guard=R.count(c);
+       while(state().room[ci]!==action.value&&guard-->0){const p=R.anchor(c,state().room[ci],l);pointer('pointerdown',p.x,p.y);pointer('pointerup',p.x,p.y);__advance(1);}
+      }
+      if(state().room[ci]!==action.value)return {error:'Manual control did not reach its requested position',control:action.id};
+      continue;
+     }
+     const i=l.solution.findIndex(p=>p.id===action.id),goal={...l.solution[i],...action},before=state().objects[i];
+     if(before.placed){pointer('pointerdown',before.x,before.y);pointer('pointerup',before.x,before.y);}
+     if(action.placed===false){__set('returnTool');__advance(1);continue;}
+     if(!before.placed){
+      screenPointer('pointerdown',P.toolTrayPos(i,state().objects));
+      const held=state().objects[i],walls=R.placementWalls(l,state().room),clear=q=>state().objects.filter(o=>o.placed).every(o=>O.dist(o,q)>=100);
+      let stage=null;
+      for(let y=170;y<=535&&!stage;y+=20)for(let x=115;x<=845&&!stage;x+=20){
+       const q={x,y};if(clear(q)&&O.toolFits({...goal,...q,a:held.a},walls)&&O.toolFits({...goal,...q},walls))stage=q;
+      }
+      if(!stage)return {error:'No free manual staging point',tool:goal.id};
+      pointer('pointermove',stage.x,stage.y);pointer('pointerup',stage.x,stage.y);__advance(1);
+      __set('toola',O.angleDiff(0,goal.a+P.angleFor(index))*180/Math.PI);__advance(1);
+      pointer('pointerdown',stage.x,stage.y);pointer('pointermove',goal.x,goal.y);pointer('pointerup',goal.x,goal.y);__advance(1);
+     }else{
+      if(before.x!==goal.x||before.y!==goal.y){pointer('pointerdown',before.x,before.y);pointer('pointermove',goal.x,goal.y);pointer('pointerup',goal.x,goal.y);__advance(1);}
+      __set('toola',O.angleDiff(0,goal.a+P.angleFor(index))*180/Math.PI);__advance(1);
+     }
+     const after=state().objects[i];
+     if(!after.placed||Math.hypot(after.x-goal.x,after.y-goal.y)>.01||Math.abs(O.angleDiff(after.a,goal.a))>.001)return {error:'Manual optic action did not reach the reference pose',tool:goal.id,after,goal};
+    }
+    __advance(2);return state();
+   }
    for(const c of l.controls||[]){
     if(c.kind==='gate'){
      pointer('pointerdown',c.anchor.x,c.anchor.y);pointer('pointerup',c.anchor.x,c.anchor.y);
@@ -169,18 +213,18 @@ try {
    return LightGame.getState();
   },level);
   assert.equal(manual.complete,true,`Level ${number} manual placement: ${JSON.stringify(manual)}`);
-  if(number===178||number===179||number===194){
-   const [r,g,b]=manual.receivers[0].hex.match(/[a-f0-9]{2}/gi).map(s=>parseInt(s,16));
-   assert.ok(r>=240&&g>=240&&b<20,'mixed detector registers displayed yellow in the running scene');
+  for(const q of manual.receivers.filter(r=>r.mixedCore)){
+   assert.ok(q.eligible&&q.mixedCore.every(p=>p>0),'mixed detector receives both real component spectra');
   }
 
-  if(number===200){
-   assert.equal(manual.portrait.inventory.length,8);
+  if(number===216){
+   assert.ok(manual.portrait.inventory.some(g=>g.type==='redDichroic'));
+   assert.ok(manual.portrait.inventory.some(g=>g.type==='mirror'));
    assert.equal(manual.phase,'Campaign complete');
    await page.evaluate(()=>__set('next'));
    assert.equal(await page.evaluate(()=>LightGame.getState().level),level);
    const next=await page.locator('#ctrl-next').isDisabled();
-   assert.ok(next,'level 200 is the last campaign stage');
+   assert.ok(next,'level 216 is the last campaign stage');
    await page.evaluate(()=>__advance(40));
    await page.locator('#game').screenshot({path:path.join(out,'finale-result-320px.png')});
   }

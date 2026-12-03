@@ -62,7 +62,7 @@ test('upright tool trays fit below the board for one through five tools with dis
 });
 
 for(let index=0;index<L.length;index++)test('level '+(index+1)+' picks up each tool from the visible portrait tray without a release jump',()=>{
-  const steps=C.stepsFor(index),level=L[index];let start=0,pickups=0;
+  const steps=C.stepsFor(index),level=L[index];let start=0,pickups=0;const picked=new Set();
   for(const step of steps){
     const [kind,duration,,...args]=step;
     if((kind==='drag'||kind==='lift')&&args[2]===658){
@@ -79,11 +79,13 @@ for(let index=0;index<L.length;index++)test('level '+(index+1)+' picks up each t
       assert.ok(O.dist(before.cursor,after.cursor)<.02,'release cannot jump to a separate placement coordinate');
       assert.ok(O.dist(before.tools[toolIndex],endTool)<.02,'held hardware must settle exactly on its physical pose');
       close(O.angleDiff(before.tools[toolIndex].a,endTool.a),0,1e-5);
-      pickups++;
+      pickups++;picked.add(id);
     }
     start+=duration;
   }
-  assert.equal(pickups,level.solution.filter(p=>!level.starts?.[p.id]?.placed).length,'each tool originally in the tray has an authored pickup');
+  const trayTools=level.solution.filter(p=>!level.starts?.[p.id]?.placed);
+  if(level.actions)assert.ok(trayTools.every(p=>picked.has(p.id)),'each tool originally in the tray is picked up, including return-and-replace actions');
+  else assert.equal(pickups,trayTools.length,'each tool originally in the tray has an authored pickup');
   const final=C.sample(C.durationFor(index),index);
   for(let i=0;i<level.solution.length;i++)for(const key of ['x','y','a'])close(final.tools[i][key],level.solution[i][key]);
 });

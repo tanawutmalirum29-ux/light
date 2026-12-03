@@ -35,7 +35,7 @@ function localShape(type){
 }
 const shapes=Object.fromEntries(Object.keys(TYPES).map(t=>[t,localShape(t)]));
 const isMirror=t=>t==='mirror'||t==='beamSplitter'||isDichroic(t)||t.endsWith('Mirror');
-function geom(p){const shape=p.type==='mirror'&&Number.isFinite(p.halfLength)?[V(0,-p.halfLength),V(0,p.halfLength)]:shapes[p.type];return shape.map(q=>add(rot(q,p.a),p));}
+function geom(p){const planar=p.type==='mirror'||p.type==='beamSplitter'||isDichroic(p.type),shape=planar&&Number.isFinite(p.halfLength)?[V(0,-p.halfLength),V(0,p.halfLength)]:shapes[p.type];return shape.map(q=>add(rot(q,p.a),p));}
 function hitSeg(o,d,a,b){let e=sub(b,a),den=cross(d,e);if(Math.abs(den)<1e-10)return null;let r=sub(a,o),t=cross(r,e)/den,u=cross(r,d)/den;if(t<EPS||u< -1e-8||u>1+1e-8)return null;return {t,p:add(o,mul(d,t)),n:unit(V(e.y,-e.x))};}
 const bounds=[V(B.x,B.y),V(B.x+B.w,B.y),V(B.x+B.w,B.y+B.h),V(B.x,B.y+B.h)];
 function inside(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;}
@@ -81,7 +81,7 @@ function prepareScene(objects,walls=[]){
   }else append(poly,poly.length-(isMirror(p.type)?1:0),p);
  }
  const regions=walls.map(wall=>({wall,bounds:wallBounds(wall)}));
- return {geoms,edges,walls,regions,circles,curves,splitters:geoms.some(g=>g.p.type==='beamSplitter'),filters:geoms.some(g=>isDichroic(g.p.type))};
+ return {geoms,edges,walls,regions,circles,curves,splitters:geoms.some(g=>g.p.type==='beamSplitter'),filters:geoms.some(g=>isDichroic(g.p.type))||walls.some(w=>w.spectralFilter)};
 }
 function trace(source,objects,nm,offset=0,walls=[],scene=prepareScene(objects,walls)){
  return traceLeg(source,nm,offset,scene);
@@ -96,7 +96,10 @@ function traceLeg(source,nm,offset,scene,seed){
  let blockedBy=null,reflections=seed?.reflections??0,filters=seed?.filters??0,mediumObj=seed?seed.mediumObj:geoms.find(g=>!isMirror(g.p.type)&&inside(o,g.poly))?.p||null;
  const result=()=>({segments:out,path,d,power,blockedBy,forks,depth,branch});
  for(let bounce=depth;bounce<32&&power>.12;bounce++){
-  for(const {wall,bounds} of scene.regions)if(inWall(o,bounds)&&inWall(o,wall)){blockedBy=wall.id;return result();}
+  for(const {wall,bounds} of scene.regions)if(inWall(o,bounds)&&inWall(o,wall)){
+   if(wall.spectralFilter&&(!wall.passBand||nm>=wall.passBand[0]&&nm<=wall.passBand[1]))continue;
+   blockedBy=wall.id;return result();
+  }
   let best=null,bestT=Infinity;
   for(const e of edges){const den=d.x*e.dy-d.y*e.dx;if(Math.abs(den)<1e-10)continue;const rx=e.x-o.x,ry=e.y-o.y,t=(rx*e.dy-ry*e.dx)/den;if(t<EPS||t>=bestT)continue;const u=(rx*d.y-ry*d.x)/den;if(u< -1e-8||u>1+1e-8)continue;best=e;bestT=t;}
   for(const w of scene.circles||[]){const v=sub(o,w),b=dot(v,d),disc=b*b-dot(v,v)+w.r*w.r;if(disc<0)continue;const t=-b-Math.sqrt(disc);if(t<EPS||t>=bestT)continue;best={wall:w,surface:'wall:'+w.id,n:unit(sub(add(o,mul(d,t)),w))};bestT=t;}
@@ -107,7 +110,16 @@ function traceLeg(source,nm,offset,scene,seed){
    for(const t of [-b-root,-b+root]){if(t<EPS||t>=bestT)continue;const x=o.x+d.x*t,y=o.y+d.y*t,px=x-c.p.x,py=y-c.p.y,localx=px*c.cos+py*c.sin,localy=-px*c.sin+py*c.cos;if(Math.abs(localy)>c.height+1e-7||c.half*(localx-c.cx)<0)continue;best={obj:c.p,surface:c.surface,n:V((x-c.center.x)/c.r,(y-c.center.y)/c.r)};bestT=t;}
   }
   if(!best)break;
-  const pHit=add(o,mul(d,bestT));out.push({a:o,b:pHit,power,medium:mediumObj?.id||null,dispersed,nm,mediumNm:nm/(mediumObj?glass(mediumObj.type,nm):1),changed:path.includes('prism'),startSurface,endSurface:best.surface,termination:best.obj?'optic':best.wall?'wall':'boundary',pathDistance,...(scene.splitters||scene.filters?{reflections}:{}),...(scene.filters?{filters}:{})});pathDistance+=bestT;
+  const pHit=add(o,mul(d,bestT));out.push({a:o,b:pHit,power,medium:mediumObj?.id||null,dispersed,nm,mediumNm:nm/(mediumObj?glass(mediumObj.type,nm):1),changed:path.includes('prism'),startSurface,endSurface:best.surface,termination:best.obj?'optic':best.wall?'wall':'boundary',pathDistance,pathLength:path.length,...(scene.splitters||scene.filters?{reflections}:{}),...(scene.filters?{filters}:{})});pathDistance+=bestT;
+  // A window filters existing wavelengths without changing direction or energy.
+  // It remains solid to tool placement, while transmitted rays cross both faces.
+  // Count a colored window once on entry, not again on the exit face.
+  if(best.wall?.spectralFilter){
+   const band=best.wall.passBand;
+   if(band&&(nm<band[0]||nm>band[1])){blockedBy=best.wall.id;break;}
+   if(band&&!inWall(o,best.wall))filters++;
+   o=add(pHit,mul(d,EPS*2));startSurface=best.surface;pathDistance+=EPS*2;continue;
+  }
   if(!best.obj){if(best.wall)blockedBy=best.wall.id;break;}
   const p=best.obj;path.push(p.type);
   if(p.type==='beamSplitter'){
@@ -159,12 +171,12 @@ function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
      segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u)),endSurface:'receiver:'+hit,termination:'receiver'});
      const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
      q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
-     const t=targets[hit],traversed=ray.path.slice(0,j+ray.depth),minimumReflections=t.minReflections??1;
+     const t=targets[hit],traversed=ray.path.slice(0,s.pathLength??j+ray.depth),minimumReflections=t.minReflections??1;
      // A relay may require more than one bounce. Its receiver still absorbs and
      // displays shortcut light, but grants credit only to the qualifying path.
      const reflected=s.reflections!==undefined?s.reflections>=minimumReflections:minimumReflections===1?traversed.some(isMirror):traversed.filter(isMirror).length>=minimumReflections;
      const splitEnough=!(t.minSplits>0)||ray.branch.length>=t.minSplits;
-     const guided=!s.medium&&(t.mode==='broadband'||emitter.bandpass!==undefined||s.filters>0||(s.dispersed&&traversed.includes('prism')))&&reflected&&splitEnough&&(!(t.minFilters>0)||s.filters>=t.minFilters)&&requiredTypes.every(type=>traversed.includes(type));
+     const guided=!s.medium&&(t.mode==='broadband'||emitter.bandpass!==undefined||s.filters>0||(s.dispersed&&traversed.includes('prism')))&&reflected&&splitEnough&&(!(t.minFilters>0)||s.filters>=t.minFilters)&&(t.requiredTypes??requiredTypes).every(type=>traversed.includes(type));
      if(guided)q.guided[band]+=p;
      const core={...targets[hit],r:q.thresholds.coreRadius},throughCore=receiverEntry(s.a,s.b,core)!==null;
      if(throughCore){q.coreEnergy+=p;

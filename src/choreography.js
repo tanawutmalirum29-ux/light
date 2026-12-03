@@ -3,6 +3,9 @@
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):[]);
 const portrait=root.LightPortrait||(typeof require!=='undefined'?require('./portrait-layout.js'):null);
+const roomControls=root.LightRoomControls||(typeof require!=='undefined'?require('./room-controls.js'):null);
+const replay=root.LightCampaignReplay||(typeof require!=='undefined'?require('./campaign-replay.js'):null);
+const optics=root.LightOptics||(typeof require!=='undefined'?require('./optics.js'):null);
 const steps=[
  ['hold',.8,'Looking at the board'],
  ['move',1.15,'Choosing prism',402,658],
@@ -431,7 +434,54 @@ function harborPlan(level){
  plan.push(['move',2.2,'Moving cursor aside',480,600],['hold',.8,'Confirming the receivers']);
  return plan;
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.revision==='harbor-1'?harborPlan(l):l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideNegativeLens"?slideNegativeLensPlan(l):l.choreography==="rotateDichroic"?dichroicPlan(l):l.choreography==="rotateSplitter"||l.choreography==="slideSplitter"?splitterPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
+function campaignPlan(level){
+ const plan=[['hold',.8,'อ่านเส้นทางแสงและจุดที่ติดขัด']],pose=replay.initial(level);
+ const words={gate:'สลับคันโยก',rail:'เลื่อนแผงบังแสง',weight:'ย้ายตุ้มไปยังแผ่นกด',tunnel:'หมุนช่องอุโมงค์',filter:'เลือกช่องสีที่หน้าต่าง',source:'เปลี่ยนทิศหัวฉาย'};
+ for(const action of replay.actionsFor(level)){
+  if(action.kind==='wait'){plan.push(['hold',Math.max(.5,action.duration||.6),action.label||'สังเกตสลักและกำลังแสง']);continue;}
+  if(action.kind==='control'){
+   const i=level.controls.findIndex(c=>c.id===action.id),c=level.controls[i];
+   if(!c||!roomControls.isInteractive(c))throw Error('Bot cannot set a sensor: '+action.id);
+   const from=pose.room[i],to=action.value;
+   if(from===to)continue;
+   if(c.kind==='rail'||c.kind==='weight'){
+    const a=roomControls.center(c,from),b=roomControls.center(c,to);
+    plan.push(['move',1.5,'แตะด้ามบนราง',a.x,a.y],['rail',1.5,words[c.kind],i,a.x,a.y,b.x,b.y,from,to],['hold',.6,'ดูช่องทางหลังย้าย']);
+   }else{
+    const a=roomControls.anchor(c,from,level);plan.push(['move',1.5,'ตามสายมาที่ตัวควบคุม',a.x,a.y]);
+    let value=from,guard=roomControls.count(c);
+    while(value!==to&&guard-->0){value=roomControls.nextValue(c,value);plan.push(['switch',.38,words[c.kind],i,value],['hold',.55,'ตรวจผลของการแตะ']);}
+   }
+   pose.room[i]=to;continue;
+  }
+  if(action.kind!=='optic')continue;
+  const i=level.solution.findIndex(p=>p.id===action.id),p=pose.tools[i],goal={...level.solution[i],...action};
+  const trayX=480+(i-(level.solution.length-1)/2)*156;
+  if(goal.placed===false){
+   if(p.placed)plan.push(['move',1.3,'เลือกเครื่องมือที่ใช้เสร็จแล้ว',p.x,p.y],['return',.5,'คืนเครื่องมือเข้าถาด',p.id]);
+   p.placed=false;continue;
+  }
+  const moved=Math.hypot(p.x-goal.x,p.y-goal.y)>.001,turned=Math.abs(p.a-goal.a)>.000001;
+  const walls=roomControls.placementWalls(level,pose.room);
+  const clearPath=p.placed&&Array.from({length:25},(_,k)=>k/24).every(t=>
+   optics.toolFits({...p,x:p.x+(goal.x-p.x)*t,y:p.y+(goal.y-p.y)*t},walls));
+  const clearRotation=Array.from({length:25},(_,k)=>k/24).every(t=>
+   optics.toolFits({...goal,a:p.a+(goal.a-p.a)*t},walls));
+  if(p.placed&&((moved&&!clearPath)||(turned&&!clearRotation))){
+   plan.push(['move',1.3,'เลือกเครื่องมือเพื่อย้ายห้อง',p.x,p.y],['return',.5,'ยกกลับถาดก่อนย้ายผ่านผนัง',p.id]);p.placed=false;
+  }
+  if(!p.placed){
+   plan.push(['move',1.9,'หยิบเครื่องมือจากถาด',trayX,658],['lift',2.25,'วางเครื่องมือบนทางแสง',p.id,trayX,658,goal.x,goal.y,goal.a],['hold',.6,'ดูทางแสงหลังวาง']);
+  }else{
+   if(moved)plan.push(['move',1.3,'แตะกึ่งกลางเครื่องมือ',p.x,p.y],['drag',1.65,'เลื่อนจุดติดตั้ง',p.id,p.x,p.y,goal.x,goal.y,p.a],['hold',.45,'ตรวจระยะ']);
+   if(turned)plan.push(['move',.9,'จับด้ามหมุน',...handle(goal.x,goal.y,p.a)],['rotate',1.45,'ปรับทิศแสง',p.id,goal.x,goal.y,p.a,goal.a],['hold',.65,'ตรวจตัวรับและสลัก']);
+  }
+  Object.assign(p,goal,{placed:true});
+ }
+ plan.push(['hold',1,'ตรวจตัวรับทุกจุดพร้อมกัน'],['move',2.2,'วางมือข้างสนาม',480,600],['hold',.8,'ยืนยันผล']);
+ return plan;
+}
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==='harbor'||l.revision==='harbor-1'?harborPlan(l):l.actions?campaignPlan(l):l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideNegativeLens"?slideNegativeLensPlan(l):l.choreography==="rotateDichroic"?dichroicPlan(l):l.choreography==="rotateSplitter"||l.choreography==="slideSplitter"?splitterPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
 // Older Top Drop bot snapshots refer to the original four-pickup timeline.
 const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
 const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;
@@ -477,11 +527,12 @@ function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),ol
   if(u>=.55)room[a[0]]=a[1];
  }
  if(k==='rail'){
-  const [control,x0,y0,x1,y1]=a,c=scene.controls[control];
+  const [control,x0,y0,x1,y1,from,to]=a,c=scene.controls[control],start=from??c.initial,end=to??c.answer;
   Object.assign(cursor,{x:mix(x0,x1,e),y:mix(y0,y1,e)});cursor.down=!done;
-  if(done)room[control]=c.answer;else roomPreview={index:control,value:mix(c.initial,c.answer,e)};
+  if(done)room[control]=end;else roomPreview={index:control,value:mix(start,end,e)};
  }
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
+ if(k==='return'){selected=a[0];cursor.down=!done;if(u>=.55)tools[a[0]].placed=false;}
  if((k==='lift'||k==='drag')&&!tools[a[0]].placed){const [id,,,x1,y1,angle=0]=a,p=tools[id],slot=types.findIndex(([toolId])=>toolId===id);
   const screen=pickupPosition(portrait.toolTrayPos(slot,inventory),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
   Object.assign(cursor,position);selected=id;cursor.down=!done;cursor.liftScale=.28+.72*ease(Math.min(1,u/.84));
