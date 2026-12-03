@@ -1438,10 +1438,31 @@ const prismPrimer={
  spacing:110.4,
  limit:56
 };
+// Pick up and set the prism in a horizontal feed, then send the three
+// wavelength bands up the far side of the portrait board.
+const spectrumPickup={
+ name:"Spectrum Pickup",
+ source:{x:230,y:116,a:Math.PI/2},
+ fixed:[{id:"relay",type:"mirror",mounted:true,x:230,y:318,a:-Math.PI/4,placed:true}],
+ solution:[{id:"p",type:"prism",x:420,y:318,a:Math.PI,placed:true}],
+ targets:[
+  {x:725.9035486887568,y:582,i:0,r:7,precision:{coreRadius:5.5,nominalWindow:16,centroidTolerance:11,purity:.68}},
+  {x:646.3894255018473,y:526,i:2,r:4.2,precision:{coreRadius:3.7,nominalWindow:16,centroidTolerance:11,purity:.68}},
+  {x:649.2173819929328,y:586,i:4,r:7,precision:{coreRadius:5.5,nominalWindow:16,centroidTolerance:11,purity:.68}}
+ ],
+ walls:[
+  {id:"input-guide-top",x:325,y:252,w:23,h:39},
+  {id:"input-guide-bottom",x:325,y:345,w:23,h:39},
+  {id:"straight-stop",x:585,y:287,w:24,h:55}
+ ],
+ requiredTypes:["mirror","prism"],
+ spacing:60,
+ limit:64
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
