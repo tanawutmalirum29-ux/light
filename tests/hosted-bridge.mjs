@@ -34,6 +34,8 @@ try{
  const latest=()=>page.evaluate(()=>messages.filter(x=>x.type==='scene'&&x.hostedUI).at(-1).controls);
  let cs=await latest();assert.ok(!cs.some(x=>x.id==='level'));
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
+ assert.equal(cs.find(x=>x.id==='levelNumber').input,'keypad');
+ assert.ok(!cs.some(x=>x.id==='goToLevel'));
  assert.equal(cs.find(x=>x.id==='levelNumber').label,`Level number (1–200; archive 201–216)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 1 / ${campaign} — `));
@@ -47,10 +49,12 @@ try{
  };
  const jump=async n=>{
   await command('scene-command',{requestId:'number'+n,id:'levelNumber',value:n},'scene-result');
-  await command('scene-command',{requestId:'go'+n,id:'goToLevel',value:null},'scene-result');
   const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(n<=campaign?`Level ${n} / ${campaign} — `:`Archive ${n-campaign} / ${order.length-campaign} — `));
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
+ await command('scene-command',{requestId:'fraction',id:'levelNumber',value:12.5},'scene-result',false);
+ await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:217},'scene-result',false);
+ assert.equal((await latest()).find(c=>c.id==='levelNumber').value,1);
  await jump(16);
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Flat mirrors/);
  await jump(17);
