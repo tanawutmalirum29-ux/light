@@ -129,8 +129,8 @@ for(const [packIndex,definition] of packDefinitions.entries()){
    opening:openingFor(level,category),
    turningPoint:turningPointFor(level),
    ending:endingFor(level,category),
-   durationNote:'ประมาณจากบทเคลื่อนไหวที่ความเร็ว 1× รวมเฟดเปิด 0.24 วินาทีและค้างท้าย 3 วินาที; เกมอาจสำเร็จก่อนบทจบ'};
-  const clipSeconds=()=>{const c=root.LightChoreography;return (c?.durationFor?c.durationFor(id):level.actions.filter(a=>a.kind!=='wait').length*3.2+.8)+finalHold+.24;};
+   durationNote:'ประมาณจากบทเคลื่อนไหวและจังหวะตัดสินใจที่ความเร็ว 1× รวมดูภาพเปิด 1.6 วินาทีและค้างท้าย 3 วินาที; เกมอาจสำเร็จก่อนบทจบ'};
+  const clipSeconds=()=>{const c=root.LightChoreography,route=c?.openingFrom?.(id,{x:320,y:717},false,'thoughtful');return (route?.duration??(c?.durationFor?c.durationFor(id):level.actions.filter(a=>a.kind!=='wait').length*3.2+.8))+finalHold+(c?.firstLookSeconds??1.6);};
   Object.defineProperties(p,{
    estimatedSeconds:{enumerable:true,get(){return Number(clipSeconds().toFixed(1));}},
    durationClass:{enumerable:true,get(){const seconds=clipSeconds();return seconds<12?'quick':seconds<20?'standard':seconds<35?'complex':'epic';}}
