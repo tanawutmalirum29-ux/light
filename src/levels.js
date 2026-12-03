@@ -1662,8 +1662,8 @@ const crossoverSlit={
   {id:"n",type:"concaveLens",x:495,y:350,a:Math.PI,placed:true}
  ],
  targets:[
-  {x:250,y:193.628,i:0,r:20,minReflections:0,precision:{coreRadius:16}},
-  {x:270,y:502.753,i:3,r:20,minReflections:0,precision:{coreRadius:16}}
+  {x:250,y:193.62844109594175,i:0,r:20,minReflections:0,precision:{coreRadius:16}},
+  {x:270,y:502.75314761792197,i:3,r:20,minReflections:0,precision:{coreRadius:16}}
  ],
  walls:[
   {id:"slit-left",x:562,y:102,w:15,h:230},
