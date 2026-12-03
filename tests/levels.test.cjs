@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('nineteen authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,19);
- assert.equal(new Set(L.map(l=>l.name)).size,19);
+test('twenty authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,20);
+ assert.equal(new Set(L.map(l=>l.name)).size,20);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -128,4 +128,20 @@ test('Blue Relay requires two physical bounces and does not credit a one-bounce 
  assert.equal(solve([shortcut],[{...t,minReflections:1}],[]).count,1);
  const rejected=solve([shortcut],l.targets,[]);
  assert.ok(rejected.receivers[0].energy>0);assert.equal(rejected.count,0);
+});
+
+test('Crimson Return puts both mirrors in play and rejects incorrectly folded returns',()=>{
+ const l=L[19],t=l.targets[0];
+ const solve=tools=>O.spectralBundle(l.source,tools,l.targets,l.walls,l.requiredTypes);
+ const ray=O.trace(l.source,l.solution,650,0,l.walls);
+ assert.deepEqual(ray.path.slice(0,2),['mirror','mirror']);
+ assert.equal(O.sourcesFor(l).length,1);assert.equal(l.fixed,undefined);
+ assert.equal(l.solution.length,2);assert.equal(t.minReflections,2);
+ assert.equal(O.trace(l.source,[],650,0,l.walls).blockedBy,'straight-stop');
+ for(let i=0;i<2;i++){
+  const adjusted=deg=>l.solution.map((p,n)=>n===i?{...p,a:p.a+deg*Math.PI/180}:p);
+  assert.equal(solve(l.solution.filter((p,n)=>i!==n)).count,0);
+  for(const deg of [-.75,.75])assert.equal(solve(adjusted(deg)).count,1);
+  for(const deg of [-4,4])assert.equal(solve(adjusted(deg)).count,0);
+ }
 });

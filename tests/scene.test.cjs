@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,19);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,20);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -67,6 +67,10 @@ set('bot',true);set('start');step(110);assert.ok(get().complete&&get().hits===1)
 set('next');assert.equal(get().level,18);
 assert.equal(get().portrait.inventory[0].total,1,'mounted relay does not enter the tray');
 set('start');step(110);assert.ok(get().complete&&get().hits===1);
+set('next');assert.equal(get().level,19);
+assert.equal(get().portrait.inventory.length,1);
+assert.equal(get().portrait.inventory[0].count,2,'both mirrors are grouped and available');
+set('start');step(145);assert.ok(get().complete&&get().hits===1);
 set('next');assert.equal(get().level,14);
 set('bot',true);
 set('speed',4);set('cinematic',false);set('start');step(110);
