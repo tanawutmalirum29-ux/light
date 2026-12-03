@@ -21,6 +21,31 @@ function solve(id,{speed=1}={}){
  return state;
 }
 
+test('real stopwatch is visible by default, independent of simulation speed and freezes on pause and solve',()=>{
+ assert.equal(get().showStopwatch,true);
+ select(order[0],{bot:false,speed:.5});const start=get();
+ step(20,50);const slow=get();assert.ok(Math.abs(slow.playTime-start.playTime-1)<1e-8);
+ assert.ok(Math.abs(slow.elapsed-start.elapsed-.5)<1e-8);
+ set('speed',4);step(20,50);const fast=get();assert.ok(Math.abs(fast.playTime-slow.playTime-1)<1e-8);
+ assert.ok(Math.abs(fast.elapsed-slow.elapsed-4)<1e-8);
+ set('pause',true);step(50);assert.equal(get().playTime,fast.playTime);
+ set('stopwatch',false);assert.equal(get().showStopwatch,false);
+ const saved=registration.snapshot.save();assert.equal(saved.playTime,fast.playTime);assert.equal(saved.showStopwatch,false);
+ assert.throws(()=>registration.snapshot.restore({...saved,playTime:-1}));
+ assert.throws(()=>registration.snapshot.restore({...saved,showStopwatch:'yes'}));
+ registration.snapshot.restore(saved);assert.equal(get().playTime,fast.playTime);
+ set('stopwatch',true);set('pause',false);
+ const solved=solve(order[0],{speed:.5});const solvedTime=solved.playTime;
+ assert.ok(solvedTime>solved.finish.time*1.9&&solvedTime<solved.finish.time*2.1);
+ step(120);assert.equal(get().playTime,solvedTime);
+ set('next');assert.equal(get().playTime,0);assert.equal(get().stopwatchText,'00:00');
+ set('level',String(order[0]));set('start');
+ registration.recording.prepareRestart();step(10);assert.equal(get().playTime,0);
+ registration.recording.launch();step(20);assert.ok(get().playTime>0);
+ // Restore initial creator settings for the independent catalog regression.
+ select(order[0],{speed:1});set('start');
+});
+
 test('creator entry exposes exactly 216 puzzles and no instructional mode or archive selector',()=>{
  assert.equal(order.length,216);assert.equal(g.LightLevelOrder.length,216);
  assert.equal(new Set(order).size,216);assert.ok(order.every(id=>id>=432));
