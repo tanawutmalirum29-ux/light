@@ -40,17 +40,27 @@ try {
  await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'load'});
  await page.waitForFunction(()=>window.LightGame);
  await page.evaluate(()=>{window.__set=(id,value)=>LightGame.registration.scene.controls.find(control=>control.id===id).apply(value);__set('audio',false);__set('cinematic',false);__set('speed',4);});
- const count=await page.evaluate(()=>LightLevels.length);
- for(let level=0;level<count;level++){
+ const order=await page.evaluate(()=>Array.from(LightLevelOrder));
+ const entry=await page.evaluate(()=>({id:LightGame.getState().level,first:document.querySelector('#ctrl-level').options[0].value}));
+ assert.deepEqual(entry,{id:order[0],first:String(order[0])});
+ const only=process.env.LIGHT_QA_LEVEL;
+ const selected=only?order.filter((_,i)=>String(i+1)===only):order;
+ assert.ok(selected.length,'LIGHT_QA_LEVEL must identify a displayed level');
+ for(const level of selected){
+  const number=order.indexOf(level)+1;
   await page.evaluate(index=>{__set('level',String(index));__set('bot',true);__set('start');},level);
   const timings=await page.evaluate(()=>__advance(Math.ceil((LightLevels[LightGame.getState().level].limit+2)/.24)));
   const state=await page.evaluate(()=>LightGame.getState());
-  assert.equal(state.complete,true,`Level ${level+1} bot did not solve: ${state.hits}/${state.receivers.length}`);
+  assert.equal(state.complete,true,`Level ${number} bot did not solve: ${state.hits}/${state.receivers.length}`);
   assert.equal(state.hits,state.receivers.length);
   assert.equal(state.finish.reason,'solved');
   const finish=JSON.stringify(state.finish);
   await page.evaluate(()=>__advance(10));
   assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().finish)),finish);
+  if(number===1){
+   const next=await page.evaluate(()=>{const save=LightGame.registration.snapshot.save();__set('next');const after=LightGame.getState().level;LightGame.registration.snapshot.restore(save);return after;});
+   assert.equal(next,order[1]);
+  }
   await page.evaluate(()=>{window.__saved=LightGame.registration.snapshot.save();__set('start');LightGame.registration.snapshot.restore(__saved);});
   assert.equal(await page.evaluate(()=>LightGame.getState().complete&&LightGame.getState().paused),true);
   // Freeze a genuine solved optical arrangement just before bot completion, without the end card.
@@ -59,7 +69,7 @@ try {
    Object.assign(snapshot,{level:index,objects:LightLevels[index].solution.map(p=>({...p})),bot:true,elapsed:LightChoreography.durationFor(index)-.1,finish:null,winTime:0,waiting:false,selected:null,format:'portrait',showCursor:false});
    LightGame.registration.snapshot.restore(snapshot);LightGame.registration.scene.setHostedUI(true);
   },level);
-  await page.locator('#game').screenshot({path:path.join(out,'level-'+(level+1)+'-portrait.png')});
+  await page.locator('#game').screenshot({path:path.join(out,'level-'+number+'-portrait.png')});
   const stable=await page.evaluate(()=>JSON.stringify(LightGame.getState().objects));
   assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
   for(const legacyFormat of ['landscape','square','fullhd']){
@@ -98,7 +108,7 @@ try {
    __advance(2);
    return LightGame.getState();
   },level);
-  assert.equal(manual.complete,true,`Level ${level+1} manual placement: ${JSON.stringify(manual)}`);
+  assert.equal(manual.complete,true,`Level ${number} manual placement: ${JSON.stringify(manual)}`);
   await page.evaluate(()=>{__set('bot',true);LightGame.registration.recording.prepareRestart();});
   const frozen=await page.evaluate(()=>JSON.stringify(LightGame.getState().objects));
   await page.evaluate(()=>__advance(8));
@@ -109,10 +119,10 @@ try {
   assert.equal(await page.evaluate(()=>LightGame.getState().level),level);
   await page.setViewportSize({width:1440,height:1000});
   const ordered=timings.toSorted((a,b)=>a-b),total=timings.reduce((a,b)=>a+b,0);
-  const report={level:level+1,bot:'pass',manual:'pass',snapshot:'pass',recording:'pass',portrait:'pass',solveTime:state.finish.time,frames:timings.length,meanFrameMs:+(total/timings.length).toFixed(2),p95FrameMs:+ordered[Math.floor(ordered.length*.95)].toFixed(2),maxFrameMs:+ordered.at(-1).toFixed(2)};
+  const report={level:number,bot:'pass',manual:'pass',snapshot:'pass',recording:'pass',portrait:'pass',solveTime:state.finish.time,frames:timings.length,meanFrameMs:+(total/timings.length).toFixed(2),p95FrameMs:+ordered[Math.floor(ordered.length*.95)].toFixed(2),maxFrameMs:+ordered.at(-1).toFixed(2)};
   reports.push(report);console.log(JSON.stringify(report));
  }
  assert.deepEqual(errors,[],'Browser errors');
  await fs.writeFile(path.join(out,'report.json'),JSON.stringify({browser:await browser.version(),reports,errors},null,2));
- console.log(`PASS: ${count} levels; reports and screenshots: ${out}`);
+ console.log(`PASS: ${selected.length} levels; reports and screenshots: ${out}`);
 } finally {await browser?.close();server.close();}

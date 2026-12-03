@@ -1310,5 +1310,31 @@ const level14 = {
   limit: 70
 };
 
-root.LightLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];if(typeof module!=='undefined')module.exports=root.LightLevels;
+// Opening puzzle: a mounted prism visibly separates the beam before the player
+// touches anything. The two outer colors travel past opposite sides of the islands.
+const starterPrecision=Object.freeze({coreRadius:12,nominalWindow:18,centroidTolerance:12,purity:.8});
+const firstReflection={
+  name:"First Reflection",
+  choreography:"firstReflection",
+  source:{x:75,y:340,a:.12},
+  fixed:[{id:"mounted-prism",mounted:true,type:"prism",x:258.6695976329653,y:362.1467583484501,a:.12,placed:true}],
+  solution:[{id:"m",type:"concaveMirror",x:436.06278106815023,y:241.38869939676698,a:-1.8516483067145164,placed:true}],
+  targets:[
+    {x:735,y:107.35323356897946,i:0,r:15,precision:starterPrecision},
+    {x:807,y:599.12348506418,i:4,r:15,precision:starterPrecision}
+  ],
+  walls:[
+    {id:"entry-island",shape:"circle",x:607,y:245,r:39},
+    {id:"exit-island",shape:"circle",x:600,y:489,r:45}
+  ],
+  requiredTypes:["prism","concaveMirror"],
+  spacing:497.01,
+  limit:50
+};
+// Original array indices are persistent snapshot IDs and choreography/camera keys.
+// Display and Next level follow a separate order so inserting a scene is safe.
+const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
+root.LightLevels=[...legacyLevels,firstReflection];
+root.LightLevelOrder=Object.freeze([legacyLevels.length,...legacyLevels.map((_,i)=>i)]);
+if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

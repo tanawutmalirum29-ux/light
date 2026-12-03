@@ -252,7 +252,24 @@ function alignmentPlan(level){
  plan.push(['move',2.2,'Moving cursor aside',480,600],['hold',.8,'Confirming the receivers']);
  return plan;
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(alignmentPlan)],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+function firstReflectionPlan(level){
+ const p=level.solution[0], firstAngle=p.a+.095, nearAngle=p.a+.027;
+ return [
+  ['hold',1.05,'Reading the split beam'],
+  ['move',1.45,'Choosing the curved mirror',480,658],
+  ['hold',.28,'Inspecting the mirror'],
+  ['lift',2.65,'Lifting the mirror into the spectrum',p.id,480,658,p.x,p.y,firstAngle],
+  ['hold',.6,'Watching the reflected fan'],
+  ['move',.65,'Reaching the mirror handle',...handle(p.x,p.y,firstAngle)],
+  ['rotate',1.12,'Turning toward the receivers',p.id,p.x,p.y,firstAngle,nearAngle],
+  ['hold',.58,'Comparing the two colors'],
+  ['rotate',.82,'Settling the mirror',p.id,p.x,p.y,nearAngle,p.a],
+  ['hold',.75,'Checking both colors'],
+  ['move',1.65,'Moving the cursor out of the way',480,600],
+  ['hold',.62,'Confirming the result']
+ ];
+}
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
