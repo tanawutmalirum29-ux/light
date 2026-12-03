@@ -292,6 +292,15 @@ function shiftMirrorPlan(level){
   ['hold',.65,'Watching the receiver lock']
  ];
 }
+function slideFocusPlan(level){
+ const p=level.solution[0],start=level.starts[p.id];
+ return [
+  ['hold',.85,'Reading the converging reflected beams'],
+  ['move',1.6,'Reaching the curved mirror',start.x,start.y],
+  ['drag',2.1,'Sliding the curved mirror toward focus',p.id,start.x,start.y,p.x,p.y,p.a],
+  ['hold',.66,'Watching the focal spot and receiver']
+ ];
+}
 function slidePrismPlan(level){
  const p=level.solution[0], start=level.starts[p.id];
  return [
@@ -347,7 +356,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):alignmentPlan(l))];
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
 // Older Top Drop bot snapshots refer to the original four-pickup timeline.
 const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
 const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;

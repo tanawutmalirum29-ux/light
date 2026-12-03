@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,69);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,85);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -92,19 +92,14 @@ for(const id of Array.from(g.LightLevelOrder).slice(17,40)){
   set('start');step(Math.ceil(g.LightChoreography.durationFor(id)/.24)+7);
   assert.ok(get().complete&&get().hits===g.LightLevels[id].targets.length,'prism curriculum must be playable in order');
 }
-set('next');assert.equal(get().level,23);assert.equal(get().selected,'m');assert.equal(get().hits,0);
-set('start');step(110);assert.ok(get().complete&&get().hits===1);
-set('next');assert.equal(get().level,24);assert.equal(get().portrait.inventory[0].count,1);
-set('start');step(115);assert.ok(get().complete&&get().hits===1);
-set('next');assert.equal(get().level,33);
-set('start');step(145);assert.ok(get().complete&&get().hits===1);
-set('next');assert.equal(get().level,14);
-set('bot',true);
-set('speed',4);set('cinematic',false);set('start');step(110);
-assert.ok(get().complete&&get().hits===2);
-const starterSave=reg.snapshot.save();assert.equal(starterSave.level,14);
+for(const id of Array.from(g.LightLevelOrder).slice(40,64)){
+  set('next');assert.equal(get().level,id);
+  set('start');step(Math.ceil(g.LightChoreography.durationFor(id)/.24)+7);
+  assert.ok(get().complete&&get().hits===g.LightLevels[id].targets.length,'concave chapter reaches its next level');
+}
+const starterSave=reg.snapshot.save();assert.equal(starterSave.level,g.LightLevelOrder[63]);
 set('next');assert.equal(get().level,25);assert.equal(get().complete,false);
-reg.snapshot.restore(starterSave);assert.ok(get().complete&&get().paused);assert.equal(get().level,14);
+reg.snapshot.restore(starterSave);assert.ok(get().complete&&get().paused);assert.equal(get().level,g.LightLevelOrder[63]);
 set('next');assert.equal(get().level,25);
 set('level','0');set('start');step(320);
 assert.ok(get().complete&&get().hits===5);
@@ -218,9 +213,8 @@ labels.length=0;step();noBranding();
 assert.ok(!labels.some(label=>/AUTONOMOUS OPTICS|REPLAY WITH|ALIGN THE|Guide light|nm$|Confirming result/.test(label)));
 console.log('Panel shows final score before the star animation: PASS');
 
-set('next');assert.equal(get().level,3);
-set('bot',true);set('start');step(145);assert.ok(get().complete);
-set('next');assert.equal(get().level,1);
+set('next');assert.equal(get().level,g.LightLevelOrder[g.LightLevelOrder.indexOf(0)+1]);
+set('bot',true);set('start');step(240);assert.ok(get().complete);
 for(let index=1;index<g.LightLevels.length;index++) {
   const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
   set('bot',true);set('level',String(index));set('start');step(Math.ceil(duration/.24)+6);

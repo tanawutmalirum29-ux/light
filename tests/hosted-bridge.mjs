@@ -62,6 +62,10 @@ try{
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Prisms/);
  await jump(41);
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Concave mirrors/);
+ await jump(64);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Concave mirrors/);
+ await jump(65);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Convex mirrors/);
  await jump(order.length);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
