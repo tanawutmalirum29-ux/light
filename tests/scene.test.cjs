@@ -38,7 +38,7 @@ function screenPoint(point) {
 }
 const worldPoint=(x,y)=>screenPoint(g.LightPortrait.project({x,y},get().level));
 const pointer=(kind,x,y)=>canvas.listeners[kind](worldPoint(x,y));
-function trayPointer(kind,index){canvas.listeners[kind](screenPoint(g.LightPortrait.trayPos(index,get().objects.length)));}
+function trayPointer(kind,index){canvas.listeners[kind](screenPoint(g.LightPortrait.toolTrayPos(index,get().objects)));}
 const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
@@ -105,6 +105,27 @@ set('start');step();trayPointer('pointerdown',0);pointer('pointermove',250,430);
 assert.ok(get().objects[0].placed);pointer('pointerdown',250,430);trayPointer('pointermove',0);trayPointer('pointerup',0);step();
 assert.equal(get().objects[0].placed,false);assert.equal(get().pointer.down,false);
 console.log('Portrait pointer pickup, placement, manual solve and bottom-tray return: PASS');
+
+// Exercise actual grouped pointer handlers and Canvas labels in a duplicate-tool scene.
+set('bot',false);set('level','10');set('start');step();
+const mirrors=()=>get().portrait.inventory.find(g=>g.type==='mirror');
+const mirrorTools=get().objects.filter(p=>p.type==='mirror'),total=mirrorTools.length;
+assert.ok(total>1);assert.equal(mirrors().count,total);
+const firstIndex=get().objects.findIndex(p=>p.id===mirrorTools[0].id),position={x:mirrors().x,y:mirrors().y};
+labels.length=0;step();assert.ok(labels.includes('×'+total));
+trayPointer('pointerdown',firstIndex);assert.equal(get().selected,mirrorTools[0].id);assert.equal(mirrors().count,total-1);
+trayPointer('pointerup',firstIndex);assert.equal(mirrors().count,total,'cancelled pickup restores count');
+trayPointer('pointerdown',firstIndex);const optic=get().objects[firstIndex],groupLevel=g.LightLevels[10];let staging;
+for(let y=160;y<=535&&!staging;y+=25)for(let x=115;x<=845&&!staging;x+=25)if(g.LightOptics.toolFits({...optic,x,y,placed:true},groupLevel.walls))staging={x,y};
+assert.ok(staging);pointer('pointermove',staging.x,staging.y);pointer('pointerup',staging.x,staging.y);step();
+assert.equal(mirrors().count,total-1);assert.ok(get().objects[firstIndex].placed);
+trayPointer('pointerdown',firstIndex);assert.equal(get().selected,mirrorTools[1].id);assert.equal(mirrors().count,total-2);
+trayPointer('pointerup',firstIndex);assert.equal(mirrors().count,total-1);
+assert.deepEqual({x:mirrors().x,y:mirrors().y},position);
+pointer('pointerdown',staging.x,staging.y);trayPointer('pointermove',firstIndex);trayPointer('pointerup',firstIndex);step();
+assert.equal(mirrors().count,total);assert.equal(get().objects[firstIndex].placed,false);
+console.log('Grouped inventory count, Canvas badge, pickup, cancellation, placement and return: PASS');
+set('level','0');
 
 set('bot',true);set('start');let frames=0;while(!get().finish&&frames++<300)step();assert.ok(get().finish);
 let presentation=get().presentation;

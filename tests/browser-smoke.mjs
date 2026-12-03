@@ -84,7 +84,7 @@ try {
    function screenPointer(type,p){const r=canvas.getBoundingClientRect(),fit=P.fit(canvas.width,canvas.height),px=fit.x+p.x*fit.s,py=fit.y+p.y*fit.s;canvas.dispatchEvent(new PointerEvent(type,{clientX:r.left+px*r.width/canvas.width,clientY:r.top+py*r.height/canvas.height,pointerId:1,bubbles:true}));}
    const pointer=(type,x,y)=>screenPointer(type,P.project({x,y},index));
    for(let i=0;i<n;i++){
-    screenPointer('pointerdown',P.trayPos(i,n));
+    screenPointer('pointerdown',P.toolTrayPos(i,l.solution));
     const p=l.solution[i],initial=LightGame.getState().objects[i],occupied=LightGame.getState().objects.filter(q=>q.placed),clear=q=>occupied.every(other=>O.dist(other,q)>=145);let stage={x:p.x,y:p.y};
     if(!O.toolFits({...p,a:initial.a},l.walls)||!clear(stage)){
      stage=null;

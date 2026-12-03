@@ -20,7 +20,23 @@ function trayRect(index,count){const p=trayPos(index,count),{width}=trayMetrics(
 const trayBounds=Object.freeze({x:board.x,y:991,w:board.w,h:90});
 const contains=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 function trayIndex(p,count){for(let i=0;i<count;i++)if(contains(p,trayRect(i,count)))return i;return -1;}
+// Slots follow the first appearance of each optical type, not individual IDs.
+ // Keep positions stable even when all copies are placed or one is held.
+function trayGroups(tools,heldId=null){
+ const groups=[],byType=new Map();
+ for(const tool of tools){
+  let group=byType.get(tool.type);
+  if(!group){group={type:tool.type,tools:[],available:[]};byType.set(tool.type,group);groups.push(group);}
+  group.tools.push(tool);
+  if(!tool.placed&&tool.id!==heldId)group.available.push(tool);
+ }
+ return groups;
+}
+function toolTrayPos(index,tools){
+ const groups=trayGroups(tools),slot=groups.findIndex(group=>group.type===tools[index]?.type);
+ return trayPos(Math.max(0,slot),groups.length);
+}
 const restPoint=Object.freeze({x:600,y:1055});
-const api={W,H,board,center,turns,angleFor,project,unproject,unprojectVector,apply,fit,trayMetrics,trayPos,trayRect,trayBounds,trayIndex,contains,restPoint};
+const api={W,H,board,center,turns,angleFor,project,unproject,unprojectVector,apply,fit,trayMetrics,trayPos,trayRect,trayBounds,trayIndex,trayGroups,toolTrayPos,contains,restPoint};
 root.LightPortrait=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -265,9 +265,9 @@ const firstPickupAngles=plans.map(plan=>{const angles=new Map();for(const [kind,
 // the short visual rotation without a 2π change when the tool enters the board.
 function uprightAngle(endAngle,level){const delta=endAngle+portrait.angleFor(level);return endAngle-Math.atan2(Math.sin(delta),Math.cos(delta));}
 function authoredTrayIndex(x,y,count){if(Math.abs(y-658)>1e-6)return -1;const i=Math.round((x-480)/156+(count-1)/2);return i>=0&&i<count&&Math.abs(x-(480+(i-(count-1)/2)*156))<1e-6?i:-1;}
-function moveDestination(x,y,index,steps,count,level){
- const tray=authoredTrayIndex(x,y,count);
- if(tray>=0)return portrait.unproject(portrait.trayPos(tray,count),level);
+function moveDestination(x,y,index,steps,inventory,level){
+ const tray=authoredTrayIndex(x,y,inventory.length);
+ if(tray>=0)return portrait.unproject(portrait.toolTrayPos(tray,inventory),level);
  if(index===steps.length-2&&x===480&&y===600)return portrait.unproject(portrait.restPoint,level);
  return {x,y};
 }
@@ -280,16 +280,16 @@ function pickupPosition(start,end,u){
  return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
 }
 function sample(time,level=0){const steps=stepsFor(level);
- const types=(levels[level]||levels[0]).solution.map(p=>[p.id,p.type]);
- const count=types.length,start=portrait.unproject(portrait.trayPos((count-1)/2,count),level);
+ const inventory=(levels[level]||levels[0]).solution,types=inventory.map(p=>[p.id,p.type]);
+ const start=portrait.unproject(portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
  const initialAngles=firstPickupAngles[level]||firstPickupAngles[0];
  const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
- if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,count,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
+ if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
  if((k==='lift'||k==='drag')&&!tools[a[0]].placed){const [id,,,x1,y1,angle=0]=a,p=tools[id],slot=types.findIndex(([toolId])=>toolId===id);
-  const screen=pickupPosition(portrait.trayPos(slot,count),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
+  const screen=pickupPosition(portrait.toolTrayPos(slot,inventory),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
   Object.assign(cursor,position);selected=id;cursor.down=!done;cursor.liftScale=.28+.72*ease(Math.min(1,u/.84));
   p.x=position.x;p.y=position.y;p.a=done?angle:mix(uprightAngle(angle,level),angle,e);p.placed=done;
  }
