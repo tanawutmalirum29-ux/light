@@ -4840,7 +4840,7 @@ const splitterFoundations=[
   targets:[
    {"x":695.6623739987037,"y":458.29762949956466,"i":3,"r":14,"minReflections":1,"minSplits":2,"precision":{"coreRadius":11.62,"purity":0.9,"nominalWindow":10,"centroidTolerance":4,"minEnergy":2.1,"minBandEnergy":2.1}},
    {"x":531.0882407737444,"y":374.4415941108167,"i":3,"r":19,"minReflections":1,"minSplits":2,"precision":{"coreRadius":15.77,"purity":0.9,"nominalWindow":10,"centroidTolerance":4,"minEnergy":1.8,"minBandEnergy":0.75}},
-   {"x":605.1632636990867,"y":514.3016378210093,"i":3,"r":17,"minReflections":2,"minSplits":1,"precision":{"coreRadius":14.11,"purity":0.9,"nominalWindow":10,"centroidTolerance":4,"minEnergy":1.8,"minBandEnergy":0.75}},
+   {"x":605.1632636990867,"y":514.3016378210093,"i":3,"r":17,"minReflections":2,"minSplits":1,"precision":{"coreRadius":14.11,"purity":0.9,"nominalWindow":10,"centroidTolerance":4,"minEnergy":5.6,"minBandEnergy":5.5}},
   ],
   walls:[
    {"id":"network-center","shape":"circle","x":388,"y":300,"r":31},
