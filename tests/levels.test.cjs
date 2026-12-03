@@ -383,7 +383,10 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
    assert.equal(defs.introduces,p.type);
    assert.equal(l.solution.length,1);
    assert.ok(l.starts?.[l.solution[0].id]?.placed,'first new tool is already on the board');
-   const pickup=L[order[i+1]];
+   // The roadmap gives prisms a distinct translation exercise between the
+   // first rotation and the first pickup, without introducing a new optic.
+   if(p.type==='prism')assert.equal(L[order[i+1]].choreography,'slidePrism');
+   const pickup=L[order[i+(p.type==='prism'?2:1)]];
    assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
    assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
    first.set(p.type,id);
