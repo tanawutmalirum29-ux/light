@@ -73,7 +73,7 @@ body.studio-hosted #stage{width:100%;height:100%}
 </nav>
 <aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v2.4.0</span>
+<span class="version">LIGHT · v2.5.0</span>
 </aside>
 <script>
 (function(){
@@ -230,7 +230,11 @@ function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
      segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u)),endSurface:'receiver:'+hit,termination:'receiver'});
      const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
      q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
-     const traversed=ray.path.slice(0,j),guided=!s.medium&&(emitter.bandpass!==undefined||(s.dispersed&&traversed.includes('prism')))&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type));
+     const traversed=ray.path.slice(0,j),minimumReflections=targets[hit].minReflections??1;
+     // A relay may require more than one bounce. Its receiver still absorbs and
+     // displays shortcut light, but grants credit only to the qualifying path.
+     const reflected=minimumReflections===1?traversed.some(isMirror):traversed.filter(isMirror).length>=minimumReflections;
+     const guided=!s.medium&&(emitter.bandpass!==undefined||(s.dispersed&&traversed.includes('prism')))&&reflected&&requiredTypes.every(type=>traversed.includes(type));
      if(guided)q.guided[band]+=p;
      const core={...targets[hit],r:q.thresholds.coreRadius},throughCore=receiverEntry(s.a,s.b,core)!==null;
      if(throughCore){q.coreEnergy+=p;if(guided&&Math.abs(c.nm-q.thresholds.nominalNm)<=q.thresholds.nominalWindow){q.bandEnergy+=p;q.bandWavelengthSum+=c.nm*p;}}
@@ -1933,11 +1937,26 @@ const amberPickup={
  requiredTypes:["mirror"],
  limit:50
 };
+// One fixed relay and one tray mirror introduce a second bounce without
+// requiring the player to line up both surfaces at once.
+const blueRelay={
+ name:"Blue Relay",
+ source:{x:70,y:355,a:0,bandpass:470},
+ fixed:[{id:"relay",type:"mirror",mounted:true,x:530,y:187.47764000028312,a:1.5357963267948964,placed:true}],
+ solution:[{id:"f",type:"mirror",x:305,y:355,a:1.2507963267948965,placed:true}],
+ targets:[{x:828.0750402562007,y:378.53436685454506,r:30,i:3,precision:{coreRadius:24},minReflections:2}],
+ walls:[
+  {id:"direct-stop",x:453,y:330,w:26,h:102},
+  {id:"relay-island",shape:"circle",x:575,y:304,r:36}
+ ],
+ requiredTypes:["mirror"],
+ limit:55
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup];
-root.LightLevelOrder=Object.freeze([16,17,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay];
+root.LightLevelOrder=Object.freeze([16,17,18,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
 
@@ -2517,7 +2536,11 @@ function renderBoard(){box(B.x,B.y,B.w,B.h,17,'#0a1727','#2b435b');ctx.save();ct
  for(const w of level.walls)renderObstacle(w);
  // Wall ends are not painted with artificial colored dots.
  for(const p of level.fixed||[]){
-  if(p.mounted){
+  if(p.mounted&&p.type==='mirror'){
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
+   for(const dy of [-56,56]){box(-13,dy-6,26,12,4,'#304b65','#7b99b3');circle(-8,dy,2,'#bccbd5');circle(8,dy,2,'#bccbd5');}
+   ctx.restore();
+  }else if(p.mounted){
    box(p.x-54,p.y-71,108,142,12,null,'#56738b77');
    for(const dx of [-46,46])for(const dy of [-63,63])circle(p.x+dx,p.y+dy,3,'#48647a','#9eb6c488',1);
   }

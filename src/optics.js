@@ -129,7 +129,11 @@ function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
      segments.push({...s,b:add(s.a,mul(sub(s.b,s.a),u)),endSurface:'receiver:'+hit,termination:'receiver'});
      const q=receivers[hit],p=s.power*weight;q.bands[band]+=p;q.energy+=p;for(let k=0;k<3;k++)q.xyz[k]+=c.xyz[k]*p;
      q.minNm=q.minNm===null?c.nm:Math.min(q.minNm,c.nm);q.maxNm=q.maxNm===null?c.nm:Math.max(q.maxNm,c.nm);
-     const traversed=ray.path.slice(0,j),guided=!s.medium&&(emitter.bandpass!==undefined||(s.dispersed&&traversed.includes('prism')))&&traversed.some(isMirror)&&requiredTypes.every(type=>traversed.includes(type));
+     const traversed=ray.path.slice(0,j),minimumReflections=targets[hit].minReflections??1;
+     // A relay may require more than one bounce. Its receiver still absorbs and
+     // displays shortcut light, but grants credit only to the qualifying path.
+     const reflected=minimumReflections===1?traversed.some(isMirror):traversed.filter(isMirror).length>=minimumReflections;
+     const guided=!s.medium&&(emitter.bandpass!==undefined||(s.dispersed&&traversed.includes('prism')))&&reflected&&requiredTypes.every(type=>traversed.includes(type));
      if(guided)q.guided[band]+=p;
      const core={...targets[hit],r:q.thresholds.coreRadius},throughCore=receiverEntry(s.a,s.b,core)!==null;
      if(throughCore){q.coreEnergy+=p;if(guided&&Math.abs(c.nm-q.thresholds.nominalNm)<=q.thresholds.nominalWindow){q.bandEnergy+=p;q.bandWavelengthSum+=c.nm*p;}}
