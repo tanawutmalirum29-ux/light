@@ -80,7 +80,7 @@ function setPause(v){state.paused=!!v;syncPauseAudio();uiDirty=true;}
 // Single timeline drives rendering, score reveal and matching sound cues.
 const RESULT_TIMING=Object.freeze({panel:.18,launch:.24,stagger:.085,rise:.16,fall:.16,flight:.34});
 function resultCue(i,k){const t=RESULT_TIMING;return t.launch+i*t.stagger+[0,t.rise,t.rise+t.fall+t.flight][k];}
-function resultPresentation(time=winTime){if(!finish)return null;const earned=finish.earned,landed=earned.filter((v,i)=>v&&time>=resultCue(i,2)).length;const end=Math.max(RESULT_TIMING.launch,...earned.map((v,i)=>v?resultCue(i,2):0));return {kind:'board',boardVisible:true,hold:state.finalHold,panelAlpha:smooth(time/RESULT_TIMING.panel),slots:time>=RESULT_TIMING.panel,landed,done:time>=end,launched:earned.map((v,i)=>v&&time>=resultCue(i,0))};}
+function resultPresentation(time=winTime){if(!finish)return null;const earned=finish.earned,landed=earned.filter((v,i)=>v&&time>=resultCue(i,2)).length;const end=Math.max(RESULT_TIMING.launch,...earned.map((v,i)=>v?resultCue(i,2):0));return {kind:state.endCard?'stars':'board',boardVisible:!state.endCard,hold:state.finalHold,panelAlpha:smooth(time/RESULT_TIMING.panel),slots:time>=RESULT_TIMING.panel,landed,done:time>=end,launched:earned.map((v,i)=>v&&time>=resultCue(i,0))};}
 function updateSound(dt){if(waiting||state.paused||recordPrepared)return;if(!roundSound){roundSound=true;sfx(intro>0?'intro':'start');}if(finish){for(let i=0;i<level.targets.length;i++){if(!finish.earned[i])continue;for(let k=0;k<3;k++){const at=resultCue(i,k),key=i*3+k;if(winTime>=at&&!starEvents.includes(key)){starEvents.push(key);sfx(['starRise','starFall','starLand'][k],[1,1.122,1.26,1.498,1.682][i],.78);}}}}else if(state.timer&&intro<=0){let sec=Math.ceil(level.limit-elapsed);if(sec!==lastSecond){lastSecond=sec;if(sec>0&&sec<=5)sfx(sec===5?'warning':'tick',sec===1?1.3:1);}}rotationSound=Math.max(0,rotationSound-dt);}
 function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
@@ -168,33 +168,29 @@ function star(x,y,r,color,alpha=1,rotation=-Math.PI/2){ctx.save();ctx.globalAlph
 function smooth(v){v=clamp(v,0,1);return v*v*(3-2*v);}
 function timeText(t){let n=Math.max(0,Math.floor(t));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function isCampaignFinale(){return state.level===order[campaign-1];}
-// The solved optical arrangement is the final shot. The result strip replaces
-// the tray, outside the entire board; it never darkens or covers a light path.
+// Keep text fitting for the HUD. The classic star result is optional.
 function fittedText(value,x,y,size,width,color,weight=600,align='left'){
  let text=String(value||'');ctx.font=`${weight} ${size}px system-ui, sans-serif`;
  while(text.length>1&&ctx.measureText(text).width>width)text=text.slice(0,-2)+'…';
  txt(text,x,y,size,color,weight,align);
 }
-function drawFinish(){
- if(!finish||!state.endCard)return;
- const p=resultPresentation(),theme=palette(level),solved=finish.reason==='solved';
- ctx.save();ctx.globalAlpha=p.panelAlpha;
- const accent=solved?theme.accent:'#ecb08d';
- box(50,995,540,103,16,'#0b1828ed',accent);
- line(V(72,1012),V(72,1080),accent,3);
- const heading=solved?(isCampaignFinale()?'ประภาคารสว่างแล้ว':'ปริศนาคลี่คลาย'):'จบช่วงจับเวลา';
- fittedText(heading,90,1023,22,450,solved?'#edf9f5':'#ffe1d2',750);
- const ending=solved?(puzzleMeta()?.ending||'แสงถึงจุดรับครบทุกจุด'):'กดเล่นซ้ำเพื่อเริ่มช็อตใหม่';
- fittedText(ending,90,1053,13.5,450,theme.muted,500);
- const spacing=Math.min(26,260/Math.max(1,level.targets.length));
- for(let i=0;i<level.targets.length;i++){
-  const x=97+i*spacing,on=finish.earned[i],u=clamp((winTime-resultCue(i,0))/.45,0,1);
-  circle(x,1080,5.5,on?detectorLock(i):'#142638',detectorColor(i),1.1);
-  if(on&&u>0&&u<1){ctx.save();ctx.globalAlpha=(1-u)*.7;circle(x,1080,5.5+u*13,null,detectorColor(i),1.2);ctx.restore();}
- }
- txt(`${finish.stars} / ${level.targets.length}`,539,1080,13,'#d7e9ee',650,'right');
+function drawFinish(){if(!finish||!state.endCard)return;const t=winTime,p=resultPresentation(t),a=RESULT_TIMING;ctx.save();
+ // Screen-space panel and vertical star arcs stay upright in every scene.
+ ctx.fillStyle='rgba(3,9,19,'+(.82*p.panelAlpha)+')';ctx.fillRect(0,0,P.W,P.H);
+ ctx.save();ctx.globalAlpha=p.panelAlpha;const panel=ctx.createLinearGradient(66,396,574,682);panel.addColorStop(0,'#192e47');panel.addColorStop(1,'#0a1323');box(66,396,508,286,24,panel,'#7396b8');
+ txt(finish.reason==='solved'?(isCampaignFinale()?'CAMPAIGN COMPLETE':'SPECTRUM COMPLETE'):'TIME UP',320,441,24,'#e6f6ff',800,'center');
+ if(p.slots){for(let i=0;i<level.targets.length;i++)circle(starX(i),524,27,'#0a1727','#354a65',1.2);
+ txt(finish.stars+' / '+level.targets.length,320,593,32,'#f6e6a7',800,'center');
+ txt(timeText(finish.time),320,638,21,'#d6e8f7',600,'center');}
  ctx.restore();
-}
+ // Stars only leave the sensors once the panel is fully visible.
+ for(let i=0;i<level.targets.length;i++){if(!p.launched[i])continue;const target=P.project(level.targets[i],state.level),u=t-resultCue(i,0),xx=starX(i),yy=524,c=detectorColor(i);let sx,sy,r,rotation=-Math.PI/2;
+ if(u<a.rise){const k=u/a.rise;sx=target.x;sy=target.y-28*Math.sin(k*Math.PI/2);r=9+9*k;rotation+=k*.4;}
+ else if(u<a.rise+a.fall){const k=(u-a.rise)/a.fall;sx=target.x;sy=target.y-28+70*k*k;r=18;rotation+=.4+k*(Math.PI-.4);}
+ else{const k=smooth((u-a.rise-a.fall)/a.flight);sx=target.x+(xx-target.x)*k;sy=target.y+42+(yy-target.y-42)*k-38*Math.sin(k*Math.PI);r=18+5*k;rotation+=(1-k)*Math.PI;}
+ star(sx,sy,r,c,1,rotation);}
+ if(p.done){for(let i=0;i<level.targets.length;i++)if(!finish.earned[i])star(starX(i),524,21,'#304156',.45);}
+ ctx.restore();}
 // Static optical transport with a softly moving scattering visualization.
 // Its clock is part of scene playback: pause and recording preparation freeze it.
 function drawSpectrum(){lightRenderer.draw(ctx,elapsed+winTime,state.showBundle);}
@@ -567,11 +563,11 @@ const controls=[
  bool('cinematic','วิดีโอ','เฟดเปิดช็อตสั้น ๆ',()=>state.cinematic,v=>{state.cinematic=!!v;uiDirty=true;}),
  bool('hud','วิดีโอ','แสดงชื่อและความคืบหน้า',()=>state.hud,v=>{state.hud=!!v;uiDirty=true;}),
  bool('cursor','วิดีโอ','แสดงเคอร์เซอร์',()=>state.showCursor,v=>{state.showCursor=!!v;uiDirty=true;}),
- bool('endCard','วิดีโอ','แสดงแถบผลลัพธ์ใต้กระดาน',()=>state.endCard,v=>{state.endCard=!!v;uiDirty=true;}),
+ bool('endCard','วิดีโอ','แสดงหน้าจบแบบดาว',()=>state.endCard,v=>{state.endCard=!!v;uiDirty=true;}),
  bool('timer','วิดีโอ','ใช้เวลานับถอยหลัง',()=>state.timer,v=>{state.timer=!!v;uiDirty=true;}),
  bool('autoNext','วิดีโอ','เล่นปริศนาต่อเนื่อง',()=>state.autoNext,v=>{state.autoNext=!!v;uiDirty=true;}),
  {id:'finalHold',group:'วิดีโอ',label:'ค้างภาพจบก่อนช็อตถัดไป (วินาที)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
- status('endingMode','วิดีโอ','เมื่อจบปริศนา',()=>state.autoNext?'ค้างภาพ '+state.finalHold+' วินาที แล้วเล่นปริศนาถัดไป':'ค้างภาพลำแสงจนกว่าจะสั่งเล่นใหม่'),
+ status('endingMode','วิดีโอ','เมื่อจบปริศนา',()=>state.autoNext?'ค้างภาพ '+state.finalHold+' วินาที แล้วเล่นปริศนาถัดไป':'ค้างภาพจบจนกว่าจะสั่งเล่นใหม่'),
  bool('bundle','ภาพแสง','แสดงแสงฟุ้ง',()=>state.showBundle,v=>{state.showBundle=!!v;uiDirty=true;}),
  bool('audio','เสียง','เปิดเสียง',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),
  {id:'volume',group:'เสียง',label:'ระดับเสียงเกม',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},
@@ -638,7 +634,7 @@ function validateSnapshot(input){
   !Array.isArray(s.objects)||s.objects.length!==target.solution.length)throw Error('Invalid Light snapshot');
  if(s.sceneRevision!==undefined&&s.sceneRevision!==target.revision)throw Error('Unsupported scene revision');
  if(s.snapshotVersion!==undefined&&(!Number.isInteger(s.snapshotVersion)||s.snapshotVersion<1||s.snapshotVersion>4))throw Error('Unsupported snapshot version');
- if(s.endCard!==undefined&&typeof s.endCard!=='boolean')throw Error('Invalid result strip setting');
+ if(s.endCard!==undefined&&typeof s.endCard!=='boolean')throw Error('Invalid star result setting');
  if(s.timerEnabled!==undefined&&typeof s.timerEnabled!=='boolean')throw Error('Invalid timer setting');
  if(s.finalHold!==undefined&&(!Number.isFinite(s.finalHold)||s.finalHold<2||s.finalHold>10))throw Error('Invalid final hold');
  if(s.filters!==undefined&&(!s.filters||typeof s.filters!=='object'||Array.isArray(s.filters)||
