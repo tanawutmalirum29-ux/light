@@ -233,27 +233,29 @@ test('all cinematic openings begin at Next and go straight to the first real int
   }
  }
 });
-test('new decision holds preserve every original movement and authored dependency wait',()=>{
+test('concise decision holds are shorter than both prior paces without changing movement or authored waits',()=>{
  const C=g.LightChoreography;
  for(const id of order){
-  const origin={x:320,y:717},old=C.openingFrom(id,origin),route=C.openingFrom(id,origin,false,'thoughtful');
-  assert.equal(route.pacing,'thoughtful');assert.equal(route.firstMoveDuration,old.firstMoveDuration);
+  const origin={x:320,y:717},old=C.openingFrom(id,origin),previous=C.openingFrom(id,origin,false,'thoughtful'),route=C.openingFrom(id,origin,false,'concise');
+  assert.equal(route.pacing,'concise');assert.equal(route.firstMoveDuration,old.firstMoveDuration);
+  assert.ok(route.duration<=old.duration+1e-6&&route.duration<=previous.duration+1e-6);
   assert.equal(route.steps.length,old.steps.length);
   for(let i=0;i<route.steps.length;i++){
    const a=old.steps[i],b=route.steps[i];
    if(a[0]!=='hold')assert.deepEqual(b,a);
-   else{assert.equal(b[0],a[0]);assert.equal(b[2],a[2]);assert.ok(b[1]>=a[1]&&b[1]-a[1]<=.181);}
+   else{assert.equal(b[0],a[0]);assert.equal(b[2],a[2]);if(previous.steps[i][1]>a[1]+1e-6){assert.ok(b[1]<a[1]&&b[1]<previous.steps[i][1]);}else assert.equal(b[1],a[1],'physical wait and unmarked holds are unchanged');}
   }
  }
 });
 test('first look is stationary, pause-safe, and excluded from the stopwatch; next puzzle has no extra first look',()=>{
  clearFilters();select(order[0],{speed:.5});set('cinematic',true);set('start');
  const origin=get().portrait.pointer,initial=get().openingLook;
- assert.equal(initial,1.6);assert.equal(get().playTime,0);
+ assert.equal(initial,1.6);assert.equal(get().playTime,0);assert.equal(get().openingRoute.pacing,'concise');
  step(40,16);assert.ok(get().openingLook>0);assert.equal(get().elapsed,0);
  assert.equal(get().playTime,0);assert.ok(Math.hypot(get().portrait.pointer.x-origin.x,get().portrait.pointer.y-origin.y)<1e-6);
  set('pause',true);const saved=registration.snapshot.save();step(60,16);assert.equal(get().openingLook,saved.openingLook);
- registration.snapshot.restore(saved);assert.equal(get().openingLook,saved.openingLook);
+ registration.snapshot.restore(saved);assert.equal(get().openingLook,saved.openingLook);assert.equal(get().openingRoute.pacing,'concise');
+ registration.snapshot.restore({...saved,openingPace:'thoughtful'});assert.equal(get().openingRoute.pacing,'thoughtful');registration.snapshot.restore(saved);
  assert.throws(()=>registration.snapshot.restore({...saved,openingLook:10}));
  assert.throws(()=>registration.snapshot.restore({...saved,openingPace:'invalid'}));
  set('pause',false);step(150,16);assert.ok(get().elapsed>0&&get().playTime>0);assert.equal(get().openingLook,0);
