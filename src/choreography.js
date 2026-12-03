@@ -610,12 +610,40 @@ function pickupPosition(start,end,u){
  const c2={x:end.x-dx*.12,y:end.y+Math.min(130,rise*.3)};
  return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
 }
-function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),oldTopDrop=level===7&&legacy;
+// Optional creator opening: replace only the editorial opening hold and the
+// first reach, never the authored optical action or dependency waits.
+// The origin is in fixed portrait screen coordinates (the previous Next button).
+function openingFrom(level,origin,legacy=false){
+ const original=stepsFor(level,legacy),scene=levels[level];
+ if(!director?.isCinematic(scene)||original[0]?.[0]!=='hold')return null;
+ if(!origin||![origin.x,origin.y].every(Number.isFinite))return null;
+ const first=original.findIndex((step,i)=>i>0&&step[0]!=='hold');
+ if(first<1)return null;
+ const action=original[first],kind=action[0],inventory=scene.solution;
+ let move,rest;
+ if(kind==='move'){
+  move=action.slice();rest=original.slice(first+1);
+ }else if(kind==='lift'||kind==='drag'){
+  const i=inventory.findIndex(p=>p.id===action[3]);
+  if(i<0)return null;
+  const initial=scene.starts?.[action[3]];
+  move=['move',0,'Reaching the first optic',...(initial?.placed?[action[4],action[5]]:[480+(i-(inventory.length-1)/2)*156,658])];
+  rest=original.slice(first);
+ }else{return null;}
+ const dest=moveDestination(move[3],move[4],first,original,inventory,level),target=portrait.project(dest,level);
+ const distance=Math.hypot(target.x-origin.x,target.y-origin.y);
+ // Cover a real reach at comfortable speed, rather than traveling to the old
+ // tray-center parking point. Preserve any real dependency wait before touching.
+ move[1]=Math.min(original[0][1]+(kind==='move'?action[1]:0),Math.max(.28,.34+distance/470));
+ const steps=[move,...original.slice(1,first),...rest],duration=steps.reduce((sum,step)=>sum+step[1],0);
+ return {origin:{x:origin.x,y:origin.y},target,steps,duration,firstMoveDuration:move[1]};
+}
+function sample(time,level=0,legacy=false,opening=null){const steps=opening?.steps||stepsFor(level,legacy),oldTopDrop=level===7&&legacy;
  const scene=levels[level]||levels[0],inventory=scene.solution,types=inventory.map(p=>[p.id,p.type]);
- const start=portrait.unproject(portrait.trayPos(0,1),level);
+ const start=portrait.unproject(opening?.origin||portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=scene.initialSelection??null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
  const room=(scene.controls||[]).map(c=>c.initial);let roomPreview=null;
- const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]??=pickupAngles(steps));
+ const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]??=pickupAngles(stepsFor(level,legacy)));
  const tools=Object.fromEntries(types.map(([id,type],i)=>[id,{id,type,...(inventory[i].halfLength?{halfLength:inventory[i].halfLength}:{}),x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...(oldTopDrop?undefined:scene.starts?.[id])}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
@@ -639,8 +667,8 @@ function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),ol
  if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+(director?.isCinematic(scene)?0:Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2);p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
  if(!done)break;rest-=d;
  }
- return {tools:Object.values(tools),room,roomPreview,cursor,selected,index,phase,kind,done:time>=durationFor(level,legacy)};
+ return {tools:Object.values(tools),room,roomPreview,cursor,selected,index,phase,kind,done:time>=(opening?.duration??durationFor(level,legacy))};
 }
 const timelineFor=(i,legacy=false)=>director?director.timeline(stepsFor(i,legacy),levels[i]):{duration:durationFor(i,legacy),estimatedClipDuration:durationFor(i,legacy)+3.2,beats:[]};
-const api={steps,duration,sample,stepsFor,durationFor,timelineFor};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
+const api={steps,duration,sample,stepsFor,durationFor,timelineFor,openingFrom};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
