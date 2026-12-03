@@ -27,27 +27,28 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostAvailable));
  const order=await page.frameLocator('iframe').locator('body').evaluate(()=>Array.from(LightLevelOrder));
- assert.ok(order.length>=22);
+ assert.equal(order.length,216);
+ const campaign=200;
  await page.evaluate(()=>send('host-ui',{enabled:true}));
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostedUI));
  const latest=()=>page.evaluate(()=>messages.filter(x=>x.type==='scene'&&x.hostedUI).at(-1).controls);
  let cs=await latest();assert.ok(!cs.some(x=>x.id==='level'));
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
- assert.equal(cs.find(x=>x.id==='levelNumber').label,`Level number (1–${order.length})`);
+ assert.equal(cs.find(x=>x.id==='levelNumber').label,`Level number (1–200; archive 201–216)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
- assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 1 / ${order.length} — `));
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 1 / ${campaign} — `));
  assert.match(cs.find(c=>c.id==='chapter').value,/Flat mirrors/);
  assert.match(cs.find(c=>c.id==='lessonFocus').value,/Turn the mirror/);
- const command=async (type,payload,result)=>{
+ const command=async (type,payload,result,ok=true)=>{
   await page.evaluate(({type,payload})=>send(type,payload),{type,payload});
   await page.waitForFunction(id=>messages.some(x=>x.requestId===id),payload.requestId);
   const reply=await page.evaluate(id=>messages.find(x=>x.requestId===id),payload.requestId);
-  assert.equal(reply.type,result);assert.equal(reply.ok,true,reply.message);return reply;
+  assert.equal(reply.type,result);assert.equal(reply.ok,ok,reply.message);return reply;
  };
  const jump=async n=>{
   await command('scene-command',{requestId:'number'+n,id:'levelNumber',value:n},'scene-result');
   await command('scene-command',{requestId:'go'+n,id:'goToLevel',value:null},'scene-result');
-  const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level ${n} / ${order.length} — `));
+  const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(n<=campaign?`Level ${n} / ${campaign} — `:`Archive ${n-campaign} / ${order.length-campaign} — `));
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
  await jump(16);
@@ -97,10 +98,24 @@ try{
  await jump(184);
  assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/all eight optic types/);
  await jump(185);
- assert.match((await latest()).find(c=>c.id==='chapter').value,/Mixed routes/);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Synthesis and finale/);
+ await jump(200);
+ const finale=JSON.parse((await snap('save','save200')).json);
+ finale.waiting=false;finale.finish={reason:'solved',stars:4,time:40,earned:[true,true,true,true]};
+ await snap('restore','solved200',JSON.stringify(finale));
+ assert.equal((await latest()).find(c=>c.id==='next').disabled,true);
+ await command('scene-command',{requestId:'next200',id:'next',value:null},'scene-result',false);
+ assert.equal(JSON.parse((await snap('save','still200')).json).level,order[199]);
+ await jump(201);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Archive/);
+ const archive=await snap('save','archive1');
+ assert.equal(JSON.parse(archive.json).level,29);
+
  await jump(order.length);
+ await snap('restore','restore-archive',archive.json);
+ assert.match((await latest()).find(c=>c.id==='currentLevel').value,/Archive 1 \/ 16/);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
- assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 21 / ${order.length} — `));
- console.log('Actual SimVerse bridge: level jump 21/22 and snapshot restore passed.');
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 21 / ${campaign} — `));
+ console.log('Actual SimVerse bridge: campaign ends at 200; archived and current snapshots restore.');
 } finally {await browser?.close();server.close();}

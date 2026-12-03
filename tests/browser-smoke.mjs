@@ -86,6 +86,13 @@ try {
   const finish=JSON.stringify(state.finish);
   await page.evaluate(()=>__advance(10));
   assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().finish)),finish);
+  if(number===184){
+   const next=await page.evaluate(()=>{
+    const save=LightGame.registration.snapshot.save();__set('next');const after=LightGame.getState().level;
+    LightGame.registration.snapshot.restore(save);return after;
+   });
+   assert.equal(next,order[184],'chapter nine follows 184 in normal play');
+  }
   if(number===1){
    const next=await page.evaluate(()=>{const save=LightGame.registration.snapshot.save();__set('next');const after=LightGame.getState().level;LightGame.registration.snapshot.restore(save);return after;});
    assert.equal(next,order[1]);
@@ -106,11 +113,11 @@ try {
    assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().objects)),stable);
    assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
   }
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:number===200?320:390,height:844});
   assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
   await page.evaluate(()=>{LightGame.registration.scene.setHostedUI(false);__set('bot',false);__set('start');__advance(1);});
   const visibleSize=await page.locator('#game').boundingBox();
-  assert.ok(visibleSize.width<=390&&visibleSize.height<=844);
+  assert.ok(visibleSize.width<=(number===200?320:390)&&visibleSize.height<=844);
   assert.ok(Math.abs(visibleSize.width/visibleSize.height-9/16)<.001,'CSS preview keeps the recording aspect ratio');
   await page.locator('#controls-toggle').click();
   assert.equal(await page.locator('#ui').evaluate(panel=>panel.inert),false);
@@ -150,11 +157,21 @@ try {
    return LightGame.getState();
   },level);
   assert.equal(manual.complete,true,`Level ${number} manual placement: ${JSON.stringify(manual)}`);
-  if(number===178||number===179){
+  if(number===178||number===179||number===194){
    const [r,g,b]=manual.receivers[0].hex.match(/[a-f0-9]{2}/gi).map(s=>parseInt(s,16));
    assert.ok(r>=240&&g>=240&&b<20,'mixed detector registers displayed yellow in the running scene');
   }
 
+  if(number===200){
+   assert.equal(manual.portrait.inventory.length,8);
+   assert.equal(manual.phase,'Campaign complete');
+   await page.evaluate(()=>__set('next'));
+   assert.equal(await page.evaluate(()=>LightGame.getState().level),level);
+   const next=await page.locator('#ctrl-next').isDisabled();
+   assert.ok(next,'level 200 is the last campaign stage');
+   await page.evaluate(()=>__advance(40));
+   await page.locator('#game').screenshot({path:path.join(out,'finale-result-320px.png')});
+  }
   await page.evaluate(()=>{__set('bot',true);LightGame.registration.recording.prepareRestart();});
   const frozen=await page.evaluate(()=>JSON.stringify(LightGame.getState().objects));
   await page.evaluate(()=>__advance(8));
