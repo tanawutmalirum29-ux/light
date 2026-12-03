@@ -1459,10 +1459,31 @@ const spectrumPickup={
  spacing:60,
  limit:64
 };
+// Combine the newly learned prism with an old flat mirror. The prism
+// splits first, the mirror turns the already-separated fan around the post.
+const spectrumTurn={
+ name:"Spectrum Turn",
+ source:{x:70,y:330,a:0},
+ solution:[
+  {id:"p",type:"prism",x:260,y:330,a:-.13,placed:true},
+  {id:"f",type:"mirror",x:445,y:184.8046740331938,a:1.4762423218440932,placed:true}
+ ],
+ targets:[
+  {x:801,y:365.2175413083378,i:0,r:8,precision:{coreRadius:6,nominalWindow:16,centroidTolerance:11,purity:.57}},
+  {x:753,y:410.16494190229,i:4,r:8,precision:{coreRadius:6,nominalWindow:16,centroidTolerance:11,purity:.67}}
+ ],
+ walls:[
+  {id:"white-stop",x:353,y:315,w:21,h:71},
+  {id:"return-post",shape:"circle",x:550,y:315,r:27}
+ ],
+ requiredTypes:["prism","mirror"],
+ spacing:65.8,
+ limit:72
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
