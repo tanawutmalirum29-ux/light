@@ -1,11 +1,11 @@
 /* The public edition is a collection of films to solve, not a lesson ladder.
- * All v1–v3 scene IDs remain intact for saved projects. Only these 216 v4 rooms
+ * All existing 648 scene IDs remain intact for saved projects. Only these 220 v4 rooms
  * appear in the creator's collection. Geometry is pre-authored, never random.
  */
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
 const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
-if(!levels||!authored||authored.length!==216)throw Error('The cinematic collection requires exactly 216 authored puzzles');
+if(!levels||!authored||authored.length!==220)throw Error('The cinematic collection requires exactly 220 authored puzzles');
 const families=Object.freeze([
  ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
  ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
@@ -28,23 +28,26 @@ const families=Object.freeze([
 ].map(([id,title,nameEn,description])=>Object.freeze({id,title,name:title,nameEn,description})));
 const packDefinitions=[
  ['awakening','คืนแสง','Awakening','harbor',[36,123,58,173,94,69,118,187,149,83,214,62,131,101,179,192,72,212]],
- ['maze','เขาวงกตแสง','Light Maze','observatory',[12,3,78,7,16,2,79,10,5,18,8,14,4,9,15,6,1,11]],
- ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,130,33]],
+ ['maze','เขาวงกตแสง','Light Maze','observatory',[12,3,78,7,16,217,2,79,10,5,18,8,14,4,9,15,6,1,11]],
+ ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,130,218,33]],
  ['locks','ห้องหลังกลอน','Locked Chambers','dock',[61,73,64,56,75,66,17,102,60,74,71,76,55,65,77,57,59,63]],
  ['crossfire','แสงสวนทาง','Crossfire','beamworks',[126,148,121,153,81,145,128,152,122,189,147,125,150,129,146,124,151,80]],
  ['energy','แกนรวมแสง','Energy Core','focus',[49,37,52,41,47,44,50,38,54,42,46,39,53,40,48,43,51,45]],
- ['color','สีที่ขัดแย้ง','Color Paradox','studio',[163,156,169,160,154,167,159,162,170,155,168,161,157,171,165,158,166,164]],
+ ['color','สีที่ขัดแย้ง','Color Paradox','studio',[163,156,169,160,154,167,159,162,170,155,168,161,157,219,171,165,158,166,164]],
  ['machinery','เครื่องจักรบนหอ','Moving Machinery','observatory',[95,13,115,20,92,127,202,22,96,24,91,98,19,117,21,188,23,100]],
  ['chain','ปฏิกิริยาลูกโซ่','Chain Reaction','dock',[107,82,175,99,85,172,103,86,176,87,106,93,177,104,84,174,105,97]],
  ['repair','ระบบที่ขาดหาย','Broken System','lighthouse',[201,109,203,190,112,88,90,193,139,178,194,89,191,134,207,195,208,120]],
  ['routes','ทางรอดของแสง','Impossible Routes','beamworks',[142,110,181,135,119,137,114,183,140,133,116,184,138,111,141,182,113,136]],
- ['finale','แสงสุดท้าย','The Final Light','lighthouse',[108,144,180,185,186,196,197,198,199,200,204,205,206,210,211,213,215,216]]
+ ['finale','แสงสุดท้าย','The Final Light','lighthouse',[108,144,180,185,186,196,197,198,199,200,204,205,206,210,211,213,215,220,216]]
 ];
 const sourceOrder=packDefinitions.flatMap(p=>p[4]);
-if(sourceOrder.length!==216||new Set(sourceOrder).size!==216||sourceOrder.some(n=>n<1||n>216))throw Error('Every physical puzzle must appear once in the collection');
+if(sourceOrder.length!==220||new Set(sourceOrder).size!==220||sourceOrder.some(n=>n<1||n>220))throw Error('Every physical puzzle must appear once in the collection');
+// Keep the first 216 v4 storage IDs in their original display order. New rooms
+// receive appended IDs; display ordinals and pack ranges are independent of storage.
+const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220];
 const groups={
  diagnosis:[201,202,203,207,209],
- mega:[72,108,144,180,200,215,216],
+ mega:[72,108,144,180,200,215,216,220],
  timing:[189,192,204,205,206,214],
  chain:[102,106,107,196,197,198,199],
  reuse:[55,56,61,62,63,65,69,104,118,119,120,138,142,175,176,177,210,213],
@@ -56,12 +59,12 @@ const groups={
  balance:[124,125,127,133,134,135,166,167,168,172,173,174],
  crossfire:[123,126,128,129,148,151,152,153,171,178,179],
  energy:[109,110,111,112,113,114,115,116,117,130,131,136,139,140,208],
- mix:[145,146,147,154,155,156,157,158,159,160,161,162,163,164,165,169,170,193,194,195]
+ mix:[145,146,147,154,155,156,157,158,159,160,161,162,163,164,165,169,170,193,194,195,219]
 };
 function categoryFor(l){
  const n=l.puzzleSourceNumber;
  for(const [category,entries] of Object.entries(groups))if(entries.includes(n))return category;
- if(n>=25&&n<=36)return 'spectrum';
+ if(n===218||n>=25&&n<=36)return 'spectrum';
  if(n>=37&&n<=54)return 'focus';
  if(n>=73&&n<=108)return 'spread';
  return 'maze';
@@ -112,15 +115,16 @@ function turningPointFor(level){
 }
 const offset=levels.length,order=[],metadata=new Map(),packs=[];
 if(offset!==432)throw Error('Cinematic IDs must follow the preserved 432 legacy scenes');
+let displayStart=1;
 for(const [packIndex,definition] of packDefinitions.entries()){
- const [packId,title,nameEn,theme,sources]=definition,start=packIndex*18+1,end=start+17;
- packs.push(Object.freeze({id:packId,title,name:title,nameEn,theme,start,end,count:18}));
+ const [packId,title,nameEn,theme,sources]=definition,start=displayStart,end=start+sources.length-1;displayStart=end+1;
+ packs.push(Object.freeze({id:packId,title,name:title,nameEn,theme,start,end,count:sources.length}));
  for(const [inPack,n] of sources.entries()){
-  const original=authored[n-1],displayNumber=start+inPack,id=offset+displayNumber-1;
+  const original=authored[n-1],displayNumber=start+inPack,id=offset+stableSourceOrder.indexOf(n);
   const level={...original,displayNumber,area:packIndex+1,revision:'cinematic-216-1'};
   const category=categoryFor(level),family=families.find(f=>f.id===category),difficulty=difficultyFor(level,category);
   const finalHold=3;
-  const p={id:'light-'+String(displayNumber).padStart(3,'0'),levelId:id,displayNumber,title:level.nameTh,titleEn:level.name,packId,packTitle:title,category,categoryTitle:family.title,
+  const p={id:'light-'+String(id-offset+1).padStart(3,'0'),levelId:id,displayNumber,title:level.nameTh,titleEn:level.name,packId,packTitle:title,category,categoryTitle:family.title,
    secondaryCategories:secondaryFor(level,category),difficulty,theme,sourceNumber:n,designChanges:Object.freeze(level.designChanges.slice()),
    opening:openingFor(level,category),
    turningPoint:turningPointFor(level),
@@ -133,7 +137,7 @@ for(const [packIndex,definition] of packDefinitions.entries()){
   });
   level.puzzle=Object.freeze(p);level.cinematic=Object.freeze({openingHold:category==='diagnosis'?1.15:.72,turningHold:.76,finalHold,turningPoints:Object.freeze((level.cinematicTurningPoints||[]).slice())});
   level.objective='เชื่อมแสงให้ตัวรับทุกวงสว่างพร้อมกัน';
-  levels.push(level);order.push(id);metadata.set(id,level.puzzle);
+  levels[id]=level;order.push(id);metadata.set(id,level.puzzle);
  }
 }
 const frozenOrder=Object.freeze(order),frozenPacks=Object.freeze(packs);
@@ -141,8 +145,8 @@ function forLevel(id){return metadata.get(Number(id))||null;}
 function filter(query={}){
  return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
 }
-const api=Object.freeze({version:'cinematic-216-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
-root.LightPuzzleCatalog=api;root.LightCampaignLength=216;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
+const api=Object.freeze({version:'cinematic-220-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+root.LightPuzzleCatalog=api;root.LightCampaignLength=220;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
 // The creator chooses a collection, not a lesson or an unlock state.
 root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));
 if(typeof module!=='undefined')module.exports=api;

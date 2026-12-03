@@ -695,7 +695,7 @@ for(const c of controls)if(c.apply){
  c.disabled=()=>recordPrepared||(typeof disabled==='function'?disabled():!!disabled);
  c.lockDuringRecording=true;
 }
-// Studio forwards at most 20 choices; all 216 puzzles are directly addressable
+// Studio forwards at most 20 choices; all 220 puzzles are directly addressable
 // through a confirmed number, without progress gates or a lesson sequence.
 const hostedControls=[
  {id:'levelNumber',group:'เลือกปริศนา',label:`เลขปริศนา (1–${campaign})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
