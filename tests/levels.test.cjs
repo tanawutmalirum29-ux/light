@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('sixty-nine authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,69);
- assert.equal(new Set(L.map(l=>l.name)).size,69);
+test('eighty-five authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,85);
+ assert.equal(new Set(L.map(l=>l.name)).size,85);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -386,7 +386,8 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
    // The roadmap gives prisms a distinct translation exercise between the
    // first rotation and the first pickup, without introducing a new optic.
    if(p.type==='prism')assert.equal(L[order[i+1]].choreography,'slidePrism');
-   const pickup=L[order[i+(p.type==='prism'?2:1)]];
+   if(p.type==='concaveMirror')assert.equal(L[order[i+1]].choreography,'firstBounce');
+   const pickup=L[order[i+(['prism','concaveMirror'].includes(p.type)?2:1)]];
    assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
    assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
    first.set(p.type,id);
@@ -451,7 +452,7 @@ test('the second roadmap chapter uses only flat mirrors and prisms, with the exa
  [1,1,0],[1,1,0],[1,1,0],[1,1,0],[2,1,0],[2,1,0],[2,1,0],[1,2,0],[2,1,0],[2,1,0],
  [2,1,0],[2,2,0],[3,1,0],[2,1,0],[3,1,0],[3,1,0]];
  assert.deepEqual(chapter.map(l=>[l.solution.filter(p=>p.type==='mirror').length,l.solution.filter(p=>p.type==='prism').length,l.fixed?.length||0]),expected);
- assert.equal(L[order[40]].name,'Green Focus');
+ assert.equal(L[order[40]].name,'Sliding Focus');
  for(const [n,l] of chapter.entries()){
   const optics=[...(l.fixed||[]),...l.solution],sources=O.sourcesFor(l);
   const solve=(z,t=l.targets)=>O.spectralBundle(sources,z,t,l.walls,required(l));
@@ -496,4 +497,64 @@ test('prism lessons teach translation, color separation, serial optics and separ
  assert.equal(l38.source.bandpass,undefined);assert.equal(l38.extraSources[0].bandpass,530);
  assert.equal(O.spectralBundle(l38.extraSources[0],l38.solution,l38.targets,l38.walls).count,1);
  assert.deepEqual(use(stage(40),2),['m1','m2','m3','p1']);
+});
+
+test('concave roadmap 41–64 has the exact inventory and each curved surface is necessary',()=>{
+ const order=globalThis.LightLevelOrder,chapter=order.slice(40,64).map(id=>L[id]);
+ const expected=[
+  [0,0,1,''],[0,0,1,'mirror'],[0,0,1,''],[0,0,1,'prism'],
+  [0,0,1,''],[0,0,1,''],[0,0,1,''],[0,0,1,''],
+  [1,0,1,''],[1,0,1,''],[0,1,1,''],[0,1,1,''],
+  [1,1,1,''],[1,1,1,''],[1,1,1,''],[0,0,2,''],
+  [2,0,1,''],[2,1,1,''],[1,1,2,''],[2,1,1,''],
+  [2,0,1,''],[1,1,2,''],[2,1,1,''],[2,1,2,'']
+ ];
+ const kinds=['mirror','prism','concaveMirror'];
+ assert.deepEqual(chapter.map(l=>[...kinds.map(k=>l.solution.filter(p=>p.type===k).length),(l.fixed||[]).map(p=>p.type).join(',')]),expected);
+ assert.equal(L[order[64]].name,'Blue Scatter');
+ for(const [i,l] of chapter.entries()){
+  const ss=O.sourcesFor(l),all=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minReflections:0}));
+  const solve=(z=l.solution)=>O.spectralBundle(ss,[...(l.fixed||[]),...z],l.targets,l.walls,required(l));
+  const natural=z=>O.spectralBundle(ss,z,open,l.walls).count;
+  const r=solve();
+  assert.equal(r.count,l.targets.length);
+  for(const q of r.receivers)assert.ok(q.nominalDistance!==null&&q.nominalDistance<1e-6,l.name+' has precise nominal rays');
+  for(const p of all){
+   assert.ok(natural(all.filter(q=>q!==p))<l.targets.length,l.name+' physically needs '+p.id);
+   if(p.type==='concaveMirror'){
+    const flat=all.map(q=>q===p?{...p,type:'mirror'}:q);
+    assert.ok(natural(flat)<l.targets.length,l.name+' requires actual curvature in '+p.id);
+   }
+  }
+  if(order[i+40]>=69)for(const p of l.solution)for(const step of [-.05,.05]){
+   assert.equal(solve(l.solution.map(q=>q===p?{...p,a:p.a+step*Math.PI/180}:q)).count,l.targets.length,
+    l.name+' accepts a fine adjustment on '+p.id);
+  }
+ }
+});
+
+test('concave exercises cover position, focal distance, divergence and separate curved paths',()=>{
+ const q=n=>L[globalThis.LightLevelOrder[n-1]], optics=l=>[...(l.fixed||[]),...l.solution];
+ const l=q(41),p=l.solution[0],seed=l.starts[p.id];
+ assert.equal(seed.a,p.a);assert.ok(O.dist(seed,p)>35);
+ assert.equal(O.spectralBundle(O.sourcesFor(l),[{...p,...seed}],l.targets,l.walls,l.requiredTypes).count,0);
+ assert.deepEqual([...new Set(O.sourcesFor(q(42)).map(p=>p.a))].length,1);
+ assert.ok(O.dist(q(46).solution[0],q(46).targets[0])>1.6*O.dist(q(45).solution[0],q(45).targets[0]));
+ const spread=q(47),legs=O.sourcesFor(spread).map(e=>O.trace(e,spread.solution,e.bandpass,0,spread.walls).segments[1]);
+ const d=O.unit(O.sub(legs[0].b,legs[0].a)),e=O.unit(O.sub(legs[1].b,legs[1].a));
+ const distance=O.cross(O.sub(legs[1].a,legs[0].a),e)/O.cross(d,e),meet=O.add(legs[0].a,O.mul(d,distance));
+ assert.ok(Number.isFinite(distance)&&distance>30);
+ for(const [i,t] of spread.targets.entries())assert.ok(O.dist(legs[i].a,t)>O.dist(legs[i].a,meet)+70);
+ const route=(l,b)=>O.trace(l.source,optics(l),O.colors[b].nm,0,l.walls).segments.flatMap(s=>s.endSurface.startsWith('optic:')?[s.endSurface.split(':')[1]]:[]).filter((v,i,a)=>i===0||v!==a[i-1]);
+ assert.deepEqual(route(q(56),3).slice(0,2),['c1','c2']);
+ assert.notEqual(route(q(59),0).at(-1),route(q(59),4).at(-1));
+ assert.deepEqual(route(q(62),4).slice(-2),['c1','c2']);
+ assert.equal(route(q(64),4).length,5);
+ for(const n of [41,42,45,46,48,50,56,57,61]){
+  const l=q(n),opt=optics(l),t=l.targets[0];
+  for(const omit of O.sourcesFor(l).keys()){
+   assert.equal(O.spectralBundle(O.sourcesFor(l).filter((_,i)=>i!==omit),opt,[t],l.walls,required(l)).count,0,
+    l.name+' needs a third contribution, not just a single reflection');
+  }
+ }
 });
