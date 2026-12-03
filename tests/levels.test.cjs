@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('thirty-four authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,34);
- assert.equal(new Set(L.map(l=>l.name)).size,34);
+test('thirty-five authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,35);
+ assert.equal(new Set(L.map(l=>l.name)).size,35);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,...Array.from({length:9},(_,i)=>i+5)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,34,...Array.from({length:9},(_,i)=>i+5)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -331,4 +331,24 @@ test('Folded Focus blends two amber feeds only after two distinct reflections',(
   }
   assert.equal(solve(l.solution.map(q=>q===p?{...p,a:p.a+8*Math.PI/180}:q)).count,0);
  }
+});
+
+test('Forked Relay has two independently steerable branches downstream of a shared convex mirror',()=>{
+ const l=L[34], [spread,red,green]=l.solution, sources=O.sourcesFor(l);
+ const solve=(optics,targets=l.targets)=>O.spectralBundle(sources,optics,targets,l.walls);
+ const nominal=solve(l.solution);
+ assert.deepEqual(nominal.hits,[true,true]);
+ for(const [i,e] of sources.entries()){
+  const ray=O.trace(e,l.solution,e.bandpass,0,l.walls);
+  assert.deepEqual(ray.path,['convexMirror','mirror']);
+  assert.match(ray.segments[1].endSurface,i===0?/^optic:r:/u:/^optic:g:/u);
+  assert.equal(O.trace(e,[],e.bandpass,0,l.walls).blockedBy,'spill-stop');
+ }
+ const targets=l.targets.map(t=>({...t,minReflections:0}));
+ assert.deepEqual(solve([red,green],targets).hits,[false,false]);
+ assert.deepEqual(solve([spread,red],targets).hits,[true,false]);
+ assert.deepEqual(solve([spread,green],targets).hits,[false,true]);
+ assert.equal(solve([{...spread,type:'mirror'},red,green],targets).count,0);
+ for(const p of l.solution)for(const n of [-.5,.5])
+  assert.equal(solve(l.solution.map(q=>q===p?{...p,a:p.a+n*Math.PI/180}:q)).count,2);
 });
