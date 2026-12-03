@@ -1,0 +1,195 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {create}=require('./game-harness.cjs');
+
+// Exercise the actual controller, physical solver and recording hooks together.
+// The harness substitutes only the DOM, clock and Canvas surface.
+const h=create(),{g,get,set,step,registration}=h;
+const order=Array.from(g.LightCampaignOrder);
+const control=id=>registration.scene.controls.find(c=>c.id===id);
+const clearFilters=()=>{for(const id of ['pack','category','difficulty','durationClass'])set(id,'all');};
+function select(id,{bot=true,speed=1}={}){
+ set('autoNext',false);set('timer',false);set('cinematic',false);set('speed',speed);
+ set('bot',bot);set('level',String(id));set('start');step();
+}
+function solve(id,{speed=1}={}){
+ select(id,{speed});
+ step(Math.ceil((g.LightChoreography.durationFor(id)+1)/(.06*speed)));
+ const state=get();
+ assert.equal(state.finish?.reason,'solved',`${g.LightLevels[id].name}: ${state.phase}`);
+ assert.equal(state.hits,g.LightLevels[id].targets.length);
+ return state;
+}
+
+test('creator entry exposes exactly 216 puzzles and no instructional mode or archive selector',()=>{
+ assert.equal(order.length,216);assert.equal(g.LightLevelOrder.length,216);
+ assert.equal(new Set(order).size,216);assert.ok(order.every(id=>id>=432));
+ assert.equal(g.LightLevels.length,648,'legacy scenes retain their original storage IDs');
+ assert.equal(control('level').options.length,216);
+ for(const id of ['hint','hintText','lessonNumber','lessonFocus','chapter','area'])assert.equal(control(id),undefined,`removed teaching control: ${id}`);
+ const visibleText=registration.scene.controls.map(c=>`${c.group} ${c.label}`).join('\n');
+ assert.doesNotMatch(visibleText,/what to practice|บทเรียน|โหมดฝึก|tutorial/i);
+ assert.equal(get().timerEnabled,false);assert.equal(get().autoNext,false);
+ assert.equal(get().finalHold,3);assert.equal(get().catalog.levelId,order[0]);
+});
+
+for(const id of order){
+ const level=g.LightLevels[id];
+ test(`${level.displayNumber} · directed puzzle solves through physical receivers at normal speed`,()=>{
+  const state=solve(id);
+  assert.equal(state.presentation.kind,'board','the completed optical arrangement remains the result scene');
+  assert.equal(state.pointer.visible,false,'the pointer leaves the reveal unobstructed');
+  assert.ok(state.receivers.every(q=>q.eligible&&q.status==='locked'),'every receiver has acquired actual light');
+  const saved=registration.snapshot.save();
+  registration.snapshot.restore(saved);
+  assert.ok(get().complete&&get().paused);
+  assert.deepEqual(Array.from(get().room),Array.from(saved.room));
+ });
+}
+
+test('each collection filter constrains free previous/next navigation',()=>{
+ clearFilters();
+ for(const [id,key] of [['pack','packId'],['category','category'],['difficulty','difficulty'],['durationClass','durationClass']]){
+  clearFilters();
+  const option=control(id).options.find(o=>o.value!=='all');
+  assert.ok(option,`${id} has real choices`);set(id,option.value);
+  const matches=Array.from(g.LightPuzzleCatalog.filter(get().filters));
+  assert.ok(matches.length,`${id} includes at least one puzzle`);
+  assert.ok(matches.includes(get().level));
+  const meta=g.LightPuzzleCatalog.forLevel(get().level);
+  if(key==='category')assert.ok([meta.category,...(meta.secondaryCategories||[])].includes(option.value));
+  else assert.equal(meta[key],option.value);
+  assert.equal(get().filters[key],option.value);set('level',String(matches[0]));
+  for(const next of matches.slice(1,4)){
+   set('next');assert.equal(get().level,next,'uncompleted scenes can be selected for recording');
+  }
+  if(matches.length>1){const at=matches.indexOf(get().level);set('previous');assert.equal(get().level,matches[at-1]);}
+ }
+ clearFilters();
+});
+
+test('an empty combined filter never selects an unrelated or legacy scene',()=>{
+ clearFilters();set('level',String(order[0]));
+ let combination;
+ for(const pack of g.LightPuzzleCatalog.packs){
+  for(const family of g.LightPuzzleCatalog.families){
+   const base={packId:pack.id,category:family.id,difficulty:'all',durationClass:'all'};
+   if(!g.LightPuzzleCatalog.filter(base).length)continue;
+   for(const difficulty of ['easy','medium','hard','mega']){
+    const query={...base,difficulty};
+    if(!g.LightPuzzleCatalog.filter(query).length){combination=query;break;}
+   }
+   if(combination)break;
+  }
+  if(combination)break;
+ }
+ assert.ok(combination,'the fixture has a meaningful empty intersection');
+ set('pack',combination.packId);set('category',combination.category);const previous=get().level;
+ set('difficulty',combination.difficulty);
+ assert.equal(get().level,previous,'empty results preserve the current take');
+ assert.ok(control('next').disabled());assert.ok(control('previous').disabled());
+ assert.equal(get().filters.difficulty,combination.difficulty);
+ clearFilters();
+});
+
+test('manual puzzle composition is untimed by default and optional countdown is explicit',()=>{
+ select(order[0],{bot:false,speed:4});
+ const limit=get().limit;step(Math.ceil((limit+1)/.24));
+ assert.equal(get().finish,null);assert.ok(get().elapsed>limit);
+ const untimedSave=registration.snapshot.save();registration.snapshot.restore(untimedSave);
+ assert.ok(get().elapsed>limit,'a long recording take survives save/restore');
+ set('timer',true);set('start');step(Math.ceil((limit+1)/.24));
+ assert.equal(get().finish?.reason,'timeout');
+ set('timer',false);
+});
+
+test('a finished take remains visible indefinitely unless auto-next is explicitly enabled',()=>{
+ clearFilters();solve(order[0]);
+ const frozen=JSON.stringify({objects:get().objects,room:get().room,finish:get().finish});
+ step(180);
+ assert.equal(get().level,order[0]);assert.equal(get().presentation.kind,'board');
+ assert.equal(JSON.stringify({objects:get().objects,room:get().room,finish:get().finish}),frozen);
+ set('finalHold',2);set('autoNext',true);set('start');
+ while(!get().finish)step();
+ const finished=get().level;step(20);assert.equal(get().level,finished,'hold uses real seconds even at normal bot speed');
+ set('pause',true);step(100);assert.equal(get().level,finished,'pause freezes the reveal');
+ set('pause',false);step(20);assert.equal(get().level,order[1]);
+ set('autoNext',false);set('finalHold',3);
+});
+
+test('the creator may hide the end caption without altering the earned physical result',()=>{
+ clearFilters();solve(order[17]);
+ const before=JSON.stringify({objects:get().objects,room:get().room,finish:get().finish});
+ set('endCard',false);step(20);
+ assert.equal(get().endCard,false);assert.equal(get().presentation.kind,'board');
+ assert.equal(JSON.stringify({objects:get().objects,room:get().room,finish:get().finish}),before);
+ const saved=registration.snapshot.save();set('endCard',true);registration.snapshot.restore(saved);
+ assert.equal(get().endCard,false);assert.ok(get().complete);set('endCard',true);
+});
+
+test('record prepare freezes scene and launch restarts the same deterministic take',()=>{
+ select(order[36],{speed:1});set('cinematic',true);
+ registration.recording.prepareRestart();
+ const initial=JSON.stringify({objects:get().objects,room:get().room,intro:get().intro,elapsed:get().elapsed});
+ step(100);
+ assert.equal(JSON.stringify({objects:get().objects,room:get().room,intro:get().intro,elapsed:get().elapsed}),initial);
+ assert.ok(get().recordPrepared&&get().paused);
+ registration.recording.launch();step(100);
+ const first=JSON.stringify({objects:get().objects,room:get().room,elapsed:get().elapsed});
+ registration.recording.prepareRestart();registration.recording.launch();step(100);
+ assert.equal(JSON.stringify({objects:get().objects,room:get().room,elapsed:get().elapsed}),first);
+ assert.equal(get().recordPrepared,false);assert.equal(get().level,order[36]);
+ set('cinematic',false);
+});
+
+test('prepared recording rejects keyboard, pointer and fine-control mutations of a selected optic',()=>{
+ select(216,{bot:false});registration.recording.prepareRestart();
+ const freeze=()=>JSON.stringify({level:get().level,objects:get().objects,room:get().room,selected:get().selected,bot:get().bot,elapsed:get().elapsed});
+ const before=freeze(),seed=get().objects[0];
+ for(const key of ['e','ArrowRight','Delete',' '])h.keys.keydown({key,target:{tagName:'CANVAS'},preventDefault(){}});
+ h.keys.keydown({key:'z',ctrlKey:true,target:{tagName:'CANVAS'},preventDefault(){}});
+ set('rotateRight');set('returnTool');set('toola',30);set('toolx',200);set('undo');set('bot',true);
+ h.tap(seed);set('level',String(order[0]));set('next');set('start');step(10);
+ assert.equal(freeze(),before);assert.ok(get().recordPrepared&&get().paused);
+ registration.recording.launch();
+});
+
+test('directed playback remains solvable at slow and fast creator speeds',()=>{
+ for(const speed of [.5,4])for(const ordinal of [0,54,108,162,215])solve(order[ordinal],{speed});
+});
+
+test('v3 snapshots preserve legacy room identity and v4 saves retain creator settings',()=>{
+ select(270,{bot:false});
+ const old=registration.snapshot.save();
+ old.snapshotVersion=3;
+ for(const key of ['timerEnabled','finalHold','filters'])delete old[key];
+ select(order[0]);registration.snapshot.restore(old);
+ assert.equal(get().level,270);assert.equal(g.LightLevels[get().level].revision,'campaign-216-1');
+ assert.equal(get().timerEnabled,true,'older snapshots retain their original countdown behavior');
+ assert.deepEqual(Array.from(get().room),Array.from(old.room));
+ clearFilters();select(order[80],{bot:false});
+ set('finalHold',5);set('timer',true);set('autoNext',true);
+ const save=registration.snapshot.save();assert.equal(save.snapshotVersion,4);
+ set('finalHold',1);set('timer',false);set('autoNext',false);
+ registration.snapshot.restore(save);
+ assert.equal(get().finalHold,5);assert.equal(get().timerEnabled,true);assert.equal(get().autoNext,true);
+ const before=JSON.stringify(registration.snapshot.save());
+ for(const patch of [{finalHold:NaN},{finalHold:-1},{timerEnabled:'yes'},{endCard:'yes'},{filters:{packId:'missing'}},{timerEnabled:true,elapsed:g.LightLevels[save.level].limit+1}]){
+  assert.throws(()=>registration.snapshot.restore({...save,...patch}));
+  assert.equal(JSON.stringify(registration.snapshot.save()),before,'bad creator settings are rejected atomically');
+ }
+ set('timer',false);set('autoNext',false);set('finalHold',3);
+});
+
+test('hosted creator number selection reaches every puzzle without 20-option truncation',()=>{
+ clearFilters();registration.scene.setHostedUI(true);
+ assert.equal(control('level'),undefined);assert.equal(control('levelNumber').max,216);
+ for(const ordinal of [1,18,19,108,200,201,216]){
+  set('levelNumber',ordinal);assert.equal(get().level,order[ordinal-1]);
+  assert.equal(control('levelNumber').read(),ordinal);
+ }
+ set('levelNumber',217);assert.equal(get().level,order[215]);
+ set('next');assert.equal(get().level,order[215]);
+ assert.ok(control('next').disabled());
+ registration.scene.setHostedUI(false);
+});

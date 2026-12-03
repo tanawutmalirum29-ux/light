@@ -1,0 +1,60 @@
+{
+  "stepSeconds": 0.04,
+  "rooms": 216,
+  "frames": 50507,
+  "failures": [],
+  "categories": {
+    "quick": 73,
+    "standard": 142,
+    "complex": 1
+  },
+  "physicalTurningRooms": 199,
+  "minimum": {
+    "number": 44,
+    "source": 209,
+    "category": "diagnosis",
+    "difficulty": "easy",
+    "turns": 0,
+    "planDuration": 4.274,
+    "estimatedSeconds": 7.5
+  },
+  "median": {
+    "number": 215,
+    "source": 215,
+    "category": "mega",
+    "difficulty": "mega",
+    "turns": 2,
+    "planDuration": 9.31,
+    "estimatedSeconds": 12.6
+  },
+  "maximum": {
+    "number": 17,
+    "source": 72,
+    "category": "mega",
+    "difficulty": "mega",
+    "turns": 2,
+    "planDuration": 21.123,
+    "estimatedSeconds": 24.4
+  },
+  "under8": [
+    {
+      "number": 44,
+      "source": 209,
+      "category": "diagnosis",
+      "difficulty": "easy",
+      "turns": 0,
+      "planDuration": 4.274,
+      "estimatedSeconds": 7.5
+    },
+    {
+      "number": 133,
+      "source": 202,
+      "category": "diagnosis",
+      "difficulty": "easy",
+      "turns": 0,
+      "planDuration": 4.565,
+      "estimatedSeconds": 7.8
+    }
+  ],
+  "dataSha256": "77b432bc145f6e14dc8174a8bd772d3c95edd6c62a17010baba546c026fad5ea"
+}

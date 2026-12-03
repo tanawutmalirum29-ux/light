@@ -54,7 +54,7 @@ for(const id of g.LightCampaignOrder){
 }
 
 test('a dark latched key survives save/restore and undo restores the previous move',()=>{
- const id=g.LightCampaignOrder[54],l=g.LightLevels[id];selectLevel(id,false);
+ const id=270,l=g.LightLevels[id];selectLevel(id,false); // Original v3 latch room remains a snapshot-compatible fixture.
  const actions=g.LightCampaignReplay.actionsFor(l);manualAction(actions[0],l);step(3);
  const latch=l.controls.findIndex(c=>c.kind==='latch');assert.equal(get().room[latch],1);
  const keyTool=get().objects[0];tap(keyTool);set('toola',O.angleDiff(0,keyTool.a+.15+P.angleFor(id))*180/Math.PI);step();
@@ -62,30 +62,31 @@ test('a dark latched key survives save/restore and undo restores the previous mo
  const snapshot=registration.snapshot.save();set('start');assert.equal(get().room[latch],0);
  registration.snapshot.restore(snapshot);assert.equal(get().room[latch],1);set('pause',false);
  for(const action of actions.slice(1))manualAction(action,l);step(3);assert.ok(get().complete);
- selectLevel(g.LightCampaignOrder[12],false);const c=g.LightLevels[get().level].controls[0];tap(c.anchor);
+ selectLevel(228,false);const c=g.LightLevels[get().level].controls[0];tap(c.anchor);
  assert.equal(get().room[0],c.answer);set('undo');assert.equal(get().room[0],c.initial);
- set('hint');assert.equal(get().hintStep,1);set('hint');set('hint');set('hint');assert.equal(get().hintStep,3);
+ assert.ok(!registration.scene.controls.some(c=>c.id==='hint'),'no instructional hint control is exposed');
 });
 
-test('campaign navigation reaches 201 and stops at 216 while Archive stays separate',()=>{
+test('puzzle navigation reaches 201 and stops at 216 without exposing legacy teaching scenes',()=>{
  selectLevel(g.LightCampaignOrder[199],true);step(Math.ceil((g.LightChoreography.durationFor(g.LightCampaignOrder[199])+1)/.24));
  set('next');assert.equal(get().level,g.LightCampaignOrder[200]);
  selectLevel(g.LightCampaignOrder[215],true);step(Math.ceil((g.LightChoreography.durationFor(g.LightCampaignOrder[215])+1)/.24));
  assert.ok(get().complete);set('next');assert.equal(get().level,g.LightCampaignOrder[215]);
- set('area','archive');assert.equal(get().level,g.LightArchiveOrder[0]);
+ assert.equal(g.LightLevelOrder.length,216);assert.ok(!registration.scene.controls.some(c=>c.id==='area'));
+ selectLevel(g.LightCampaignOrder[0],false);set('next');assert.equal(get().level,g.LightCampaignOrder[1],'recording navigation does not require solving');
 });
 
 test('rejected legacy or unknown-revision snapshots cannot change the current scene',()=>{
  selectLevel(0,false);const legacy=registration.snapshot.save();
  selectLevel(g.LightCampaignOrder[0],false);const modern=registration.snapshot.save();
- selectLevel(g.LightCampaignOrder[54],false);set('hint');
+ selectLevel(g.LightCampaignOrder[54],false);
  const before=JSON.stringify(registration.snapshot.save());
  for(const corrupt of [
   {...legacy,room:{corrupt:true}},
   {...modern,sceneRevision:'foreign-unknown',objects:null,elapsed:NaN,waiting:'corrupt'},
   {...modern,sceneRevision:'foreign-unknown'},
   {...modern,sceneRevision:undefined,objects:null},
-  {...modern,room:[1]},
+  {...modern,room:[999]},
   {...modern,waiting:'corrupt'},
   {...modern,musicOffset:NaN}
  ]){
@@ -95,7 +96,7 @@ test('rejected legacy or unknown-revision snapshots cannot change the current sc
 });
 
 test('the visible rotate button on a tunnel is an actual touch target',()=>{
- const id=g.LightCampaignOrder[90],l=g.LightLevels[id];selectLevel(id,false);
+ const id=306,l=g.LightLevels[id];selectLevel(id,false); // Original tunnel control touch target.
  const i=l.controls.findIndex(c=>c.kind==='tunnel'),c=l.controls[i],value=get().room[i];
  const knob=O.add(c.anchor,O.rot(O.V(0,-(c.width||70)*.5-12),(c.a||0)+value*Math.PI/2));
  tap(knob);assert.equal(get().room[i],R.nextValue(c,value));step(2);assert.ok(get().complete);

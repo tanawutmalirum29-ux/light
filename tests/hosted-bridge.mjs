@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import http from 'node:http';
+import path from 'node:path';
 import {createRequire} from 'node:module';
 
-const require=createRequire(import.meta.url),{chromium}=require('playwright');
+const require=createRequire(import.meta.url);let chromium;
+try{({chromium}=require('playwright'));}catch{({chromium}=require(path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'','playwright')));}
 const bridgePath=process.env.LIGHT_FRAME_BRIDGE;
 assert.ok(bridgePath,'LIGHT_FRAME_BRIDGE must point to SimVerse src/runtime/frame-bridge.js');
 const bridge=await fs.readFile(bridgePath,'utf8');
@@ -27,7 +29,7 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostAvailable));
  const order=await page.frameLocator('iframe').locator('body').evaluate(()=>Array.from(LightLevelOrder));
- assert.equal(order.length,232);
+ assert.equal(order.length,216);
  const campaign=216;
  await page.evaluate(()=>send('host-ui',{enabled:true}));
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostedUI));
@@ -36,11 +38,11 @@ try{
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
  assert.equal(cs.find(x=>x.id==='levelNumber').input,'keypad');
  assert.ok(!cs.some(x=>x.id==='goToLevel'));
- assert.equal(cs.find(x=>x.id==='levelNumber').label,`Level number (1–216; archive 217–232)`);
+ assert.equal(cs.find(x=>x.id==='levelNumber').label,`เลขปริศนา (1–216)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
- assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 1 / ${campaign} — `));
- assert.match(cs.find(c=>c.id==='chapter').value,/Harbor Greenhouse/);
- assert.ok(cs.find(c=>c.id==='lessonFocus').value.length>0);
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Puzzle 1 / ${campaign} — `));
+ assert.ok(!cs.some(c=>['chapter','lessonFocus','lessonNumber','hint','area'].includes(c.id)));
+ assert.ok(cs.find(c=>c.id==='shotIdea').value.length>0);
  const command=async (type,payload,result,ok=true)=>{
   await page.evaluate(({type,payload})=>send(type,payload),{type,payload});
   await page.waitForFunction(id=>messages.some(x=>x.requestId===id),payload.requestId);
@@ -50,16 +52,17 @@ try{
  let jumpSequence=0;
  const jump=async n=>{
   await command('scene-command',{requestId:'number'+n+'-'+(++jumpSequence),id:'levelNumber',value:n},'scene-result');
-  const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(n<=campaign?`Level ${n} / ${campaign} — `:`Archive ${n-campaign} / ${order.length-campaign} — `));
+  const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Puzzle ${n} / ${campaign} — `));
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
  const gameFrame=page.frameLocator('iframe');
+ await command('scene-command',{requestId:'pause-preview',id:'pause',value:true},'scene-result');
  const beforePreview=JSON.parse((await snap('save','before-preview')).json);
  if(cs.some(c=>c.id==='previewStart')){
   await command('scene-command',{requestId:'preview',id:'previewStart',value:null},'scene-result');
   await command('scene-command',{requestId:'preview36',id:'previewNumber',value:36},'scene-result');
   const frame=(await latest()).find(c=>c.id==='previewFrame');
-  assert.equal(frame.kind,'preview');assert.match(frame.value.title,/Level 36/);
+  assert.equal(frame.kind,'preview');assert.match(frame.value.title,/Puzzle 36/);
   assert.match(frame.value.image,/^data:image\/(webp|jpeg|png);base64,/);
   assert.ok(frame.value.image.length<=90000);
   assert.ok(!await gameFrame.locator('#level-preview').isVisible(),'native inspector does not open an in-game overlay');
@@ -72,20 +75,22 @@ try{
  assert.equal(duringPreview.level,beforePreview.level);
  assert.deepEqual(duringPreview.objects,beforePreview.objects);
  await command('scene-command',{requestId:'fraction',id:'levelNumber',value:12.5},'scene-result',false);
- await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:233},'scene-result',false);
+ await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:217},'scene-result',false);
  assert.equal((await latest()).find(c=>c.id==='levelNumber').value,1);
  await jump(16);
- assert.match((await latest()).find(c=>c.id==='chapter').value,/Harbor Greenhouse/);
+ assert.ok((await latest()).find(c=>c.id==='shotIdea').value.length>0);
  await jump(25);
- assert.match((await latest()).find(c=>c.id==='chapter').value,/Harbor Greenhouse/);
+ assert.ok((await latest()).find(c=>c.id==='shotIdea').value.length>0);
  await jump(21);
  const saved=await snap('save','save21');assert.equal(JSON.parse(saved.json).level,order[20]);
  await jump(22);
  assert.equal(JSON.parse((await snap('save','save22')).json).level,order[21]);
- for(const [number,chapter] of [[36,'Harbor Greenhouse'],[37,'Focus Hall'],[72,'Focus Hall'],[73,'Observatory'],[108,'Observatory'],[109,'Beamworks'],[144,'Beamworks'],[145,'Color Studio'],[180,'Color Studio'],[181,'Dock and Pump Station'],[200,'Dock and Pump Station'],[201,'Lighthouse Island'],[216,'Lighthouse Island']]){
+ for(const number of [18,19,36,37,54,55,72,73,90,91,108,109,126,127,144,145,162,163,180,181,198,199,216]){
   await jump(number);
-  assert.ok((await latest()).find(c=>c.id==='chapter').value.includes(chapter));
-  assert.ok((await latest()).find(c=>c.id==='lessonFocus').value.length>0);
+  const meta=await gameFrame.locator('body').evaluate(()=>LightGame.getState().catalog);
+  assert.equal(meta.displayNumber,number);
+  assert.equal(meta.packId,(await gameFrame.locator('body').evaluate(()=>LightPuzzleCatalog.packs.map(p=>p.id)))[Math.floor((number-1)/18)]);
+  assert.ok((await latest()).find(c=>c.id==='shotIdea').value.length>0);
  }
  const solvedSnapshot=()=>gameFrame.locator('body').evaluate(()=>{
   const save=LightGame.registration.snapshot.save(),level=LightLevels[save.level],pose=LightCampaignReplay.replay(level),earned=pose.result.bundle.hits;
@@ -103,16 +108,22 @@ try{
  assert.equal((await latest()).find(c=>c.id==='next').disabled,true);
  await command('scene-command',{requestId:'next216',id:'next',value:null},'scene-result',false);
  assert.equal(JSON.parse((await snap('save','still216')).json).level,order[215]);
- await jump(217);
- assert.match((await latest()).find(c=>c.id==='chapter').value,/Archive/);
- const archive=await snap('save','archive1');
- assert.equal(JSON.parse(archive.json).level,29);
-
- await jump(order.length);
- await snap('restore','restore-archive',archive.json);
- assert.match((await latest()).find(c=>c.id==='currentLevel').value,/Archive 1 \/ 16/);
+ // Legacy scenes remain restorable for old Studio projects, but have no
+ // selectable Archive section in the creator's v4 collection.
+ const legacy=await gameFrame.locator('body').evaluate(()=>{
+  const save=LightGame.registration.snapshot.save(),id=29,level=LightLevels[id];
+  Object.assign(save,{snapshotVersion:3,level:id,bot:false,waiting:false,elapsed:0,finish:null,winTime:0,selected:null,
+   objects:level.solution.map(p=>({...p,x:0,y:0,a:-LightPortrait.angleFor(id),placed:false,...level.starts?.[p.id]}))});
+  for(const key of ['sceneRevision','room','receiverFeedback','timerEnabled','endCard','finalHold','filters'])delete save[key];
+  return save;
+ });
+ await snap('restore','restore-legacy',JSON.stringify(legacy));
+ assert.ok((await latest()).find(c=>c.id==='currentLevel').value.startsWith('Saved scene — '));
+ assert.equal(JSON.parse((await snap('save','saved-legacy')).json).level,29);
+ await command('scene-command',{requestId:'next-from-legacy',id:'next',value:null},'scene-result');
+ assert.equal(JSON.parse((await snap('save','first-modern')).json).level,order[0]);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
- assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 21 / ${campaign} — `));
- console.log('Actual SimVerse bridge: 200 advances to 201; campaign ends at 216; archived and current snapshots restore.');
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Puzzle 21 / ${campaign} — `));
+ console.log('Actual SimVerse bridge: all 216 puzzles are directly selectable; current and legacy snapshots restore; lesson and Archive controls are absent.');
 } finally {await browser?.close();server.close();}

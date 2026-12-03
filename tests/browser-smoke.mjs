@@ -39,7 +39,7 @@ try {
  });
  await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'load'});
  await page.waitForFunction(()=>window.LightGame);
- await page.evaluate(()=>{window.__set=(id,value)=>LightGame.registration.scene.controls.find(control=>control.id===id).apply(value);__set('audio',false);__set('cinematic',false);__set('speed',4);});
+ await page.evaluate(()=>{window.__set=(id,value)=>LightGame.registration.scene.controls.find(control=>control.id===id).apply(value);__set('audio',false);__set('cinematic',false);__set('timer',false);__set('autoNext',false);__set('speed',4);});
  const order=await page.evaluate(()=>Array.from(LightLevelOrder));
  const entry=await page.evaluate(()=>({id:LightGame.getState().level,first:document.querySelector('#ctrl-level').options[0].value}));
  assert.deepEqual(entry,{id:order[0],first:String(order[0])});
@@ -51,7 +51,7 @@ try {
   const early=await page.evaluate(first=>{
    __set('level',String(first));__set('bot',true);__set('speed',1);__set('start');
    let stableAt=null;
-   for(let i=0;i<165&&!LightGame.getState().finish;i++){
+   for(let i=0;i<Math.ceil((LightChoreography.durationFor(first)+2)/.06)&&!LightGame.getState().finish;i++){
     __advance();const state=LightGame.getState();
     if(state.receivers.every(r=>r.eligible))stableAt??=state.elapsed;
     else stableAt=null;
@@ -60,17 +60,18 @@ try {
    __advance();
    return {stableAt,finish:state.finish,pointerVisible:state.pointer.visible,total,
     panel:LightGame.getState().presentation?.panelAlpha,stars:LightGame.getState().presentation?.launched.some(Boolean),
-    chapter:document.querySelector('#ctrl-chapter').value,focus:document.querySelector('#ctrl-lessonFocus').value};
+    kind:state.presentation?.kind,title:document.querySelector('#ctrl-currentLevel').value,idea:document.querySelector('#ctrl-shotIdea').value};
   },order[0]);
   assert.ok(early.stableAt!==null&&early.finish?.reason==='solved');
   assert.ok(early.finish.time-early.stableAt>=.18&&early.finish.time-early.stableAt<=.36);
-  assert.ok(early.finish.time<early.total-1.3&&!early.pointerVisible);
+  assert.ok(early.finish.time<=early.total&&!early.pointerVisible);
   assert.ok(early.panel>0&&!early.stars);
-  assert.match(early.chapter,/Harbor Greenhouse/);assert.ok(early.focus.length>0);
+  assert.equal(early.kind,'board');assert.match(early.title,/Puzzle 1 \/ 216/);assert.ok(early.idea.length>0);
+  assert.equal(await page.locator('#ctrl-lessonFocus').count(),0);assert.equal(await page.locator('#ctrl-hint').count(),0);
   await page.evaluate(()=>{__advance(4);});
   await page.locator('#game').screenshot({path:path.join(out,'first-result-portrait.png')});
   await page.evaluate(()=>__set('speed',4));
-  console.log('Immediate result after optical lock, no cursor retreat; chapter and focus visible.');
+  console.log('Immediate result after optical lock; optical board stays visible without instructional controls.');
  }
  for(const level of selected){
   const number=order.indexOf(level)+1;

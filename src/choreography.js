@@ -6,6 +6,7 @@ const portrait=root.LightPortrait||(typeof require!=='undefined'?require('./port
 const roomControls=root.LightRoomControls||(typeof require!=='undefined'?require('./room-controls.js'):null);
 const replay=root.LightCampaignReplay||(typeof require!=='undefined'?require('./campaign-replay.js'):null);
 const optics=root.LightOptics||(typeof require!=='undefined'?require('./optics.js'):null);
+const director=root.LightCinematicDirector||(typeof require!=='undefined'?require('./cinematic-director.js'):null);
 const steps=[
  ['hold',.8,'Looking at the board'],
  ['move',1.15,'Choosing prism',402,658],
@@ -481,11 +482,107 @@ function campaignPlan(level){
  plan.push(['hold',1,'ตรวจตัวรับทุกจุดพร้อมกัน'],['move',2.2,'วางมือข้างสนาม',480,600],['hold',.8,'ยืนยันผล']);
  return plan;
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==='harbor'||l.revision==='harbor-1'?harborPlan(l):l.actions?campaignPlan(l):l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideNegativeLens"?slideNegativeLensPlan(l):l.choreography==="rotateDichroic"?dichroicPlan(l):l.choreography==="rotateSplitter"||l.choreography==="slideSplitter"?splitterPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
+function cinematicPlan(level,index){
+ const p=director.profile(level),pose=replay.initial(level),plan=[['hold',p.openingHold,level.puzzle?.opening||'ดูเส้นทางที่ยังขาด']];
+ const actions=replay.actionsFor(level),words={gate:'เปิดทางเชื่อม',rail:'เลื่อนช่องทางแสง',weight:'ถ่วงประตูไว้',tunnel:'หมุนทางผ่าน',filter:'แยกสีที่ต้องการ',source:'ส่งแสงไปอีกห้อง'};
+ let cursor=portrait.unproject(portrait.trayPos(0,1),index);
+ const timing=(kind,values={})=>director.timing(kind,{level,...values});
+ const move=(x,y,label,trayIndex=-1)=>{
+  const destination=trayIndex<0?{x,y}:portrait.unproject(portrait.toolTrayPos(trayIndex,level.solution),index);
+  const distance=Math.hypot(destination.x-cursor.x,destination.y-cursor.y);
+  if(distance>.5)plan.push(['move',timing('move',{distance}),label,x,y]);
+  cursor=destination;
+ };
+ const hold=(critical,label)=>plan.push(['hold',timing('hold',{critical}),label|| (critical?'ดูผลของจุดเปลี่ยน':'แสงเดินทางต่อ')]);
+ for(const [actionIndex,action] of actions.entries()){
+  const critical=p.turningPoints.includes(actionIndex);
+  if(action.kind==='wait'){
+   // Authored waits can be an actual dependency. Never compress them into the
+   // short editorial settle used between ordinary tool moves.
+   plan.push(['hold',Math.max(.5,Number.isFinite(action.duration)?action.duration:.6),action.label||'รอให้เส้นทางใหม่ทำงาน']);continue;
+  }
+  if(action.kind==='control'){
+   const i=level.controls.findIndex(c=>c.id===action.id),c=level.controls[i];
+   if(!c||!roomControls.isInteractive(c))throw Error('Bot cannot set a sensor: '+action.id);
+   const from=pose.room[i],to=action.value;
+   if(from===to)continue;
+   if(c.kind==='rail'||c.kind==='weight'){
+    const a=roomControls.center(c,from),b=roomControls.center(c,to),distance=Math.hypot(b.x-a.x,b.y-a.y);
+    move(a.x,a.y,'จับด้ามเลื่อน');
+    plan.push(['rail',timing('rail',{distance}),action.label||words[c.kind],i,a.x,a.y,b.x,b.y,from,to]);
+    cursor={...b};
+   }else{
+    const a=roomControls.anchor(c,from,level);move(a.x,a.y,'ไปยังตัวควบคุม');
+    let value=from,guard=roomControls.count(c);
+    while(value!==to&&guard-->0){
+     value=roomControls.nextValue(c,value);
+     plan.push(['switch',timing('switch'),action.label||words[c.kind],i,value]);
+     // Every filter position is physically evaluated, including positions on
+     // the way to the chosen color. A latch may respond to an intermediate one.
+     if(value!==to)plan.push(['hold',.24,'ผ่านช่องสีถัดไป']);
+    }
+   }
+   pose.room[i]=to;hold(critical||c.kind==='source'||c.kind==='tunnel',action.label);continue;
+  }
+  if(action.kind!=='optic')throw Error('Unknown cinematic action: '+action.kind);
+  const i=level.solution.findIndex(tool=>tool.id===action.id),tool=pose.tools[i];
+  if(!tool)throw Error('Unknown cinematic optic: '+action.id);
+  const goal={...level.solution[i],...action},trayX=480+(i-(level.solution.length-1)/2)*156;
+  if(goal.placed===false){
+   if(tool.placed){move(tool.x,tool.y,'ยกเครื่องมือที่ใช้เสร็จ');plan.push(['return',timing('return'),'คืนเครื่องมือเข้าถาด',tool.id]);}
+   tool.placed=false;continue;
+  }
+  const moved=Math.hypot(tool.x-goal.x,tool.y-goal.y)>.001,turned=Math.abs(tool.a-goal.a)>.000001;
+  const walls=roomControls.placementWalls(level,pose.room);
+  const clearPath=!tool.placed||!moved||Array.from({length:41},(_,k)=>k/40).every(t=>optics.toolFits({...tool,x:tool.x+(goal.x-tool.x)*t,y:tool.y+(goal.y-tool.y)*t},walls));
+  const clearRotation=!tool.placed||!turned||Array.from({length:41},(_,k)=>k/40).every(t=>optics.toolFits({...goal,a:tool.a+(goal.a-tool.a)*t},walls));
+  if(tool.placed&&((moved&&!clearPath)||(turned&&!clearRotation))){
+   move(tool.x,tool.y,'ยกเครื่องมือข้ามฉากกั้น');
+   plan.push(['return',timing('return'),'ยกออกจากทางแสงก่อนย้าย',tool.id]);tool.placed=false;
+  }
+  if(!tool.placed){
+   move(trayX,658,'หยิบเครื่องมือ',i);
+   const distance=Math.hypot(goal.x-cursor.x,goal.y-cursor.y);
+   plan.push(['lift',timing('lift',{distance}),action.label||'ต่อเส้นทางแสง',tool.id,trayX,658,goal.x,goal.y,goal.a]);
+   cursor={x:goal.x,y:goal.y};
+  }else{
+   if(moved){
+    move(tool.x,tool.y,'จับกึ่งกลางเครื่องมือ');
+    const distance=Math.hypot(goal.x-tool.x,goal.y-tool.y);
+    plan.push(['drag',timing('drag',{distance}),action.label||'เลื่อนไปยังจุดเชื่อม',tool.id,tool.x,tool.y,goal.x,goal.y,tool.a]);
+    cursor={x:goal.x,y:goal.y};
+   }
+   if(turned){
+    move(...handle(goal.x,goal.y,tool.a),'จับด้ามหมุน');
+    plan.push(['rotate',timing('rotate',{angle:goal.a-tool.a}),action.label||'เล็งแสงให้ตรงทาง',tool.id,goal.x,goal.y,tool.a,goal.a]);
+    const [x,y]=handle(goal.x,goal.y,goal.a);cursor={x,y};
+   }
+  }
+  Object.assign(tool,goal,{placed:true});
+  if(moved||turned||critical)hold(critical,critical?level.puzzle?.turningPoint:undefined);
+ }
+ // Physical receivers need 0.30 simulation seconds to lock. The real game ends
+ // on that measured lock; this tail is a safe endpoint for offline replay, not
+ // an added wait imposed on the recorded solution.
+ plan.push(['hold',.4,level.puzzle?.ending||'เส้นทางครบแล้ว']);
+ const rest=portrait.unproject(portrait.restPoint,index);
+ plan.push(['move',timing('move',{distance:Math.hypot(rest.x-cursor.x,rest.y-cursor.y)}),'เลื่อนมือพ้นภาพ',480,600],['hold',.35,'ค้างภาพผลลัพธ์']);
+ return plan;
+}
+// Build only the scene being viewed. Most of the preserved legacy scenes are
+// never selected in a creator session; eagerly collision-checking all of them
+// delayed the first frame, especially on tablets. Plans remain deterministic
+// and are cached together with their pickup angles after their first request.
+const plans=[steps,secondSteps,...additionalPlans],planDurations=[];
+function planFor(i){
+ if(plans[i])return plans[i];
+ const l=levels[i];if(!l)return steps;
+ return plans[i]=director?.isCinematic(l)?cinematicPlan(l,i):l.choreography==='harbor'||l.revision==='harbor-1'?harborPlan(l):l.actions?campaignPlan(l):l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideNegativeLens"?slideNegativeLensPlan(l):l.choreography==="rotateDichroic"?dichroicPlan(l):l.choreography==="rotateSplitter"||l.choreography==="slideSplitter"?splitterPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l);
+}
 // Older Top Drop bot snapshots refer to the original four-pickup timeline.
 const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
-const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;
-const durationFor=(i,legacy=false)=>stepsFor(i,legacy).reduce((a,s)=>a+s[1],0);
+const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:planFor(i);
+const durationFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan.reduce((a,s)=>a+s[1],0):(planDurations[i]??=stepsFor(i,legacy).reduce((a,s)=>a+s[1],0));
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
@@ -518,7 +615,7 @@ function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),ol
  const start=portrait.unproject(portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=scene.initialSelection??null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
  const room=(scene.controls||[]).map(c=>c.initial);let roomPreview=null;
- const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]||firstPickupAngles[0]);
+ const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]??=pickupAngles(steps));
  const tools=Object.fromEntries(types.map(([id,type],i)=>[id,{id,type,...(inventory[i].halfLength?{halfLength:inventory[i].halfLength}:{}),x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...(oldTopDrop?undefined:scene.starts?.[id])}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
@@ -538,11 +635,12 @@ function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),ol
   Object.assign(cursor,position);selected=id;cursor.down=!done;cursor.liftScale=.28+.72*ease(Math.min(1,u/.84));
   p.x=position.x;p.y=position.y;p.a=done?angle:mix(uprightAngle(angle,level),angle,e);p.placed=done;
  }
- else if(k==='drag'||k==='carry'){const [id,x0,y0,x1,y1,angle=0]=a,p=tools[id];selected=id;Object.assign(cursor,reach(x0,y0,x1,y1,u,k==='carry'?0:(i%2?1:-1)*2));cursor.down=k==='carry'||!done;p.a=angle;if(k==='drag'){p.x=cursor.x;p.y=cursor.y;p.placed=true;}}
- if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
+ else if(k==='drag'||k==='carry'){const [id,x0,y0,x1,y1,angle=0]=a,p=tools[id];selected=id;Object.assign(cursor,reach(x0,y0,x1,y1,u,k==='carry'||director?.isCinematic(scene)?0:(i%2?1:-1)*2));cursor.down=k==='carry'||!done;p.a=angle;if(k==='drag'){p.x=cursor.x;p.y=cursor.y;p.placed=true;}}
+ if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+(director?.isCinematic(scene)?0:Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2);p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
  if(!done)break;rest-=d;
  }
  return {tools:Object.values(tools),room,roomPreview,cursor,selected,index,phase,kind,done:time>=durationFor(level,legacy)};
 }
-const api={steps,duration,sample,stepsFor,durationFor};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
+const timelineFor=(i,legacy=false)=>director?director.timeline(stepsFor(i,legacy),levels[i]):{duration:durationFor(i,legacy),estimatedClipDuration:durationFor(i,legacy)+3.2,beats:[]};
+const api={steps,duration,sample,stepsFor,durationFor,timelineFor};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

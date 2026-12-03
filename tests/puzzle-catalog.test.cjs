@@ -1,0 +1,113 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const O=require('../src/optics.js'),R=require('../src/room-controls.js'),L=require('../src/levels.js');
+const digest=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const legacyDigest=digest(L.slice(0,432));
+const catalog=require('../src/puzzle-catalog.js'),X=require('../src/campaign-replay.js'),C=require('../src/choreography.js');
+function suppressed(level,id){
+ const l=JSON.parse(JSON.stringify(level));l.actions=X.actionsFor(l).filter(a=>a.kind!=='control'||a.id!==id);
+ const c=(l.controls||[]).find(c=>c.id===id);
+ if(c&&!R.isInteractive(c)){c.initial=0;const dark=s=>({...s,precision:{...(s.precision||{}),minEnergy:1e12,minBandEnergy:1e12}});if(c.sensor)c.sensor=dark(c.sensor);if(c.sensors)c.sensors=c.sensors.map(dark);}
+ return X.replay(l).result.bundle.count;
+}
+const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
+
+test('the cinematic collection appends 216 rooms and preserves all 432 older IDs and geometry',()=>{
+ assert.equal(L.length,648);assert.equal(digest(L.slice(0,432)),legacyDigest);
+ assert.deepEqual(catalog.order,Array.from({length:216},(_,i)=>432+i));
+ assert.equal(globalThis.LightCampaignLength,216);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,216);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,216);
+ assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
+ for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
+ for(const pack of catalog.packs){
+  const ids=catalog.filter({packId:pack.id});assert.equal(ids.length,18);
+  assert.deepEqual(ids.map(id=>L[id].displayNumber),Array.from({length:18},(_,i)=>pack.start+i));
+ }
+});
+
+test('public puzzle records have no lesson, guide or hint ladder and all short rooms are authored diagnoses',()=>{
+ let redesigned=0;
+ for(const id of catalog.order){
+  const l=L[id],p=catalog.forLevel(id);assert.equal(p,l.puzzle);assert.equal(p.levelId,id);
+  assert.equal(l.revision,'cinematic-216-1');assert.equal(l.training,false);
+  for(const key of ['lesson','lessonId','hints','guides','introduces'])assert.equal(Object.hasOwn(l,key),false,l.nameTh+' '+key);
+  assert.ok(!/practice|tutorial|ฝึก|ซ้อม|บทเรียน/i.test(l.name+' '+l.nameTh));
+  const actions=l.actions.filter(a=>a.kind!=='wait');
+  if(actions.length<3)assert.equal(p.category,'diagnosis','only intentional one-fault diagnoses may have fewer than 3 actions');
+  if(p.designChanges.some(c=>/^(fold|feed|release|aimable-source):/.test(c)))redesigned++;
+ }
+ assert.ok(redesigned>=150,'the old drills need physical changes, not renamed lessons');
+ assert.equal(catalog.forLevel(216),null,'legacy scenes do not masquerade as public puzzle catalog entries');
+});
+
+test('creator filters compose and include physically relevant secondary categories',()=>{
+ for(const id of catalog.order){const p=catalog.forLevel(id);
+  assert.ok(catalog.filter({packId:p.packId,category:p.category,difficulty:p.difficulty,durationClass:p.durationClass}).includes(id));
+  for(const category of p.secondaryCategories)assert.ok(catalog.filter({category}).includes(id));
+ }
+ assert.deepEqual(catalog.filter({category:'nonexistent'}),[]);
+ assert.deepEqual(catalog.filter({packId:'all',category:'all',difficulty:'all',durationClass:'all'}),catalog.order);
+});
+
+test('clip duration metadata follows the actual choreography and final hold',()=>{
+ for(const id of catalog.order){const l=L[id],p=catalog.forLevel(id),seconds=C.durationFor(id)+l.cinematic.finalHold+.24;
+  assert.ok(Math.abs(p.estimatedSeconds-seconds)<.051,l.nameTh);
+  assert.equal(p.durationClass,seconds<12?'quick':seconds<20?'standard':seconds<35?'complex':'epic');
+  assert.ok(p.estimatedSeconds>0&&Number.isFinite(p.estimatedSeconds));
+ }
+});
+
+for(const id of catalog.order){const l=L[id];
+ test(String(l.displayNumber).padStart(3,'0')+' '+l.nameTh+' has a legal physical solve and no disposable mandatory optics',()=>{
+  const start=X.initial(l);X.resolve(l,start);
+  assert.ok(start.result.bundle.count<l.targets.length||start.tools.some(p=>!p.placed));
+  const final=X.replay(l,{onStep(pose){
+   assert.ok(pose.result.stable);assert.ok(R.valid(l,pose.room));
+   const walls=R.placementWalls(l,pose.room);
+   for(const p of [...(l.fixed||[]),...pose.tools].filter(p=>p.placed)){
+    assert.ok(O.toolFits(p,walls),p.id+' fits the complete mechanism footprint');
+    assert.ok(O.geom(p).every(inside),p.id+' stays within the board');
+   }
+  }});
+  assert.equal(final.result.bundle.count,l.targets.length);
+  assert.ok(final.tools.every(p=>p.placed));
+  for(const tool of l.solution){
+   const without=X.replay(l,{omitTool:tool.id});
+   assert.ok(without.result.bundle.count<l.targets.length,'the reference must need '+tool.id);
+  }
+  const original=L[215+l.puzzle.sourceNumber];
+  for(const control of original.controls||[])if(suppressed(original,control.id)<original.targets.length){
+   assert.ok(suppressed(l,control.id)<l.targets.length,'redesign preserves the causal dependency on '+control.id);
+  }
+  for(const controlId of l.requiredControlIds||[])assert.ok(suppressed(l,controlId)<l.targets.length,'every authored physical control is needed: '+controlId);
+  for(const t of l.targets)assert.ok(!final.result.walls.some(w=>!w.spectralFilter&&O.inWall(t,w,t.r+1)),'a final receiver is not hidden inside a wall');
+ });
+}
+
+test('the machinery pack contains actual moving controls in every room',()=>{
+ const ids=catalog.filter({packId:'machinery'}),kinds=new Set();
+ for(const id of ids){const controls=L[id].controls.filter(c=>R.isInteractive(c));assert.ok(controls.length);controls.forEach(c=>kinds.add(c.kind));}
+ assert.ok(kinds.has('rail')&&kinds.has('gate')&&kinds.has('weight')&&kinds.has('tunnel'));
+});
+
+test('new multi-source direction controls have separate accessible handles',()=>{
+ for(const sourceNumber of [39,49]){const l=L[catalog.order.find(id=>L[id].puzzle.sourceNumber===sourceNumber)];const controls=l.controls.filter(c=>c.id.startsWith('feed-direction-'));
+  assert.equal(controls.length,2);assert.ok(O.dist(controls[0].anchor,controls[1].anchor)>80);
+  for(const c of controls){assert.ok(inside(c.anchor));assert.ok(!l.walls.some(w=>O.inWall(c.anchor,w,30)));assert.ok(O.dist(c.anchor,O.sourcesFor(l)[c.sourceIndex])>80);}
+ }
+});
+
+test('The Broken Rainbow reveals two colors before its final physical shutter releases the third',()=>{
+ const l=L[catalog.order[0]],counts=[];assert.equal(l.puzzle.sourceNumber,36);assert.equal(l.targets.length,3);
+ X.replay(l,{onStep(pose,action){if(action)counts.push(pose.result.bundle.count);}});
+ assert.deepEqual(counts,[2,2,3]);
+ const last=l.actions.at(-1);assert.equal(last.kind,'control');assert.equal(l.controls.find(c=>c.id===last.id).kind,'gate');
+});
+
+test('the collection finale still needs a real latched key that can be dark in the final picture',()=>{
+ const l=L[catalog.order.at(-1)],final=X.replay(l);assert.equal(l.puzzle.sourceNumber,216);
+ const latch=l.controls.findIndex(c=>c.kind==='latch');assert.equal(final.room[latch],1);
+ assert.equal(final.result.sensors.find(s=>s.controlIndex===latch).lit,false);
+ assert.ok(final.result.bundle.receivers.some(r=>r.mixedCore?.every(v=>v>0)));
+});

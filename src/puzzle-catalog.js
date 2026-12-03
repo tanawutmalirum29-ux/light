@@ -1,0 +1,149 @@
+/* The public edition is a collection of films to solve, not a lesson ladder.
+ * All v1–v3 scene IDs remain intact for saved projects. Only these 216 v4 rooms
+ * appear in the creator's collection. Geometry is pre-authored, never random.
+ */
+(function(root){'use strict';
+const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
+const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
+if(!levels||!authored||authored.length!==216)throw Error('The cinematic collection requires exactly 216 authored puzzles');
+const families=Object.freeze([
+ ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
+ ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
+ ['mix','สูตรผสมสี','Color Mix','ทำให้สีและสัดส่วนที่ปลายทางตรงกัน'],
+ ['energy','งบพลังงาน','Energy','แบ่งพลังงานที่มีให้ทุกปลายทางได้รับแสงพอ'],
+ ['focus','จุดรวมแสง','Focus','ทำให้ลำแสงหลายสายพบกันที่จุดรับเดียว'],
+ ['spread','พัดแสง','Spread','กระจายแสงผ่านช่องที่ต่างตำแหน่งกัน'],
+ ['locks','ประตูหลายชั้น','Layered Locks','ค้นหาลำดับที่ทำให้ทางแสงเปิดครบ'],
+ ['keys','กุญแจแสง','Light Keys','ใช้แสงเปิดทางแล้วพาแสงไปทำงานต่อ'],
+ ['dual','สองตาพร้อมกัน','Dual Sensors','รักษาแสงที่เซนเซอร์ทั้งสองพร้อมกัน'],
+ ['misdirection','ทางลวง','False Routes','เลือกทางที่ใช้ได้จริงจากเส้นทางที่ดูเหมือนจะใช่'],
+ ['diagnosis','จุดขัดข้อง','Diagnosis','ตามหาสิ่งที่ขัดจังหวะระบบที่เกือบทำงานแล้ว'],
+ ['crossfire','เส้นทางไขว้','Crossfire','จัดหลายแขนงให้ผ่านกันโดยยังถึงปลายทางถูกสี'],
+ ['reuse','ยืมแล้วคืน','Reuse','ใช้อุปกรณ์ชิ้นเดียวทำงานต่างช่วงของระบบ'],
+ ['return','เส้นทางย้อนกลับ','Return Paths','ส่งแสงกลับเข้าห้องเดิมผ่านทางที่ต่างกัน'],
+ ['balance','สมดุลสองฝั่ง','Balance','จัดสัดส่วนแสงให้หลายวงทำงานพร้อมกัน'],
+ ['timing','จังหวะส่งต่อ','Light Handoff','สร้างทางส่งสำรองก่อนสลับแสงหลักไปอีกหน้าที่'],
+ ['chain','ระบบลูกโซ่','Chain Reaction','เชื่อมเงื่อนไขหนึ่งให้ปลดเงื่อนไขถัดไป'],
+ ['mega','ปริศนาระบบใหญ่','Grand Puzzle','ทำให้หลายกลไกและหลายสีทำงานร่วมกันจนจบ']
+].map(([id,title,nameEn,description])=>Object.freeze({id,title,name:title,nameEn,description})));
+const packDefinitions=[
+ ['awakening','คืนแสง','Awakening','harbor',[36,123,58,173,94,69,118,187,149,83,214,62,131,101,179,192,72,212]],
+ ['maze','เขาวงกตแสง','Light Maze','observatory',[12,3,78,7,16,2,79,10,5,18,8,14,4,9,15,6,1,11]],
+ ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,130,33]],
+ ['locks','ห้องหลังกลอน','Locked Chambers','dock',[61,73,64,56,75,66,17,102,60,74,71,76,55,65,77,57,59,63]],
+ ['crossfire','แสงสวนทาง','Crossfire','beamworks',[126,148,121,153,81,145,128,152,122,189,147,125,150,129,146,124,151,80]],
+ ['energy','แกนรวมแสง','Energy Core','focus',[49,37,52,41,47,44,50,38,54,42,46,39,53,40,48,43,51,45]],
+ ['color','สีที่ขัดแย้ง','Color Paradox','studio',[163,156,169,160,154,167,159,162,170,155,168,161,157,171,165,158,166,164]],
+ ['machinery','เครื่องจักรบนหอ','Moving Machinery','observatory',[95,13,115,20,92,127,202,22,96,24,91,98,19,117,21,188,23,100]],
+ ['chain','ปฏิกิริยาลูกโซ่','Chain Reaction','dock',[107,82,175,99,85,172,103,86,176,87,106,93,177,104,84,174,105,97]],
+ ['repair','ระบบที่ขาดหาย','Broken System','lighthouse',[201,109,203,190,112,88,90,193,139,178,194,89,191,134,207,195,208,120]],
+ ['routes','ทางรอดของแสง','Impossible Routes','beamworks',[142,110,181,135,119,137,114,183,140,133,116,184,138,111,141,182,113,136]],
+ ['finale','แสงสุดท้าย','The Final Light','lighthouse',[108,144,180,185,186,196,197,198,199,200,204,205,206,210,211,213,215,216]]
+];
+const sourceOrder=packDefinitions.flatMap(p=>p[4]);
+if(sourceOrder.length!==216||new Set(sourceOrder).size!==216||sourceOrder.some(n=>n<1||n>216))throw Error('Every physical puzzle must appear once in the collection');
+const groups={
+ diagnosis:[201,202,203,207,209],
+ mega:[72,108,144,180,200,215,216],
+ timing:[189,192,204,205,206,214],
+ chain:[102,106,107,196,197,198,199],
+ reuse:[55,56,61,62,63,65,69,104,118,119,120,138,142,175,176,177,210,213],
+ locks:[17,22,23,57,58,59,60,100,101,103,105,137,211,212],
+ keys:[64,66,67,68,70,71,143,183,184,185,186],
+ dual:[187,188,190,191],
+ misdirection:[9,13,14,15,16,18,21,24,42,43,44,49,51,79,81,86,87,149,150],
+ return:[11,31,35,53,80,88,89,90,93,95,97,98,121,122,132,141,181,182],
+ balance:[124,125,127,133,134,135,166,167,168,172,173,174],
+ crossfire:[123,126,128,129,148,151,152,153,171,178,179],
+ energy:[109,110,111,112,113,114,115,116,117,130,131,136,139,140,208],
+ mix:[145,146,147,154,155,156,157,158,159,160,161,162,163,164,165,169,170,193,194,195]
+};
+function categoryFor(l){
+ const n=l.puzzleSourceNumber;
+ for(const [category,entries] of Object.entries(groups))if(entries.includes(n))return category;
+ if(n>=25&&n<=36)return 'spectrum';
+ if(n>=37&&n<=54)return 'focus';
+ if(n>=73&&n<=108)return 'spread';
+ return 'maze';
+}
+function secondaryFor(l,primary){
+ const types=new Set([...l.solution,...(l.fixed||[])].map(p=>p.type)),controls=new Set((l.controls||[]).map(c=>c.kind)),out=[];
+ if(types.has('prism'))out.push('spectrum');
+ if(types.has('concaveMirror')||types.has('convexLens'))out.push('focus');
+ if(types.has('convexMirror')||types.has('concaveLens'))out.push('spread');
+ if(types.has('beamSplitter'))out.push('energy');
+ if(l.targets.some(t=>t.mode==='mixed')||[...types].some(t=>t.endsWith('Dichroic')))out.push('mix');
+ if(controls.has('latch'))out.push('keys');
+ if(controls.has('dual'))out.push('dual');
+ if(controls.has('weight'))out.push('balance');
+ if(controls.has('gate')||controls.has('rail')||controls.has('tunnel'))out.push('locks');
+ if(l.designChanges.some(c=>c.startsWith('fold:')||c.startsWith('feed:')))out.push('maze');
+ return Object.freeze([...new Set(out)].filter(c=>c!==primary));
+}
+function difficultyFor(l,category){
+ const actions=l.actions.filter(a=>a.kind!=='wait'),passive=(l.controls||[]).filter(c=>c.kind==='latch'||c.kind==='dual').length;
+ const repeats=actions.filter(a=>a.kind==='optic').length-new Set(actions.filter(a=>a.kind==='optic').map(a=>a.id)).size;
+ const score=actions.length+Math.max(0,l.targets.length-1)*.65+passive*.7+Math.max(0,repeats)*.8+(l.targets.some(t=>t.mode==='mixed')?1:0);
+ return category==='mega'?'mega':score>=6.1?'hard':score<=3.2&&!passive?'easy':'medium';
+}
+function openingFor(level,category){
+ const count=level.targets.length,emitters=1+(level.extraSources||[]).length,locks=level.controls.filter(c=>c.kind==='latch'||c.kind==='dual').length;
+ if(category==='diagnosis')return 'ระบบบางส่วนทำงานแล้ว แต่ยังมีจุดขัดข้องก่อนตัวรับ '+count+' วงจะสว่างครบ';
+ if(level.targets.some(t=>t.mode==='mixed'))return 'แสงจาก '+emitters+' จุดยังไม่ลงตัวที่วงรับสีผสม ต้องรักษาสีอื่นที่ยังมีหน้าที่ด้วย';
+ if(locks)return 'ตัวรับ '+count+' วงกับกลอนแสง '+locks+' ชุดยังขาดเส้นทางที่ทำให้ระบบเชื่อมถึงกัน';
+ if([...level.solution,...level.fixed].some(t=>t.type==='prism'))return 'แสงขาวหนึ่งระบบกับตัวรับ '+count+' วงที่รออยู่คนละแขนงของรุ้ง';
+ if(category==='focus')return 'แสง '+emitters+' สายกับตัวรับ '+count+' วงที่ต้องการพลังงานจากจุดรวมเดียวกัน';
+ if(category==='spread')return 'ตัวรับ '+count+' วงรออยู่ต่างตำแหน่ง แต่พัดแสงยังผ่านช่องทางไม่ครบ';
+ if(level.controls.length)return 'แสงจาก '+emitters+' จุดต้องผ่านกลไก '+level.controls.length+' ชุดเพื่อให้วงรับ '+count+' วงทำงานพร้อมกัน';
+ return 'แหล่งแสง '+emitters+' จุดและตัวรับ '+count+' วงอยู่คนละเส้นทางที่ยังขาดการเชื่อมต่อ';
+}
+function endingFor(level,category){
+ if(level.puzzleSourceNumber===216)return 'คืนแสงให้ประภาคาร';
+ if(level.puzzleSourceNumber===36)return 'รุ้งที่ขาดหายกลับมาครบ';
+ const endings={maze:'แสงถึงทุกปลายทาง',spectrum:'สีที่หายไปกลับมาครบ',mix:'ทุกสีลงตัวที่ปลายทาง',energy:'พลังแสงถึงทุกวงรับ',focus:'แสงรวมถึงจุดหมาย',spread:'ทุกแขนงถึงปลายทาง',locks:'ทางที่ล็อกไว้กลับมาสว่าง',keys:'กุญแจเปิดทาง แสงถึงจุดหมาย',dual:'สองตาสว่าง ทางสุดท้ายเปิดแล้ว',misdirection:'พบเส้นทางที่เชื่อมถึงกัน',diagnosis:'ระบบกลับมาสว่างครบ',crossfire:'ทุกเส้นทางทำงานพร้อมกัน',reuse:'แสงเดินทางครบทุกช่วง',return:'เส้นทางย้อนกลับเชื่อมครบ',balance:'แสงสองฝั่งสมดุลกัน',timing:'ส่งต่อแสงครบ ระบบสว่างพร้อมกัน',chain:'ทุกส่วนเชื่อมเป็นระบบเดียว',mega:'ระบบแสงทำงานครบทุกส่วน'};
+ return endings[category]||'แสงครบทุกปลายทาง';
+}
+function turningPointFor(level){
+ const beat=level.physicalBeats?.[0];
+ if(beat?.kind==='gate-open')return 'กลอนรับแสงและเปิดจริง ขณะที่เส้นทางไปยังวงรับที่เหลือเพิ่งปรากฏ';
+ if(beat?.kind==='receiver-lit')return 'ตัวรับ '+beat.receivers+' วงสว่างก่อนที่เส้นทางสุดท้ายจะเชื่อมถึงกัน';
+ if(beat?.kind==='route-extended')return 'แสงข้ามมุมใหม่ ก่อนที่ปลายทางทั้งหมดจะเชื่อมเป็นระบบเดียว';
+ return 'จุดขัดข้องถูกแก้ และแสงที่ขาดหายกลับถึงปลายทาง';
+}
+const offset=levels.length,order=[],metadata=new Map(),packs=[];
+if(offset!==432)throw Error('Cinematic IDs must follow the preserved 432 legacy scenes');
+for(const [packIndex,definition] of packDefinitions.entries()){
+ const [packId,title,nameEn,theme,sources]=definition,start=packIndex*18+1,end=start+17;
+ packs.push(Object.freeze({id:packId,title,name:title,nameEn,theme,start,end,count:18}));
+ for(const [inPack,n] of sources.entries()){
+  const original=authored[n-1],displayNumber=start+inPack,id=offset+displayNumber-1;
+  const level={...original,displayNumber,area:packIndex+1,revision:'cinematic-216-1'};
+  const category=categoryFor(level),family=families.find(f=>f.id===category),difficulty=difficultyFor(level,category);
+  const finalHold=3;
+  const p={id:'light-'+String(displayNumber).padStart(3,'0'),levelId:id,displayNumber,title:level.nameTh,titleEn:level.name,packId,packTitle:title,category,categoryTitle:family.title,
+   secondaryCategories:secondaryFor(level,category),difficulty,theme,sourceNumber:n,designChanges:Object.freeze(level.designChanges.slice()),
+   opening:openingFor(level,category),
+   turningPoint:turningPointFor(level),
+   ending:endingFor(level,category),
+   durationNote:'ประมาณจากบทเคลื่อนไหวที่ความเร็ว 1× รวมเฟดเปิด 0.24 วินาทีและค้างท้าย 3 วินาที; เกมอาจสำเร็จก่อนบทจบ'};
+  const clipSeconds=()=>{const c=root.LightChoreography;return (c?.durationFor?c.durationFor(id):level.actions.filter(a=>a.kind!=='wait').length*3.2+.8)+finalHold+.24;};
+  Object.defineProperties(p,{
+   estimatedSeconds:{enumerable:true,get(){return Number(clipSeconds().toFixed(1));}},
+   durationClass:{enumerable:true,get(){const seconds=clipSeconds();return seconds<12?'quick':seconds<20?'standard':seconds<35?'complex':'epic';}}
+  });
+  level.puzzle=Object.freeze(p);level.cinematic=Object.freeze({openingHold:category==='diagnosis'?1.15:.72,turningHold:.76,finalHold,turningPoints:Object.freeze((level.cinematicTurningPoints||[]).slice())});
+  level.objective='เชื่อมแสงให้ตัวรับทุกวงสว่างพร้อมกัน';
+  levels.push(level);order.push(id);metadata.set(id,level.puzzle);
+ }
+}
+const frozenOrder=Object.freeze(order),frozenPacks=Object.freeze(packs);
+function forLevel(id){return metadata.get(Number(id))||null;}
+function filter(query={}){
+ return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
+}
+const api=Object.freeze({version:'cinematic-216-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+root.LightPuzzleCatalog=api;root.LightCampaignLength=216;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
+// The creator chooses a collection, not a lesson or an unlock state.
+root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));
+if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
