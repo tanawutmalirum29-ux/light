@@ -91,6 +91,12 @@ try{
  await jump(160);
  assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/seven optic types/);
  await jump(161);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Color-selective mirrors/);
+ await jump(179);
+ assert.match((await latest()).find(c=>c.id==='detectorWavelengths').value,/650 nm \+ 530 nm/);
+ await jump(184);
+ assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/all eight optic types/);
+ await jump(185);
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Mixed routes/);
  await jump(order.length);
  await snap('restore','restore21',saved.json);

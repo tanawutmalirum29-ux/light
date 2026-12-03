@@ -10,8 +10,9 @@ const lightRenderer=LightRenderer.create(document,W,H);
 let receiverFeedback;
 const bandAt=i=>level.targets[i].i??i;
 const broad=i=>level.targets[i].mode==='broadband';
-const detectorColor=i=>broad(i)?'#e8f6ff':colors[bandAt(i)].hex;
-const detectorLock=i=>broad(i)?'#f2fbff':confirmationColors[bandAt(i)];
+const mixed=i=>level.targets[i].mode==='mixed';
+const detectorColor=i=>mixed(i)?'#ffe04c':broad(i)?'#e8f6ff':colors[bandAt(i)].hex;
+const detectorLock=i=>mixed(i)?receivers[i].hex:broad(i)?'#f2fbff':confirmationColors[bandAt(i)];
 const starX=i=>320+(i-(level.targets.length-1)/2)*70;
 let receiverVisuals=[],opticalHits=[];
 // Confirmation is an instrument indicator, separate from the incident-light
@@ -23,7 +24,7 @@ function confirmationTint(hex){
  return '#'+rgb.map(c=>{const v=c+(1-c)*lift,s=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(s*255).toString(16).padStart(2,'0');}).join('');
 }
 const confirmationColors=colors.map(c=>confirmationTint(c.hex));
-const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror',beamSplitter:'Beam splitter'};
+const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror',beamSplitter:'Beam splitter',redDichroic:'Red dichroic',greenDichroic:'Green dichroic',blueDichroic:'Blue dichroic'};
 function initAudio(){sound=createLightAudio(window,document);}
 function unlock(){sound?.enable();}
 function sfx(name,pitch=1,level=1){if(state.audio&&!state.paused&&!recordPrepared&&!waiting)sound?.play(name,pitch,level);}
@@ -96,7 +97,12 @@ function box(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(
 function txt(s,x,y,size=14,color='#b8c8dc',weight=500,align='left'){ctx.font=`${weight} ${size}px system-ui, sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y);}
 function pathShape(pts,close=false){ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));if(close)ctx.closePath();}
 function renderObject(p,mini=false){let pts=geom(p),mirror=isMirror(p.type);ctx.save();ctx.lineJoin='round';ctx.lineCap='round';let g=ctx.createLinearGradient(p.x-65,p.y-60,p.x+60,p.y+55);
- if(p.type==='beamSplitter'){
+ if(O.isDichroic(p.type)){
+  const tint={redDichroic:'#ff647d',greenDichroic:'#50e7a5',blueDichroic:'#65b8ff'}[p.type];
+  line(pts[0],pts[1],'#152b40',15);line(pts[0],pts[1],tint,8);
+  ctx.setLineDash([4,5]);line(pts[0],pts[1],'#f2faff',1.9);ctx.setLineDash([]);
+  for(const t of pts)circle(t.x,t.y,5,'#122737',tint,1.6);
+ }else if(p.type==='beamSplitter'){
   line(pts[0],pts[1],'#10283e',15);
   line(pts[0],pts[1],'#64bed9',10);
   line(pts[0],pts[1],'#cefaff',3);
@@ -259,7 +265,7 @@ const controls=[
  {id:'level',group:'Experiment',label:`Level (${order.length} total)`,kind:'select',options:order.map((id,i)=>opt('Level '+(i+1)+' — '+L[id].name,String(id))),read:()=>String(state.level),apply:chooseLevel},currentLevel,status('chapter','Experiment','Chapter',()=>lessons[state.level].chapter),status('lessonFocus','Experiment','What to practice',()=>lessons[state.level].focus),action('next','Experiment','Next level',nextLevel,()=>!complete||nextLevelId()===undefined||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
  bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
  status('format','Video','Portrait canvas',()=> '1080 × 1920 · 9:16'),bool('cinematic','Video','Soft scene fade on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show timer and progress',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
- status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
+ status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
  ...[['x','Position X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','Position Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','Angle (degrees)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Fine adjustment',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
 // SimVerse forwards at most 20 choices. Keep the full named local menu

@@ -10,15 +10,16 @@ test('curved mirrors reflect off-axis rays differently',()=>{let s={x:65,y:350,a
 for(const l of L)test(l.name+' — nominal detector rays require a guided path',()=>{
  const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
  const r=score(sources,optics,l.targets,l.walls);
- const spectral=l.targets.some(t=>t.mode==='broadband')?O.spectralBundle(sources,optics,l.targets,l.walls,l.requiredTypes||[]):null;
+ const spectral=l.targets.some(t=>t.mode==='broadband'||t.mode==='mixed')?O.spectralBundle(sources,optics,l.targets,l.walls,l.requiredTypes||[]):null;
  assert.equal((spectral||r).count,l.targets.length);
  assert.equal(score(sources,[],l.targets,l.walls).count,0);
  if(l.targets.length>1)assert.ok(l.spacing>13);
  // Colors not collected by this puzzle may deliberately strike a wall
  // or miss a branch reflector. Check the path only up to each actual receiver.
  for(const [i,target] of l.targets.entries()){
+  if(target.mode==='mixed'){assert.ok(spectral.receivers[i].mixedCore.every(x=>x>0));continue;}
   if(target.mode==='broadband'){
-   assert.ok(spectral.receivers[i].whiteCore.filter(p=>p>=spectral.receivers[i].thresholds.minBandEnergy).length>=4);
+   assert.ok(spectral.receivers[i].whiteCore.filter(p=>p>=spectral.receivers[i].thresholds.minBandEnergy).length>=(target.minBands??4));
    continue;
   }
   const band=O.colors[target.i??i].nm,types=l.requiredTypes||l.solution.map(p=>p.type);
@@ -33,7 +34,7 @@ for(const l of L)test(l.name+' — mandatory mirror, solid obstacles, distinct t
  const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
  assert.ok(l.walls.length>0);
  if(l.targets.length>1)assert.ok(l.spacing>=20);
- const evaluate=l.targets.some(t=>t.mode==='broadband')?O.spectralBundle:score;
+ const evaluate=l.targets.some(t=>t.mode==='broadband'||t.mode==='mixed')?O.spectralBundle:score;
  assert.equal(evaluate(sources,optics,l.targets,l.walls).count,l.targets.length);
  if(l.targets.some(t=>(t.minReflections??1)>0))assert.ok(evaluate(sources,optics.filter(p=>!O.isMirror(p.type)),l.targets,l.walls).count<l.targets.length);
  assert.ok(optics.every(p=>O.toolFits(p,l.walls)));
@@ -41,7 +42,7 @@ for(const l of L)test(l.name+' — mandatory mirror, solid obstacles, distinct t
  assert.equal(new Set(l.targets.map(t=>Math.round(t.x)+','+Math.round(t.y))).size,l.targets.length);
 });
 
-test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,176);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
+test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,200);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
 
 test('spectral physics uses vacuum nm and preserves frequency',()=>{assert.equal(O.spectrum.length,401);assert.equal(O.spectrum[0].nm,380);assert.equal(O.spectrum.at(-1).nm,780);for(let i=1;i<O.spectrum.length;i++)assert.equal(O.spectrum[i].nm-O.spectrum[i-1].nm,1);const a=O.spectralPhysics(550),b=O.spectralPhysics(550,1.5);close(b.mediumNm,550/1.5);close(a.frequencyHz,b.frequencyHz);close(b.phaseSpeed,299792458/1.5);close(O.fresnel(V(1,0),V(-1,0),1,1.5),.04);for(const c of O.spectrum)assert.match(c.hex,/^#[0-9a-f]{6}$/);});
 test('human motion remains collision free at 5ms samples',()=>{const C=require('../src/choreography.js'),l=L[0];for(let t=0;t<=C.duration;t+=.005)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,l.walls));assert.equal(score(l.source,C.sample(C.duration).tools,l.targets,l.walls).count,5);});
@@ -95,4 +96,36 @@ test('white receiver qualifies broadband light but rejects a narrowband lookalik
  assert.equal(O.spectralBundle(s,[p],[t]).count,1);
  assert.equal(O.spectralBundle({...s,bandpass:530},[p],[t]).count,0);
  assert.equal(O.spectralBundle(s,[],[t]).count,0);
+});
+
+test('fixed dichroic coatings reflect only their selected wavelengths and conserve ideal power',()=>{
+ const e={x:105,y:350,a:0};
+ const variants=[['redDichroic',650,530],['greenDichroic',530,470],['blueDichroic',470,650]];
+ for(const [type,selected,passed] of variants){
+  const p=P('coat',type,420,350,Math.PI/4),r=trace(e,[p],selected),t=trace(e,[p],passed);
+  assert.equal(r.segments[1].nm,selected);assert.equal(t.segments[1].nm,passed);
+  assert.equal(r.segments[1].reflections,1);assert.equal(t.segments[1].reflections,0);
+  assert.equal(r.segments[1].filters,1);assert.equal(t.segments[1].filters,1);
+  close(r.d.x,0);close(r.d.y,-1);close(t.d.x,1);close(t.d.y,0);
+  close(r.power,1);close(t.power,1);
+  let y=O.traceTree(e,[P('split','beamSplitter',250,350,-Math.PI/4),p],selected).children[0];
+  assert.equal(y.branch,'T');assert.equal(y.segments.at(-1).reflections,1);assert.equal(y.segments.at(-1).filters,1);close(y.power,.5);
+ }
+});
+
+test('mixed detector accepts red and green together, not a yellow wavelength or a wrong ratio',()=>{
+ for(const n of [178,179]){
+  const l=L[globalThis.LightLevelOrder[n-1]],s=O.sourcesFor(l),o=l.solution,t=l.targets;
+  const calc=e=>O.spectralBundle(e,o,t,l.walls),q=calc(s).receivers[0];
+  assert.ok(q.hit&&q.mixRatio>=2.58&&q.mixRatio<=2.75);
+  const c=q.hex.match(/[a-f0-9]{2}/gi).map(v=>parseInt(v,16));
+  assert.ok(c[0]>=240&&c[1]>=240&&c[2]<20,'displayed yellow comes from summed XYZ, not a label');
+  assert.ok(calc(s.filter(e=>e.bandpass===650)).count===0);
+  assert.ok(calc(s.filter(e=>e.bandpass===530)).count===0);
+  assert.equal(calc(s.map(e=>e.bandpass===650?{...e,power:e.power*.67}:e)).count,0);
+  assert.equal(calc(s.map(e=>e.bandpass===650?{...e,power:e.power*1.45}:e)).count,0);
+  const first=s[0],amber={...first,bandpass:590,power:3};
+  assert.equal(calc([amber,...s.slice(1)]).count,0);
+  assert.ok(calc(s).samples.every(sample=>sample.nm>=640&&sample.nm<=660||sample.nm>=520&&sample.nm<=540));
+ }
 });

@@ -16,8 +16,11 @@ for(const l of L)test(l.name+' satisfies the finite-band precision detector at i
   assert.equal(q.incidentStrength,q.energy);
   assert.ok(q.energy>=q.coreEnergy&&q.coreEnergy>=q.bandEnergy);
   assert.equal(limits.coreRadius,t.precision?.coreRadius??4);assert.equal(limits.nominalWindow,t.precision?.nominalWindow??10);assert.equal(limits.centroidTolerance,t.precision?.centroidTolerance??4);
-  if(t.mode==='broadband'){
-   assert.ok(q.whiteCore.filter(p=>p>=limits.minBandEnergy).length>=4);
+  if(t.mode==='mixed'){
+   assert.ok(q.mixedCore.every((p,k)=>p>=t.components[k].minEnergy));
+   assert.ok(q.mixRatio>=t.ratio[0]&&q.mixRatio<=t.ratio[1]);
+  }else if(t.mode==='broadband'){
+   assert.ok(q.whiteCore.filter(p=>p>=limits.minBandEnergy).length>=(t.minBands??4));
    assert.ok(q.whiteCore.reduce((a,b)=>a+b,0)>=limits.minEnergy);
   }else{
    assert.equal(limits.nominalNm,O.colors[t.i].nm);
