@@ -255,7 +255,7 @@ function alignmentPlan(level){
 function firstBouncePlan(level){
  const p=level.solution[0],start=level.starts[p.id].a,trial=p.a-.065;
  return [
-  ['hold',.7,'Following the green beam'],
+  ['hold',.7,'Following the incoming beam'],
   ['move',1.55,'Reaching the mirror handle',...handle(p.x,p.y,start)],
   ['rotate',1.6,'Trying the direction of reflection',p.id,p.x,p.y,start,trial],
   ['hold',.55,'Checking the angle'],

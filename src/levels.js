@@ -1513,10 +1513,32 @@ const amberConfluence={
  requiredTypes:["concaveMirror"],
  limit:66
 };
+// Convex practice follows the concave chapter: a single convex surface sends
+// parallel beams apart into two stations rather than meeting at one focus.
+const blueScatter={
+ name:"Blue Scatter",
+ choreography:"firstBounce",
+ source:{x:195,y:342,a:0,bandpass:470},
+ extraSources:[{x:195,y:388,a:0,bandpass:470}],
+ solution:[{id:"v",type:"convexMirror",x:650,y:365,a:-2.6,placed:true}],
+ starts:{v:{x:650,y:365,a:-2.42,placed:true}},
+ initialSelection:"v",
+ targets:[
+  {x:638.8300683741708,y:130,i:3,r:18,precision:{coreRadius:14}},
+  {x:383.8156904409909,y:145,i:3,r:18,precision:{coreRadius:14}}
+ ],
+ walls:[
+  {id:"straight-stop",x:714,y:310,w:22,h:123},
+  {id:"separation-post",shape:"circle",x:575,y:223,r:28}
+ ],
+ requiredTypes:["convexMirror"],
+ spacing:255.5,
+ limit:60
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,...legacyLevels.slice(3).map((_,i)=>i+3)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('twenty-five authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,25);
- assert.equal(new Set(L.map(l=>l.name)).size,25);
+test('twenty-six authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,26);
+ assert.equal(new Set(L.map(l=>l.name)).size,26);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,...Array.from({length:11},(_,i)=>i+3)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -202,4 +202,16 @@ test('Amber Confluence needs placing one curved mirror to capture two skew rays 
  assert.equal(solve({...p,y:p.y+60}).count,0);
  for(const e of emitters)assert.equal(solve(p,[e]).count,0);
  assert.equal(solve({...p,type:'mirror'},emitters,[]).count,0);
+});
+
+test('Blue Scatter needs a convex surface to separate parallel same-color inputs',()=>{
+ const l=L[25],p=l.solution[0],sources=O.sourcesFor(l),targets=l.targets;
+ const solve=(mirror=p,emitters=sources,required=l.requiredTypes)=>O.spectralBundle(emitters,[mirror],targets,l.walls,required);
+ assert.equal(sources[0].a,sources[1].a);
+ assert.ok(O.dist(...targets)>5*O.dist(...sources));
+ for(const angle of [-1,0,1])assert.equal(solve({...p,a:p.a+angle*Math.PI/180}).count,2);
+ for(const angle of [-4,4])assert.equal(solve({...p,a:p.a+angle*Math.PI/180}).count,0);
+ assert.equal(solve({...p,...l.starts.v}).count,0);
+ for(const source of sources)assert.equal(solve(p,[source]).count,1);
+ for(const type of ['mirror','concaveMirror'])assert.equal(solve({...p,type},sources,[]).count,0);
 });
