@@ -7045,8 +7045,72 @@ function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),ol
 const api={steps,duration,sample,stepsFor,durationFor};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 
+/* Afterglow Circuit: original 75 BPM / 16-bar stereo ambient score for LIGHT.
+ * Every note and delay tail wraps in sample space. The buffer itself has no
+ * padding or restart fade, so a native AudioBufferSource loop is gapless. */
+(function(root){'use strict';
+const sampleRate=22050,beat=.8,bar=4*beat,bars=16,length=Math.round(sampleRate*bar*bars),duration=length/sampleRate;
+const score=[
+ // Sub, pad voicing, late electric-piano phrases [beat, MIDI, length, touch].
+ [47,[54,57,61,62],[[.5,66,1,.9],[1.75,69,.7,.67],[2.75,73,1.1,.74]]],
+ [43,[54,57,59,62],[[.25,71,1.4,.8],[2.5,66,.7,.69],[3.25,64,.48,.48]]],
+ [42,[52,57,61,62],[[.55,64,.8,.71],[1.8,66,1,.82],[3,69,1.1,.64]]],
+ [45,[52,57,59,61],[[.5,71,1.65,.68],[2.75,69,.76,.55]]],
+ [47,[54,57,61,62],[[.75,66,1,.85],[1.9,69,.8,.65],[2.85,74,1.2,.74]]],
+ [43,[54,57,59,62],[[.5,73,.8,.72],[1.5,71,1,.62],[3.2,69,.7,.58]]],
+ [40,[50,54,55,59],[[.5,71,.85,.8],[1.6,67,1.35,.62],[3.15,66,.65,.62]]],
+ [45,[52,57,59,61],[[.45,64,2,.71],[3,61,.8,.49]]],
+ [38,[54,57,61,64],[[.65,66,.7,.8],[1.4,69,.83,.65],[2.5,76,1.3,.7]]],
+ [49,[52,56,59,64],[[.5,73,.92,.77],[2,71,1.2,.65],[3.4,68,.5,.53]]],
+ [47,[54,57,61,62],[[.5,69,1.3,.69],[2.4,66,1,.68]]],
+ [43,[54,57,59,62],[[.75,67,.7,.73],[1.9,71,1.3,.63],[3.45,74,.5,.47]]],
+ [40,[50,54,55,59],[[.65,78,.76,.67],[1.5,74,1.14,.72],[3,71,.86,.56]]],
+ [45,[52,57,59,61],[[.5,69,.85,.75],[1.7,71,.9,.58],[3,73,.8,.64]]],
+ [38,[54,57,61,64],[[.55,74,1.3,.73],[2.5,69,1.44,.59]]],
+ [45,[52,54,57,59],[[.6,66,1.3,.65],[2.3,64,.85,.54],[3.3,61,.58,.42]]]
+];
+const table=new Float32Array(8192);
+for(let i=0;i<table.length;i++)table[i]=Math.sin(2*Math.PI*i/table.length);
+const wave=k=>table[k&8191], hz=n=>440*2**((n-69)/12);
+const step=n=>hz(n)*table.length/sampleRate;
+const ease=x=>x*x*(3-2*x);
+function renderMusic(context){
+ const b=context.createBuffer(2,length,sampleRate),L=b.getChannelData(0),R=b.getChannelData(1);
+ function note(kind,at,midi,hold,volume,pan){
+  const attack=kind==='pad'?.72:kind==='bass'?.08:.013;
+  const tail=kind==='pad'?1.45:kind==='bass'?.54:1.55;
+  const k=step(midi),st=Math.round(at*sampleRate),limit=Math.round((hold+tail)*sampleRate),gainL=Math.sqrt(1-pan),gainR=Math.sqrt(pan);
+  const echoA=Math.round(.275*sampleRate),echoB=Math.round(.63*sampleRate);
+  const isKey=kind==='keys';
+  const decay=kind==='keys'?.590:kind==='bass'?.999999:1;
+  const tick=decay**(1/sampleRate);let damp=1;
+  for(let i=0;i<limit;i++,damp*=tick){
+   const t=i/sampleRate,p=i*k,shape=(t<attack?ease(t/attack):1)*(t<=hold?1:ease(Math.max(0,1-(t-hold)/tail)));
+   const env=shape*volume*damp;
+   const sample=kind==='pad'?.61*wave(p)+.18*wave(p*1.0028+212)+.12*wave(p*1.996)+.055*wave(p*3+329):
+    kind==='bass'?.87*wave(p)+.12*wave(p*2):.76*wave(p+.093*table.length*wave(p*2.007)*damp*damp)+.14*wave(p*2.001)+.05*wave(p*3.994)*damp;
+   const y=sample*env,j=(st+i)%length;
+   L[j]+=y*gainL;R[j]+=y*gainR;
+   if(isKey){const a=(j+echoA)%length,b=(j+echoB)%length;L[a]+=y*gainR*.20;R[a]+=y*gainL*.20;L[b]+=y*gainL*.105;R[b]+=y*gainR*.105;}
+  }
+ }
+ for(const [i,[bass,chord,keys]] of score.entries()){
+  const at=i*bar;
+  note('bass',at+.06,bass,2.4,.076,.5);
+  if(i%4!==3)note('bass',at+2.62,bass+12,.36,.025,.48);
+  for(let j=0;j<chord.length;j++)note('pad',at+j*.13,chord[j],2.88,.029+[0,.003,.001,.005][j],[.15,.70,.32,.83][j]);
+  for(let j=0;j<keys.length;j++){const [t,n,len,touch]=keys[j];note('keys',at+t*beat,n,len*beat,.091*touch,[.27,.72,.41][j%3]);}
+  if(i%2===0)note('keys',at+2.11,chord[1]+12,.37,.032,.71);
+ }
+ return b;
+}
+root.LightMusic={duration,sampleRate,renderMusic};
+if(typeof module!=='undefined')module.exports=root.LightMusic;
+})(globalThis);
+
 /* LIGHT original procedural sound design. One context, one capture stream. */
 (function(root){'use strict';
+const score=typeof module!=='undefined'?require('./music.js'):root.LightMusic;
 const layers={
  intro:[['sine',220,330,.55,.055],['triangle',440,660,.32,.032,.18],['sine',880,1100,.27,.025,.42]],
  start:[['triangle',330,520,.14,.07],['sine',660,880,.24,.055,.09]],
@@ -7071,27 +7135,61 @@ function createLightAudio(win,doc){
  const button=doc.querySelector('#unlock-audio'),player=doc.querySelector('#live-audio');
  let context=null,output=null,mix=null,direct=null,compressor=null,noise=null,live=false,enabled=true,paused=false,volume=.78,attempt=0,disposed=false;
  const active=new Set(),last=new Map();
+ let musicBus=null,buffer=null,voice=null,offset=0,started=0,round=false,musicVolume=.56,musicUnavailable=false;
+ const wrap=t=>score&&Number.isFinite(t)?((t%score.duration)+score.duration)%score.duration:0;
+ const musicPosition=()=>voice?wrap(offset+Math.max(0,context.currentTime-started)):offset;
+ function stopMusic(fade=true){
+  offset=musicPosition();
+  const past=voice;voice=null;if(!past)return;
+  const now=context.currentTime;
+  try{
+   if(fade&&context.state==='running'){
+    const g=past.envelope.gain;
+    g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.035);
+    past.source.stop(now+.04);
+   }else past.source.stop();
+  }catch{past.clean();}
+ }
+ function syncMusic(){
+  if(!round||paused||!enabled||disposed||doc.hidden){stopMusic();return;}
+  if(voice||musicUnavailable||!score||!musicBus||context.state!=='running')return;
+  let source,envelope;
+  try{
+   buffer??=score.renderMusic(context);
+   const now=context.currentTime;
+   source=context.createBufferSource();source.buffer=buffer;source.loop=true;
+   envelope=context.createGain();envelope.gain.setValueAtTime(0,now);
+   envelope.gain.linearRampToValueAtTime(1,now+(offset===0?.32:.055));
+   source.connect(envelope);envelope.connect(musicBus);
+   const next={source,envelope,clean(){if(voice===next){offset=musicPosition();voice=null;}source.disconnect();envelope.disconnect();}};
+   source.onended=next.clean;source.start(now,offset);started=now;voice=next;
+  }catch{source?.disconnect();envelope?.disconnect();musicUnavailable=true;}
+ }
+ function restartMusic(on=true,position=0){
+  stopMusic();round=!!on;offset=wrap(position);syncMusic();
+ }
+ function setMusicVolume(v){if(!Number.isFinite(v))return;musicVolume=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume;}
  const update=()=>{if(button){button.hidden=disposed||!context||context.state==='closed'||(live&&context.state==='running');button.textContent='เปิดเสียงสด';}};
  function route(on){live=!!on&&context?.state==='running';if(direct)direct.gain.value=live?0:1;update();}
  function stopAll(){for(const voice of [...active]){try{voice.source.stop();}catch{}voice.clean();}last.clear();}
- function setPaused(v){v=!!v;if(v&&!paused)stopAll();paused=v;}
- function setEnabled(v){enabled=!!v;if(!enabled)stopAll();if(mix)mix.gain.value=enabled?volume:0;}
+ function setPaused(v){v=!!v;if(v&&!paused)stopAll();paused=v;syncMusic();}
+ function setEnabled(v){enabled=!!v;if(!enabled)stopAll();if(mix)mix.gain.value=enabled?volume:0;syncMusic();}
  function setVolume(v){if(!Number.isFinite(v))return;volume=Math.min(1,Math.max(0,v));if(mix)mix.gain.value=enabled?volume:0;}
- try{const AC=win.AudioContext||win.webkitAudioContext;if(AC){context=new AC();output=context.createMediaStreamDestination();mix=context.createGain();direct=context.createGain();compressor=context.createDynamicsCompressor();compressor.threshold.value=-15;compressor.knee.value=18;compressor.ratio.value=5;compressor.attack.value=.004;compressor.release.value=.18;mix.gain.value=volume;direct.gain.value=1;mix.connect(compressor);compressor.connect(direct);direct.connect(context.destination);compressor.connect(output);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.5),context.sampleRate);const a=noise.getChannelData(0);let seed=173;for(let i=0;i<a.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[i]=seed/2147483648-1;}}}catch{try{context?.close()?.catch(()=>{});}catch{}context=output=mix=direct=compressor=noise=null;}
+ try{const AC=win.AudioContext||win.webkitAudioContext;if(AC){context=new AC();output=context.createMediaStreamDestination();mix=context.createGain();musicBus=context.createGain();musicBus.gain.value=musicVolume;musicBus.connect(mix);direct=context.createGain();compressor=context.createDynamicsCompressor();compressor.threshold.value=-15;compressor.knee.value=18;compressor.ratio.value=5;compressor.attack.value=.004;compressor.release.value=.18;mix.gain.value=volume;direct.gain.value=1;mix.connect(compressor);compressor.connect(direct);direct.connect(context.destination);compressor.connect(output);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.5),context.sampleRate);const a=noise.getChannelData(0);let seed=173;for(let i=0;i<a.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[i]=seed/2147483648-1;}}}catch{try{context?.close()?.catch(()=>{});}catch{}context=output=mix=direct=compressor=noise=musicBus=null;}
  function enable(){if(!context||disposed||context.state==='closed')return;const token=++attempt;try{if(win.navigator?.audioSession)win.navigator.audioSession.type='playback';}catch{}
-  try{const p=context.resume();p?.then(()=>update(),()=>update());}catch{update();}
+  try{const p=context.resume();p?.then(()=>{update();syncMusic();},()=>update());}catch{update();}
   if(!player)return;try{if(player.srcObject!==output.stream)player.srcObject=output.stream;if(!player.paused&&live){update();return;}const p=player.play();p?.then(()=>{if(token===attempt&&!player.paused&&context.state==='running')route(true);},()=>{if(token===attempt)route(false);});}catch{route(false);}
  }
- function recover(){if(disposed||!context)return;if(context.state!=='running'){route(false);try{context.resume()?.catch(()=>{});}catch{}}else if(!player||player.paused)route(false);else update();}
+ function recover(){if(disposed||!context)return;if(context.state!=='running'){route(false);try{context.resume()?.catch(()=>{});}catch{}}else{if(!player||player.paused)route(false);else update();syncMusic();}}
  player?.addEventListener('playing',()=>route(true));for(const event of ['pause','ended','waiting','error'])player?.addEventListener(event,()=>route(false));
- context?.addEventListener('statechange',()=>{if(context.state!=='running'){stopAll();route(false);}else{if(player&&!player.paused&&player.readyState>=2)route(true);else route(false);}});
- button?.addEventListener('click',enable);doc.addEventListener?.('visibilitychange',()=>{if(doc.hidden){stopAll();}else recover();});win.addEventListener?.('pageshow',recover);win.addEventListener?.('focus',recover);win.addEventListener?.('pagehide',e=>{stopAll();if(e.persisted)return;disposed=true;try{player?.pause();if(player)player.srcObject=null;context?.close()?.catch(()=>{});}catch{}update();});
+ context?.addEventListener('statechange',()=>{if(context.state!=='running'){stopAll();route(false);}else{if(player&&!player.paused&&player.readyState>=2)route(true);else route(false);syncMusic();}});
+ button?.addEventListener('click',enable);doc.addEventListener?.('visibilitychange',()=>{if(doc.hidden){stopAll();stopMusic(false);}else recover();});win.addEventListener?.('pageshow',recover);win.addEventListener?.('focus',recover);win.addEventListener?.('pagehide',e=>{stopAll();stopMusic(false);if(e.persisted)return;disposed=true;try{player?.pause();if(player)player.srcObject=null;context?.close()?.catch(()=>{});}catch{}update();});
  function play(name,pitch=1,level=1){if(!enabled||paused||disposed||doc.hidden||context?.state!=='running'||!layers[name])return false;pitch=Math.min(2,Math.max(.5,Number(pitch)||1));level=Math.min(1,Math.max(.01,Number(level)||1));const now=context.currentTime,key=name+':'+pitch.toFixed(2),spec=layers[name];if(now-(last.get(key)??-100)<(name==='rotate'?.09:.045)||active.size+spec.length>32)return false;last.set(key,now);
   for(const [wave,from,to,duration,amp,delay=0] of spec){let source,filter,env,voice;try{const start=now+delay,end=start+duration;env=context.createGain();if(wave==='noise'){source=context.createBufferSource();source.buffer=noise;filter=context.createBiquadFilter();filter.type='bandpass';filter.Q.value=.8;source.connect(filter);filter.connect(env);}else{source=context.createOscillator();source.type=wave;source.connect(env);}const freq=(filter||source).frequency;freq.setValueAtTime(from*pitch,start);freq.exponentialRampToValueAtTime(to*pitch,end);env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(amp*level,start+.008);env.gain.exponentialRampToValueAtTime(.0001,end);env.connect(mix);
    voice={source,clean(){if(!active.delete(voice))return;for(const n of [source,filter,env])try{n?.disconnect();}catch{}}};active.add(voice);source.onended=voice.clean;source.start(start);source.stop(end+.01);
   }catch{if(voice)voice.clean();else for(const n of [source,filter,env])try{n?.disconnect();}catch{}}}return true;
  }
- update();return {context,stream:output?.stream,enable,recover,play,stopAll,setPaused,setEnabled,setVolume,getVolume:()=>volume,needsGesture:()=>!!context&&context.state!=='running',status:()=>!context?'Unavailable':context.state!=='running'?'Tap to enable audio':live?'Live audio ready':'Direct audio ready',debug:()=>({active:active.size,live,direct:direct?.gain.value,enabled,paused,stream:output?.stream})};
+ update();return {context,stream:output?.stream,enable,recover,play,stopAll,setPaused,setEnabled,setVolume,getVolume:()=>volume,restartMusic,musicPosition,setMusicVolume,getMusicVolume:()=>musicVolume,needsGesture:()=>!!context&&context.state!=='running',status:()=>!context?'Unavailable':context.state!=='running'?'Tap to enable audio':live?'Live audio ready':'Direct audio ready',debug:()=>({active:active.size,live,direct:direct?.gain.value,enabled,paused,music:{playing:!!voice,position:musicPosition(),duration:score?.duration??0,volume:musicVolume,unavailable:musicUnavailable},stream:output?.stream})};
 }
 root.createLightAudio=createLightAudio;if(typeof module!=='undefined')module.exports={createLightAudio,layers};
 })(globalThis);
@@ -7136,7 +7234,7 @@ function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=.12;}}
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
-function reset(i=state.level,ready=false){botStep=-1;botDone=false;legacyTopDrop=false;sound?.stopAll();sound?.setPaused(state.paused||recordPrepared);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];levelJump=order.indexOf(state.level)+1;waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false,musicOffset=0){botStep=-1;botDone=false;legacyTopDrop=false;sound?.stopAll();sound?.restartMusic(false);sound?.setPaused(state.paused||recordPrepared);sound?.restartMusic(!ready,musicOffset);roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];levelJump=order.indexOf(state.level)+1;waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;intro=state.cinematic?.8:0;winTime=0;complete=false;prevCount=0;pointer={...P.unproject(V(P.W/2,1036),state.level),down:false,visible:false};phase=waiting?'Press Start experiment':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,level.limit)};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=false;uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
@@ -7356,8 +7454,8 @@ function frame(now){
  }
  recalc();draw();if(uiDirty){syncUI();uiDirty=false;}const audioStatus=$('#ctrl-audioStatus');if(audioStatus)audioStatus.value=sound?.status()||'Unavailable';requestAnimationFrame(frame);
 }
-function startExperiment(){setPause(false);reset(state.level);}
-function chooseLevel(v){const i=Number(v);if(!Number.isInteger(i)||!L[i]||recordPrepared)return;setPause(false);reset(i);}
+function startExperiment(){state.paused=false;reset(state.level);}
+function chooseLevel(v){const i=Number(v);if(!Number.isInteger(i)||!L[i]||recordPrepared)return;state.paused=false;reset(i);}
 function nextLevelId(){const next=order.indexOf(state.level)+1;return next===campaign?undefined:order[next];}
 function nextLevel(){const next=nextLevelId();if(complete&&next!==undefined)chooseLevel(next);}
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
@@ -7366,9 +7464,9 @@ const levelHeading=(i,total)=>i<campaign?`Level ${i+1}${total?' / '+campaign:''}
 const currentLevel=status('currentLevel','Experiment','Current level',()=>`${levelHeading(order.indexOf(state.level),true)} — ${level.name}`);
 const controls=[
 
- {id:'level',group:'Experiment',label:`Level (${campaign} + ${order.length-campaign} archive)`,kind:'select',options:order.map((id,i)=>opt(levelHeading(i,false)+' — '+L[id].name,String(id))),read:()=>String(state.level),apply:chooseLevel},currentLevel,status('chapter','Experiment','Chapter',()=>lessons[state.level].chapter),status('lessonFocus','Experiment','What to practice',()=>lessons[state.level].focus),action('next','Experiment','Next level',nextLevel,()=>!complete||nextLevelId()===undefined||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
+ {id:'level',group:'Experiment',label:`Level (${campaign} + ${order.length-campaign} archive)`,kind:'select',options:order.map((id,i)=>opt(levelHeading(i,false)+' — '+L[id].name,String(id))),read:()=>String(state.level),apply:chooseLevel},currentLevel,status('chapter','Experiment','Chapter',()=>lessons[state.level].chapter),status('lessonFocus','Experiment','What to practice',()=>lessons[state.level].focus),action('next','Experiment','Next level',nextLevel,()=>!complete||nextLevelId()===undefined||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',startExperiment),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
  bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
- status('format','Video','Portrait canvas',()=> '1080 × 1920 · 9:16'),bool('cinematic','Video','Soft scene fade on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show timer and progress',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
+ status('format','Video','Portrait canvas',()=> '1080 × 1920 · 9:16'),bool('cinematic','Video','Soft scene fade on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show timer and progress',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Game audio',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},{id:'musicVolume',group:'Audio',label:'Music volume',kind:'number',min:0,max:100,step:4,read:()=>Math.round((sound?.getMusicVolume()??.56)*100),apply:v=>{sound?.setMusicVolume(v/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
  status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
  ...[['x','Position X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','Position Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','Angle (degrees)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Fine adjustment',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
@@ -7384,14 +7482,14 @@ const hostedControls=[
 function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){let section=document.createElement('section');let h=document.createElement('h2');h.textContent=group;section.append(h);let grid=document.createElement('div');grid.className='control-grid';section.append(grid);for(const c of controls.filter(c=>c.group===group)){let wrap=document.createElement('label');wrap.className='control '+c.kind;let label=document.createElement('span');label.textContent=c.label;wrap.append(label);let el;if(c.kind==='action'){el=document.createElement('button');el.textContent=c.label;label.hidden=true;el.onclick=()=>{unlock();c.apply();syncUI();};}else if(c.kind==='status'){el=document.createElement('output');}else if(c.kind==='select'){el=document.createElement('select');for(let o of c.options){let op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.append(op);}el.onchange=()=>{unlock();c.apply(el.value);syncUI();};}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':'number';if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;}el.onchange=()=>{unlock();if(c.kind==='boolean')c.apply(el.checked);else if(el.value!==''&&Number.isFinite(Number(el.value)))c.apply(clamp(Number(el.value),c.min,c.max));syncUI();};}el.id='ctrl-'+c.id;wrap.append(el);grid.append(wrap);}ui.append(section);}}
 function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*1000)/1000):c.read();}}
 function setHostedUI(enabled){hosted=enabled===true;document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;}
-function save(){return {level:state.level,botPlan:legacyTopDrop?'legacy':'current',bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
-function restore(s){if(s?.receiverFeedback!==undefined&&!LightReceivers.validateSaved(s.receiverFeedback,L[s.level]?.targets.length))throw Error('Invalid receiver feedback');if(!s||!Number.isInteger(s.level)||!L[s.level]||!legacyFormats.has(s.format)||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==L[s.level].targets.length||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==L[s.level].targets.length)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting);legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';if(state.bot)botDone=true;winTime=Math.min(s.winTime||0,6);phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';}if(finish){for(let i=0;i<level.targets.length;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.durationFor(state.level,legacyTopDrop);const pose=C.sample(elapsed,state.level,legacyTopDrop);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}
+function save(){return {level:state.level,botPlan:legacyTopDrop?'legacy':'current',bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
+function restore(s){if(s?.receiverFeedback!==undefined&&!LightReceivers.validateSaved(s.receiverFeedback,L[s.level]?.targets.length))throw Error('Invalid receiver feedback');if(!s||!Number.isInteger(s.level)||!L[s.level]||!legacyFormats.has(s.format)||!Number.isFinite(s.speed)||s.speed<.25||s.speed>4||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>1e8||!Array.isArray(s.objects)||s.objects.length!==L[s.level].solution.length||['bot','autoNext','hud','showCursor','showBundle','cinematic','audio'].some(k=>typeof s[k]!=='boolean'))throw Error('Invalid Light snapshot');for(let i=0;i<s.objects.length;i++){let p=s.objects[i],r=L[s.level].solution[i];if(!p||p.id!==r.id||p.type!==r.type||typeof p.placed!=='boolean'||![p.x,p.y,p.a].every(Number.isFinite)||Math.abs(p.a)>1e6||(p.placed&&(p.x<B.x+18||p.x>B.x+B.w-18||p.y<B.y+18||p.y>B.y+B.h-18)))throw Error('Invalid tool state');}if(s.objects.some(p=>p.placed&&!O.toolFits(p,L[s.level].walls)))throw Error('Tool intersects wall');if(s.selected!==null&&!s.objects.some(p=>p.id===s.selected))throw Error('Invalid selection');if(s.waiting!==undefined&&typeof s.waiting!=='boolean')throw Error('Invalid waiting state');if(s.finish!=null&&(!['solved','timeout'].includes(s.finish.reason)||!Array.isArray(s.finish.earned)||s.finish.earned.length!==L[s.level].targets.length||s.finish.earned.some(x=>typeof x!=='boolean')||s.finish.stars!==s.finish.earned.filter(Boolean).length||!Number.isFinite(s.finish.time)||s.finish.time<0||s.finish.time>L[s.level].limit||s.waiting||(s.finish.reason==='solved'&&s.finish.stars!==L[s.level].targets.length)))throw Error('Invalid result');if(s.winTime!==undefined&&(!Number.isFinite(s.winTime)||s.winTime<0))throw Error('Invalid animation time');for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';objects=s.objects.map(({id,type,x,y,a,placed})=>({id,type,x,y,a,placed}));selected=s.selected;elapsed=Math.min(s.elapsed,level.limit);intro=0;complete=false;changed();recalc();if(s.finish){finish={...s.finish,earned:s.finish.earned.slice()};complete=finish.reason==='solved';if(state.bot)botDone=true;winTime=Math.min(s.winTime||0,6);phase=complete?(isCampaignFinale()?'Campaign complete':'Spectrum complete'):'Time expired';}if(finish){for(let i=0;i<level.targets.length;i++)for(let k=0;k<3;k++)if(winTime>=resultCue(i,k))starEvents.push(i*3+k);}roundSound=true;if(state.bot&&!finish&&!waiting){makePlan();botDone=elapsed>=C.durationFor(state.level,legacyTopDrop);const pose=C.sample(elapsed,state.level,legacyTopDrop);pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;changed();recalc();}else{job=null;queue=[];}
  if(s.receiverFeedback!==undefined)receiverFeedback.restore(s.receiverFeedback,receivers,opticalHits);else receiverFeedback.prime(receivers,opticalHits,{locked:!!s.finish});
  syncReceiverResult();sparks=[];draw();syncUI();}
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{get controls(){return hosted?hostedControls:controls;},setHostedUI},recording:{prepareRestart(){recordPrepared=true;setPause(true);reset();recalc();draw();},launch(){recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:level.walls.map(w=>({...w})),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
 })();
 
 </script>
