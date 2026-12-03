@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('sixteen authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,16);
- assert.equal(new Set(L.map(l=>l.name)).size,16);
+test('seventeen authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,17);
+ assert.equal(new Set(L.map(l=>l.name)).size,17);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -92,4 +92,16 @@ test('Side Corridor tuning accepts small final-mirror offsets without accepting 
  const l=L[6],solve=deg=>O.spectralBundle(l.source,l.solution.map((p,i)=>i===2?{...p,a:p.a+deg*Math.PI/180}:p),l.targets,l.walls,l.requiredTypes);
  for(const deg of [-.15,0,.15])assert.equal(solve(deg).count,3);
  for(const deg of [-.5,.5])assert.ok(solve(deg).count<3);
+});
+
+test('First Bounce isolates angle practice with a wide but physical reflected-light target',()=>{
+ const l=L[16],p=l.solution[0],solve=(tools,source=l.source)=>O.spectralBundle(source,tools,l.targets,l.walls,l.requiredTypes);
+ assert.equal(l.source.bandpass,530);assert.equal(l.solution.length,1);
+ assert.ok(O.toolFits({...p,...l.starts.f},l.walls));
+ assert.equal(solve([{...p,...l.starts.f}]).count,0);
+ assert.equal(solve([]).count,0);
+ assert.equal(O.trace(l.source,[],530,0,l.walls).blockedBy,'straight-stop');
+ for(const angle of [-2,0,2]) assert.equal(solve([{...p,a:p.a+angle*Math.PI/180}]).count,1);
+ for(const angle of [-5,5]) assert.equal(solve([{...p,a:p.a+angle*Math.PI/180}]).count,0);
+ assert.equal(solve([p],{...l.source,bandpass:650}).count,0);
 });

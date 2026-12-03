@@ -43,16 +43,26 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,16);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,17);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
 assert.equal(format.kind,'status');assert.match(format.read(),/1080.*1920/);
 assert.ok(!reg.scene.controls.some(control=>control.options?.some(option=>['landscape','square','fullhd'].includes(option.value))));
 const levelsControl=reg.scene.controls.find(control=>control.id==='level');
-assert.equal(get().level,14);
-assert.equal(levelsControl.options[0].value,'14');
-assert.match(JSON.stringify(levelsControl.options[0]),/Level 1.*First Reflection/);
+assert.equal(get().level,16);
+assert.equal(levelsControl.options[0].value,'16');
+assert.match(JSON.stringify(levelsControl.options[0]),/Level 1.*First Bounce/);
+assert.ok(get().objects[0].placed);assert.equal(get().selected,'f');
+assert.equal(get().hits,0);assert.equal(get().portrait.inventory[0].count,0);
+set('speed',4);set('cinematic',false);set('bot',false);set('start');
+const seed=g.LightLevels[16].starts.f, goal=g.LightLevels[16].solution[0];
+const handleOf=a=>({x:seed.x+83*Math.cos(a),y:seed.y+83*Math.sin(a)});
+const from=handleOf(seed.a),to=handleOf(goal.a);
+pointer('pointerdown',from.x,from.y);pointer('pointermove',to.x,to.y);pointer('pointerup',to.x,to.y);
+step(4);assert.ok(get().complete&&get().hits===1,'first puzzle can be solved by rotating the handle without a pickup');
+set('next');assert.equal(get().level,14);
+set('bot',true);
 set('speed',4);set('cinematic',false);set('start');step(110);
 assert.ok(get().complete&&get().hits===2);
 const starterSave=reg.snapshot.save();assert.equal(starterSave.level,14);
@@ -87,6 +97,10 @@ function manualSolve(index) {
   set('bot',false);set('level',String(index));set('start');step();
   for(let i=0;i<level.solution.length;i++) {
     const target=level.solution[i];
+    if(level.starts?.[target.id]?.placed){
+      pointer('pointerdown',target.x,target.y);pointer('pointerup',target.x,target.y);
+      set('toola',displayAngle(target.a));step();continue;
+    }
     trayPointer('pointerdown',i);
     assert.equal(get().selected,target.id,'Level '+(index+1)+': upright tray picked the wrong tool');
     const initial=get().objects[i], occupied=get().objects.filter(tool=>tool.placed), clear=point=>occupied.every(tool=>O.dist(tool,point)>=145);

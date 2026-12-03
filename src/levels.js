@@ -1352,10 +1352,27 @@ const lightBend={
  spacing:68.6,
  limit:58
 };
+// First mirror lesson: rotate the already placed mirror and watch the
+// green beam leave the island and land on one generous receiver.
+const firstBounce={
+ name:"First Bounce",
+ choreography:"firstBounce",
+ source:{x:80,y:370,a:0,bandpass:530},
+ solution:[{id:"f",type:"mirror",x:430,y:370,a:1.065,placed:true}],
+ starts:{f:{x:430,y:370,a:1.265,placed:true}},
+ initialSelection:"f",
+ targets:[{x:568.48998468647,y:148.71369983313176,i:2,r:24,precision:{coreRadius:18}}],
+ walls:[
+  {id:"straight-stop",x:572,y:337,w:22,h:107},
+  {id:"angle-island",shape:"circle",x:610,y:246,r:29}
+ ],
+ requiredTypes:["mirror"],
+ limit:45
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend];
-root.LightLevelOrder=Object.freeze([14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce];
+root.LightLevelOrder=Object.freeze([16,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
