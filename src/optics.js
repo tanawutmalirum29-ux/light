@@ -140,7 +140,7 @@ function spectralBundle(source,objects,targets,walls=[],requiredTypes=[]){
      // Preserve the exact central nominal ray as a diagnostic. Eligibility uses
      // a finite physical detector response across the narrow band below, rather
      // than requiring a zero-bandwidth single wavelength to hit one exact point.
-     if(guided&&offset===0&&c.nm===q.thresholds.nominalNm)q.nominalDistance=segmentDistance(targets[hit],s.a,s.b);
+     if(guided&&offset===0&&c.nm===q.thresholds.nominalNm)q.nominalDistance=Math.min(q.nominalDistance??Infinity,segmentDistance(targets[hit],s.a,s.b));
      break; // absorbing detector terminates this ray
     }
     samples.push({sourceIndex,nm:c.nm,hex:c.hex,xyz:c.xyz,visibility:c.visibility,weight,offset,segments});
