@@ -96,9 +96,15 @@ try {
    for(let i=0;i<n;i++){
     const p=l.solution[i],seed=l.starts?.[p.id];
     if(seed?.placed){
-      const handle=a=>({x:p.x+83*Math.cos(a),y:p.y+83*Math.sin(a)});
-      const start=handle(seed.a),end=handle(p.a);
-      pointer('pointerdown',start.x,start.y);pointer('pointermove',end.x,end.y);pointer('pointerup',end.x,end.y);__advance(1);continue;
+      if(seed.x!==p.x||seed.y!==p.y){
+       pointer('pointerdown',seed.x,seed.y);pointer('pointermove',p.x,p.y);pointer('pointerup',p.x,p.y);__advance(1);
+      }
+      if(seed.a!==p.a){
+       const handle=a=>({x:p.x+83*Math.cos(a),y:p.y+83*Math.sin(a)});
+       const start=handle(seed.a),end=handle(p.a);
+       pointer('pointerdown',start.x,start.y);pointer('pointermove',end.x,end.y);pointer('pointerup',end.x,end.y);__advance(1);
+      }
+      continue;
     }
     screenPointer('pointerdown',P.toolTrayPos(i,l.solution));
     const initial=LightGame.getState().objects[i],occupied=LightGame.getState().objects.filter(q=>q.placed),clear=q=>occupied.every(other=>O.dist(other,q)>=145);let stage={x:p.x,y:p.y};

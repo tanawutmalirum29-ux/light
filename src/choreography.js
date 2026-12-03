@@ -265,6 +265,19 @@ function firstBouncePlan(level){
   ['hold',.6,'Confirming the result']
  ];
 }
+function lensShiftPlan(level){
+ const p=level.solution[0],start=level.starts[p.id];
+ return [
+  ['hold',.9,'Finding the lens and the parallel beams'],
+  ['move',1.6,'Reaching the displaced lens',start.x,start.y],
+  ['drag',1.65,'Sliding the lens toward the beam center',p.id,start.x,start.y,p.x,p.y+19,p.a],
+  ['hold',.75,'Checking the partial focus'],
+  ['drag',1.1,'Centering the transmitted light',p.id,p.x,p.y+19,p.x,p.y,p.a],
+  ['hold',.75,'Watching the receiver lock'],
+  ['move',1.45,'Moving aside',480,600],
+  ['hold',.6,'Confirming the result']
+ ];
+}
 function prismPrimerPlan(level){
  const p=level.solution[0], start=level.starts[p.id].a, trial=p.a-.038;
  return [
@@ -311,7 +324,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
