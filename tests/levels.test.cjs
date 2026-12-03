@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('152 authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,152);
- assert.equal(new Set(L.map(l=>l.name)).size,152);
+test('176 authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,176);
+ assert.equal(new Set(L.map(l=>l.name)).size,176);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -31,9 +31,13 @@ for(let i=2;i<L.length;i++){
   assert.equal(solved.count,total);
   for(const [index,target] of l.targets.entries()){
    const band=target.i,q=solved.receivers[index];
-   assert.equal(q.dominant,band);
-   assert.ok(q.guided[band]>=1);
-   assert.ok(q.purity>.5);
+   if(target.mode==='broadband'){
+    assert.ok(q.whiteCore.filter(p=>p>=q.thresholds.minBandEnergy).length>=4);
+   }else{
+    assert.equal(q.dominant,band);
+    assert.ok(q.guided[band]>=1);
+    assert.ok(q.purity>.5);
+   }
    assert.ok(q.maxNm>q.minNm,'finite spectral bandwidth reaches each receiver');
   }
   for(const p of l.solution){
@@ -388,14 +392,14 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
    if(p.type==='prism')assert.equal(L[order[i+1]].choreography,'slidePrism');
    if(p.type==='concaveMirror')assert.equal(L[order[i+1]].choreography,'firstBounce');
    if(p.type==='convexMirror')assert.equal(L[order[i+1]].choreography,'slideFocus');
-   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
+   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens','beamSplitter'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
    assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
    assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
    first.set(p.type,id);
   }
  }
- assert.deepEqual([...first.keys()],['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens']);
- assert.equal(chapters.size,8);
+ assert.deepEqual([...first.keys()],['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter']);
+ assert.equal(chapters.size,9);
  assert.equal(order.at(-1),5,'Perimeter is the final challenge, not an early leap');
 });
 
@@ -689,7 +693,7 @@ test('concave-lens roadmap 113–136 uses the planned inventories, with no unuse
  }),expected);
  assert.equal(ids[115],30,'Split Descent retains its save ID');
  assert.equal(ids[120],31,'Twin Turn retains its save ID');
- assert.equal(globalThis.LightLevelLessons[ids[136]].chapter,'7 · Mixed routes');
+ assert.equal(globalThis.LightLevelLessons[ids[136]].chapter,'7 · Beam splitting');
  for(const id of ids.slice(112,136)){
   const l=L[id],o=[...(l.fixed||[]),...l.solution],s=O.sourcesFor(l);
   const solve=(tools,t=l.targets,types=l.requiredTypes||[])=>O.spectralBundle(s,tools,t,l.walls,types);
@@ -752,12 +756,47 @@ test('wall-window exercises put actual barriers across the intended light routes
   const stop={id:'closed-window',shape:'polygon',points:[a[0],b[1],b[2],a[3]]};
   return O.spectralBundle(O.sourcesFor(l),[...(l.fixed||[]),...l.solution],l.targets,[...l.walls,stop]).count;
  }
- for(const [n,parts] of [[117,['double-port']],[128,['focus-gate']],[130,['lower-s-window','upper-s-window']],[132,['thin-white-slot','wide-color-slot']]]){
+ for(const [n,parts] of [[117,['double-port']],[128,['focus-gate']],[130,['lower-s-window','upper-s-window']],[132,['thin-white-slot','wide-color-slot']],[141,['straight-window','reflected-window']],[149,['focal-window']],[152,['middle-door','upper-door']],[159,['network-TT','network-TR']]]){
   const l=stage(n);
   for(const p of parts){
    const wall=l.walls.filter(w=>w.id.startsWith(p));
    assert.equal(wall.length,n===117?3:2);
    assert.ok(seal(l,wall)<l.targets.length,l.name+' actually threads '+p);
   }
+ }
+});
+
+test('beam splitter roadmap 137–160 matches each planned inventory and each optic changes the physical result',()=>{
+ const at=n=>L[globalThis.LightLevelOrder[n-1]];
+ const kinds=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter'];
+ const expected=[
+  ['0000001',''],['0000001','mirror'],['0000001','convexLens'],['0000001',''],
+  ['0000001',''],['0000001',''],['0000002',''],['0000001','mirror'],
+  ['1000001',''],['0100001',''],['0010001',''],['0001001',''],
+  ['0000101',''],['0000011',''],['1100001',''],['2000002',''],
+  ['0000111',''],['0011001',''],['1110110',''],['1100101',''],
+  ['1000102',''],['1111001',''],['2000112',''],['1111111','']
+ ];
+ assert.deepEqual(expected,Array.from({length:24},(_,i)=>{
+  const l=at(137+i);return [kinds.map(k=>l.solution.filter(p=>p.type===k).length).join(''),(l.fixed||[]).map(p=>p.type).join(',')];
+ }));
+ for(let n=137;n<=160;n++){
+  const l=at(n),s=O.sourcesFor(l),o=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minSplits:0,minReflections:0}));
+  const solve=(p,t=l.targets)=>O.spectralBundle(s,p,t,l.walls);
+  assert.equal(solve(o).count,l.targets.length,l.name);
+  for(const p of o)assert.ok(solve(o.filter(q=>q!==p),open).count<l.targets.length,l.name+' physically needs '+p.id);
+  for(const p of l.solution)for(const deg of [-.05,.05])
+   assert.equal(solve(o.map(q=>p===q?{...q,a:q.a+deg*Math.PI/180}:q)).count,l.targets.length,l.name+' tolerates a fine turn');
+ }
+ const first=at(137),p=first.solution[0];
+ assert.deepEqual(O.spectralBundle(first.source,[{...p,...first.starts[p.id]}],first.targets,first.walls).hits,[true,false]);
+ for(const n of [139,147,149,157]){
+  const l=at(n),s=O.sourcesFor(l),o=[...(l.fixed||[]),...l.solution],t=l.targets.find(t=>t.precision.minEnergy>10.5);
+  assert.ok(t,'focused target requires more than one half-power feed');
+  assert.equal(O.spectralBundle(s,o,[t],l.walls).count,1);
+  for(const e of s)assert.equal(O.spectralBundle(e,o,[t],l.walls).count,0);
+ }
+ for(const n of [143,152,157,159]){
+  const l=at(n);assert.deepEqual(l.targets.map(t=>t.minSplits).sort(),[1,2,2]);
  }
 });

@@ -85,6 +85,12 @@ try{
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Concave lenses/);
  assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/all six optic types/);
  await jump(137);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Beam splitting/);
+ await jump(155);
+ assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/without a splitter/);
+ await jump(160);
+ assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/seven optic types/);
+ await jump(161);
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Mixed routes/);
  await jump(order.length);
  await snap('restore','restore21',saved.json);

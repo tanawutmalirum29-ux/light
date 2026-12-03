@@ -9,6 +9,9 @@ let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[
 const lightRenderer=LightRenderer.create(document,W,H);
 let receiverFeedback;
 const bandAt=i=>level.targets[i].i??i;
+const broad=i=>level.targets[i].mode==='broadband';
+const detectorColor=i=>broad(i)?'#e8f6ff':colors[bandAt(i)].hex;
+const detectorLock=i=>broad(i)?'#f2fbff':confirmationColors[bandAt(i)];
 const starX=i=>320+(i-(level.targets.length-1)/2)*70;
 let receiverVisuals=[],opticalHits=[];
 // Confirmation is an instrument indicator, separate from the incident-light
@@ -20,7 +23,7 @@ function confirmationTint(hex){
  return '#'+rgb.map(c=>{const v=c+(1-c)*lift,s=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(s*255).toString(16).padStart(2,'0');}).join('');
 }
 const confirmationColors=colors.map(c=>confirmationTint(c.hex));
-const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror'};
+const names={prism:'Prism',mirror:'Flat mirror',convexLens:'Convex lens',concaveLens:'Concave lens',concaveMirror:'Concave mirror',convexMirror:'Convex mirror',beamSplitter:'Beam splitter'};
 function initAudio(){sound=createLightAudio(window,document);}
 function unlock(){sound?.enable();}
 function sfx(name,pitch=1,level=1){if(state.audio&&!state.paused&&!recordPrepared&&!waiting)sound?.play(name,pitch,level);}
@@ -58,7 +61,7 @@ function advanceReceivers(dt,qualificationDt=dt){
  for(const i of events.locked){
   sfx('hit',[1,1.122,1.26,1.498,1.682][i],.8);
   const t=level.targets[i];
-  for(let j=0;j<7;j++){const a=j*O.TAU/7,v=19+(j%3)*7,velocity=P.unprojectVector(V(Math.cos(a)*v,Math.sin(a)*v-8),state.level);sparks.push({x:t.x,y:t.y,vx:velocity.x,vy:velocity.y,age:0,hex:colors[bandAt(i)].hex});}
+  for(let j=0;j<7;j++){const a=j*O.TAU/7,v=19+(j%3)*7,velocity=P.unprojectVector(V(Math.cos(a)*v,Math.sin(a)*v-8),state.level);sparks.push({x:t.x,y:t.y,vx:velocity.x,vy:velocity.y,age:0,hex:detectorColor(i)});}
  }
  // The physical receivers decide success, not the tail of the bot animation.
  if(result.count===level.targets.length&&objects.every(p=>p.placed))finishRound('solved');
@@ -93,7 +96,13 @@ function box(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(
 function txt(s,x,y,size=14,color='#b8c8dc',weight=500,align='left'){ctx.font=`${weight} ${size}px system-ui, sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y);}
 function pathShape(pts,close=false){ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));if(close)ctx.closePath();}
 function renderObject(p,mini=false){let pts=geom(p),mirror=isMirror(p.type);ctx.save();ctx.lineJoin='round';ctx.lineCap='round';let g=ctx.createLinearGradient(p.x-65,p.y-60,p.x+60,p.y+55);
- if(mirror){g.addColorStop(0,'#e6f7ff');g.addColorStop(.22,'#607990');g.addColorStop(.5,'#f2fbff');g.addColorStop(.73,'#7a9bb6');g.addColorStop(1,'#d5eeff');pathShape(pts);ctx.shadowColor='#000b16';ctx.shadowBlur=mini?0:12;ctx.strokeStyle='#101f32';ctx.lineWidth=14;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#39526b';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle=g;ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#f7fdff';ctx.lineWidth=1.4;ctx.stroke();for(const t of [pts[0],pts.at(-1)]){circle(t.x,t.y,5,'#243b53','#a6cadf',1.2);circle(t.x,t.y,1.6,'#eaf6ff');}}
+ if(p.type==='beamSplitter'){
+  line(pts[0],pts[1],'#10283e',15);
+  line(pts[0],pts[1],'#64bed9',10);
+  line(pts[0],pts[1],'#cefaff',3);
+  ctx.setLineDash([6,7]);line(pts[0],pts[1],'#625ca2',2);ctx.setLineDash([]);
+  for(const t of pts)circle(t.x,t.y,5,'#34316b','#d1d4ff',1.4);
+ }else if(mirror){g.addColorStop(0,'#e6f7ff');g.addColorStop(.22,'#607990');g.addColorStop(.5,'#f2fbff');g.addColorStop(.73,'#7a9bb6');g.addColorStop(1,'#d5eeff');pathShape(pts);ctx.shadowColor='#000b16';ctx.shadowBlur=mini?0:12;ctx.strokeStyle='#101f32';ctx.lineWidth=14;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#39526b';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle=g;ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#f7fdff';ctx.lineWidth=1.4;ctx.stroke();for(const t of [pts[0],pts.at(-1)]){circle(t.x,t.y,5,'#243b53','#a6cadf',1.2);circle(t.x,t.y,1.6,'#eaf6ff');}}
  else{g.addColorStop(0,'#d8faff88');g.addColorStop(.23,'#7ad5ff44');g.addColorStop(.48,'#194a7e22');g.addColorStop(.7,'#88acff66');g.addColorStop(1,'#e0f9ff99');pathShape(pts,true);ctx.shadowColor='#78cfff';ctx.shadowBlur=mini?0:9;ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#315a80';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#b5eaff';ctx.lineWidth=2;ctx.stroke();ctx.save();pathShape(pts,true);ctx.clip();let shine=ctx.createLinearGradient(p.x-40,p.y-50,p.x+45,p.y+35);shine.addColorStop(0,'#ffffff00');shine.addColorStop(.35,'#ffffff00');shine.addColorStop(.43,'#f0fcff80');shine.addColorStop(.52,'#a5dfff25');shine.addColorStop(.7,'#ffffff00');ctx.fillStyle=shine;ctx.fillRect(p.x-100,p.y-100,200,200);if(p.type==='prism'){line(pts[0],pts[2],'#e9fbffbb',2.2);line(pts[0],pts[1],'#f2fdff',2.2);}else{line(pts[0],pts.at(-1),'#d8f9ff',2);line(pts[64],pts[65],'#9cc9ed',2);}ctx.restore();}
  if(!mini){circle(p.x,p.y,3,'#eaf6ff');if(selected===p.id&&!finish){let h=handle(p);ctx.setLineDash([4,5]);line(p,h,'#b7e6fa88',1);ctx.setLineDash([]);circle(h.x,h.y,11,'#183650','#b5e9ff',1.5);ctx.beginPath();ctx.arc(h.x,h.y,5,-1.8,2.5);ctx.strokeStyle='#e9f9ff';ctx.lineWidth=1.7;ctx.stroke();}}ctx.restore();}
 function star(x,y,r,color,alpha=1,rotation=-Math.PI/2){ctx.save();ctx.globalAlpha*=alpha;ctx.shadowColor=color;ctx.shadowBlur=14;ctx.beginPath();for(let j=0;j<10;j++){let a=rotation+j*Math.PI/5,rr=j%2?r*.45:r;let xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff80';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();}
@@ -109,7 +118,7 @@ function drawFinish(){if(!finish)return;const t=winTime,p=resultPresentation(t),
  txt(timeText(finish.time),320,638,21,'#d6e8f7',600,'center');}
  ctx.restore();
  // Stars only leave the sensors once the panel is fully visible.
- for(let i=0;i<level.targets.length;i++){if(!p.launched[i])continue;const target=P.project(level.targets[i],state.level),u=t-resultCue(i,0),xx=starX(i),yy=524,c=colors[bandAt(i)].hex;let sx,sy,r,rotation=-Math.PI/2;
+ for(let i=0;i<level.targets.length;i++){if(!p.launched[i])continue;const target=P.project(level.targets[i],state.level),u=t-resultCue(i,0),xx=starX(i),yy=524,c=detectorColor(i);let sx,sy,r,rotation=-Math.PI/2;
  if(u<a.rise){const k=u/a.rise;sx=target.x;sy=target.y-28*Math.sin(k*Math.PI/2);r=9+9*k;rotation+=k*.4;}
  else if(u<a.rise+a.fall){const k=(u-a.rise)/a.fall;sx=target.x;sy=target.y-28+70*k*k;r=18;rotation+=.4+k*(Math.PI-.4);}
  else{const k=smooth((u-a.rise-a.fall)/a.flight);sx=target.x+(xx-target.x)*k;sy=target.y+42+(yy-target.y-42)*k-38*Math.sin(k*Math.PI);r=18+5*k;rotation+=(1-k)*Math.PI;}
@@ -134,8 +143,8 @@ function renderObstacle(w){
  ctx.restore();ctx.restore();
 }
 function renderReceiver(i){
- const t=level.targets[i],c=colors[bandAt(i)],q=receivers[i],v=receiverVisuals[i];
- const on=result.hits[i],color=q?.energy>0?q.hex:c.hex,confirmation=confirmationColors[bandAt(i)],glowColor=on?confirmation:color;
+ const t=level.targets[i],c={hex:detectorColor(i)},q=receivers[i],v=receiverVisuals[i];
+ const on=result.hits[i],color=q?.energy>0?q.hex:c.hex,confirmation=detectorLock(i),glowColor=on?confirmation:color;
  const radius=t.r+5.5,body=radius*(1+v.pulse*.56+v.contactPulse*.11),core=q?.thresholds?.coreRadius||3.5;
  ctx.save();
  // The light collection disk never moves or grows. Only its outer housing
@@ -197,7 +206,7 @@ function drawHUD(){
  circle(61,47,8,null,col,1.4);line(V(61,42),V(61,47),col,1.4);line(V(61,47),V(65,49),col,1.4);
  txt(timeText(Math.ceil(remaining)),80,47,21,col,650);
  txt(`${result.count} / ${level.targets.length}`,442,47,17,'#c4dce9',650,'right');
- for(let i=0;i<level.targets.length;i++){const xx=475+i*24,on=result.hits[i];circle(xx,47,5.5,on?confirmationColors[bandAt(i)]:'#101f30',colors[bandAt(i)].hex,1.25);if(on)circle(xx,47,1.5,'#efffff');}
+ for(let i=0;i<level.targets.length;i++){const xx=475+i*24,on=result.hits[i];circle(xx,47,5.5,on?detectorLock(i):'#101f30',detectorColor(i),1.25);if(on)circle(xx,47,1.5,'#efffff');}
 }
 function drawTray(){
  const groups=trayInventory();
@@ -250,7 +259,7 @@ const controls=[
  {id:'level',group:'Experiment',label:`Level (${order.length} total)`,kind:'select',options:order.map((id,i)=>opt('Level '+(i+1)+' — '+L[id].name,String(id))),read:()=>String(state.level),apply:chooseLevel},currentLevel,status('chapter','Experiment','Chapter',()=>lessons[state.level].chapter),status('lessonFocus','Experiment','What to practice',()=>lessons[state.level].focus),action('next','Experiment','Next level',nextLevel,()=>!complete||nextLevelId()===undefined||recordPrepared),action('start','Experiment','Start / Replay',startExperiment),action('restart','Experiment','Restart scene',()=>{setPause(false);reset();}),status('progress','Experiment','Spectrum',()=>`${result?.count||0}/${level.targets.length}`),status('limit','Experiment','Time limit',()=>timeText(level.limit)),status('stars','Experiment','Final stars',()=>finish?finish.stars+'/'+level.targets.length+' · '+timeText(finish.time):'—'),
  bool('bot','Playback','Bot plays automatically',()=>state.bot,setBot),bool('pause','Playback','Pause',()=>state.paused,setPause),{id:'speed',group:'Playback',label:'Bot / scene speed',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
  status('format','Video','Portrait canvas',()=> '1080 × 1920 · 9:16'),bool('cinematic','Video','Soft scene fade on restart',()=>state.cinematic,v=>{state.cinematic=v;uiDirty=true;}),bool('hud','Video','Show timer and progress',()=>state.hud,v=>{state.hud=v;uiDirty=true;}),bool('cursor','Video','Show bot / player cursor',()=>state.showCursor,v=>{state.showCursor=v;uiDirty=true;}),bool('bundle','Optics','Show scattered beam halo',()=>state.showBundle,v=>{state.showBundle=v;uiDirty=true;}),bool('audio','Audio','Sound effects',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),{id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
- status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
+ status('spectrumRange','Optics','Vacuum wavelength range',()=> '380–780 nm · 1 nm samples'),status('detectorWavelengths','Optics','Detector wavelengths',()=>level.targets.map((t,i)=>t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),status('selection','Tools','Selected tool',()=>active()?names[active().type]:'None'),action('rotateLeft','Tools','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),action('rotateRight','Tools','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),action('returnTool','Tools','Return selected tool',putBack,()=>!active()?.placed),
  ...[['x','Position X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','Position Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','Angle (degrees)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Fine adjustment',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
 // SimVerse forwards at most 20 choices. Keep the full named local menu

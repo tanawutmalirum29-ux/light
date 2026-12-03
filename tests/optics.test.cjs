@@ -35,7 +35,7 @@ for(const l of L)test(l.name+' — mandatory mirror, solid obstacles, distinct t
  assert.equal(new Set(l.targets.map(t=>Math.round(t.x)+','+Math.round(t.y))).size,l.targets.length);
 });
 
-test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,152);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
+test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,176);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
 
 test('spectral physics uses vacuum nm and preserves frequency',()=>{assert.equal(O.spectrum.length,401);assert.equal(O.spectrum[0].nm,380);assert.equal(O.spectrum.at(-1).nm,780);for(let i=1;i<O.spectrum.length;i++)assert.equal(O.spectrum[i].nm-O.spectrum[i-1].nm,1);const a=O.spectralPhysics(550),b=O.spectralPhysics(550,1.5);close(b.mediumNm,550/1.5);close(a.frequencyHz,b.frequencyHz);close(b.phaseSpeed,299792458/1.5);close(O.fresnel(V(1,0),V(-1,0),1,1.5),.04);for(const c of O.spectrum)assert.match(c.hex,/^#[0-9a-f]{6}$/);});
 test('human motion remains collision free at 5ms samples',()=>{const C=require('../src/choreography.js'),l=L[0];for(let t=0;t<=C.duration;t+=.005)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,l.walls));assert.equal(score(l.source,C.sample(C.duration).tools,l.targets,l.walls).count,5);});
@@ -46,3 +46,47 @@ test('receivers stop light at the physical entry and walls block transport',()=>
 
 test('level 2 requires all three optical tools and own spectral band',()=>{const l=L[1],types=l.solution.map(p=>p.type),b=O.spectralBundle(l.source,l.solution,l.targets,l.walls,types);assert.equal(l.walls.length,18);assert.equal(b.count,5);for(let i=0;i<5;i++){assert.equal(b.receivers[i].dominant,i);assert.ok(b.receivers[i].purity>.5);assert.ok(b.receivers[i].guided[i]>=1);}for(const p of l.solution)assert.equal(O.spectralBundle(l.source,l.solution.filter(q=>q.id!==p.id),l.targets,l.walls,types).count,0);});
 test('level 2 bot clears walls, reaches exact pose and solves within limit',()=>{const C=require('../src/choreography.js'),l=L[1],d=C.durationFor(1);assert.ok(d<l.limit);for(let time=0;time<=d;time+=.005){const pose=C.sample(time,1);for(const p of pose.tools)if(p.placed)assert.ok(O.toolFits(p,l.walls));}const pose=C.sample(d,1);for(let i=0;i<3;i++){close(pose.tools[i].x,l.solution[i].x);close(pose.tools[i].y,l.solution[i].y);close(pose.tools[i].a,l.solution[i].a);}assert.equal(O.spectralBundle(l.source,pose.tools,l.targets,l.walls,l.solution.map(p=>p.type)).count,5);});
+
+test('splitter has one common feed and two equal-power branches at every wavelength',()=>{
+ const p=O.P('b','beamSplitter',360,350,Math.PI/4),s={x:110,y:350,a:0,bandpass:530};
+ for(const nm of [410,530,650]){
+  const tree=O.traceTree(s,[p],nm);
+  assert.equal(tree.segments.length,1);
+  assert.equal(tree.segments[0].power,1);
+  assert.deepEqual(tree.children.map(r=>r.branch),['T','R']);
+  assert.deepEqual(tree.children.map(r=>r.segments[0].power),[.5,.5]);
+  assert.deepEqual(tree.children.map(r=>r.segments[0].reflections),[0,1]);
+  assert.deepEqual(tree.children[0].d,{x:1,y:0});
+  assert.ok(Math.abs(tree.children[1].d.x)<1e-9&&tree.children[1].d.y<-.999);
+  const move=O.traceTree(s,[{...p,a:p.a+.16}],nm);
+  assert.deepEqual(move.children[0].d,tree.children[0].d);
+  assert.ok(O.dist(move.children[1].d,tree.children[1].d)>.28);
+  assert.ok(Math.min(...tree.children.map(r=>r.segments[0].pathDistance))>249);
+ }
+ const second=O.P('b2','beamSplitter',575,350,-Math.PI/4),two=O.traceTree(s,[p,second],530);
+ const leaves=[two.children[1],...two.children[0].children];
+ assert.deepEqual(leaves.map(x=>x.branch),['R','TT','TR']);
+ assert.deepEqual(leaves.map(x=>x.power),[.5,.25,.25]);
+});
+test('a detector or a wall upstream stops both arms, while a blocked arm does not stop its sibling',()=>{
+ const p=O.P('b','beamSplitter',360,350,Math.PI/4),s={x:110,y:350,a:0,bandpass:530};
+ const t={x:560,y:350,i:2,r:16,minReflections:0,minSplits:1},r={x:360,y:190,i:2,r:16,minReflections:1,minSplits:1};
+ const good=O.spectralBundle(s,[p],[t,r]);
+ assert.deepEqual(good.hits,[true,true]);
+ assert.deepEqual(good.receivers.map(q=>q.energy),[10.5,10.5]);
+ assert.equal(good.samples.filter(q=>q.nm===530&&q.offset===0).length,3,'renderer gets one feed, not a duplicate per leaf');
+ const impossible=O.spectralBundle(s,[p],[{...t,minReflections:1},r]);
+ assert.deepEqual(impossible.hits,[false,true],'a transmitted plate encounter is not a reflection');
+ const before={...t,x:250,minSplits:0};
+ const eaten=O.spectralBundle(s,[p],[before,t,r]);
+ assert.deepEqual(eaten.hits,[true,false,false]);assert.ok(eaten.samples.every(q=>!q.branch));
+ assert.deepEqual(O.spectralBundle(s,[p],[t,r],[{id:'upstream',x:250,y:320,w:16,h:60}]).hits,[false,false]);
+ assert.deepEqual(O.spectralBundle(s,[p],[t,r],[{id:'one-arm',x:355,y:250,w:15,h:18}]).hits,[true,false]);
+});
+test('white receiver qualifies broadband light but rejects a narrowband lookalike',()=>{
+ const p=O.P('b','beamSplitter',360,350,Math.PI/4),s={x:110,y:350,a:0};
+ const t={x:560,y:350,i:2,r:16,minReflections:0,minSplits:1,mode:'broadband',precision:{coreRadius:10,minEnergy:110,minBandEnergy:12}};
+ assert.equal(O.spectralBundle(s,[p],[t]).count,1);
+ assert.equal(O.spectralBundle({...s,bandpass:530},[p],[t]).count,0);
+ assert.equal(O.spectralBundle(s,[],[t]).count,0);
+});
