@@ -73,7 +73,7 @@ body.studio-hosted #stage{width:100%;height:100%}
 </nav>
 <aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v2.10.0</span>
+<span class="version">LIGHT · v2.11.0</span>
 </aside>
 <script>
 (function(){
@@ -2052,11 +2052,26 @@ const greenFocus={
  requiredTypes:["concaveMirror"],
  limit:58
 };
+// Pick up the curvature rather than just tuning an existing mirror. The
+// incoming amber beams are skew, so the mirror must intercept both.
+const amberConfluence={
+ name:"Amber Confluence",
+ source:{x:496.97347922355806,y:524.2554588560444,a:4.968657350053627,bandpass:590},
+ extraSources:[{x:417.8614361534263,y:417.5247125696559,a:5.096887503836173,bandpass:590}],
+ solution:[{id:"m",type:"concaveMirror",x:530,y:256,a:2.05,placed:true}],
+ targets:[{x:487.1461292082697,y:308.1108986505288,i:1,r:15,precision:{coreRadius:11,minEnergy:26,minBandEnergy:22}}],
+ walls:[
+  {id:"spill-stop",x:508,y:119,w:168,h:18},
+  {id:"focus-post",shape:"circle",x:420,y:260,r:25}
+ ],
+ requiredTypes:["concaveMirror"],
+ limit:66
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
 
