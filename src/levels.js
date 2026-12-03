@@ -3756,10 +3756,557 @@ const lensFoundations=[
 ];
 // END calibrated convex-lens roadmap
 
+// BEGIN calibrated concave-lens roadmap
+// Authored static poses; all receivers are calibrated with transmitted or reflected rays.
+const divergingFoundations=[
+ // Campaign level 113.
+ {
+  name:"First Transmitted Fan",
+  source:{"x":117.61180076150403,"y":166.05000773978506,"a":0.062032112412757426,"bandpass":470},
+  extraSources:[
+   {"x":114.38819923849597,"y":217.94999226021494,"a":0.062032112412757426,"bandpass":470},
+  ],
+  fixed:[
+   {"x":277,"y":202,"id":"m1","type":"mirror","a":2.0305599857986016,"placed":true,"mounted":true},
+  ],
+  solution:[
+   {"x":444,"y":395,"id":"d2","type":"concaveLens","a":0.8574952055946526,"placed":true},
+  ],
+  targets:[
+   {"x":494.4319245106245,"y":560.3940252912294,"i":3,"r":22,"minReflections":1,"precision":{"coreRadius":17.6}},
+   {"x":642.2762924433991,"y":496.04180238629704,"i":3,"r":22,"minReflections":1,"precision":{"coreRadius":17.6}},
+  ],
+  walls:[
+   {"id":"feed-stop","x":345,"y":118,"w":16,"h":117},
+   {"id":"reference-island","shape":"circle","x":293,"y":511,"r":32},
+  ],
+  requiredTypes:[],
+  spacing:161.24256795972872,
+  limit:66,
+  starts:{"d2":{"x":395,"y":437,"a":0.8574952055946526,"placed":true}},
+  initialSelection:"d2",
+  choreography:"slideNegativeLens",
+ },
+ // Campaign level 114.
+ {
+  name:"Set the Exit Width",
+  source:{"x":122.28725655249517,"y":381.2472427299014,"a":-0.1329896483694092,"bandpass":590},
+  extraSources:[
+   {"x":129.71274344750483,"y":436.7527572700986,"a":-0.1329896483694092,"bandpass":590},
+  ],
+  solution:[
+   {"x":425,"y":369,"id":"d1","type":"concaveLens","a":-0.1329896483694092,"placed":true},
+  ],
+  targets:[
+   {"x":652.1059482241966,"y":235.9075818527353,"i":1,"r":19,"minReflections":0,"precision":{"coreRadius":15.200000000000001}},
+   {"x":679.1038010803757,"y":437.7165319526732,"i":1,"r":19,"minReflections":0,"precision":{"coreRadius":15.200000000000001}},
+  ],
+  walls:[
+   {"id":"center-reference","shape":"circle","x":610,"y":338,"r":31},
+   {"id":"side-marker","x":336,"y":516,"w":119,"h":17},
+  ],
+  requiredTypes:[],
+  spacing:203.60681815519624,
+  limit:68,
+  starts:{"d1":{"x":314.9801408221092,"y":383.7183758097513,"a":-0.1329896483694092,"placed":true}},
+  initialSelection:"d1",
+  choreography:"slideNegativeLens",
+ },
+ // Campaign level 115.
+ {
+  name:"Gather or Spread",
+  source:{"x":119.91438406370617,"y":428.0001466022008,"a":-0.0034246441458941823,"bandpass":470},
+  extraSources:[
+   {"x":120.08561593629383,"y":477.9998533977992,"a":-0.0034246441458941823,"bandpass":470},
+   {"x":117,"y":171,"a":0,"bandpass":590},
+   {"x":117,"y":217,"a":0,"bandpass":590},
+  ],
+  solution:[
+   {"x":412,"y":452,"id":"d1","type":"concaveLens","a":-0.0034246441458941823,"placed":true},
+  ],
+  targets:[
+   {"x":623.1003791282565,"y":369.728213535746,"i":3,"r":20,"minReflections":0,"precision":{"coreRadius":16}},
+   {"x":649.7353672863098,"y":539.8253536481983,"i":3,"r":20,"minReflections":0,"precision":{"coreRadius":16}},
+   {"x":558.0520356353603,"y":200.70336075239612,"i":1,"r":19,"minReflections":0,"precision":{"coreRadius":15.200000000000001,"minEnergy":24,"minBandEnergy":20}},
+  ],
+  walls:[
+   {"id":"comparison-divider","x":272,"y":295,"w":321,"h":18},
+   {"id":"reference-mark","shape":"circle","x":571,"y":463,"r":23},
+  ],
+  requiredTypes:[],
+  spacing:172.16985702675964,
+  limit:73,
+  starts:{"d1":{"x":404,"y":496,"a":-0.0034246441458941823,"placed":true}},
+  initialSelection:"d1",
+  choreography:"slideNegativeLens",
+  fixed:[
+   {"x":412,"y":194,"id":"l0","type":"convexLens","a":0,"placed":true,"mounted":true},
+  ],
+ },
+ // Campaign level 117.
+ {
+  name:"Two Wall Windows",
+  source:{"x":115.66300797284804,"y":179.72023065328244,"a":0.352353242325361,"bandpass":530},
+  extraSources:[
+   {"x":96.33699202715196,"y":232.27976934671756,"a":0.352353242325361,"bandpass":530},
+  ],
+  solution:[
+   {"x":397,"y":313,"id":"d1","type":"concaveLens","a":0.352353242325361,"placed":true},
+  ],
+  targets:[
+   {"x":640.020462818947,"y":299.7592513442449,"i":2,"r":18,"minReflections":0,"precision":{"coreRadius":14.4}},
+   {"x":574.3494906715456,"y":481.1264457989477,"i":2,"r":18,"minReflections":0,"precision":{"coreRadius":14.4}},
+  ],
+  walls:[
+   {"id":"entry-marker","shape":"circle","x":243,"y":436,"r":34},
+   {"id":"double-port-0","shape":"polygon","points":[{"x":549.775996376942,"y":236.5312701203116},{"x":535.28148441767,"y":275.95092414038794},{"x":561.5612537643875,"y":285.613932113236},{"x":576.0557657236595,"y":246.19427809315965}]},
+   {"id":"double-port-1","shape":"polygon","points":[{"x":524.9282615896185,"y":304.1078198690139},{"x":488.6955250936639,"y":402.6473181897875},{"x":514.9752944403814,"y":412.31032616263553},{"x":551.2080309363361,"y":313.77082784186194}]},
+   {"id":"double-port-2","shape":"polygon","points":[{"x":478.34230226561243,"y":430.80421391841344},{"x":460.74182345792497,"y":478.67093665707756},{"x":487.0215928046425,"y":488.3339446299256},{"x":504.62207161233,"y":440.4672218912615}]},
+  ],
+  requiredTypes:[],
+  spacing:192.89047619609102,
+  limit:80,
+ },
+ // Campaign level 118.
+ {
+  name:"Near and Far Fan",
+  source:{"x":872.6642913752374,"y":495.58764331932747,"a":-2.9519488764521196,"bandpass":650},
+  extraSources:[
+   {"x":882.2782539779718,"y":445.50199943734043,"a":-2.9519488764521196,"bandpass":410},
+  ],
+  solution:[
+   {"x":554,"y":411,"id":"d1","type":"concaveLens","a":-2.9519488764521196,"placed":true},
+  ],
+  targets:[
+   {"x":407.5141284550482,"y":439.5416269937875,"i":0,"r":17,"minReflections":0,"precision":{"coreRadius":13.600000000000001}},
+   {"x":273.3682441920072,"y":229.5474503675953,"i":4,"r":20,"minReflections":0,"precision":{"coreRadius":16}},
+  ],
+  walls:[
+   {"id":"far-bank","shape":"polygon","points":[{"x":435,"y":473},{"x":482,"y":517},{"x":412,"y":536}]},
+   {"id":"near-post","x":299,"y":304,"w":108,"h":18},
+  ],
+  requiredTypes:[],
+  spacing:249.18401329464453,
+  limit:84,
+ },
+ // Campaign level 119.
+ {
+  name:"Prepared Spectral Fan",
+  source:{"x":116,"y":529,"a":-0.5694113747036846},
+  fixed:[
+   {"x":405,"y":344,"id":"p1","type":"prism","a":2.5551812788861086,"placed":true,"mounted":true},
+  ],
+  solution:[
+   {"x":588.2770408013885,"y":355.18088765028693,"id":"lx1","type":"concaveLens","a":0.28928818540569023,"placed":true},
+  ],
+  targets:[
+   {"x":734.6536184923759,"y":405.9813323414887,"i":0,"r":9,"minReflections":0,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":721.3459074707803,"y":564.6995708816222,"i":4,"r":9,"minReflections":0,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"dispersion-reference","shape":"circle","x":556,"y":514,"r":33},
+   {"id":"entry-post","x":270,"y":172,"w":105,"h":18},
+  ],
+  requiredTypes:[],
+  spacing:159.2751531718523,
+  limit:87,
+ },
+ // Campaign level 120.
+ {
+  name:"Refraction Only Fan",
+  source:{"x":121.67472621719214,"y":282.040090216114,"a":0.047867598290645096,"bandpass":650},
+  extraSources:[
+   {"x":119.42580815410555,"y":328.98625478304666,"a":0.047867598290645096,"bandpass":530},
+   {"x":118.37312310329906,"y":350.9610552186321,"a":0.047867598290645096,"bandpass":410},
+  ],
+  solution:[
+   {"x":454,"y":333,"id":"d1","type":"concaveLens","a":0.047867598290645096,"placed":true},
+  ],
+  targets:[
+   {"x":710.1828567415215,"y":206.80641713392924,"i":0,"r":18,"minReflections":0,"precision":{"coreRadius":14.4}},
+   {"x":744.5753290489272,"y":393.8099153860061,"i":2,"r":16,"minReflections":0,"precision":{"coreRadius":12.8}},
+   {"x":685.1843893739103,"y":475.6891636043623,"i":4,"r":18,"minReflections":0,"precision":{"coreRadius":14.4}},
+  ],
+  walls:[
+   {"id":"entry-island","shape":"circle","x":311,"y":189,"r":33},
+   {"id":"left-separator","shape":"circle","x":605,"y":276,"r":23},
+   {"id":"right-separator","shape":"circle","x":592,"y":397,"r":23},
+  ],
+  requiredTypes:[],
+  spacing:101.15085271160437,
+  limit:91,
+ },
+ // Campaign level 122.
+ {
+  name:"Two Ways to Spread",
+  source:{"x":106.96944491596989,"y":512.5000848745785,"a":-0.005555498400692622,"bandpass":530},
+  extraSources:[
+   {"x":107.03055508403011,"y":523.4999151254215,"a":-0.005555498400692622,"bandpass":530},
+  ],
+  solution:[
+   {"x":287,"y":517,"id":"v1","type":"convexMirror","a":-1.9900647093324586,"placed":true},
+   {"x":407,"y":385,"id":"d2","type":"concaveLens","a":-0.8329812666744317,"placed":true},
+  ],
+  targets:[
+   {"x":584.486229120551,"y":395.46005665135704,"i":2,"r":18,"minReflections":1,"precision":{"coreRadius":14.4}},
+   {"x":409.10532274344007,"y":193.8657523647942,"i":2,"r":18,"minReflections":1,"precision":{"coreRadius":14.4}},
+  ],
+  walls:[
+   {"id":"straight-stop","x":386,"y":503,"w":15,"h":71},
+   {"id":"shadow-reference","shape":"circle","x":538,"y":539,"r":35},
+  ],
+  requiredTypes:[],
+  spacing:267.20540009969903,
+  limit:101,
+ },
+ // Campaign level 123.
+ {
+  name:"Open a Converging Feed",
+  source:{"x":184.76234752327773,"y":239.64571792357654,"a":-0.09330287946068291,"bandpass":590},
+  extraSources:[
+   {"x":236.71952205129344,"y":197.1853059422412,"a":0.6396737178351448,"bandpass":590},
+  ],
+  solution:[
+   {"x":351,"y":257,"id":"c1","type":"concaveMirror","a":2.6447022054770515,"placed":true},
+   {"x":323.2954768888778,"y":392.54305409604166,"id":"d2","type":"concaveLens","a":1.8514992740040133,"placed":true},
+  ],
+  targets:[
+   {"x":241.84992724518244,"y":492.926172279465,"i":1,"r":15,"minReflections":1,"precision":{"coreRadius":12}},
+   {"x":238.72148752771471,"y":568.1131522061077,"i":1,"r":15,"minReflections":1,"precision":{"coreRadius":12}},
+  ],
+  spacing:75.25203708575069,
+  walls:[
+   {"id":"no-straight-route","x":450,"y":139,"w":18,"h":144},
+   {"id":"width-reference","shape":"circle","x":216,"y":467,"r":28},
+  ],
+  requiredTypes:[],
+  limit:106,
+ },
+ // Campaign level 124.
+ {
+  name:"Reshape the Focus",
+  source:{"x":105.42775139754522,"y":438.33903878353857,"a":-0.14803194696203983,"bandpass":470},
+  extraSources:[
+   {"x":114.57224860245478,"y":499.66096121646143,"a":-0.14803194696203983,"bandpass":470},
+  ],
+  solution:[
+   {"x":338,"y":435,"id":"l1","type":"convexLens","a":-0.14803194696203983,"placed":true},
+   {"x":403.76194468962007,"y":437.36994317217733,"id":"d2","type":"concaveLens","a":-0.14736148108865163,"placed":true},
+  ],
+  targets:[
+   {"x":649.3637941582339,"y":377.1191513015811,"i":3,"r":14,"minReflections":0,"precision":{"coreRadius":11.200000000000001}},
+   {"x":668.6313245605684,"y":319.27546234359073,"i":3,"r":14,"minReflections":0,"precision":{"coreRadius":11.200000000000001}},
+  ],
+  walls:[
+   {"id":"axis-marker","shape":"circle","x":386,"y":270,"r":40},
+   {"id":"outside-rail","x":470,"y":528,"w":142,"h":21},
+  ],
+  requiredTypes:[],
+  spacing:60.96827109303348,
+  limit:110,
+ },
+ // Campaign level 125.
+ {
+  name:"Expand Then Gather",
+  source:{"x":143.43791502226804,"y":168.79480622979827,"a":0.2902648999290442,"bandpass":530},
+  extraSources:[
+   {"x":132.56208497773196,"y":205.20519377020173,"a":0.2902648999290442,"bandpass":530},
+  ],
+  solution:[
+   {"x":369,"y":256,"id":"d1","type":"concaveLens","a":0.2902648999290442,"placed":true},
+   {"x":424.9,"y":272.7,"id":"l2","type":"convexLens","a":0.29030755840525746,"placed":true},
+  ],
+  targets:[
+   {"x":799.7683970358854,"y":384.68186910158363,"i":2,"r":13,"minReflections":0,"precision":{"coreRadius":10.4,"minEnergy":30,"minBandEnergy":26}},
+  ],
+  walls:[
+   {"id":"expanded-beam-marker","shape":"circle","x":344,"y":433,"r":37},
+   {"id":"lower-rail","x":308,"y":119,"w":96,"h":18},
+  ],
+  requiredTypes:[],
+  spacing:30,
+  limit:113,
+ },
+ // Campaign level 126.
+ {
+  name:"Spread the Color Stations",
+  source:{"x":866,"y":154,"a":2.766321830733836},
+  solution:[
+   {"x":569,"y":271,"id":"p1","type":"prism","a":2.778321830733836,"placed":true},
+   {"x":470.04725350206223,"y":417.16826257924976,"id":"lx1","type":"concaveLens","a":1.9735209270852896,"placed":true},
+  ],
+  targets:[
+   {"x":449.1760528027369,"y":517.8395734985851,"i":0,"r":8,"minReflections":0,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":553.1023574316442,"y":596.0539846780946,"i":4,"r":8,"minReflections":0,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"spectrum-reference","shape":"circle","x":458,"y":187,"r":34},
+   {"id":"far-rail","x":272,"y":525,"w":111,"h":19},
+  ],
+  requiredTypes:[],
+  spacing:130.06986933943554,
+  limit:116,
+ },
+ // Campaign level 127.
+ {
+  name:"Turn Split and Expand",
+  source:{"x":95,"y":549,"a":-0.13933514731413135},
+  solution:[
+   {"x":259,"y":526,"id":"m1","type":"mirror","a":0.9997829559775961,"placed":true},
+   {"x":409,"y":291,"id":"p1","type":"prism","a":2.156901059269323,"placed":true},
+   {"x":593.6592269234903,"y":248.82906372631234,"id":"lx1","type":"concaveLens","a":-0.2574862946933419,"placed":true},
+  ],
+  targets:[
+   {"x":697.8668630814786,"y":166.61316586737084,"i":0,"r":7,"minReflections":1,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":765.1692241338731,"y":189.75194064704345,"i":3,"r":8,"minReflections":1,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":816.1734462111007,"y":226.41420051671125,"i":4,"r":8,"minReflections":1,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"feed-guard","x":325,"y":505,"w":15,"h":82},
+   {"id":"corner-reference","shape":"circle","x":471,"y":429,"r":34},
+  ],
+  requiredTypes:[],
+  spacing:62.81362884322323,
+  limit:120,
+ },
+ // Campaign level 128.
+ {
+  name:"Narrow Gate Wide Exit",
+  source:{"x":217,"y":113,"a":1.5707963267948966,"bandpass":470},
+  extraSources:[
+   {"x":159,"y":113,"a":1.5707963267948966,"bandpass":470},
+  ],
+  solution:[
+   {"x":188,"y":305,"id":"m1","type":"mirror","a":2.356194490192345,"placed":true},
+   {"x":379,"y":305,"id":"l2","type":"convexLens","a":0,"placed":true},
+   {"x":563,"y":305,"id":"d3","type":"concaveLens","a":0,"placed":true},
+  ],
+  targets:[
+   {"x":737.0175408547043,"y":185.60053129722837,"i":3,"r":16,"minReflections":1,"precision":{"coreRadius":12.8}},
+   {"x":768.1546228942256,"y":442.4682849911766,"i":3,"r":16,"minReflections":1,"precision":{"coreRadius":12.8}},
+  ],
+  walls:[
+   {"id":"entry-shield","shape":"circle","x":309,"y":467,"r":34},
+   {"id":"stop-direct","x":127,"y":408,"w":112,"h":19},
+   {"id":"focus-gate-a","shape":"polygon","points":[{"x":484.74,"y":219},{"x":484.74,"y":291.5},{"x":497.74,"y":291.5},{"x":497.74,"y":219}]},
+   {"id":"focus-gate-b","shape":"polygon","points":[{"x":484.74,"y":318.5},{"x":484.74,"y":392},{"x":497.74,"y":392},{"x":497.74,"y":318.5}]},
+  ],
+  requiredTypes:[],
+  spacing:258.748064274326,
+  limit:125,
+ },
+ // Campaign level 129.
+ {
+  name:"Two-Step Divergence",
+  source:{"x":105.78628476657447,"y":521.3738474102757,"a":-0.23161642950286765,"bandpass":590},
+  extraSources:[
+   {"x":112.21371523342553,"y":548.6261525897243,"a":-0.23161642950286765,"bandpass":470},
+  ],
+  solution:[
+   {"x":321,"y":485,"id":"d1","type":"concaveLens","a":-0.23161642950286765,"placed":true},
+   {"x":414,"y":463,"id":"d2","type":"concaveLens","a":-0.23228898897102182,"placed":true},
+  ],
+  targets:[
+   {"x":598.147794924733,"y":288.3324294221038,"i":1,"r":15,"minReflections":0,"precision":{"coreRadius":12}},
+   {"x":666.194357807898,"y":542.1136980646698,"i":3,"r":15,"minReflections":0,"precision":{"coreRadius":12}},
+  ],
+  walls:[
+   {"id":"middle-baseline","shape":"circle","x":374,"y":300,"r":41},
+   {"id":"right-axis","x":296,"y":568,"w":119,"h":19},
+  ],
+  requiredTypes:[],
+  spacing:262.7456318077292,
+  limit:128,
+ },
+ // Campaign level 130.
+ {
+  name:"S-Bend Beam Relay",
+  source:{"x":96,"y":148,"a":0,"bandpass":530},
+  extraSources:[
+   {"x":96,"y":164,"a":0,"bandpass":530},
+  ],
+  solution:[
+   {"x":211,"y":156,"id":"m1","type":"mirror","a":2.2295123847892757,"placed":true},
+   {"x":298,"y":492,"id":"m2","type":"mirror","a":1.9028600266529854,"placed":true},
+   {"x":541,"y":306,"id":"c3","type":"concaveMirror","a":1.817563495804107,"placed":true},
+   {"x":607.4949589888571,"y":412.0066999253831,"id":"d4","type":"concaveLens","a":1.146839054291001,"placed":true},
+  ],
+  targets:[
+   {"x":666.2063005853722,"y":546.403735351017,"i":2,"r":15,"minReflections":3,"precision":{"coreRadius":12}},
+   {"x":592.5186600125087,"y":560.3170862942764,"i":2,"r":15,"minReflections":3,"precision":{"coreRadius":12}},
+  ],
+  walls:[
+   {"id":"inner-bend","shape":"circle","x":364,"y":286,"r":32},
+   {"id":"entry-stop","x":284,"y":117,"w":14,"h":89},
+   {"id":"lower-s-window-a","shape":"polygon","points":[{"x":329.15244166922474,"y":305.1265272025874},{"x":285.58908371618196,"y":316.40632524400024},{"x":288.84769203925674,"y":328.9912953193237},{"x":332.4110499922995,"y":317.71149727791084}]},
+   {"id":"lower-s-window-b","shape":"polygon","points":[{"x":223.63230796074325,"y":332.44870468067637},{"x":181.03702462887915,"y":343.47784054339115},{"x":184.295632951954,"y":356.0628106187146},{"x":226.8909162838181,"y":345.0336747559998}]},
+   {"id":"upper-s-window-a","shape":"polygon","points":[{"x":374.21774129839986,"y":330.3962726959659},{"x":407.34360033996603,"y":373.6736046696249},{"x":417.66663365478377,"y":365.7720236138385},{"x":384.5407746132176,"y":322.49469164017944}]},
+   {"id":"upper-s-window-b","shape":"polygon","points":[{"x":440.7733663452163,"y":417.3479763861615},{"x":473.89922538678246,"y":460.62530835982056},{"x":484.2222587016002,"y":452.7237273040341},{"x":451.096399660034,"y":409.4463953303751}]},
+  ],
+  requiredTypes:[],
+  spacing:74.98966400555359,
+  limit:140,
+ },
+ // Campaign level 131.
+ {
+  name:"Focus Review",
+  source:{"x":105,"y":168,"a":0.09193865888222115},
+  solution:[
+   {"x":246,"y":181,"id":"m1","type":"mirror","a":2.0722102016431094,"placed":true},
+   {"x":388,"y":364,"id":"p1","type":"prism","a":0.9228890908142047,"placed":true},
+   {"x":558.6610767360443,"y":405.6474374186877,"id":"cx1","type":"concaveMirror","a":-2.1569111407792056,"placed":true},
+   {"x":602.2807120458732,"y":277.16419261488096,"id":"lx2","type":"convexLens","a":-1.4333993387272577,"placed":true},
+  ],
+  targets:[
+   {"x":631.1045052541073,"y":167.74945909496554,"i":0,"r":8,"minReflections":2,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":635.1554669920334,"y":121.85218224454619,"i":2,"r":8,"minReflections":2,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"lower-divider","shape":"circle","x":284,"y":344,"r":33},
+   {"id":"wide-side","x":383,"y":510,"w":109,"h":20},
+  ],
+  requiredTypes:[],
+  spacing:46.07570198365059,
+  limit:132,
+ },
+ // Campaign level 132.
+ {
+  name:"Stepped Color Windows",
+  source:{"x":94,"y":523,"a":-0.14382755413644877},
+  solution:[
+   {"x":239,"y":502,"id":"m1","type":"mirror","a":1.0605588868659221,"placed":true},
+   {"x":378,"y":335,"id":"p1","type":"prism","a":2.2789453278682927,"placed":true},
+   {"x":529.7663189601994,"y":289.0794031091821,"id":"lx1","type":"convexLens","a":-0.04339128486952233,"placed":true},
+   {"x":670.6059093933976,"y":288.55093019585496,"id":"lx2","type":"concaveLens","a":-0.26424001427042093,"placed":true},
+  ],
+  targets:[
+   {"x":785.3713122041589,"y":215.49711417761358,"i":0,"r":7,"minReflections":1,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":833.5759234233317,"y":207.6180294484264,"i":2,"r":7,"minReflections":1,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":869.6232651936558,"y":222.03755138853626,"i":4,"r":8,"minReflections":1,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"light-lock","shape":"circle","x":413,"y":445,"r":31},
+   {"id":"straight-path","x":317,"y":482,"w":16,"h":82},
+   {"id":"thin-white-slot-0","shape":"polygon","points":[{"x":230.7435941676689,"y":385.3039662833146},{"x":282.6239855558511,"y":428.4858489357537},{"x":290.9404962889135,"y":418.49406985358524},{"x":239.06010490073123,"y":375.3121872011461}]},
+   {"id":"thin-white-slot-1","shape":"polygon","points":[{"x":303.376142111124,"y":445.7586019967294},{"x":357.56232867211435,"y":490.8596794337214},{"x":365.87883940517673,"y":480.8679003515529},{"x":311.6926528441864,"y":435.7668229145609}]},
+   {"id":"wide-color-slot-0","shape":"polygon","points":[{"x":740,"y":152.35236814030327},{"x":740,"y":217.88367382180468},{"x":754,"y":217.88367382180468},{"x":754,"y":152.35236814030327}]},
+   {"id":"wide-color-slot-1","shape":"polygon","points":[{"x":740,"y":274.82106245880186},{"x":740,"y":333.35236814030327},{"x":754,"y":333.35236814030327},{"x":754,"y":274.82106245880186}]},
+  ],
+  requiredTypes:[],
+  spacing:38.82439261196322,
+  limit:143,
+ },
+ // Campaign level 133.
+ {
+  name:"Four Curves Compared",
+  source:{"x":108,"y":539,"a":-0.20265866914747613,"bandpass":590},
+  extraSources:[
+   {"x":119.05453389784485,"y":163.09194703903,"a":0.08944678629965895,"bandpass":470},
+   {"x":114.94546610215515,"y":208.90805296097,"a":0.08944678629965895,"bandpass":470},
+  ],
+  solution:[
+   {"x":245.77763945867542,"y":519.0832845641205,"id":"c1","type":"concaveMirror","a":-2.4168350977937116,"placed":true},
+   {"x":232.0053810854561,"y":388.2881087014875,"id":"v2","type":"convexMirror","a":0.7122305335921238,"placed":true},
+   {"x":340,"y":206,"id":"blue-l","type":"convexLens","a":0.08944678629965895,"placed":true},
+   {"x":441.84314479293727,"y":189.0007688795987,"id":"blue-d","type":"concaveLens","a":-0.009803607479295975,"placed":true},
+  ],
+  targets:[
+   {"x":422.2121764217065,"y":320.42110189454064,"i":1,"r":16,"minReflections":2,"precision":{"coreRadius":12.8}},
+   {"x":637.5927947584664,"y":341.7824394285939,"i":3,"r":15,"minReflections":0,"precision":{"coreRadius":12}},
+   {"x":819.5390046370842,"y":287.5938805608545,"i":3,"r":15,"minReflections":0,"precision":{"coreRadius":12}},
+  ],
+  walls:[
+   {"id":"split-floor","x":177,"y":302,"w":16,"h":75},
+   {"id":"lane-divider","x":252,"y":388,"w":117,"h":16},
+   {"id":"front-rail","shape":"polygon","points":[{"x":539,"y":406},{"x":614,"y":449},{"x":532,"y":470}]},
+  ],
+  requiredTypes:[],
+  spacing:189.84420771083978,
+  limit:150,
+ },
+ // Campaign level 134.
+ {
+  name:"Perimeter Color Fan",
+  source:{"x":91,"y":156,"a":0.10419643526263381},
+  solution:[
+   {"x":244,"y":172,"id":"m1","type":"mirror","a":2.3126555463214653,"placed":true},
+   {"x":311,"y":518,"id":"m2","type":"mirror","a":1.751623801799871,"placed":true},
+   {"x":419,"y":343,"id":"p1","type":"prism","a":2.1377255998092384,"placed":true},
+   {"x":577.4183986706106,"y":276.477053859203,"id":"vx1","type":"convexMirror","a":2.2429442996165467,"placed":true},
+   {"x":611.7649723201516,"y":405.2851388552917,"id":"lx2","type":"concaveLens","a":1.3981312083568447,"placed":true},
+  ],
+  targets:[
+   {"x":551.1953957328896,"y":545.6666948590994,"i":0,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":644.4788897068465,"y":582.7761738371822,"i":2,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":735.0075373200248,"y":456.0989922252144,"i":4,"r":9,"minReflections":3,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"low-bank","x":337,"y":112,"w":16,"h":112},
+   {"id":"wide-divider","shape":"circle","x":224,"y":373,"r":33},
+   {"id":"side-island","shape":"polygon","points":[{"x":610,"y":175},{"x":667,"y":211},{"x":597,"y":240}]},
+  ],
+  requiredTypes:[],
+  spacing:100.39384282919964,
+  limit:154,
+ },
+ // Campaign level 135.
+ {
+  name:"Multi-Stage Beam Shaper",
+  source:{"x":95,"y":542,"a":-0.18379936431915223},
+  solution:[
+   {"x":251,"y":513,"id":"m1","type":"mirror","a":0.9741308767573814,"placed":true},
+   {"x":378,"y":311,"id":"p1","type":"prism","a":2.1240611178339153,"placed":true},
+   {"x":541.7949350577193,"y":253.51119714540172,"id":"cx1","type":"concaveMirror","a":1.8160936697339807,"placed":true},
+   {"x":622.3477820813209,"y":344.1386796219559,"id":"lx2","type":"convexLens","a":0.8637144560166902,"placed":true},
+   {"x":715.7539797831129,"y":450.27481322182973,"id":"lx3","type":"concaveLens","a":0.8821622172638395,"placed":true},
+  ],
+  targets:[
+   {"x":827.6423364659865,"y":516.3083144340468,"i":0,"r":8,"minReflections":2,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":813.215961772526,"y":572.697426486664,"i":2,"r":7,"minReflections":2,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":660.0688277516414,"y":519.1152552046564,"i":4,"r":9,"minReflections":2,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"feed-stop","x":326,"y":516,"w":15,"h":77},
+   {"id":"spectral-island","shape":"circle","x":514,"y":200,"r":34},
+   {"id":"curve-reference","x":506,"y":542,"w":107,"h":19},
+  ],
+  requiredTypes:[],
+  spacing:58.20525959807012,
+  limit:160,
+ },
+ // Campaign level 136.
+ {
+  name:"Six Optic Relay",
+  source:{"x":84,"y":172,"a":0.07736465942797324},
+  solution:[
+   {"x":213,"y":182,"id":"m1","type":"mirror","a":2.06953289821765,"placed":true},
+   {"x":331,"y":337,"id":"p1","type":"prism","a":0.9241084834175338,"placed":true},
+   {"x":502.3237320315291,"y":383.317203389476,"id":"cx1","type":"concaveMirror","a":-2.2772727291814423,"placed":true},
+   {"x":488.6065741809259,"y":250.57591920654656,"id":"vx2","type":"convexMirror","a":0.8315483164165665,"placed":true},
+   {"x":602.787274103818,"y":247.83808514835937,"id":"lx3","type":"convexLens","a":0.03496879586422415,"placed":true},
+   {"x":719.7084818251153,"y":243.48222197769894,"id":"lx4","type":"concaveLens","a":0.04757210022911285,"placed":true},
+  ],
+  targets:[
+   {"x":817.5694197637362,"y":239.51742368543566,"i":0,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":856.031561936335,"y":267.6345392691856,"i":2,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":875.4841020630055,"y":346.6488801674601,"i":4,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"straight-feed-stop","x":313,"y":138,"w":17,"h":95},
+   {"id":"inner-relay-island","shape":"circle","x":351,"y":483,"r":32},
+   {"id":"upper-relay-ridge","shape":"polygon","points":[{"x":644,"y":434},{"x":734,"y":476},{"x":638,"y":497}]},
+  ],
+  requiredTypes:[],
+  spacing:47.64355747900405,
+  limit:169,
+ },
+];
+// END calibrated concave-lens roadmap
+
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches,...reflectionFoundations,...prismFoundations,...concaveFoundations,...convexFoundations,...lensFoundations];
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches,...reflectionFoundations,...prismFoundations,...concaveFoundations,...convexFoundations,...lensFoundations,...divergingFoundations];
 // Start the lens application with familiar pieces ready on the board.
 // Keeping them movable preserves the same four tool IDs in existing saves.
 level8.starts=Object.fromEntries(level8.solution.filter(p=>p.id!=='tool3').map(p=>[p.id,{x:p.x,y:p.y,a:p.a,placed:true}]));
@@ -3820,9 +4367,17 @@ const chapters=[
   [127,"Use two curved mirrors and then refract"],[128,"Change spectral width in two separate lens positions"],[129,"Complete the relay using five types of optics"],
  ]],
  ['6 · Concave lenses','concaveLens',[
-  [29,'Slide the lens to spread two rays'],[30,'Place the lens and split the paths'],[31,'Turn the feed, then spread it'],[32,'Cross at the slit, then widen the beams']
+  [130,"Spread the parallel feed from the mounted mirror"],[131,"Slide the lens along the feed to set the exit width"],[132,"Compare two rays gathering on the left and spreading on the right"],
+  [30,"Pick up the lens and split the paths"],[133,"Spread the two beams through separate windows"],[134,"Use the same lens to reach a near and a far receiver"],
+  [135,"Widen the color spacing from the mounted prism"],[136,"Make a three-ray fan without reflection"],[31,"Turn the feed, then spread it"],
+  [137,"Spread the light by reflection, then by refraction"],[138,"Open the bundle before it reaches the mirror focus"],[139,"Gather the rays and adjust their exit spread"],
+  [140,"Expand the feed before gathering it into one receiver"],[141,"Spread the color stations after the prism"],[142,"Turn, split and spread the beam"],
+  [143,"Pass one narrow opening, then widen the beam"],[144,"Use each of the two concave lenses to widen the fan"],[145,"Follow the S-bend through two windows"],
+  [146,"Review focusing without a concave lens"],[147,"Guide colors through different-sized slots"],[148,"Compare both curved mirrors with both lenses"],
+  [149,"Spread the colors across the outer stations"],[150,"Gather the spectrum in stages, then adjust its spread"],[151,"Build one relay using all six optic types"],
  ]],
  ['7 · Mixed routes',null,[
+  [29,'Slide the lens to spread two rays'],[32,'Cross at the slit, then widen the beams'],
   [15,'Feed a mounted prism through a bend'],[6,'Relay the beam into a side corridor'],[35,'Aim the red and violet branches separately'],[23,'Focus three green rays with a concave mirror'],[25,'Spread the blue rays with a convex mirror'],[27,'Slide the lens to focus three rays'],[7,'Place the lens; familiar tools are ready'],
   [3,'Route a convex reflection around the island'],
   [8,'Build a three-mirror return'],[11,'Use a lens after a corner launch']

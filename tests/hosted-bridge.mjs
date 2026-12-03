@@ -79,6 +79,13 @@ try{
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Convex lenses/);
  await jump(113);
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Concave lenses/);
+ await jump(131);
+ assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/without a concave lens/);
+ await jump(136);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Concave lenses/);
+ assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/all six optic types/);
+ await jump(137);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Mixed routes/);
  await jump(order.length);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
