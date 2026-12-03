@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('twenty-four authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,24);
- assert.equal(new Set(L.map(l=>l.name)).size,24);
+test('twenty-five authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,25);
+ assert.equal(new Set(L.map(l=>l.name)).size,25);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -190,4 +190,16 @@ test('Green Focus concentrates three parallel beams and rejects an ordinary flat
  assert.equal(flat.count,0);assert.ok(flat.receivers[0].guided[band]<l.targets[0].precision.minEnergy);
  const reverse=solve(p,[...sources].reverse());assert.equal(reverse.count,1);
  assert.equal(reverse.receivers[0].nominalDistance,solve().receivers[0].nominalDistance);
+});
+
+test('Amber Confluence needs placing one curved mirror to capture two skew rays at a shared focus',()=>{
+ const l=L[24],p=l.solution[0],emitters=O.sourcesFor(l);
+ const solve=(mirror=p,sources=emitters,types=l.requiredTypes)=>O.spectralBundle(sources,[mirror],l.targets,l.walls,types);
+ assert.notEqual(emitters[0].a,emitters[1].a);assert.equal(l.starts,undefined);
+ for(const deg of [-.75,0,.75])assert.equal(solve({...p,a:p.a+deg*Math.PI/180}).count,1);
+ for(const deg of [-5,5])assert.equal(solve({...p,a:p.a+deg*Math.PI/180}).count,0);
+ for(const dy of [-1,1])assert.equal(solve({...p,y:p.y+dy}).count,1);
+ assert.equal(solve({...p,y:p.y+60}).count,0);
+ for(const e of emitters)assert.equal(solve(p,[e]).count,0);
+ assert.equal(solve({...p,type:'mirror'},emitters,[]).count,0);
 });
