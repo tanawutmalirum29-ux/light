@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('forty-eight authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,48);
- assert.equal(new Set(L.map(l=>l.name)).size,48);
+test('sixty-nine authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,69);
+ assert.equal(new Set(L.map(l=>l.name)).size,69);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -440,4 +440,57 @@ test('roadmap route signatures: rotate and slide, opposite edges, circular gap a
  assert.ok(q(13).walls.some(w=>w.points?.length===3)&&q(13).walls.some(w=>w.shape==='circle'));
  assert.equal(q(12).walls.length,4);
  assert.equal(q(16).walls.filter(w=>w.id.includes('layer-')).length,6);
+});
+
+test('the second roadmap chapter uses only flat mirrors and prisms, with the exact inventory',()=>{
+ const order=globalThis.LightLevelOrder, chapter=order.slice(16,40).map(id=>L[id]);
+ const expected=[[0,1,1],[0,1,0],[0,1,1],[0,1,0],[0,1,0],[0,1,0],[0,1,0],[0,1,0],
+ [1,1,0],[1,1,0],[1,1,0],[1,1,0],[2,1,0],[2,1,0],[2,1,0],[1,2,0],[2,1,0],[2,1,0],
+ [2,1,0],[2,2,0],[3,1,0],[2,1,0],[3,1,0],[3,1,0]];
+ assert.deepEqual(chapter.map(l=>[l.solution.filter(p=>p.type==='mirror').length,l.solution.filter(p=>p.type==='prism').length,l.fixed?.length||0]),expected);
+ assert.equal(L[order[40]].name,'Green Focus');
+ for(const [n,l] of chapter.entries()){
+  const optics=[...(l.fixed||[]),...l.solution],sources=O.sourcesFor(l);
+  const solve=(z,t=l.targets)=>O.spectralBundle(sources,z,t,l.walls,required(l));
+  assert.ok(optics.every(p=>p.type==='mirror'||p.type==='prism'));
+  const b=solve(optics);
+  assert.equal(b.count,l.targets.length);
+  for(const q of b.receivers)assert.ok(q.nominalDistance!==null&&q.nominalDistance<1e-6,'Level '+(n+17)+' has a true centered ray');
+  for(const p of optics)assert.ok(O.spectralBundle(sources,optics.filter(q=>q!==p),
+   l.targets.map(t=>({...t,minReflections:0})),l.walls).count<l.targets.length,'Level '+(n+17)+' needs '+p.id+' without an artificial type gate');
+  if(n>=8&&n!==9)for(const p of l.solution)for(const d of [-.05,.05]){
+   const moved=optics.map(q=>q===p?{...p,a:p.a+d*Math.PI/180}:q);
+   assert.equal(solve(moved).count,l.targets.length,l.name+' tolerates a fine adjustment on '+p.id);
+  }
+ }
+});
+
+test('prism lessons teach translation, color separation, serial optics and separate sources',()=>{
+ const P=require('../src/portrait-layout.js'),order=globalThis.LightLevelOrder,stage=n=>L[order[n-1]];
+ const use=(l,i)=>O.trace(l.source,[...(l.fixed||[]),...l.solution],O.colors[i].nm,0,l.walls).segments
+  .flatMap(s=>s.endSurface.startsWith('optic:')?[s.endSurface.split(':')[1]]:[]).filter((v,i,all)=>i===0||v!==all[i-1]);
+ const l18=stage(18),p=l18.solution[0],seed=l18.starts[p.id];
+ assert.equal(seed.a,p.a);
+ assert.ok(O.dist(p,seed)>100);
+ assert.equal(O.spectralBundle(l18.source,[{...p,...seed}],l18.targets,l18.walls).count,0);
+ assert.equal(stage(20).targets.length,3);assert.equal(stage(23).targets.length,4);
+ const l22=stage(22),post=l22.walls.find(w=>w.id==='spectral-divider');
+ assert.deepEqual(l22.targets.map(t=>t.i),[0,3]);
+ const [px,py]=Object.values(P.project(post,order[21]));
+ const lanes=l22.targets.map(t=>{
+  const ray=O.trace(l22.source,l22.solution,O.colors[t.i].nm,0,l22.walls),seg=ray.segments.at(-1);
+  const a=P.project(seg.a,order[21]),b=P.project(seg.b,order[21]);
+  return a.x+(b.x-a.x)*(py-a.y)/(b.y-a.y)-px;
+ });
+ assert.ok(lanes[0]>post.r&&lanes[1]<-post.r);
+ assert.ok(P.project(stage(27).source,order[26]).y<175);
+ for(const n of [30,39])assert.deepEqual(use(stage(n),0),n===30?['m1','p1','m2']:['m1','m2','p1','m3']);
+ assert.notEqual(use(stage(31),0).at(-1),use(stage(31),4).at(-1));
+ for(const n of [32,36])for(const color of [0,4])assert.deepEqual(use(stage(n),color).slice(-2),['p1','p2']);
+ const l34=stage(34);assert.ok(P.project(l34.source,order[33]).x>500&&l34.targets.every(t=>P.project(t,order[33]).x<320));
+ for(const n of [35,40])assert.deepEqual(stage(n).targets.map(t=>t.i),[0,1,2,3,4]);
+ const l38=stage(38);
+ assert.equal(l38.source.bandpass,undefined);assert.equal(l38.extraSources[0].bandpass,530);
+ assert.equal(O.spectralBundle(l38.extraSources[0],l38.solution,l38.targets,l38.walls).count,1);
+ assert.deepEqual(use(stage(40),2),['m1','m2','m3','p1']);
 });

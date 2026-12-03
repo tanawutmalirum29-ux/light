@@ -292,10 +292,19 @@ function shiftMirrorPlan(level){
   ['hold',.65,'Watching the receiver lock']
  ];
 }
+function slidePrismPlan(level){
+ const p=level.solution[0], start=level.starts[p.id];
+ return [
+  ['hold',.85,'Comparing the white beam with the prepared prism'],
+  ['move',1.5,'Reaching the prism',start.x,start.y],
+  ['drag',2.15,'Sliding the prism into the white beam',p.id,start.x,start.y,p.x,p.y,p.a],
+  ['hold',.62,'Watching the color spacing and the receivers']
+ ];
+}
 function prismPrimerPlan(level){
  const p=level.solution[0], start=level.starts[p.id].a, trial=p.a-.038;
  return [
-  ['hold',.8,'Following the beam from the mounted mirror'],
+  ['hold',.8,'Reading the incoming white beam'],
   ['move',1.55,'Reaching the prism handle',...handle(p.x,p.y,start)],
   ['rotate',1.5,'Comparing the color spread',p.id,p.x,p.y,start,trial],
   ['hold',.65,'Looking at the receivers'],
@@ -338,7 +347,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):alignmentPlan(l))];
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):alignmentPlan(l))];
 // Older Top Drop bot snapshots refer to the original four-pickup timeline.
 const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
 const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;
