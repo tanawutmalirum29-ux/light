@@ -2656,10 +2656,548 @@ const concaveFoundations=[
 ];
 // END calibrated concave-mirror roadmap
 
+// BEGIN calibrated convex-mirror roadmap
+// Each fixed pose is authored in the portrait view and checked against the circular mirror model.
+const convexFoundations=[
+ // Campaign level 65.
+ {
+  name:"Parallel Fan",
+  source:{"x":103.26530483152865,"y":161.06849679861222,"a":-0.07893171512518443,"bandpass":470},
+  extraSources:[
+   {"x":118.69733327831922,"y":203.98530583676705,"a":-0.07893171512518443,"bandpass":470},
+  ],
+  fixed:[
+   {"x":282,"y":169,"id":"m1","type":"mirror","a":2.040901141365479,"placed":true,"mounted":true},
+  ],
+  solution:[
+   {"x":458,"y":455,"id":"v2","type":"convexMirror","a":-1.3398734222204745,"placed":true},
+  ],
+  targets:[
+   {"x":569.9236186028696,"y":268.6043366590342,"i":3,"r":24,"minReflections":2,"precision":{"coreRadius":19.200000000000003}},
+   {"x":741.330483311589,"y":436.9828366279779,"i":3,"r":24,"minReflections":2,"precision":{"coreRadius":19.200000000000003}},
+  ],
+  walls:[
+   {"id":"entry-brake","x":391,"y":104,"w":18,"h":117},
+   {"id":"fan-island","shape":"circle","x":675,"y":523,"r":33},
+  ],
+  requiredTypes:[],
+  spacing:240.27407792157857,
+  limit:65,
+  starts:{"v2":{"x":458,"y":455,"a":-1.1098734222204745,"placed":true}},
+  initialSelection:"v2",
+  choreography:"firstBounce",
+ },
+ // Campaign level 66.
+ {
+  name:"Range of the Fan",
+  source:{"x":134.82491978584233,"y":164.1827139041378,"a":0.5719181998612621,"bandpass":590},
+  extraSources:[
+   {"x":123.26545187167498,"y":204.3122379673676,"a":0.5719181998612621,"bandpass":410},
+  ],
+  solution:[
+   {"x":472,"y":405,"id":"v1","type":"convexMirror","a":-1.7354159174233952,"placed":true},
+  ],
+  targets:[
+   {"x":657.8966199358716,"y":324.61208877911605,"i":1,"r":25,"minReflections":1,"precision":{"coreRadius":20}},
+   {"x":520.2823702135697,"y":192.07145020155818,"i":4,"r":25,"minReflections":1,"precision":{"coreRadius":20}},
+  ],
+  walls:[
+   {"id":"range-post","shape":"circle","x":725,"y":329,"r":27},
+   {"id":"far-bank","x":421,"y":489,"w":113,"h":20},
+  ],
+  requiredTypes:[],
+  spacing:191.0620386188185,
+  limit:67,
+  starts:{"v1":{"x":379,"y":425,"a":-1.7354159174233952,"placed":true}},
+  initialSelection:"v1",
+  choreography:"slideFocus",
+ },
+ // Campaign level 67.
+ {
+  name:"Focus Versus Spread",
+  source:{"x":123.86462706897743,"y":185.9118366158965,"a":0.8311677031929986,"bandpass":530},
+  extraSources:[
+   {"x":114.22353631512607,"y":210.95279045308092,"a":0.8311677031929986,"bandpass":530},
+  ],
+  fixed:[
+   {"x":365,"y":468,"id":"c1","type":"concaveMirror","a":-1.4914517265208203,"placed":true,"mounted":true},
+  ],
+  solution:[
+   {"x":419,"y":425,"id":"v2","type":"convexMirror","a":1.4239926032693966,"placed":true},
+  ],
+  targets:[
+   {"x":574.0763553735421,"y":534.4510592290361,"i":2,"r":23,"minReflections":2,"precision":{"coreRadius":18.400000000000002}},
+   {"x":663.2047699258565,"y":367.87236548522253,"i":2,"r":23,"minReflections":2,"precision":{"coreRadius":18.400000000000002}},
+  ],
+  walls:[
+   {"id":"compare-post","shape":"circle","x":600,"y":260,"r":27},
+   {"id":"entry-side","x":308,"y":225,"w":98,"h":21},
+  ],
+  requiredTypes:[],
+  spacing:188.92415274391053,
+  limit:70,
+  starts:{"v2":{"x":419,"y":425,"a":1.2439926032693966,"placed":true}},
+  initialSelection:"v2",
+  choreography:"firstBounce",
+ },
+ // Campaign level 68.
+ {
+  name:"Split Windows",
+  source:{"x":120.63567371167062,"y":512.3202400940723,"a":-0.4090854330694736,"bandpass":650},
+  extraSources:[
+   {"x":144.3741462177751,"y":536.9065151896806,"a":-0.4090854330694736,"bandpass":470},
+  ],
+  solution:[
+   {"x":443,"y":390,"id":"v1","type":"convexMirror","a":-2.839717986891075,"placed":true},
+  ],
+  targets:[
+   {"x":402.95311117087005,"y":198.6564909347648,"i":0,"r":24,"minReflections":1,"precision":{"coreRadius":19.200000000000003}},
+   {"x":290.5945772399716,"y":268.6618800984355,"i":3,"r":24,"minReflections":1,"precision":{"coreRadius":19.200000000000003}},
+  ],
+  walls:[
+   {"id":"slot-marker","shape":"circle","x":514,"y":460,"r":26},
+   {"id":"twin-windows-0","shape":"polygon","points":[{"x":331.0384209444983,"y":363.89997912610306},{"x":345.53289676465516,"y":348.7042504269295},{"x":336.8496232222703,"y":340.4216928154113},{"x":322.3551474021134,"y":355.61742151458486}]},
+   {"id":"twin-windows-1","shape":"polygon","points":[{"x":373.14142213638246,"y":319.7600052856464},{"x":411.2134851807578,"y":279.84598919990293},{"x":402.5302116383729,"y":271.56343158838473},{"x":364.4581485939976,"y":311.4774476741282}]},
+   {"id":"twin-windows-2","shape":"polygon","points":[{"x":438.82201055248515,"y":250.90174405861987},{"x":453.316486372642,"y":235.70601535944627},{"x":444.6332128302571,"y":227.42345774792807},{"x":430.1387370101003,"y":242.61918644710167}]},
+  ],
+  requiredTypes:[],
+  spacing:132.38275816381014,
+  limit:76,
+ },
+ // Campaign level 69.
+ {
+  name:"Three-Way Fan",
+  source:{"x":111.75445927140875,"y":263.70008157753125,"a":0.2421280437103262,"bandpass":650},
+  extraSources:[
+   {"x":117.64995921123437,"y":289.8772296357044,"a":0.2421280437103262,"bandpass":530},
+   {"x":100.24554072859125,"y":310.29991842246875,"a":0.2421280437103262,"bandpass":410},
+  ],
+  solution:[
+   {"x":519,"y":389,"id":"v1","type":"convexMirror","a":-2.3397229376336606,"placed":true},
+  ],
+  targets:[
+   {"x":574.3514626398179,"y":184.75965504077678,"i":0,"r":24,"minReflections":1,"precision":{"coreRadius":19.200000000000003}},
+   {"x":476.8340937522514,"y":190.37638899087025,"i":2,"r":24,"minReflections":1,"precision":{"coreRadius":19.200000000000003}},
+   {"x":382.1224626902814,"y":213.70746996156598,"i":4,"r":24,"minReflections":1,"precision":{"coreRadius":19.200000000000003}},
+  ],
+  walls:[
+   {"id":"straight-stop","x":516,"y":423,"w":126,"h":23},
+   {"id":"spread-post","shape":"circle","x":593,"y":504,"r":28},
+  ],
+  requiredTypes:[],
+  spacing:97.54297718277768,
+  limit:78,
+ },
+ // Campaign level 71.
+ {
+  name:"Mounted Color Fan",
+  source:{"x":127,"y":517,"a":-0.5664703513630966},
+  fixed:[
+   {"x":377,"y":358,"id":"p1","type":"prism","a":2.5651223022266967,"placed":true,"mounted":true},
+  ],
+  solution:[
+   {"x":600.1890160964304,"y":395.1022691387772,"id":"vx1","type":"convexMirror","a":-1.887274628706384,"placed":true},
+  ],
+  targets:[
+   {"x":762.4270192047967,"y":306.8373347525687,"i":0,"r":9,"minReflections":1,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":586.0185131417518,"y":234.95018823993703,"i":4,"r":9,"minReflections":1,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"fan-guide","shape":"circle","x":634,"y":467,"r":34},
+   {"id":"straight-bank","x":418,"y":194,"w":112,"h":20},
+  ],
+  requiredTypes:[],
+  spacing:190.4933669320901,
+  limit:81,
+ },
+ // Campaign level 72.
+ {
+  name:"Width Exam",
+  source:{"x":159.35090126377133,"y":199.07528363796462,"a":0.7010625966392494,"bandpass":650},
+  extraSources:[
+   {"x":149.16988654481415,"y":229.74036050550853,"a":0.7010625966392494,"bandpass":590},
+   {"x":121.29412877835439,"y":244.16055914996755,"a":0.7010625966392494,"bandpass":470},
+  ],
+  solution:[
+   {"x":403,"y":444,"id":"v1","type":"convexMirror","a":-1.815410003316538,"placed":true},
+  ],
+  targets:[
+   {"x":614.9823745701665,"y":302.47356479880375,"i":0,"r":20,"minReflections":1,"precision":{"coreRadius":16}},
+   {"x":486.21008103713666,"y":235.97479740715755,"i":1,"r":23,"minReflections":1,"precision":{"coreRadius":18.400000000000002}},
+   {"x":361.23367712805765,"y":183.58581915274613,"i":3,"r":20,"minReflections":1,"precision":{"coreRadius":16}},
+  ],
+  walls:[
+   {"id":"fan-divider","shape":"circle","x":653,"y":338,"r":23},
+   {"id":"polygon-guide","shape":"polygon","points":[{"x":550,"y":453},{"x":594,"y":499},{"x":496,"y":507}]},
+  ],
+  requiredTypes:[],
+  spacing:135.51275429488715,
+  limit:87,
+ },
+ // Campaign level 73.
+ {
+  name:"Turn Before Spread",
+  source:{"x":88.76965740314226,"y":498.012344268733,"a":0.0320745577773009,"bandpass":650},
+  extraSources:[
+   {"x":99.22417046249126,"y":546.3724844328382,"a":0.0320745577773009,"bandpass":410},
+  ],
+  solution:[
+   {"x":275,"y":528,"id":"m1","type":"mirror","a":1.062244590834292,"placed":true},
+   {"x":425,"y":267,"id":"v2","type":"convexMirror","a":1.1300888372172468,"placed":true},
+  ],
+  targets:[
+   {"x":638.8690608479499,"y":128.0308015901714,"i":0,"r":24,"minReflections":2,"precision":{"coreRadius":19.200000000000003}},
+   {"x":599.4367752573856,"y":428.55796021655794,"i":4,"r":24,"minReflections":2,"precision":{"coreRadius":19.200000000000003}},
+  ],
+  walls:[
+   {"id":"stopped-feed","x":376,"y":493,"w":18,"h":95},
+   {"id":"inside-turn","shape":"circle","x":260,"y":376,"r":31},
+  ],
+  requiredTypes:[],
+  spacing:303.1030818367658,
+  limit:91,
+ },
+ // Campaign level 74.
+ {
+  name:"Catch One Branch",
+  source:{"x":112.06280707135673,"y":174.55285464229914,"a":0.6214971459717358,"bandpass":530},
+  extraSources:[
+   {"x":99.69328473350697,"y":212.43418140276827,"a":0.6214971459717358,"bandpass":470},
+  ],
+  solution:[
+   {"x":404,"y":407,"id":"v1","type":"convexMirror","a":-1.8636824787192579,"placed":true},
+   {"x":395.62821226987836,"y":250.5746362154807,"id":"m2","type":"mirror","a":1.1301293460004647,"placed":true},
+  ],
+  targets:[
+   {"x":549.872138577248,"y":253.5741518103393,"i":2,"r":23,"minReflections":1,"precision":{"coreRadius":18.400000000000002}},
+   {"x":540.6381048077556,"y":352.15629581086876,"i":3,"r":23,"minReflections":2,"precision":{"coreRadius":18.400000000000002}},
+  ],
+  walls:[
+   {"id":"side-post","shape":"circle","x":608,"y":160,"r":28},
+   {"id":"overshoot-stop","x":318,"y":470,"w":116,"h":19},
+  ],
+  requiredTypes:[],
+  spacing:99.01366822513575,
+  limit:94,
+ },
+ // Campaign level 75.
+ {
+  name:"Expanded Spectrum",
+  source:{"x":109,"y":161,"a":0.6615714308195088},
+  solution:[
+   {"x":371,"y":365,"id":"p1","type":"prism","a":0.6835714308195088,"placed":true},
+   {"x":607.9084548253079,"y":344.43587746291314,"id":"vx1","type":"convexMirror","a":1.864769037525666,"placed":true},
+  ],
+  targets:[
+   {"x":783.3086960243058,"y":376.425289395949,"i":0,"r":9,"minReflections":1,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":740.918795945365,"y":470.1957743105412,"i":2,"r":7,"minReflections":1,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":583.9164729793307,"y":547.2366269301011,"i":4,"r":9,"minReflections":1,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"spread-island","shape":"circle","x":612,"y":212,"r":32},
+   {"id":"spill-bank","x":399,"y":543,"w":88,"h":20},
+  ],
+  requiredTypes:[],
+  spacing:102.90679020268952,
+  limit:98,
+ },
+ // Campaign level 76.
+ {
+  name:"Collect One Side",
+  source:{"x":176.4514053315935,"y":232.451405331595,"a":0.7853981633974443,"bandpass":530},
+  extraSources:[
+   {"x":271.7408826008475,"y":174.81807807152654,"a":1.1905407027384025,"bandpass":530},
+   {"x":60.90548965433936,"y":374.9104783313874,"a":0.08529030017658926,"bandpass":530},
+   {"x":161.5465170467446,"y":255.83569989320176,"a":0.7853981633974443,"bandpass":650},
+  ],
+  solution:[
+   {"x":337,"y":393,"id":"v1","type":"convexMirror","a":-1.4512772573206623,"placed":true},
+   {"x":559,"y":258,"id":"c2","type":"concaveMirror","a":1.8182196785768172,"placed":true},
+  ],
+  targets:[
+   {"x":679,"y":463,"i":2,"r":16,"minReflections":2,"precision":{"coreRadius":12.8,"minEnergy":26,"minBandEnergy":23}},
+   {"x":392.0438532307097,"y":239.03507415693926,"i":0,"r":20,"minReflections":1,"precision":{"coreRadius":16}},
+  ],
+  walls:[
+   {"id":"first-stop","x":245,"y":443,"w":99,"h":20},
+   {"id":"between-curves","shape":"circle","x":567,"y":355,"r":32},
+  ],
+  requiredTypes:[],
+  spacing:364.0111511706285,
+  limit:100,
+ },
+ // Campaign level 77.
+ {
+  name:"Narrow Then Wide",
+  source:{"x":89.32826235488464,"y":498.45893669339625,"a":-0.7915582497490709,"bandpass":590},
+  extraSources:[
+   {"x":119.10458829039835,"y":511.00367319051145,"a":-0.7915582497490709,"bandpass":470},
+  ],
+  solution:[
+   {"x":342,"y":264,"id":"c1","type":"concaveMirror","a":1.5261456676748648,"placed":true},
+   {"x":394,"y":308,"id":"v2","type":"convexMirror","a":3.098279884417002,"placed":true},
+  ],
+  targets:[
+   {"x":160.21905568120636,"y":390.83868324124313,"i":1,"r":17,"minReflections":2,"precision":{"coreRadius":13.600000000000001}},
+   {"x":307.1996023553482,"y":465.9045479068892,"i":3,"r":22,"minReflections":2,"precision":{"coreRadius":17.6}},
+  ],
+  walls:[
+   {"id":"middle-shield","shape":"circle","x":532,"y":439,"r":26},
+   {"id":"outer-stop","x":402,"y":529,"w":99,"h":20},
+  ],
+  requiredTypes:[],
+  spacing:165.03988953774382,
+  limit:104,
+ },
+ // Campaign level 78.
+ {
+  name:"Three Mirror Types",
+  source:{"x":119.21469397293552,"y":530.6371353390834,"a":-0.06127289758691071,"bandpass":530},
+  extraSources:[
+   {"x":86.26464774775587,"y":549.1648913973738,"a":-0.08966087624950753,"bandpass":530},
+   {"x":112.20304139708801,"y":514.6735223000411,"a":-0.03171519572586797,"bandpass":530},
+  ],
+  solution:[
+   {"x":260,"y":522,"id":"m1","type":"mirror","a":0.9884396515201929,"placed":true},
+   {"x":442.95244267809585,"y":197.13590270179915,"id":"v2","type":"convexMirror","a":1.4149758038506262,"placed":true},
+   {"x":559,"y":432,"id":"c3","type":"concaveMirror","a":-1.4080747019933255,"placed":true},
+  ],
+  targets:[
+   {"x":637,"y":364,"i":2,"r":15,"minReflections":3,"precision":{"coreRadius":12,"minEnergy":33,"minBandEnergy":29}},
+  ],
+  walls:[
+   {"id":"entry-island","shape":"circle","x":276,"y":340,"r":31},
+   {"id":"joint-divider","shape":"circle","x":552,"y":336,"r":24},
+  ],
+  requiredTypes:[],
+  spacing:30,
+  limit:110,
+ },
+ // Campaign level 79.
+ {
+  name:"Spectrum Windows",
+  source:{"x":109,"y":558,"a":-0.14373867314832622},
+  solution:[
+   {"x":261,"y":536,"id":"m1","type":"mirror","a":1.0161698216180213,"placed":true},
+   {"x":398,"y":338,"id":"p1","type":"prism","a":2.1940783163843682,"placed":true},
+   {"x":572.333307363554,"y":288.63036904507965,"id":"vx1","type":"convexMirror","a":-2.884175257619647,"placed":true},
+  ],
+  targets:[
+   {"x":477.67065231924903,"y":173.19133982772996,"i":0,"r":8,"minReflections":2,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":442.8348122099869,"y":179.96555296847845,"i":2,"r":7,"minReflections":2,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":408.24067399366515,"y":240.7554562570936,"i":4,"r":9,"minReflections":2,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"input-stop","x":317,"y":556,"w":101,"h":20},
+   {"id":"gate-post","shape":"circle","x":574,"y":462,"r":27},
+   {"id":"color-windows-0","shape":"polygon","points":[{"x":437.23499727738664,"y":276.8696658828853},{"x":448.1625445906207,"y":263.8470428860758},{"x":438.97010482816694,"y":256.1334800767341},{"x":428.04255751493287,"y":269.15610307354353}]},
+   {"id":"color-windows-1","shape":"polygon","points":[{"x":454.59051359840544,"y":256.18667641736437},{"x":484.05095322462097,"y":221.0779564479857},{"x":474.8585134621672,"y":213.36439363864403},{"x":445.39807383595166,"y":248.47311360802266}]},
+   {"id":"color-windows-2","shape":"polygon","points":[{"x":490.47892223240575,"y":213.41758997927425},{"x":499.05572270251236,"y":203.1964089731954},{"x":489.8632829400586,"y":195.4828461638537},{"x":481.286482469952,"y":205.70402716993257}]},
+   {"id":"color-windows-3","shape":"polygon","points":[{"x":505.4836917102971,"y":195.53604250448393},{"x":516.4112390235312,"y":182.51341950767448},{"x":507.2187992610774,"y":174.7998566983328},{"x":496.2912519478433,"y":187.82247969514225}]},
+  ],
+  requiredTypes:[],
+  spacing:35.48838852067482,
+  limit:115,
+ },
+ // Campaign level 80.
+ {
+  name:"Four Optic Route",
+  source:{"x":91,"y":156,"a":0.16415365286738767},
+  solution:[
+   {"x":254,"y":183,"id":"m1","type":"mirror","a":2.138728369852852,"placed":true},
+   {"x":381,"y":369,"id":"p1","type":"prism","a":0.9807104332485231,"placed":true},
+   {"x":578.1532727186379,"y":428.5493188493473,"id":"cx1","type":"concaveMirror","a":-2.3254587446834103,"placed":true},
+   {"x":543.6740048236692,"y":280.275531212934,"id":"vx2","type":"convexMirror","a":0.5733227757197528,"placed":true},
+  ],
+  targets:[
+   {"x":670.5181437036518,"y":196.18371936681493,"i":0,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":719.0360427050379,"y":285.8448250344359,"i":4,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"vertical-stop","x":365,"y":106,"w":17,"h":108},
+   {"id":"orbit-post","shape":"circle","x":571,"y":547,"r":33},
+  ],
+  requiredTypes:[],
+  spacing:101.94655655317149,
+  limit:120,
+ },
+ // Campaign level 81.
+ {
+  name:"Double Fan",
+  source:{"x":111.85227439028877,"y":166.4891175251512,"a":0.8489674266759535,"bandpass":530},
+  extraSources:[
+   {"x":127.95275762813502,"y":196.2806337589355,"a":0.8489674266759535,"bandpass":410},
+  ],
+  solution:[
+   {"x":337,"y":428,"id":"v1","type":"convexMirror","a":-1.4760392859923692,"placed":true},
+   {"x":555,"y":259,"id":"v2","type":"convexMirror","a":1.7467634656178015,"placed":true},
+  ],
+  targets:[
+   {"x":746.0286299398479,"y":336.27363198140137,"i":2,"r":24,"minReflections":2,"precision":{"coreRadius":19.200000000000003}},
+   {"x":558.8064322176406,"y":449.75727680287594,"i":4,"r":25,"minReflections":2,"precision":{"coreRadius":20}},
+  ],
+  walls:[
+   {"id":"outer-stop","x":300,"y":507,"w":139,"h":20},
+   {"id":"bend-island","shape":"circle","x":686,"y":417,"r":25},
+  ],
+  requiredTypes:[],
+  spacing:218.93078577920437,
+  limit:107,
+ },
+ // Campaign level 83.
+ {
+  name:"Three Familiar Tools",
+  source:{"x":118,"y":540,"a":-0.412793289970719},
+  solution:[
+   {"x":255,"y":480,"id":"m1","type":"mirror","a":0.9159757930933166,"placed":true},
+   {"x":378,"y":326,"id":"p1","type":"prism","a":2.226744876157352,"placed":true},
+   {"x":606.3160494621028,"y":295.5352493882193,"id":"cx1","type":"concaveMirror","a":1.997077757620745,"placed":true},
+  ],
+  targets:[
+   {"x":734.1463905716522,"y":493.1885230302504,"i":0,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":684.5109865220687,"y":531.4534417307586,"i":4,"r":9,"minReflections":2,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"inner-orb","shape":"circle","x":483,"y":542,"r":28},
+   {"id":"white-stop","x":385,"y":163,"w":112,"h":19},
+  ],
+  requiredTypes:[],
+  spacing:62.67277988347026,
+  limit:106,
+ },
+ // Campaign level 84.
+ {
+  name:"Mixed Shape Gallery",
+  source:{"x":89,"y":535,"a":-0.17338270907176193},
+  solution:[
+   {"x":266,"y":504,"id":"m1","type":"mirror","a":1.0244733411530003,"placed":true},
+   {"x":417,"y":306,"id":"p1","type":"prism","a":2.2143293913777624,"placed":true},
+   {"x":637.1286849063326,"y":274.0113452800956,"id":"cx1","type":"concaveMirror","a":2.437212337495223,"placed":true},
+   {"x":620.0233932376391,"y":404.3686397546964,"id":"vx2","type":"convexMirror","a":-0.44888973209134014,"placed":true},
+  ],
+  targets:[
+   {"x":733.6496653979616,"y":481.7342077543748,"i":0,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":787.051434928558,"y":395.7907458285287,"i":4,"r":9,"minReflections":3,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"lower-fin","x":87,"y":445,"w":110,"h":22},
+   {"id":"middle-orb","shape":"circle","x":510,"y":473,"r":30},
+   {"id":"triangle","shape":"polygon","points":[{"x":654,"y":154},{"x":707,"y":185},{"x":644,"y":202}]},
+  ],
+  requiredTypes:[],
+  spacing:101.18313909341956,
+  limit:127,
+ },
+ // Campaign level 85.
+ {
+  name:"Wide Lane Narrow Lane",
+  source:{"x":82.38761840752811,"y":482.0651003112567,"a":-0.08070666579155701,"bandpass":650},
+  extraSources:[
+   {"x":97.81517864458866,"y":523.9577056865717,"a":-0.08070666579155701,"bandpass":470},
+   {"x":110.3212640539915,"y":482.77822326130587,"a":0.016442047914863693,"bandpass":470},
+  ],
+  solution:[
+   {"x":220,"y":491,"id":"m1","type":"mirror","a":1.0688758167202215,"placed":true},
+   {"x":394,"y":261,"id":"v2","type":"convexMirror","a":1.4160481556506228,"placed":true},
+   {"x":427.35058422687734,"y":381.16110763991975,"id":"c3","type":"concaveMirror","a":-1.3245019401831915,"placed":true},
+   {"x":521.0954554323233,"y":318.5181677676504,"id":"m4","type":"mirror","a":1.564240322518267,"placed":true},
+  ],
+  targets:[
+   {"x":630.7498005091409,"y":296.3873312866616,"i":0,"r":24,"minReflections":2,"precision":{"coreRadius":19.200000000000003}},
+   {"x":633.9965625619358,"y":411.16773608239106,"i":3,"r":18,"minReflections":4,"precision":{"coreRadius":14.4,"minEnergy":24,"minBandEnergy":20}},
+  ],
+  walls:[
+   {"id":"bottom-guard","x":198,"y":527,"w":127,"h":20},
+   {"id":"split-island","shape":"circle","x":474,"y":170,"r":26},
+   {"id":"wide-side","shape":"polygon","points":[{"x":585,"y":491},{"x":586,"y":536},{"x":531,"y":516}]},
+  ],
+  requiredTypes:[],
+  spacing:114.82631575078503,
+  limit:138,
+ },
+ // Campaign level 86.
+ {
+  name:"Separate Sources",
+  source:{"x":89,"y":141,"a":0.13360786993193835},
+  extraSources:[
+   {"x":199,"y":554,"a":-0.18559437680194366,"bandpass":530},
+  ],
+  solution:[
+   {"x":275,"y":166,"id":"m1","type":"mirror","a":2.0652075495657636,"placed":true},
+   {"x":408,"y":319,"id":"p1","type":"prism","a":0.8752145756097953,"placed":true},
+   {"x":579.4759209985701,"y":343.1892705956449,"id":"vx1","type":"convexMirror","a":-2.370092860433618,"placed":true},
+   {"x":444,"y":508,"id":"mg","type":"mirror","a":1.554749093104247,"placed":true},
+  ],
+  targets:[
+   {"x":539.7101413118033,"y":209.15912898303628,"i":0,"r":9,"minReflections":2,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":608.6521383026189,"y":172.12257361671828,"i":3,"r":9,"minReflections":2,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":709,"y":549,"i":2,"r":19,"minReflections":1,"precision":{"coreRadius":15.200000000000001}},
+  ],
+  walls:[
+   {"id":"white-stop","x":389,"y":110,"w":18,"h":92},
+   {"id":"branch-orb","shape":"circle","x":445,"y":419,"r":41},
+   {"id":"green-side","x":424,"y":584,"w":121,"h":18},
+  ],
+  requiredTypes:[],
+  spacing:78.2604969475914,
+  limit:137,
+ },
+ // Campaign level 87.
+ {
+  name:"Near Far Color Fan",
+  source:{"x":93,"y":144,"a":0.060366127281970015},
+  solution:[
+   {"x":275,"y":155,"id":"m1","type":"mirror","a":2.090312280294797,"placed":true},
+   {"x":425,"y":378,"id":"p1","type":"prism","a":0.9836657797178308,"placed":true},
+   {"x":613.20578651697,"y":437.0050647172019,"id":"cx1","type":"concaveMirror","a":-2.0653647822077033,"placed":true},
+   {"x":643.4388182351669,"y":319.54210264824985,"id":"vx2","type":"convexMirror","a":1.047803492934989,"placed":true},
+  ],
+  targets:[
+   {"x":767.4167009328942,"y":290.17573825594724,"i":0,"r":8,"minReflections":3,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":815.6738900677371,"y":326.3277360042108,"i":2,"r":7,"minReflections":3,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":835.713652280381,"y":422.46599203774105,"i":4,"r":9,"minReflections":3,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"lower-fence","x":354,"y":114,"w":18,"h":112},
+   {"id":"inside-wheel","shape":"circle","x":635,"y":488,"r":28},
+   {"id":"outside-wheel","shape":"circle","x":620,"y":560,"r":37},
+  ],
+  requiredTypes:[],
+  spacing:60.29695883198804,
+  limit:143,
+ },
+ // Campaign level 88.
+ {
+  name:"Mirror Mastery",
+  source:{"x":93,"y":149,"a":0},
+  solution:[
+   {"x":263,"y":149,"id":"m1","type":"mirror","a":2.24761874201444,"placed":true},
+   {"x":340,"y":498,"id":"m2","type":"mirror","a":1.8062022346695876,"placed":true},
+   {"x":460,"y":352,"id":"p1","type":"prism","a":2.262759638900089,"placed":true},
+   {"x":672.3762008401254,"y":330.69911120131917,"id":"cx1","type":"concaveMirror","a":2.4941351097408835,"placed":true},
+   {"x":647.453032453308,"y":476.18101966305585,"id":"vx2","type":"convexMirror","a":-0.6104270521128428,"placed":true},
+  ],
+  targets:[
+   {"x":779.7964265278969,"y":504.288884796755,"i":0,"r":8,"minReflections":4,"precision":{"coreRadius":6.4,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":833.8623744047152,"y":478.9470888387618,"i":2,"r":7,"minReflections":4,"precision":{"coreRadius":5.6000000000000005,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+   {"x":835.6068895450397,"y":398.9292817233345,"i":4,"r":9,"minReflections":4,"precision":{"coreRadius":7.2,"nominalWindow":19,"centroidTolerance":15,"purity":0.54}},
+  ],
+  walls:[
+   {"id":"first-baffle","x":351,"y":106,"w":18,"h":97},
+   {"id":"island-core","shape":"circle","x":217,"y":365,"r":34},
+   {"id":"fan-triangle","shape":"polygon","points":[{"x":602,"y":172},{"x":658,"y":215},{"x":601,"y":252}]},
+  ],
+  requiredTypes:[],
+  spacing:59.71041234320356,
+  limit:153,
+ },
+];
+// END calibrated convex-mirror roadmap
+
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches,...reflectionFoundations,...prismFoundations,...concaveFoundations];
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches,...reflectionFoundations,...prismFoundations,...concaveFoundations,...convexFoundations];
 // Start the lens application with familiar pieces ready on the board.
 // Keeping them movable preserves the same four tool IDs in existing saves.
 level8.starts=Object.fromEntries(level8.solution.filter(p=>p.id!=='tool3').map(p=>[p.id,{x:p.x,y:p.y,a:p.a,placed:true}]));
@@ -2700,7 +3238,14 @@ const chapters=[
   [83,"Use both curved mirrors at separate stations"],[12,"Carry the spectrum past the ring barriers"],[84,"Build the five-optic concave relay"],
  ]],
  ['4 · Convex mirrors','convexMirror',[
-  [25,'Turn the curved mirror to spread two rays'],[26,'Place it between two separate feeds'],[34,'Steer two outbound branches independently']
+  [85,"Turn the convex mirror to spread the mounted feed"],[86,"Move the mirror and compare near and far receivers"],[87,"Compare convergence and spread on one path"],
+  [88,"Place the convex mirror between two windows"],[89,"Send a three-ray fan to three receivers"],[26,"Spread the beams past the round obstacle"],
+  [90,"Spread colors from the mounted prism"],[91,"Control the width of the full three-ray fan"],[92,"Change the feed angle before spreading it"],
+  [93,"Turn just one branch with the flat mirror"],[94,"Spread the spectrum wider after dispersion"],[95,"Collect part of a wide fan using the concave mirror"],
+  [96,"Narrow the incoming rays, then spread them again"],[97,"Use flat, convex and concave reflections together"],[98,"Direct different colors through separate wall windows"],
+  [99,"Put all four kinds of optics into one route"],[100,"Widen the rays twice with two convex mirrors"],[34,"Send each reflection branch to its own side"],
+  [101,"Review the three older optics without a convex mirror"],[102,"Pass three different obstacle shapes"],[103,"Keep one lane wide and converge the other pair"],
+  [104,"Send the two sources along independent routes"],[105,"Catch different colors at different distances"],[106,"Choose how all three mirror forms work together"],
  ]],
  ['5 · Convex lenses','convexLens',[
   [27,'Slide the lens to focus three rays'],[28,'Place the lens to pass through a slit'],[7,'Place the lens; familiar tools are ready']
@@ -2709,7 +3254,7 @@ const chapters=[
   [29,'Slide the lens to spread two rays'],[30,'Place the lens and split the paths'],[31,'Turn the feed, then spread it'],[32,'Cross at the slit, then widen the beams']
  ]],
  ['7 · Mixed routes',null,[
-  [15,'Feed a mounted prism through a bend'],[6,'Relay the beam into a side corridor'],[35,'Aim the red and violet branches separately'],[23,'Focus three green rays with a concave mirror'],
+  [15,'Feed a mounted prism through a bend'],[6,'Relay the beam into a side corridor'],[35,'Aim the red and violet branches separately'],[23,'Focus three green rays with a concave mirror'],[25,'Spread the blue rays with a convex mirror'],
   [3,'Route a convex reflection around the island'],
   [8,'Build a three-mirror return'],[11,'Use a lens after a corner launch']
  ]],

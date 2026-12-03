@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,85);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,107);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -98,9 +98,9 @@ for(const id of Array.from(g.LightLevelOrder).slice(40,64)){
   assert.ok(get().complete&&get().hits===g.LightLevels[id].targets.length,'concave chapter reaches its next level');
 }
 const starterSave=reg.snapshot.save();assert.equal(starterSave.level,g.LightLevelOrder[63]);
-set('next');assert.equal(get().level,25);assert.equal(get().complete,false);
+set('next');assert.equal(get().level,g.LightLevelOrder[64]);assert.equal(get().complete,false);
 reg.snapshot.restore(starterSave);assert.ok(get().complete&&get().paused);assert.equal(get().level,g.LightLevelOrder[63]);
-set('next');assert.equal(get().level,25);
+set('next');assert.equal(get().level,g.LightLevelOrder[64]);
 set('level','0');set('start');step(320);
 assert.ok(get().complete&&get().hits===5);
 const firstFinish=JSON.stringify(get().finish);step(300);
