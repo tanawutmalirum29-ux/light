@@ -328,13 +328,61 @@ test('a two-puzzle take has no tray-center waypoint and resumes opening snapshot
  }
  assert.ok(transition&&firstDown);set('start');
 });
+test('every solved result has Next including one-puzzle takes, the last take puzzle and the campaign finale',()=>{
+ for(const endCard of [true,false]){
+  for(const [start,count] of [[0,1],[0,2],[218,3],[219,1]]){
+   clearFilters();select(order[start],{speed:4});set('endCard',endCard);set('clipCount',count);set('autoNext',true);set('finalHold',2);
+   registration.recording.prepareRestart();registration.recording.launch();
+   let stops=0,finalVisible=false,intermediatePressed=false;const last=order[Math.min(order.length-1,start+count-1)];
+   registration.recording.onCaptureStart({requestStop(){stops++;return true;}});
+   for(let i=0;i<5000&&!get().outro?.stopAccepted;i++){
+    step();const s=get();
+    if(s.level===last&&s.finish?.reason==='solved'){
+     if(s.nextButton.visible&&!s.outro){finalVisible=true;assert.equal(s.nextButton.enabled,false);}
+     assert.equal(s.nextButton.pressed,false);assert.equal(s.nextButton.moving,false);
+    }
+    if(s.level!==last&&s.nextButton.pressed)intermediatePressed=true;
+   }
+   assert.ok(finalVisible);assert.equal(intermediatePressed,last!==order[start]);assert.equal(get().level,last);assert.equal(stops,1);
+  }
+ }
+ set('clipCount',1);set('endCard',true);set('autoNext',false);set('finalHold',5);set('start');
+});
+test('standalone solved result can navigate manually but the campaign finale cannot wrap',()=>{
+ clearFilters();select(order[0],{speed:4});set('endCard',true);set('autoNext',false);
+ for(let i=0;i<3000&&!get().nextButton.visible;i++)step();
+ assert.equal(get().nextButton.enabled,true);
+ const r=get().nextButton.rect,p={x:r.x+r.w/2,y:r.y+r.h/2};
+ h.screenPointer('pointerdown',p);h.screenPointer('pointerup',p);assert.equal(get().level,order[1]);
+ select(order[219],{speed:4});set('autoNext',true);
+ for(let i=0;i<3000&&!get().nextButton.visible;i++)step();
+ assert.equal(get().nextButton.visible,true);assert.equal(get().nextButton.enabled,false);
+ h.screenPointer('pointerdown',p);h.screenPointer('pointerup',p);step(180);
+ assert.equal(get().level,order[219]);assert.equal(get().nextButton.pressed,false);assert.equal(get().nextButton.moving,false);
+ set('autoNext',false);set('start');
+});
+test('outro cover is continuous and completes before the prism, rays or title appear',()=>{
+ clearFilters();select(order[0],{speed:4});set('endCard',true);set('clipCount',1);set('finalHold',2);
+ registration.recording.prepareRestart();registration.recording.launch();
+ const last={cover:0,prism:0,input:0,internal:0,spectrum:0,title:0};let covered=false,seen=false;
+ for(let i=0;i<5000&&!get().clipRun.done;i++){
+  step(1,16);const s=get();if(!s.outro)continue;seen=true;
+  const p=s.outro.presentation;
+  for(const key of Object.keys(last)){assert.ok(p[key]>=last[key]&&p[key]<=1);assert.ok(p[key]-last[key]<.1);last[key]=p[key];}
+  if(p.cover<1){assert.equal(p.prism,0);assert.equal(p.input,0);assert.equal(p.internal,0);assert.equal(p.spectrum,0);assert.equal(p.title,0);assert.equal(s.nextButton.visible,true);}
+  else{covered=true;assert.equal(s.nextButton.visible,false);}
+  assert.equal(s.nextButton.enabled,false);assert.equal(s.nextButton.pressed,false);
+ }
+ assert.ok(seen&&covered&&get().clipRun.done);for(const v of Object.values(last))assert.equal(v,1);
+ set('finalHold',5);set('start');
+});
 test('branded outro renders before exactly one accepted capture stop, and retries a paused recorder',()=>{
  clearFilters();select(order[0],{speed:4});set('clipCount',1);set('outroName','Creator test');set('finalHold',2);
  const saved=registration.snapshot.save();assert.equal(saved.outroName,'Creator test');
  assert.throws(()=>registration.snapshot.restore({...saved,outroName:'x'.repeat(41)}));
  registration.recording.prepareRestart();registration.recording.launch();
  let calls=0;registration.recording.onCaptureStart({requestStop(){calls++;assert.equal(get().clipRun.done,true);assert.equal(get().outro.time,get().outro.duration);return calls>1;}});
- let seen=false;for(let i=0;i<3000&&!get().outro?.stopAccepted;i++){step();const s=get();if(s.outro){seen=true;assert.equal(s.outro.name,'Creator test');assert.equal(s.nextButton.visible,false);if(s.outro.time<s.outro.duration)assert.equal(calls,0);}}
+ let seen=false;for(let i=0;i<3000&&!get().outro?.stopAccepted;i++){step();const s=get();if(s.outro){seen=true;assert.equal(s.outro.name,'Creator test');assert.equal(s.nextButton.visible,s.outro.presentation.cover<1);assert.equal(s.nextButton.enabled,false);if(s.outro.time<s.outro.duration)assert.equal(calls,0);}}
  assert.ok(seen&&get().outro.stopAccepted);assert.equal(calls,2);step(300);assert.equal(calls,2);
  set('outroName','SimVerse');set('finalHold',5);set('start');
 });
