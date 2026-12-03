@@ -75,7 +75,10 @@ try {
  for(const level of selected){
   const number=order.indexOf(level)+1;
   await page.evaluate(index=>{__set('level',String(index));__set('bot',true);__set('start');},level);
-  const timings=await page.evaluate(()=>__advance(Math.ceil((LightLevels[LightGame.getState().level].limit+2)/.24)));
+  const timings=await page.evaluate(()=>{
+   const id=LightGame.getState().level;
+   return __advance(Math.ceil((LightChoreography.durationFor(id)+1.25)/.24));
+  });
   const state=await page.evaluate(()=>LightGame.getState());
   assert.equal(state.complete,true,`Level ${number} bot did not solve: ${state.hits}/${state.receivers.length}`);
   assert.equal(state.hits,state.receivers.length);

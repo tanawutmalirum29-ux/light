@@ -16,11 +16,16 @@ for(const l of L)test(l.name+' satisfies the finite-band precision detector at i
   assert.equal(q.incidentStrength,q.energy);
   assert.ok(q.energy>=q.coreEnergy&&q.coreEnergy>=q.bandEnergy);
   assert.equal(limits.coreRadius,t.precision?.coreRadius??4);assert.equal(limits.nominalWindow,t.precision?.nominalWindow??10);assert.equal(limits.centroidTolerance,t.precision?.centroidTolerance??4);
-  assert.equal(limits.nominalNm,O.colors[t.i].nm);
-  assert.ok(q.purity>=(t.precision?.purity??.9)&&q.guided[t.i]>=1.2&&q.bandEnergy>=.45);
-  assert.ok(q.centroidError<=limits.centroidTolerance);
-  assert.ok(Math.abs(q.bandWavelength-O.colors[t.i].nm)<=limits.centroidTolerance);
-  assert.ok(q.nominalDistance<1e-6,'the original exact nominal ray remains centered');
+  if(t.mode==='broadband'){
+   assert.ok(q.whiteCore.filter(p=>p>=limits.minBandEnergy).length>=4);
+   assert.ok(q.whiteCore.reduce((a,b)=>a+b,0)>=limits.minEnergy);
+  }else{
+   assert.equal(limits.nominalNm,O.colors[t.i].nm);
+   assert.ok(q.purity>=(t.precision?.purity??.9)&&q.guided[t.i]>=1.2&&q.bandEnergy>=.45);
+   assert.ok(q.centroidError<=limits.centroidTolerance);
+   assert.ok(Math.abs(q.bandWavelength-O.colors[t.i].nm)<=limits.centroidTolerance);
+   assert.ok(q.nominalDistance<1e-6,'the original exact nominal ray remains centered');
+  }
   assert.ok(q.focus>0&&q.focus<=1&&q.alignment>=0&&q.alignment<=1);
  }
 });
