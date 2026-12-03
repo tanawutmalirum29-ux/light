@@ -33,6 +33,9 @@ try{
  const latest=()=>page.evaluate(()=>messages.filter(x=>x.type==='scene'&&x.hostedUI).at(-1).controls);
  let cs=await latest();assert.ok(!cs.some(x=>x.id==='level'));
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
+ assert.equal(cs.find(x=>x.id==='levelNumber').label,`Level number (1–${order.length})`);
+ assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 1 / ${order.length} — `));
  const command=async (type,payload,result)=>{
   await page.evaluate(({type,payload})=>send(type,payload),{type,payload});
   await page.waitForFunction(id=>messages.some(x=>x.requestId===id),payload.requestId);
@@ -42,15 +45,16 @@ try{
  const jump=async n=>{
   await command('scene-command',{requestId:'number'+n,id:'levelNumber',value:n},'scene-result');
   await command('scene-command',{requestId:'go'+n,id:'goToLevel',value:null},'scene-result');
-  const cs=await latest();assert.match(cs.find(c=>c.id==='currentLevel').value,new RegExp('^Level '+n+' '));
+  const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level ${n} / ${order.length} — `));
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
  await jump(21);
  const saved=await snap('save','save21');assert.equal(JSON.parse(saved.json).level,order[20]);
  await jump(22);
  assert.equal(JSON.parse((await snap('save','save22')).json).level,order[21]);
+ await jump(order.length);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
- assert.match(cs.find(c=>c.id==='currentLevel').value,/^Level 21 /);
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 21 / ${order.length} — `));
  console.log('Actual SimVerse bridge: level jump 21/22 and snapshot restore passed.');
 } finally {await browser?.close();server.close();}
