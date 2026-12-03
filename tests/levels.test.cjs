@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('thirty-five authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,35);
- assert.equal(new Set(L.map(l=>l.name)).size,35);
+test('thirty-six authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,36);
+ assert.equal(new Set(L.map(l=>l.name)).size,36);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,34,...Array.from({length:9},(_,i)=>i+5)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,34,35,...Array.from({length:9},(_,i)=>i+5)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -351,4 +351,22 @@ test('Forked Relay has two independently steerable branches downstream of a shar
  assert.equal(solve([{...spread,type:'mirror'},red,green],targets).count,0);
  for(const p of l.solution)for(const n of [-.5,.5])
   assert.equal(solve(l.solution.map(q=>q===p?{...p,a:p.a+n*Math.PI/180}:q)).count,2);
+});
+
+test('Spectrum Branches separates white light before steering each endpoint independently',()=>{
+ const l=L[35], [prism,violet,red]=l.solution;
+ const solve=(tools,targets=l.targets)=>O.spectralBundle(l.source,[...l.fixed,...tools],targets,l.walls);
+ for(const [nm,id] of [[650,'r'],[410,'v']]){
+  const ray=O.trace(l.source,[...l.fixed,...l.solution],nm,0,l.walls);
+  assert.deepEqual(ray.path.slice(0,4),['mirror','prism','prism','mirror']);
+  assert.match(ray.segments[3].endSurface,new RegExp('^optic:'+id+':'));
+ }
+ const open=l.targets.map(t=>({...t,minReflections:0}));
+ assert.deepEqual(solve([prism,red],open).hits,[true,false]);
+ assert.deepEqual(solve([prism,violet],open).hits,[false,true]);
+ assert.equal(solve([violet,red],open).count,0);
+ for(const p of l.solution)for(const d of [-.5,.5]){
+  const moved=l.solution.map(q=>p===q?{...p,a:p.a+d*Math.PI/180}:q);
+  assert.equal(solve(moved).count,2);
+ }
 });

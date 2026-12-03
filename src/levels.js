@@ -1717,10 +1717,34 @@ const forkedRelay={
  spacing:384.33,
  limit:84
 };
+// The mounted input mirror removes a very tight feeder adjustment.
+// Place the prism, then turn the two ends of the spectrum independently.
+const spectrumBranches={
+ name:"Spectrum Branches",
+ source:{x:95,y:263,a:.8299546415336582},
+ fixed:[{id:"f",type:"mirror",x:245,y:427,a:1.7800455258548746,placed:true,mounted:true}],
+ solution:[
+  {id:"p",type:"prism",x:410,y:355,a:2.7301364101760908,placed:true},
+  {id:"v",type:"mirror",x:579,y:425.252681217312,a:2.143220351256902,placed:true},
+  {id:"r",type:"mirror",x:739,y:454.39241750692395,a:1.2151755300173943,placed:true}
+ ],
+ targets:[
+  {x:851,y:258,i:0,r:7,minReflections:2,precision:{coreRadius:5.4,nominalWindow:16,centroidTolerance:11,purity:.62}},
+  {x:810,y:594,i:4,r:7,minReflections:2,precision:{coreRadius:5.4,nominalWindow:16,centroidTolerance:11,purity:.68}}
+ ],
+ walls:[
+  {id:"white-stop",x:310,y:478,w:22,h:91},
+  {id:"spectral-stop-side",x:890,y:480,w:18,h:116},
+  {id:"split-post",shape:"circle",x:632,y:298,r:30}
+ ],
+ requiredTypes:["prism","mirror"],
+ spacing:338.49,
+ limit:86
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,34,...legacyLevels.slice(5).map((_,i)=>i+5)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,33,34,35,...legacyLevels.slice(5).map((_,i)=>i+5)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
