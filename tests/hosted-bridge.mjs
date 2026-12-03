@@ -58,6 +58,10 @@ try{
  const saved=await snap('save','save21');assert.equal(JSON.parse(saved.json).level,order[20]);
  await jump(22);
  assert.equal(JSON.parse((await snap('save','save22')).json).level,order[21]);
+ await jump(40);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Prisms/);
+ await jump(41);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Concave mirrors/);
  await jump(order.length);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
