@@ -638,13 +638,15 @@ function openingFrom(level,origin,legacy=false,pacing='classic'){
  // Cover a real reach at comfortable speed, rather than traveling to the old
  // tray-center parking point. Preserve any real dependency wait before touching.
  move[1]=Math.min(original[0][1]+(kind==='move'?action[1]:0),Math.max(.28,.34+distance/470));
- const paced=pacing==='thoughtful'||pacing==='concise';
+ const paced=pacing==='thoughtful'||pacing==='concise'||pacing==='brisk';
  const steps=[move,...original.slice(1,first),...rest].map(step=>{
   if(!paced||!decisionHolds.has(step))return step;
   const copy=step.slice(),critical=decisionHolds.get(step);
   // Shorten only editorial thinking time. A real light-dependent wait, the
   // first reach, filter detents and all motion durations remain untouched.
-  const seconds=pacing==='concise'?Math.max(critical?.30:.12,step[1]*(critical?.45:.5)):step[1]+(critical?.12:.18);
+  // At 0.5x, ordinary decisions take 0.09-0.16 real seconds and critical ones
+  // 0.20-0.32. Cursor travel, optical actions and dependency holds stay unchanged.
+  const seconds=pacing==='brisk'?Math.min(critical?.16:.08,Math.max(critical?.10:.045,step[1]*(critical?.18:.22))):pacing==='concise'?Math.max(critical?.30:.12,step[1]*(critical?.45:.5)):step[1]+(critical?.12:.18);
   copy[1]=Number(seconds.toFixed(4));return copy;
  });
  const duration=steps.reduce((sum,step)=>sum+step[1],0);
@@ -668,7 +670,10 @@ function sample(time,level=0,legacy=false,opening=null){const steps=opening?.ste
   Object.assign(cursor,{x:mix(x0,x1,e),y:mix(y0,y1,e)});cursor.down=!done;
   if(done)room[control]=end;else roomPreview={index:control,value:mix(start,end,e)};
  }
- if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
+ // A pause is an actual rest, not a decorative shake. Short cinematic beats
+  // made the old oscillation look like a twitch before every new action.
+  // Preserve only the legacy recordings' authored idle gesture.
+  if(k==='hold'&&!cursor.down&&!director?.isCinematic(scene)){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
  if(k==='return'){selected=a[0];cursor.down=!done;if(u>=.55)tools[a[0]].placed=false;}
  if((k==='lift'||k==='drag')&&!tools[a[0]].placed){const [id,,,x1,y1,angle=0]=a,p=tools[id],slot=types.findIndex(([toolId])=>toolId===id);
   const screen=pickupPosition(portrait.toolTrayPos(slot,inventory),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
