@@ -190,6 +190,16 @@ test('recorded clip plays exactly two sequential puzzles and the pointer clicks 
  assert.equal(get().clipRun.done,true);assert.equal(get().level,order[1]);step(300);assert.equal(get().level,order[1]);
  set('clipCount',1);set('autoNext',false);set('start');
 });
+test('branded outro renders before exactly one accepted capture stop, and retries a paused recorder',()=>{
+ clearFilters();select(order[0],{speed:4});set('clipCount',1);set('outroName','Creator test');set('finalHold',2);
+ const saved=registration.snapshot.save();assert.equal(saved.outroName,'Creator test');
+ assert.throws(()=>registration.snapshot.restore({...saved,outroName:'x'.repeat(41)}));
+ registration.recording.prepareRestart();registration.recording.launch();
+ let calls=0;registration.recording.onCaptureStart({requestStop(){calls++;assert.equal(get().clipRun.done,true);assert.equal(get().outro.time,get().outro.duration);return calls>1;}});
+ let seen=false;for(let i=0;i<3000&&!get().outro?.stopAccepted;i++){step();const s=get();if(s.outro){seen=true;assert.equal(s.outro.name,'Creator test');assert.equal(s.nextButton.visible,false);if(s.outro.time<s.outro.duration)assert.equal(calls,0);}}
+ assert.ok(seen&&get().outro.stopAccepted);assert.equal(calls,2);step(300);assert.equal(calls,2);
+ set('outroName','SimVerse');set('finalHold',5);set('start');
+});
 test('directed playback remains solvable at slow and fast creator speeds',()=>{
  for(const speed of [.5,4])for(const ordinal of [0,54,108,162,215])solve(order[ordinal],{speed});
 });
