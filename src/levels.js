@@ -1114,8 +1114,8 @@ const level7 = {
     {id: "south-pillar", shape: "circle", x: 380, y: 430, r: 23}
   ],
   targets: [
-    {x: 796.0172268785632, y: 588.582009097071, r: 5, i: 0},
-    {x: 464.2828688703812, y: 568.3648013229009, r: 5, i: 2},
+    {x: 796.0172268785632, y: 588.582009097071, r: 5, i: 0, precision: {purity: .67}},
+    {x: 464.2828688703812, y: 568.3648013229009, r: 5, i: 2, precision: {purity: .74}},
     {x: 156.4977513025802, y: 564.4444290965512, r: 5, i: 4}
   ],
   requiredTypes: [],
@@ -1331,10 +1331,31 @@ const firstReflection={
   spacing:497.01,
   limit:50
 };
+// Turn the white beam *before* dispersion. The stop hides the direct route;
+// the short triangular island makes the approach leg readable without a tight gate.
+const foldPrecision=Object.freeze({coreRadius:4.5,nominalWindow:16,centroidTolerance:11,purity:.58});
+const lightBend={
+ name:"Light Bend",
+ choreography:"lightBend",
+ source:{x:65,y:420,a:0},
+ fixed:[{id:"mounted-prism",mounted:true,type:"prism",x:535.06400767008,y:365.3974938423611,a:-.36,placed:true}],
+ solution:[{id:"f",type:"mirror",x:390,y:420,a:1.3907963267948966,placed:true}],
+ targets:[
+  {x:680.314608325227,y:108,i:0,r:5.5,precision:foldPrecision},
+  {x:622.5597523607187,y:145,i:4,r:5.5,precision:foldPrecision}
+ ],
+ walls:[
+  {id:"straight-path-stop",x:478,y:416,w:16,h:115},
+  {id:"triangle-guide",shape:"polygon",points:[{x:437,y:326},{x:463,y:306},{x:459,y:351}]}
+ ],
+ requiredTypes:["mirror","prism"],
+ spacing:68.6,
+ limit:58
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection];
-root.LightLevelOrder=Object.freeze([legacyLevels.length,...legacyLevels.map((_,i)=>i)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend];
+root.LightLevelOrder=Object.freeze([14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

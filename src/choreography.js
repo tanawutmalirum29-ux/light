@@ -252,6 +252,22 @@ function alignmentPlan(level){
  plan.push(['move',2.2,'Moving cursor aside',480,600],['hold',.8,'Confirming the receivers']);
  return plan;
 }
+function lightBendPlan(level){
+ const p=level.solution[0], approach=p.a-.115, near=p.a+.018;
+ return [
+  ['hold',1,'Checking where the source stops'],
+  ['move',1.4,'Reaching for the flat mirror',480,658],
+  ['lift',2.6,'Lifting the flat mirror into the white beam',p.id,480,658,p.x,p.y,approach],
+  ['hold',.7,'Watching the first bounce'],
+  ['move',.6,'Reaching the mirror handle',...handle(p.x,p.y,approach)],
+  ['rotate',1.15,'Folding the beam toward the prism',p.id,p.x,p.y,approach,near],
+  ['hold',.6,'Checking the fan after the bend'],
+  ['rotate',.75,'Refining the angle',p.id,p.x,p.y,near,p.a],
+  ['hold',.7,'Checking both receivers'],
+  ['move',1.6,'Moving the cursor aside',480,600],
+  ['hold',.6,'Confirming the result']
+ ];
+}
 function firstReflectionPlan(level){
  const p=level.solution[0], firstAngle=p.a+.095, nearAngle=p.a+.027;
  return [
@@ -269,7 +285,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):alignmentPlan(l))],stepsFor=i=>plans[i]||steps,durationFor=i=>stepsFor(i).reduce((a,s)=>a+s[1],0);
 const duration=durationFor(0),mix=(a,b,t)=>a+(b-a)*t;
 // Minimum-jerk motion with a slight asymmetric acceleration, curved reach and settling.
 const ease=u=>u*u*u*(10+u*(-15+6*u));
