@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('107 authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,107);
- assert.equal(new Set(L.map(l=>l.name)).size,107);
+test('130 authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,130);
+ assert.equal(new Set(L.map(l=>l.name)).size,130);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -388,7 +388,7 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
    if(p.type==='prism')assert.equal(L[order[i+1]].choreography,'slidePrism');
    if(p.type==='concaveMirror')assert.equal(L[order[i+1]].choreography,'firstBounce');
    if(p.type==='convexMirror')assert.equal(L[order[i+1]].choreography,'slideFocus');
-   const pickup=L[order[i+(p.type==='convexMirror'?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
+   const pickup=L[order[i+(['convexMirror','convexLens'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
    assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
    assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
    first.set(p.type,id);
@@ -572,7 +572,7 @@ test('convex roadmap 65–88 has exact optics, including a review without the ne
  [2,0,1,1,''],[2,1,0,1,''],[1,1,1,1,''],[2,1,1,1,'']
  ];
  assert.deepEqual(chapter.map(l=>[...kinds.map(k=>l.solution.filter(p=>p.type===k).length),(l.fixed||[]).map(p=>p.type).join(',')]),expected);
- assert.equal(L[ids[88]].name,'Lens Window');
+ assert.equal(L[ids[88]].name,'Slide Into Focus');
  for(const [i,l] of chapter.entries()){
   const ss=O.sourcesFor(l),all=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minReflections:0}));
   const solve=(z,ts=l.targets,types=l.requiredTypes||[])=>O.spectralBundle(ss,z,ts,l.walls,types);
@@ -616,4 +616,60 @@ test('convex exercises really widen light and distinguish the narrow and wide br
  assert.equal(O.sourcesFor(twoSources).length,2);
  assert.deepEqual(trace(twoSources,twoSources.extraSources[0]).path,['mirror']);
  assert.deepEqual(trace(stage(88),stage(88).source,530).path,['mirror','mirror','prism','prism','concaveMirror','convexMirror']);
+});
+
+test('convex-lens roadmap 89–112 uses the exact inventory and each optic has a physical role',()=>{
+ const ids=globalThis.LightLevelOrder,chapter=ids.slice(88,112).map(i=>L[i]), kinds=['mirror','prism','concaveMirror','convexMirror','convexLens'];
+ const expected=[
+ [0,0,0,0,1,'mirror'],[0,0,0,0,1,''],[0,0,0,0,1,'concaveMirror'],[0,0,0,0,1,''],
+ [0,0,0,0,1,''],[0,0,0,0,1,''],[0,0,0,0,1,'prism'],[0,0,0,0,1,''],
+ [1,0,0,0,1,''],[1,0,0,0,1,''],[0,0,1,0,1,''],[0,0,0,1,1,''],
+ [0,1,0,0,1,''],[0,0,0,0,2,''],[1,1,0,0,1,''],[1,0,1,0,1,''],
+ [1,0,0,1,1,''],[2,1,0,0,1,''],[1,1,1,1,0,''],[1,1,0,1,1,''],
+ [2,0,1,0,1,''],[0,1,1,1,1,''],[2,1,0,0,2,''],[1,1,1,1,1,'']
+ ];
+ assert.deepEqual(chapter.map(l=>[...kinds.map(k=>l.solution.filter(p=>p.type===k).length),(l.fixed||[]).map(p=>p.type).join(',')]),expected);
+ assert.equal(L[ids[112]].name,'Azure Divergence');
+ for(const [i,l] of chapter.entries()){
+  const s=O.sourcesFor(l),o=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minReflections:0}));
+  const solve=(p,t=l.targets,types=l.requiredTypes||[])=>O.spectralBundle(s,p,t,l.walls,types);
+  const b=solve(o);
+  assert.equal(b.count,l.targets.length,l.name);
+  assert.ok(b.receivers.every(q=>q.nominalDistance!==null&&q.nominalDistance<1e-6),l.name+' has an exact nominal ray');
+  for(const p of o)assert.ok(solve(o.filter(q=>q!==p),open,[]).count<l.targets.length,l.name+' needs '+p.id+' even without the route gates');
+  if(ids[i+88]>=107)for(const p of l.solution)for(const d of [-.05,.05]){
+   assert.equal(solve(o.map(q=>q===p?{...p,a:p.a+d*Math.PI/180}:q)).count,l.targets.length,l.name+' accepts a fine rotation step on '+p.id);
+  }
+ }
+});
+
+test('positive lenses transmit and refocus on both sides of a crossover, including two-lens trains',()=>{
+ const stage=n=>L[globalThis.LightLevelOrder[n-1]],optic=l=>[...(l.fixed||[]),...l.solution];
+ const trace=(l,e,b=e.bandpass)=>O.trace(e,optic(l),b,0,l.walls);
+ const q=stage(89),p=q.solution[0],start=q.starts[p.id];
+ assert.equal(start.a,p.a);assert.ok(O.dist(start,p)>40);
+ assert.equal(O.spectralBundle(O.sourcesFor(q),[...q.fixed,{...p,...start}],q.targets,q.walls).count,0);
+ const l=stage(90),r=O.sourcesFor(l).map(e=>trace(l,e).segments.at(-1));
+ const d=r.map(s=>O.unit(O.sub(s.b,s.a))),a=O.cross(O.sub(r[1].a,r[0].a),d[1])/O.cross(d[0],d[1]),f=O.add(r[0].a,O.mul(d[0],a));
+ assert.ok(a>30&&O.dot(O.sub(f,r[1].a),d[1])>20);
+ assert.ok(O.dot(O.sub(l.targets[0],f),d[0])<-10);
+ assert.ok(O.dot(O.sub(l.targets[1],f),d[1])>70);
+ const transmission=stage(96);
+ assert.ok(transmission.targets.every(t=>t.minReflections===0));
+ assert.ok(O.sourcesFor(transmission).every(e=>trace(transmission,e).path.join()==='convexLens,convexLens'));
+ for(const [n,order] of [[97,['mirror','convexLens','convexLens']],[98,['convexLens','convexLens','mirror']]]){
+  const l=stage(n);assert.deepEqual(trace(l,l.source).path.slice(0,3),order);
+ }
+ for(const n of [102,111]){
+  const l=stage(n),lens=l.solution.filter(p=>p.type==='convexLens');
+  assert.equal(lens.length,2);
+  const r=n===102?trace(l,l.source):trace(l,l.source,O.colors[l.targets[0].i].nm);
+  assert.deepEqual([...new Set(r.segments.filter(p=>p.endSurface.startsWith('optic:l')).map(p=>p.endSurface.split(':')[1]))],lens.map(p=>p.id));
+ }
+ const selective=stage(105);
+ assert.ok(O.sourcesFor(selective).some(e=>trace(selective,e).path.join()==='mirror,convexMirror'));
+ assert.ok(O.sourcesFor(selective).some(e=>trace(selective,e).path.join()==='mirror,convexMirror,convexLens,convexLens'));
+ assert.equal(stage(109).walls.filter(w=>/^(focal-gate|room-entry)/.test(w.id)).length,4);
+ const end=stage(112);
+ assert.deepEqual([...new Set(trace(end,end.source,O.colors[end.targets[0].i].nm).path)],['mirror','prism','concaveMirror','convexMirror','convexLens']);
 });

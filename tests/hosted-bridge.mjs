@@ -73,6 +73,12 @@ try{
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Convex mirrors/);
  await jump(89);
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Convex lenses/);
+ await jump(107);
+ assert.match((await latest()).find(c=>c.id==='lessonFocus').value,/without a lens/);
+ await jump(112);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Convex lenses/);
+ await jump(113);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Concave lenses/);
  await jump(order.length);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
