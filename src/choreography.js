@@ -293,12 +293,12 @@ function shiftMirrorPlan(level){
  ];
 }
 function slideFocusPlan(level){
- const p=level.solution[0],start=level.starts[p.id];
+ const p=level.solution[0],start=level.starts[p.id],spreads=p.type==='convexMirror';
  return [
-  ['hold',.85,'Reading the converging reflected beams'],
+  ['hold',.85,spreads?'Comparing the spread at different distances':'Reading the converging reflected beams'],
   ['move',1.6,'Reaching the curved mirror',start.x,start.y],
-  ['drag',2.1,'Sliding the curved mirror toward focus',p.id,start.x,start.y,p.x,p.y,p.a],
-  ['hold',.66,'Watching the focal spot and receiver']
+  ['drag',2.1,spreads?'Sliding the convex mirror to widen the fan':'Sliding the curved mirror toward focus',p.id,start.x,start.y,p.x,p.y,p.a],
+  ['hold',.66,spreads?'Watching the two receivers lock':'Watching the focal spot and receiver']
  ];
 }
 function slidePrismPlan(level){
