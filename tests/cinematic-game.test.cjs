@@ -247,15 +247,36 @@ test('concise decision holds are shorter than both prior paces without changing 
   }
  }
 });
+test('brisk decision holds shorten idle gaps in all 220 creator puzzles without changing motion or dependencies',()=>{
+ const C=g.LightChoreography;
+ assert.equal(order.length,220);
+ let shortened=0;
+ for(const id of order){
+  const origin={x:320,y:717},classic=C.openingFrom(id,origin),thoughtful=C.openingFrom(id,origin,false,'thoughtful'),concise=C.openingFrom(id,origin,false,'concise'),brisk=C.openingFrom(id,origin,false,'brisk');
+  assert.equal(brisk.pacing,'brisk');assert.equal(brisk.firstMoveDuration,concise.firstMoveDuration);
+  assert.equal(brisk.steps.length,concise.steps.length);assert.ok(brisk.duration<=concise.duration+1e-6);
+  for(let i=0;i<brisk.steps.length;i++){
+   const a=classic.steps[i],b=concise.steps[i],q=brisk.steps[i];
+   if(a[0]==='hold'&&thoughtful.steps[i][1]>a[1]+1e-6){
+    assert.equal(q[0],a[0]);assert.equal(q[2],a[2]);
+    assert.ok(q[1]>=.045&&q[1]<=.16&&q[1]<b[1]*.6);shortened++;
+   }else assert.deepEqual(q,b,'motion and authored dependency waits must be identical');
+  }
+  const before=C.sample(concise.duration+.01,id,false,concise),after=C.sample(brisk.duration+.01,id,false,brisk);
+  assert.deepEqual(after.tools,before.tools);assert.deepEqual(after.room,before.room);
+ }
+ assert.ok(shortened>220);
+});
 test('first look is stationary, pause-safe, and excluded from the stopwatch; next puzzle has no extra first look',()=>{
  clearFilters();select(order[0],{speed:.5});set('cinematic',true);set('start');
  const origin=get().portrait.pointer,initial=get().openingLook;
- assert.equal(initial,1.6);assert.equal(get().playTime,0);assert.equal(get().openingRoute.pacing,'concise');
+ assert.equal(initial,1.6);assert.equal(get().playTime,0);assert.equal(get().openingRoute.pacing,'brisk');
  step(40,16);assert.ok(get().openingLook>0);assert.equal(get().elapsed,0);
  assert.equal(get().playTime,0);assert.ok(Math.hypot(get().portrait.pointer.x-origin.x,get().portrait.pointer.y-origin.y)<1e-6);
  set('pause',true);const saved=registration.snapshot.save();step(60,16);assert.equal(get().openingLook,saved.openingLook);
- registration.snapshot.restore(saved);assert.equal(get().openingLook,saved.openingLook);assert.equal(get().openingRoute.pacing,'concise');
- registration.snapshot.restore({...saved,openingPace:'thoughtful'});assert.equal(get().openingRoute.pacing,'thoughtful');registration.snapshot.restore(saved);
+ registration.snapshot.restore(saved);assert.equal(get().openingLook,saved.openingLook);assert.equal(get().openingRoute.pacing,'brisk');
+ registration.snapshot.restore({...saved,openingPace:'thoughtful'});assert.equal(get().openingRoute.pacing,'thoughtful');
+ registration.snapshot.restore({...saved,openingPace:'concise'});assert.equal(get().openingRoute.pacing,'concise');registration.snapshot.restore(saved);
  assert.throws(()=>registration.snapshot.restore({...saved,openingLook:10}));
  assert.throws(()=>registration.snapshot.restore({...saved,openingPace:'invalid'}));
  set('pause',false);step(150,16);assert.ok(get().elapsed>0&&get().playTime>0);assert.equal(get().openingLook,0);
