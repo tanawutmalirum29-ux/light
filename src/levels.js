@@ -1651,10 +1651,33 @@ const twinTurn={
  spacing:163,
  limit:74
 };
+// The positive lens crosses both beams inside one slit. The negative
+// lens, placed beyond that crossing, widens them onto opposite receivers.
+const crossoverSlit={
+ name:"Crossover Slit",
+ source:{x:860,y:380,a:Math.PI,bandpass:650},
+ extraSources:[{x:860,y:320,a:Math.PI,bandpass:470}],
+ solution:[
+  {id:"p",type:"convexLens",x:675,y:350,a:Math.PI,placed:true},
+  {id:"n",type:"concaveLens",x:495,y:350,a:Math.PI,placed:true}
+ ],
+ targets:[
+  {x:250,y:193.62844109594175,i:0,r:20,minReflections:0,precision:{coreRadius:16}},
+  {x:270,y:502.75314761792197,i:3,r:20,minReflections:0,precision:{coreRadius:16}}
+ ],
+ walls:[
+  {id:"slit-left",x:562,y:102,w:15,h:230},
+  {id:"slit-right",x:562,y:368,w:15,h:230},
+  {id:"exit-island",shape:"circle",x:388,y:350,r:26}
+ ],
+ requiredTypes:["convexLens","concaveLens"],
+ spacing:309.77,
+ limit:78
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,...legacyLevels.slice(5).map((_,i)=>i+5)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,32,...legacyLevels.slice(5).map((_,i)=>i+5)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
