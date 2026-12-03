@@ -73,7 +73,7 @@ body.studio-hosted #stage{width:100%;height:100%}
 </nav>
 <aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v2.15.1</span>
+<span class="version">LIGHT · v2.16.0</span>
 </aside>
 <script>
 (function(){
@@ -2142,11 +2142,33 @@ const goldenAperture={
  requiredTypes:["convexLens"],
  limit:67
 };
+// Contrast with the positive lens: two parallel beams transmit through a
+// negative lens and spread around opposite sides of a central divider.
+const azureDivergence={
+ name:"Azure Divergence",
+ choreography:"lensShift",
+ source:{x:130,y:310,a:0,bandpass:470},
+ extraSources:[{x:130,y:370,a:0,bandpass:470}],
+ solution:[{id:"l",type:"concaveLens",x:430,y:340,a:0,placed:true}],
+ starts:{l:{x:430,y:420,a:0,placed:true}},
+ initialSelection:"l",
+ targets:[
+  {x:760,y:197.8572393688417,i:3,r:19,minReflections:0,precision:{coreRadius:14}},
+  {x:790,y:492.48082513580425,i:3,r:19,minReflections:0,precision:{coreRadius:14}}
+ ],
+ walls:[
+  {id:"diverging-divider",x:565,y:304,w:22,h:72},
+  {id:"side-post",shape:"circle",x:665,y:340,r:30}
+ ],
+ requiredTypes:["concaveLens"],
+ spacing:296.1,
+ limit:57
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,...legacyLevels.slice(4).map((_,i)=>i+4)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,...legacyLevels.slice(5).map((_,i)=>i+5)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
 
