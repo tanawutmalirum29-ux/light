@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('130 authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,130);
- assert.equal(new Set(L.map(l=>l.name)).size,130);
+test('152 authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,152);
+ assert.equal(new Set(L.map(l=>l.name)).size,152);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -41,7 +41,7 @@ for(let i=2;i<L.length;i++){
    assert.ok(O.toolFits(p,l.walls),'tool does not cross obstacle');
    assert.ok(bundle(l.solution.filter(q=>q.id!==p.id)).count<total,'removing '+p.id+' loses a receiver');
   }
-  assert.equal(bundle([]).count,0);
+  assert.equal(bundle([]).count,l.name==='Gather or Spread'?1:0,'only the mounted comparison may light a receiver before pickup');
   if(l.extraSources)for(const source of O.sourcesFor(l))assert.ok(bundle(l.solution,[source]).count<total,'both emitters are needed');
   for(const t of l.targets)assert.ok(!l.walls.some(w=>O.inWall(t,w,t.r+2)));
  });
@@ -388,7 +388,7 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
    if(p.type==='prism')assert.equal(L[order[i+1]].choreography,'slidePrism');
    if(p.type==='concaveMirror')assert.equal(L[order[i+1]].choreography,'firstBounce');
    if(p.type==='convexMirror')assert.equal(L[order[i+1]].choreography,'slideFocus');
-   const pickup=L[order[i+(['convexMirror','convexLens'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
+   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
    assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
    assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
    first.set(p.type,id);
@@ -629,7 +629,7 @@ test('convex-lens roadmap 89–112 uses the exact inventory and each optic has a
  [2,0,1,0,1,''],[0,1,1,1,1,''],[2,1,0,0,2,''],[1,1,1,1,1,'']
  ];
  assert.deepEqual(chapter.map(l=>[...kinds.map(k=>l.solution.filter(p=>p.type===k).length),(l.fixed||[]).map(p=>p.type).join(',')]),expected);
- assert.equal(L[ids[112]].name,'Azure Divergence');
+ assert.equal(L[ids[112]].name,'First Transmitted Fan');
  for(const [i,l] of chapter.entries()){
   const s=O.sourcesFor(l),o=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minReflections:0}));
   const solve=(p,t=l.targets,types=l.requiredTypes||[])=>O.spectralBundle(s,p,t,l.walls,types);
@@ -672,4 +672,92 @@ test('positive lenses transmit and refocus on both sides of a crossover, includi
  assert.equal(stage(109).walls.filter(w=>/^(focal-gate|room-entry)/.test(w.id)).length,4);
  const end=stage(112);
  assert.deepEqual([...new Set(trace(end,end.source,O.colors[end.targets[0].i].nm).path)],['mirror','prism','concaveMirror','convexMirror','convexLens']);
+});
+
+test('concave-lens roadmap 113–136 uses the planned inventories, with no unused hardware',()=>{
+ const ids=globalThis.LightLevelOrder, kinds=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens'];
+ const expected=[
+  ['000001','mirror'],['000001',''],['000001','convexLens'],['000001',''],
+  ['000001',''],['000001',''],['000001','prism'],['000001',''],
+  ['100001',''],['000101',''],['001001',''],['000011',''],
+  ['000011',''],['010001',''],['110001',''],['100011',''],
+  ['000002',''],['201001',''],['111010',''],['110011',''],
+  ['001111',''],['210101',''],['111011',''],['111111','']
+ ];
+ assert.deepEqual(ids.slice(112,136).map(id=>{
+  const l=L[id];return [kinds.map(k=>l.solution.filter(p=>p.type===k).length).join(''),(l.fixed||[]).map(p=>p.type).join(',')];
+ }),expected);
+ assert.equal(ids[115],30,'Split Descent retains its save ID');
+ assert.equal(ids[120],31,'Twin Turn retains its save ID');
+ assert.equal(globalThis.LightLevelLessons[ids[136]].chapter,'7 · Mixed routes');
+ for(const id of ids.slice(112,136)){
+  const l=L[id],o=[...(l.fixed||[]),...l.solution],s=O.sourcesFor(l);
+  const solve=(tools,t=l.targets,types=l.requiredTypes||[])=>O.spectralBundle(s,tools,t,l.walls,types);
+  assert.ok(solve(o).receivers.every(q=>q.hit&&q.purity>.5&&q.nominalDistance!==null&&q.nominalDistance<1e-6),l.name);
+  const open=l.targets.map(t=>({...t,minReflections:0}));
+  for(const p of o)assert.ok(solve(o.filter(q=>q!==p),open,[]).count<l.targets.length,l.name+' genuinely needs '+p.id);
+  if(id>=130)for(const p of l.solution)for(const d of [-.05,.05]){
+   assert.equal(solve(o.map(q=>q===p?{...q,a:q.a+d*Math.PI/180}:q)).count,l.targets.length,l.name+' allows a fine adjustment '+p.id);
+  }
+ }
+});
+
+test('negative lenses change the measured spread rather than just meeting a type gate',()=>{
+ const stage=n=>L[globalThis.LightLevelOrder[n-1]],all=l=>[...(l.fixed||[]),...l.solution];
+ const rays=(l,o=all(l),s=O.sourcesFor(l))=>s.map(e=>O.trace(e,o,e.bandpass,0,l.walls));
+ const measure=(l,complete,other,dist)=>{
+  const axis=O.unit(O.add(complete[0].d,complete[1].d));
+  const plane=O.add(l.solution.at(-1),O.mul(axis,dist));
+  const width=rs=>O.dist(...rs.map(r=>{
+   const seg=r.segments.at(-1);
+   return O.add(seg.a,O.mul(r.d,O.dot(O.sub(plane,seg.a),axis)/O.dot(r.d,axis)));
+  }));
+  return [width(complete),width(other)];
+ };
+ const first=stage(113),feeds=O.sourcesFor(first);
+ assert.equal(feeds[0].a,feeds[1].a);
+ assert.deepEqual(rays(first).map(r=>r.path),Array.from({length:2},()=>['mirror','concaveLens','concaveLens']));
+ const [wide,straight]=measure(first,rays(first),rays(first,first.fixed),120);
+ assert.ok(wide>2*straight);
+ const slide=stage(114),p=slide.solution[0],at=slide.starts[p.id],shifted=rays(slide,[{...p,...at}]);
+ assert.ok(shifted.every(r=>r.path.join()==='concaveLens,concaveLens'));
+ const [setWidth,earlyWidth]=measure(slide,rays(slide),shifted,150);
+ assert.ok(earlyWidth-setWidth>50,'the unrotated slide alters the fan width');
+ const compare=stage(115);
+ assert.deepEqual(rays(compare).map(r=>r.path[0]),['concaveLens','concaveLens','convexLens','convexLens']);
+ assert.deepEqual(O.spectralBundle(O.sourcesFor(compare),compare.fixed,compare.targets,compare.walls).hits,[false,false,true]);
+ const transmission=stage(120);
+ assert.ok(transmission.targets.every(t=>t.minReflections===0));
+ assert.ok(rays(transmission).every(r=>r.path.join()==='concaveLens,concaveLens'));
+ const beforeFocus=stage(123),mirrorOnly=rays(beforeFocus,beforeFocus.solution.slice(0,1));
+ const [open,converged]=measure(beforeFocus,rays(beforeFocus),mirrorOnly,110);
+ assert.ok(open>converged+18,'diverging glass opens the bundle near the concave mirror focal point');
+ const compound=stage(124);
+ const [regulated,original]=measure(compound,rays(compound),rays(compound,compound.solution.slice(0,1)),120);
+ assert.ok(regulated<original*.35,'the lens pair reduces exit divergence in the near field');
+ const gather=stage(125);
+ assert.ok(rays(gather).every(r=>r.path.join()==='concaveLens,concaveLens,convexLens,convexLens'));
+ const multi=stage(129),ids=multi.solution.map(p=>p.id);
+ assert.ok(rays(multi).every(r=>[...new Set(r.segments.filter(v=>v.endSurface.startsWith('optic:')).map(v=>v.endSurface.split(':')[1]))].join()===ids.join()));
+ const [spreadTwice,spreadOnce]=measure(multi,rays(multi),rays(multi,multi.solution.slice(0,1)),120);
+ assert.ok(spreadTwice>1.5*spreadOnce);
+});
+
+test('wall-window exercises put actual barriers across the intended light routes',()=>{
+ const stage=n=>L[globalThis.LightLevelOrder[n-1]];
+ // Bridge a window from its first bank through its last. The beams must stop,
+ // not simply pass over decorative marks in the board art.
+ function seal(l,data){
+  const a=data[0].points,b=data.at(-1).points;
+  const stop={id:'closed-window',shape:'polygon',points:[a[0],b[1],b[2],a[3]]};
+  return O.spectralBundle(O.sourcesFor(l),[...(l.fixed||[]),...l.solution],l.targets,[...l.walls,stop]).count;
+ }
+ for(const [n,parts] of [[117,['double-port']],[128,['focus-gate']],[130,['lower-s-window','upper-s-window']],[132,['thin-white-slot','wide-color-slot']]]){
+  const l=stage(n);
+  for(const p of parts){
+   const wall=l.walls.filter(w=>w.id.startsWith(p));
+   assert.equal(wall.length,n===117?3:2);
+   assert.ok(seal(l,wall)<l.targets.length,l.name+' actually threads '+p);
+  }
+ }
 });

@@ -310,6 +310,18 @@ function slidePositiveLensPlan(level){
   ['hold',.68,'Watching the transmitted rays settle at the receivers']
  ];
 }
+function slideNegativeLensPlan(level){
+ const p=level.solution[0],start=level.starts[p.id];
+ const x=(start.x+p.x)/2,y=(start.y+p.y)/2;
+ return [
+  ['hold',.85,'Following the incoming rays'],
+  ['move',1.5,'Reaching the concave lens',start.x,start.y],
+  ['drag',1.65,'Sliding the lens and changing the spread',p.id,start.x,start.y,x,y,p.a],
+  ['hold',.58,'Comparing the width at the receivers'],
+  ['drag',1.15,'Setting the transmitted fan',p.id,x,y,p.x,p.y,p.a],
+  ['hold',.68,'Watching both sides of the fan']
+ ];
+}
 function slidePrismPlan(level){
  const p=level.solution[0], start=level.starts[p.id];
  return [
@@ -365,7 +377,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideNegativeLens"?slideNegativeLensPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
 // Older Top Drop bot snapshots refer to the original four-pickup timeline.
 const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
 const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;
