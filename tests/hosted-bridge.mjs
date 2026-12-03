@@ -53,19 +53,23 @@ try{
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
  const gameFrame=page.frameLocator('iframe');
- const previewControl=cs.find(c=>c.id==='previewLevels');
- assert.equal(previewControl?.group,'Level preview');assert.equal(previewControl.kind,'action');
  const beforePreview=JSON.parse((await snap('save','before-preview')).json);
- await command('scene-command',{requestId:'preview',id:'previewLevels',value:null},'scene-result');
- assert.ok(await gameFrame.locator('#level-preview').isVisible());
- await gameFrame.locator('#preview-search').fill('36');
- assert.match(await gameFrame.locator('#preview-heading').textContent(),/ด่าน 36/);
+ if(cs.some(c=>c.id==='previewStart')){
+  await command('scene-command',{requestId:'preview',id:'previewStart',value:null},'scene-result');
+  await command('scene-command',{requestId:'preview36',id:'previewNumber',value:36},'scene-result');
+  const frame=(await latest()).find(c=>c.id==='previewFrame');
+  assert.equal(frame.kind,'preview');assert.match(frame.value.title,/Level 36/);
+  assert.match(frame.value.image,/^data:image\/(webp|jpeg|png);base64,/);
+  assert.ok(frame.value.image.length<=90000);
+  assert.ok(!await gameFrame.locator('#level-preview').isVisible(),'native inspector does not open an in-game overlay');
+ }else{
+  await command('scene-command',{requestId:'previewLegacy',id:'previewLevels',value:null},'scene-result');
+  assert.ok(await gameFrame.locator('#level-preview').isVisible());
+  await gameFrame.locator('#preview-close').click();
+ }
  const duringPreview=JSON.parse((await snap('save','during-preview')).json);
  assert.equal(duringPreview.level,beforePreview.level);
  assert.deepEqual(duringPreview.objects,beforePreview.objects);
- await gameFrame.locator('#preview-close').click();
- assert.ok(!await gameFrame.locator('#level-preview').isVisible());
-
  await command('scene-command',{requestId:'fraction',id:'levelNumber',value:12.5},'scene-result',false);
  await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:217},'scene-result',false);
  assert.equal((await latest()).find(c=>c.id==='levelNumber').value,1);

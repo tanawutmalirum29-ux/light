@@ -1,70 +1,34 @@
-/* Read-only level browser. Selecting a card never sends a level-change command. */
+/* Fallback for standalone and older Studio: a dock, never a modal overlay. */
 (function(root){'use strict';
-function create(dialog,{levels,order,lessons,campaign,current,paint,onVisibility}){
- const get=id=>dialog.querySelector('#preview-'+id), canvas=get('canvas'), list=get('list'),
- search=get('search'), scope=get('scope'), solved=get('solved'), closeButton=get('close'), zoomButton=get('zoom');
- let selected=0, matches=[], buttons=new Map(), openState=false, previousFocus=null;
- const number=i=>i<campaign?'ด่าน '+(i+1):'Archive '+(i-campaign+1);
- const heading=i=>number(i)+' · '+levels[order[i]].name;
- function visible(on){if(on===openState)return;openState=on;onVisibility(on);}
- function syncSelection(scroll=false){
-  const i=selected, id=order[i], slot=matches.indexOf(i);
-  get('previous').disabled=slot<=0;get('next').disabled=slot<0||slot===matches.length-1;
-  const found=slot>=0;
-  get('body').hidden=!found;get('empty').hidden=found;zoomButton.disabled=!found;
-  if(!found)return;
-  const scene=levels[id];get('heading').textContent=heading(i);
-  get('summary').textContent=lessons[id].chapter+' · '+scene.targets.length+' จุดรับแสง';
-  get('focus').textContent=lessons[id].focus;
-  canvas.setAttribute('aria-label',heading(i)+(solved.checked?' แบบแสดงคำตอบ':' แบบก่อนเริ่มเกม'));
+function create(dock,{levels,order,lessons,campaign,current,paint,onVisibility}){
+ const get=id=>dock.querySelector('#preview-'+id),canvas=get('canvas'), input=get('number'),
+ solved=get('solved'),closeButton=get('close');
+ let selected=0,previousFocus=null;
+ function refresh(){
+  const id=order[selected],l=levels[id];
+  const label=selected<campaign?'ด่าน '+(selected+1):'Archive '+(selected-campaign+1);
+  input.value=String(selected+1);get('previous').disabled=selected===0;get('next').disabled=selected===order.length-1;
+  get('heading').textContent=label+' · '+l.name;
+  get('detail').textContent=lessons[id].chapter+' · '+l.targets.length+' จุดรับแสง';
+  canvas.setAttribute('aria-label',label+' '+l.name+(solved.checked?' แสดงคำตอบ':' ก่อนเริ่ม'));
   paint(canvas,id,solved.checked);
-  for(const [index,button] of buttons){if(index===i)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');}
-  if(scroll)buttons.get(i)?.scrollIntoView({block:'nearest'});
  }
- function select(i,scroll=false){selected=i;syncSelection(scroll);}
- function filter(scroll=false){
-  const value=search.value.trim().toLocaleLowerCase(), numeric=/^\d+$/.test(value)?Number(value):null;
-  matches=order.map((_,i)=>i).filter(i=>{
-   if(scope.value==='campaign'&&i>=campaign||scope.value==='archive'&&i<campaign)return false;
-   if(numeric!==null)return scope.value==='archive'?i-campaign+1===numeric:i+1===numeric;
-   const id=order[i];return !value||[heading(i),lessons[id].chapter,lessons[id].focus].some(t=>t.toLocaleLowerCase().includes(value));
-  });
-  const fragment=dialog.ownerDocument.createDocumentFragment();buttons=new Map();
-  for(const i of matches){
-   const li=dialog.ownerDocument.createElement('li'),button=dialog.ownerDocument.createElement('button');
-   button.type='button';button.dataset.index=String(i);button.textContent=heading(i);li.append(button);fragment.append(li);buttons.set(i,button);
-  }
-  list.replaceChildren(fragment);get('count').textContent=matches.length+' รายการ';
-  if(!matches.includes(selected))selected=matches[0]??-1;
-  syncSelection(scroll);
- }
- function step(direction){const i=matches.indexOf(selected)+direction;if(i>=0&&i<matches.length)select(matches[i],true);}
- function setZoom(value){
-  dialog.dataset.zoom=String(value);zoomButton.setAttribute('aria-pressed',String(value));zoomButton.textContent=value?'ย่อภาพ':'ขยายภาพ';
- }
+ function select(i){if(Number.isInteger(i)&&i>=0&&i<order.length){selected=i;refresh();}}
  function close(){
-  if(!dialog.open)return;dialog.close();visible(false);
-  if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+  if(dock.hidden)return;dock.hidden=true;dock.ownerDocument.body.classList.remove('level-preview-open');
+  onVisibility(false);
+  if(previousFocus?.isConnected&&previousFocus!==dock.ownerDocument.body)previousFocus.focus({preventScroll:true});
  }
  closeButton.addEventListener('click',close);
- zoomButton.addEventListener('click',()=>setZoom(dialog.dataset.zoom!=='true'));
- dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
- dialog.addEventListener('close',()=>{if(!dialog.open)visible(false);});
- dialog.addEventListener('click',e=>{if(e.target===dialog){
-  const r=dialog.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
- }});
- list.addEventListener('click',e=>{const button=e.target.closest('button[data-index]');if(button)select(Number(button.dataset.index));});
- search.addEventListener('input',()=>filter());scope.addEventListener('change',()=>filter());
- solved.addEventListener('change',()=>syncSelection());
- get('previous').addEventListener('click',()=>step(-1));get('next').addEventListener('click',()=>step(1));
- return {isOpen:()=>openState,close,open(){
-  if(dialog.open){closeButton.focus();return;}
-  previousFocus=dialog.ownerDocument.activeElement;
-  selected=Math.max(0,order.indexOf(current()));
-  search.value='';scope.value=selected>=campaign?'archive':'campaign';solved.checked=false;setZoom(false);
-  dialog.showModal();visible(true);filter(true);closeButton.focus({preventScroll:true});
+ dock.ownerDocument.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dock.hidden){e.preventDefault();e.stopPropagation();close();}});
+ get('nav').addEventListener('submit',e=>{e.preventDefault();if(input.value!=='')select(Number(input.value)-1);});
+ get('previous').addEventListener('click',()=>select(selected-1));get('next').addEventListener('click',()=>select(selected+1));
+ solved.addEventListener('change',refresh);input.max=String(order.length);
+ return {isOpen:()=>!dock.hidden,close,open(){
+  if(!dock.hidden){closeButton.focus();return;}
+  previousFocus=dock.ownerDocument.activeElement;
+  selected=Math.max(0,order.indexOf(current()));solved.checked=false;dock.hidden=false;
+  dock.ownerDocument.body.classList.add('level-preview-open');onVisibility(true);refresh();closeButton.focus({preventScroll:true});
  }};
 }
 root.LightLevelPreview={create};
