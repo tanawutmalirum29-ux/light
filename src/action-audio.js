@@ -19,13 +19,14 @@ const layers={
  warning:[['sine',440,440,.16,.065],['triangle',660,570,.13,.04,.09]],
  win:[['triangle',392,392,.24,.06],['sine',494,494,.30,.07,.13],['sine',587,587,.34,.07,.25],['sine',784,784,.55,.055,.38]],
  timeout:[['triangle',330,220,.25,.07],['sine',220,147,.40,.065,.18]],
- next:[['triangle',330,500,.15,.047],['sine',660,880,.25,.04,.12]]
+ next:[['triangle',330,500,.15,.047],['sine',660,880,.25,.04,.12]],
+ outro:[['sine',261.63,261.63,1.6,.05],['sine',392,392,1.5,.045,.18],['sine',523.25,523.25,1.6,.032,.4],['sine',783.99,783.99,1.35,.018,.7]]
 };
 function createLightAudio(win,doc){
  const button=doc.querySelector('#unlock-audio'),player=doc.querySelector('#live-audio');
  let context=null,output=null,mix=null,direct=null,compressor=null,noise=null,live=false,enabled=true,paused=false,volume=.78,attempt=0,disposed=false;
  const active=new Set(),last=new Map();
- let musicBus=null,buffer=null,voice=null,offset=0,started=0,round=false,musicVolume=.56,musicUnavailable=false;
+ let musicBus=null,buffer=null,voice=null,offset=0,started=0,round=false,musicVolume=.56,musicFade=1,musicUnavailable=false;
  const wrap=t=>score&&Number.isFinite(t)?((t%score.duration)+score.duration)%score.duration:0;
  const musicPosition=()=>voice?wrap(offset+Math.max(0,context.currentTime-started)):offset;
  function stopMusic(fade=true){
@@ -58,7 +59,8 @@ function createLightAudio(win,doc){
  function restartMusic(on=true,position=0){
   stopMusic();round=!!on;offset=wrap(position);syncMusic();
  }
- function setMusicVolume(v){if(!Number.isFinite(v))return;musicVolume=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume;}
+ function setMusicVolume(v){if(!Number.isFinite(v))return;musicVolume=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume*musicFade;}
+ function setMusicFade(v){if(!Number.isFinite(v))return;musicFade=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume*musicFade;}
  const update=()=>{if(button){button.hidden=disposed||!context||context.state==='closed'||(live&&context.state==='running');button.textContent='เปิดเสียงสด';}};
  function route(on){live=!!on&&context?.state==='running';if(direct)direct.gain.value=live?0:1;update();}
  function stopAll(){for(const voice of [...active]){try{voice.source.stop();}catch{}voice.clean();}last.clear();}
@@ -79,7 +81,7 @@ function createLightAudio(win,doc){
    voice={source,clean(){if(!active.delete(voice))return;for(const n of [source,filter,env])try{n?.disconnect();}catch{}}};active.add(voice);source.onended=voice.clean;source.start(start);source.stop(end+.01);
   }catch{if(voice)voice.clean();else for(const n of [source,filter,env])try{n?.disconnect();}catch{}}}return true;
  }
- update();return {context,stream:output?.stream,enable,recover,play,stopAll,setPaused,setEnabled,setVolume,getVolume:()=>volume,restartMusic,musicPosition,setMusicVolume,getMusicVolume:()=>musicVolume,needsGesture:()=>!!context&&context.state!=='running',status:()=>!context?'Unavailable':context.state!=='running'?'Tap to enable audio':live?'Live audio ready':'Direct audio ready',debug:()=>({active:active.size,live,direct:direct?.gain.value,enabled,paused,music:{playing:!!voice,position:musicPosition(),duration:score?.duration??0,volume:musicVolume,unavailable:musicUnavailable},stream:output?.stream})};
+ update();return {context,stream:output?.stream,enable,recover,play,stopAll,setPaused,setEnabled,setVolume,getVolume:()=>volume,restartMusic,musicPosition,setMusicVolume,getMusicVolume:()=>musicVolume,setMusicFade,needsGesture:()=>!!context&&context.state!=='running',status:()=>!context?'Unavailable':context.state!=='running'?'Tap to enable audio':live?'Live audio ready':'Direct audio ready',debug:()=>({active:active.size,live,direct:direct?.gain.value,enabled,paused,music:{playing:!!voice,position:musicPosition(),duration:score?.duration??0,volume:musicVolume,unavailable:musicUnavailable},stream:output?.stream})};
 }
 root.createLightAudio=createLightAudio;if(typeof module!=='undefined')module.exports={createLightAudio,layers};
 })(globalThis);
