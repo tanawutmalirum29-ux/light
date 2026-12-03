@@ -44,8 +44,8 @@ test('expansion emitters launch from their authored screen edges and corners',()
   }
 });
 
-test('upright tool trays fit below the board for two through five tools with distinct hit regions',()=>{
-  for(let count=2;count<=5;count++){
+test('upright tool trays fit below the board for one through five tools with distinct hit regions',()=>{
+  for(let count=1;count<=5;count++){
     let previous;
     for(let i=0;i<count;i++){
       const center=P.trayPos(i,count),rect=P.trayRect(i,count);

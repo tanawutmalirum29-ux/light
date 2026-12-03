@@ -136,7 +136,7 @@ function scene() {
     const frames=Math.ceil(seconds/.01-1e-9);
     for(let i=0;i<frames;i++) {const callbacks=pending;pending=[];now+=10;for(const callback of callbacks)callback(now);}
   }
-  set('speed',1);set('cinematic',false);set('bot',false);set('start');advance(.01);
+  set('level','0');set('speed',1);set('cinematic',false);set('bot',false);set('start');advance(.01);
   function loadObjects(objects, selected='m') {
     set('start');
     const snapshot=registration.snapshot.save();

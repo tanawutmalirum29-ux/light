@@ -43,13 +43,23 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,14);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,15);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
 assert.equal(format.kind,'status');assert.match(format.read(),/1080.*1920/);
 assert.ok(!reg.scene.controls.some(control=>control.options?.some(option=>['landscape','square','fullhd'].includes(option.value))));
-set('speed',4);set('cinematic',false);set('start');step(250);
+const levelsControl=reg.scene.controls.find(control=>control.id==='level');
+assert.equal(get().level,14);
+assert.equal(levelsControl.options[0].value,'14');
+assert.match(JSON.stringify(levelsControl.options[0]),/Level 1.*First Reflection/);
+set('speed',4);set('cinematic',false);set('start');step(110);
+assert.ok(get().complete&&get().hits===2);
+const starterSave=reg.snapshot.save();assert.equal(starterSave.level,14);
+set('next');assert.equal(get().level,0);assert.equal(get().complete,false);
+reg.snapshot.restore(starterSave);assert.ok(get().complete&&get().paused);assert.equal(get().level,14);
+set('next');assert.equal(get().level,0);
+set('start');step(250);
 assert.ok(get().complete&&get().hits===5);
 const firstFinish=JSON.stringify(get().finish);step(300);
 assert.equal(JSON.stringify(get().finish),firstFinish);assert.equal(get().level,0);
@@ -153,3 +163,9 @@ for(let index=1;index<g.LightLevels.length;index++) {
   manualSolve(index);
   console.log('Level '+(index+1)+' portrait bot, manual, snapshot and recording: PASS');
 }
+
+set('bot',true);set('level','13');set('start');step(310);
+assert.ok(get().complete);
+assert.equal(reg.scene.controls.find(control=>control.id==='next').disabled(),true);
+set('next');assert.equal(get().level,13);
+console.log('Last campaign stage never jumps to the new storage slot: PASS');

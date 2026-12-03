@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('fourteen authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,14);
- assert.equal(new Set(L.map(l=>l.name)).size,14);
+test('fifteen authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,15);
+ assert.equal(new Set(L.map(l=>l.name)).size,15);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -64,3 +64,18 @@ for(let i=2;i<L.length;i++){
   assert.equal(bundle(final.tools).count,total);
  });
 }
+
+test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
+ const l=L[14],p=l.solution[0];
+ const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
+ assert.deepEqual(globalThis.LightLevelOrder,[14,...Array.from({length:14},(_,i)=>i)]);
+ assert.equal(l.solution.length,1);
+ assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
+ for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
+  assert.equal(solve([{...p,x:p.x+dx,y:p.y+dy,a:p.a+deg*Math.PI/180}]).count,2);
+ }
+ assert.equal(solve([{...p,a:p.a+5*Math.PI/180}]).count,0);
+ assert.equal(solve([],l.fixed).count,0);
+ assert.equal(solve([p],[]).count,0);
+ assert.ok(l.targets.every(t=>!l.walls.some(w=>O.inWall(t,w,t.r+2))));
+});
