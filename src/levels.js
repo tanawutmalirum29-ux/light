@@ -1554,10 +1554,28 @@ const chromaticFork={
  spacing:209.2,
  limit:68
 };
+// Focus in transmission rather than reflection: slide a positive lens
+// across three parallel rays so they meet beyond the glass.
+const lensWindow={
+ name:"Lens Window",
+ choreography:"lensShift",
+ source:{x:150,y:340,a:0,bandpass:530},
+ extraSources:[{x:150,y:300,a:0,bandpass:530},{x:150,y:380,a:0,bandpass:530}],
+ solution:[{id:"l",type:"convexLens",x:455,y:340,a:0,placed:true}],
+ starts:{l:{x:455,y:420,a:0,placed:true}},
+ initialSelection:"l",
+ targets:[{x:554,y:340,r:15,i:2,minReflections:0,precision:{coreRadius:11,minEnergy:47,minBandEnergy:42}}],
+ walls:[
+  {id:"unfocused-stop",x:620,y:255,w:22,h:165},
+  {id:"feed-post",shape:"circle",x:315,y:458,r:28}
+ ],
+ requiredTypes:["convexLens"],
+ limit:59
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,...legacyLevels.slice(3).map((_,i)=>i+3)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,...legacyLevels.slice(4).map((_,i)=>i+4)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

@@ -25,13 +25,13 @@ for(const l of L)test(l.name+' — mandatory mirror, solid obstacles, distinct t
  assert.ok(l.walls.length>0);
  if(l.targets.length>1)assert.ok(l.spacing>=20);
  assert.equal(score(sources,optics,l.targets,l.walls).count,l.targets.length);
- assert.ok(score(sources,optics.filter(p=>!O.isMirror(p.type)),l.targets,l.walls).count<l.targets.length);
+ if(l.targets.some(t=>(t.minReflections??1)>0))assert.ok(score(sources,optics.filter(p=>!O.isMirror(p.type)),l.targets,l.walls).count<l.targets.length);
  assert.ok(optics.every(p=>O.toolFits(p,l.walls)));
  for(const t of l.targets)assert.ok(!l.walls.some(w=>O.inWall(t,w,t.r)));
  assert.equal(new Set(l.targets.map(t=>Math.round(t.x)+','+Math.round(t.y))).size,l.targets.length);
 });
 
-test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,27);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
+test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,28);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
 
 test('spectral physics uses vacuum nm and preserves frequency',()=>{assert.equal(O.spectrum.length,401);assert.equal(O.spectrum[0].nm,380);assert.equal(O.spectrum.at(-1).nm,780);for(let i=1;i<O.spectrum.length;i++)assert.equal(O.spectrum[i].nm-O.spectrum[i-1].nm,1);const a=O.spectralPhysics(550),b=O.spectralPhysics(550,1.5);close(b.mediumNm,550/1.5);close(a.frequencyHz,b.frequencyHz);close(b.phaseSpeed,299792458/1.5);close(O.fresnel(V(1,0),V(-1,0),1,1.5),.04);for(const c of O.spectrum)assert.match(c.hex,/^#[0-9a-f]{6}$/);});
 test('human motion remains collision free at 5ms samples',()=>{const C=require('../src/choreography.js'),l=L[0];for(let t=0;t<=C.duration;t+=.005)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,l.walls));assert.equal(score(l.source,C.sample(C.duration).tools,l.targets,l.walls).count,5);});

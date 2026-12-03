@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('twenty-seven authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,27);
- assert.equal(new Set(L.map(l=>l.name)).size,27);
+test('twenty-eight authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,28);
+ assert.equal(new Set(L.map(l=>l.name)).size,28);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,...Array.from({length:11},(_,i)=>i+3)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,...Array.from({length:10},(_,i)=>i+4)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -226,4 +226,16 @@ test('Chromatic Fork sends two differently colored inputs off the same convex mi
  for(const source of sources)assert.equal(solve(p,[source]).count,1);
  assert.equal(solve(p,[{...sources[0],bandpass:470},{...sources[1],bandpass:590}]).count,0);
  for(const type of ['mirror','concaveMirror'])assert.equal(solve({...p,type},sources,[]).count,0);
+});
+
+test('Lens Window focuses transmitted beams without crediting unprocessed light or a diverging lens',()=>{
+ const l=L[27],p=l.solution[0],sources=O.sourcesFor(l),t=l.targets[0];
+ const solve=(tools,input=sources,types=l.requiredTypes)=>O.spectralBundle(input,tools,l.targets,l.walls,types);
+ assert.equal(t.minReflections,0);
+ const direct=solve([]);assert.ok(direct.receivers[0].energy>0);assert.equal(direct.count,0);
+ assert.equal(solve([{...p,...l.starts.l}]).count,0);
+ for(const dy of [-5,0,5])assert.equal(solve([{...p,y:p.y+dy}]).count,1);
+ for(const e of sources)assert.equal(solve([p],sources.filter(x=>x!==e)).count,0);
+ assert.equal(solve([{...p,type:'concaveLens'}],sources,[]).count,0);
+ assert.equal(O.spectralBundle(sources,[p],[{...t,minReflections:1}],l.walls,l.requiredTypes).count,0);
 });

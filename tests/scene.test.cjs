@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,27);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,28);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -118,8 +118,11 @@ function manualSolve(index) {
   set('bot',false);set('level',String(index));set('start');step();
   for(let i=0;i<level.solution.length;i++) {
     const target=level.solution[i];
-    if(level.starts?.[target.id]?.placed){
-      pointer('pointerdown',target.x,target.y);pointer('pointerup',target.x,target.y);
+    const seed=level.starts?.[target.id];
+    if(seed?.placed){
+      pointer('pointerdown',seed.x,seed.y);
+      if(seed.x!==target.x||seed.y!==target.y)pointer('pointermove',target.x,target.y);
+      pointer('pointerup',target.x,target.y);
       set('toola',displayAngle(target.a));step();continue;
     }
     trayPointer('pointerdown',i);
