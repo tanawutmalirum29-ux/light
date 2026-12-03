@@ -10,15 +10,20 @@ test('curved mirrors reflect off-axis rays differently',()=>{let s={x:65,y:350,a
 for(const l of L)test(l.name+' — nominal detector rays require a guided path',()=>{
  const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
  const r=score(sources,optics,l.targets,l.walls);
- assert.equal(r.count,l.targets.length);
+ const spectral=l.targets.some(t=>t.mode==='broadband')?O.spectralBundle(sources,optics,l.targets,l.walls,l.requiredTypes||[]):null;
+ assert.equal((spectral||r).count,l.targets.length);
  assert.equal(score(sources,[],l.targets,l.walls).count,0);
  if(l.targets.length>1)assert.ok(l.spacing>13);
  // Colors not collected by this puzzle may deliberately strike a wall
  // or miss a branch reflector. Check the path only up to each actual receiver.
  for(const [i,target] of l.targets.entries()){
+  if(target.mode==='broadband'){
+   assert.ok(spectral.receivers[i].whiteCore.filter(p=>p>=spectral.receivers[i].thresholds.minBandEnergy).length>=4);
+   continue;
+  }
   const band=O.colors[target.i??i].nm,types=l.requiredTypes||l.solution.map(p=>p.type);
   assert.ok(r.rays.some(ray=>ray.segments.some((s,j)=>s.nm===band&&!s.medium&&
-   O.segmentDistance(target,s.a,s.b)<=target.r&&types.every(type=>ray.path.slice(0,j).includes(type)))),
+   O.segmentDistance(target,s.a,s.b)<=target.r&&types.every(type=>ray.path.slice(0,j+ray.depth).includes(type)))),
    'the nominal color reaches detector '+i+' in air after the necessary optics');
  }
 });
@@ -28,8 +33,9 @@ for(const l of L)test(l.name+' — mandatory mirror, solid obstacles, distinct t
  const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
  assert.ok(l.walls.length>0);
  if(l.targets.length>1)assert.ok(l.spacing>=20);
- assert.equal(score(sources,optics,l.targets,l.walls).count,l.targets.length);
- if(l.targets.some(t=>(t.minReflections??1)>0))assert.ok(score(sources,optics.filter(p=>!O.isMirror(p.type)),l.targets,l.walls).count<l.targets.length);
+ const evaluate=l.targets.some(t=>t.mode==='broadband')?O.spectralBundle:score;
+ assert.equal(evaluate(sources,optics,l.targets,l.walls).count,l.targets.length);
+ if(l.targets.some(t=>(t.minReflections??1)>0))assert.ok(evaluate(sources,optics.filter(p=>!O.isMirror(p.type)),l.targets,l.walls).count<l.targets.length);
  assert.ok(optics.every(p=>O.toolFits(p,l.walls)));
  for(const t of l.targets)assert.ok(!l.walls.some(w=>O.inWall(t,w,t.r)));
  assert.equal(new Set(l.targets.map(t=>Math.round(t.x)+','+Math.round(t.y))).size,l.targets.length);
