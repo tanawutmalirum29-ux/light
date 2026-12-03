@@ -30,7 +30,7 @@ test('creator entry exposes exactly 216 puzzles and no instructional mode or arc
  const visibleText=registration.scene.controls.map(c=>`${c.group} ${c.label}`).join('\n');
  assert.doesNotMatch(visibleText,/what to practice|บทเรียน|โหมดฝึก|tutorial/i);
  assert.equal(get().timerEnabled,false);assert.equal(get().autoNext,false);
- assert.equal(get().finalHold,3);assert.equal(get().catalog.levelId,order[0]);
+ assert.equal(get().finalHold,5);assert.equal(get().catalog.levelId,order[0]);
 });
 
 for(const id of order){
@@ -113,7 +113,7 @@ test('a finished take remains visible indefinitely unless auto-next is explicitl
  while(!get().finish)step();
  const finished=get().level;step(20);assert.equal(get().level,finished,'hold uses real seconds even at normal bot speed');
  set('pause',true);step(100);assert.equal(get().level,finished,'pause freezes the reveal');
- set('pause',false);step(20);assert.equal(get().level,order[1]);
+ set('pause',false);for(let i=0;i<120&&get().level===finished;i++)step();assert.equal(get().level,order[1]);
  set('autoNext',false);set('finalHold',3);
 });
 
@@ -154,6 +154,42 @@ test('prepared recording rejects keyboard, pointer and fine-control mutations of
  registration.recording.launch();
 });
 
+test('relaxed creator preset, optical board hold, slow stars and safe next-shot timing',()=>{
+ clearFilters();select(order[0],{speed:1});
+ set('relaxedPace');assert.equal(control('speed').read(),.5);assert.equal(get().finalHold,5);
+ assert.match(control('shotDuration').read(),/^\d+:\d{2}/);assert.match(control('twoShotDuration').read(),/^\d+:\d{2}/);
+ set('finalHold',2);set('autoNext',true);set('start');
+ for(let i=0;i<Math.ceil((g.LightChoreography.durationFor(order[0])+1)/.03)&&!get().finish;i++)step();
+ assert.equal(get().finish?.reason,'solved');assert.equal(get().finish.relaxed,true);
+ assert.equal(get().presentation.boardVisible,true);assert.equal(get().presentation.panelAlpha,0);assert.ok(!get().presentation.launched.some(Boolean));
+ const saved=registration.snapshot.save();
+ registration.snapshot.restore(saved);assert.equal(get().finish.relaxed,true);set('pause',false);
+ step(20);assert.equal(get().presentation.boardVisible,true);assert.equal(get().level,order[0]);
+ set('pause',true);const paused=get().winTime;step(50);assert.equal(get().winTime,paused);
+ set('pause',false);step(14);assert.equal(get().presentation.boardVisible,false);assert.ok(get().presentation.panelAlpha>0);
+ step(8);assert.equal(get().level,order[0],'short configured hold must not cut the star animation');
+ for(let i=0;i<180&&get().level===order[0];i++)step();
+ assert.equal(get().level,order[1]);set('autoNext',false);set('finalHold',5);
+});
+test('recorded clip plays exactly two sequential puzzles and the pointer clicks and travels continuously',()=>{
+ clearFilters();select(order[0],{speed:.5});
+ set('clipCount',2);set('autoNext',true);set('finalHold',5);
+ registration.recording.prepareRestart();assert.equal(get().clipRun.ids.length,2);assert.equal(get().clipRun.index,0);
+ const prepared=get().elapsed;step(30);assert.equal(get().elapsed,prepared);
+ registration.recording.launch();
+ let previous=null,sawPress=false,sawEntry=false,sawSecond=false,maxJump=0;
+ for(let i=0;i<6000&&!get().clipRun.done;i++){
+  step(1,16);const s=get(),q=s.portrait.pointer;
+  if(previous&&previous.visible&&s.pointer.visible)maxJump=Math.max(maxJump,Math.hypot(q.x-previous.x,q.y-previous.y));
+  previous={...q,visible:s.pointer.visible};
+  if(s.nextButton.pressed){sawPress=true;assert.ok(g.LightPortrait.contains(q,s.nextButton.rect));}
+  if(s.entryMoving)sawEntry=true;
+  if(s.level===order[1])sawSecond=true;
+ }
+ assert.ok(sawPress&&sawEntry&&sawSecond);assert.ok(maxJump<35,'cursor discontinuity '+maxJump);
+ assert.equal(get().clipRun.done,true);assert.equal(get().level,order[1]);step(300);assert.equal(get().level,order[1]);
+ set('clipCount',1);set('autoNext',false);set('start');
+});
 test('directed playback remains solvable at slow and fast creator speeds',()=>{
  for(const speed of [.5,4])for(const ordinal of [0,54,108,162,215])solve(order[ordinal],{speed});
 });
