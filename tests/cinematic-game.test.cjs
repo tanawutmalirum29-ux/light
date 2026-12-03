@@ -46,11 +46,11 @@ test('real stopwatch is visible by default, independent of simulation speed and 
  select(order[0],{speed:1});set('start');
 });
 
-test('creator entry exposes exactly 216 puzzles and no instructional mode or archive selector',()=>{
- assert.equal(order.length,216);assert.equal(g.LightLevelOrder.length,216);
- assert.equal(new Set(order).size,216);assert.ok(order.every(id=>id>=432));
- assert.equal(g.LightLevels.length,648,'legacy scenes retain their original storage IDs');
- assert.equal(control('level').options.length,216);
+test('creator entry exposes exactly 220 puzzles and no instructional mode or archive selector',()=>{
+ assert.equal(order.length,220);assert.equal(g.LightLevelOrder.length,220);
+ assert.equal(new Set(order).size,220);assert.ok(order.every(id=>id>=432));
+ assert.equal(g.LightLevels.length,652,'legacy scenes retain their original storage IDs');
+ assert.equal(control('level').options.length,220);
  for(const id of ['hint','hintText','lessonNumber','lessonFocus','chapter','area'])assert.equal(control(id),undefined,`removed teaching control: ${id}`);
  const visibleText=registration.scene.controls.map(c=>`${c.group} ${c.label}`).join('\n');
  assert.doesNotMatch(visibleText,/what to practice|บทเรียน|โหมดฝึก|tutorial/i);
@@ -259,7 +259,7 @@ test('branded outro renders before exactly one accepted capture stop, and retrie
  set('outroName','SimVerse');set('finalHold',5);set('start');
 });
 test('directed playback remains solvable at slow and fast creator speeds',()=>{
- for(const speed of [.5,4])for(const ordinal of [0,54,108,162,215])solve(order[ordinal],{speed});
+ for(const speed of [.5,4])for(const ordinal of [0,23,54,109,123,164,218,219])solve(order[ordinal],{speed});
 });
 
 test('v3 snapshots preserve legacy room identity and v4 saves retain creator settings',()=>{
@@ -287,17 +287,32 @@ test('v3 snapshots preserve legacy room identity and v4 saves retain creator set
 
 test('hosted creator number selection reaches every puzzle without 20-option truncation',()=>{
  clearFilters();registration.scene.setHostedUI(true);
- assert.equal(control('level'),undefined);assert.equal(control('levelNumber').max,216);
- for(const ordinal of [1,18,19,108,200,201,216]){
+ assert.equal(control('level'),undefined);assert.equal(control('levelNumber').max,220);
+ for(const ordinal of [1,18,19,24,55,108,124,200,201,219,220]){
   set('levelNumber',ordinal);assert.equal(get().level,order[ordinal-1]);
   assert.equal(control('levelNumber').read(),ordinal);
  }
- set('levelNumber',217);assert.equal(get().level,order[215]);
- set('next');assert.equal(get().level,order[215]);
+ set('levelNumber',221);assert.equal(get().level,order.at(-1));
+ set('next');assert.equal(get().level,order.at(-1));
  assert.ok(control('next').disabled());
  registration.scene.setHostedUI(false);
 });
 
+test('each inserted puzzle participates in a finite three-puzzle recording and the existing finale remains last',()=>{
+ for(const ordinal of [24,55,124,219]){
+  clearFilters();select(order[ordinal-2],{speed:4});set('finalHold',2);set('clipCount',3);
+  registration.recording.prepareRestart();registration.recording.launch();
+  let stops=0;registration.recording.onCaptureStart({requestStop(){stops++;return true;}});
+  const ids=[];let prior=get();
+  for(let frame=0;frame<3000&&!get().outro?.stopAccepted;frame++){
+   step();const now=get();
+   if(now.level!==prior.level){ids.push(now.level);assert.ok(Math.hypot(now.portrait.pointer.x-prior.portrait.pointer.x,now.portrait.pointer.y-prior.portrait.pointer.y)<1e-6);}
+   prior=now;
+  }
+  assert.deepEqual(ids,order.slice(ordinal-1,ordinal+1));assert.ok(get().clipRun.done&&get().outro.stopAccepted);assert.equal(stops,1);
+ }
+ set('clipCount',1);set('finalHold',5);set('start');
+});
 test('classic star sequence launches, settles and can be hidden, including the finale',()=>{
  clearFilters();for(const id of [order[0],order.at(-1)]){
   select(id,{speed:4});let guard=0;while(!get().finish&&guard++<2000)step();

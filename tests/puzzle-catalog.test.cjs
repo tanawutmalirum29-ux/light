@@ -12,17 +12,18 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection appends 216 rooms and preserves all 432 older IDs and geometry',()=>{
- assert.equal(L.length,648);assert.equal(digest(L.slice(0,432)),legacyDigest);
- assert.deepEqual(catalog.order,Array.from({length:216},(_,i)=>432+i));
- assert.equal(globalThis.LightCampaignLength,216);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,216);
+test('the cinematic collection exposes 220 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,652);assert.equal(digest(L.slice(0,432)),legacyDigest);
+ assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[648,649,650,651]);
+ assert.equal(globalThis.LightCampaignLength,220);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,220);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,220);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
-  const ids=catalog.filter({packId:pack.id});assert.equal(ids.length,18);
-  assert.deepEqual(ids.map(id=>L[id].displayNumber),Array.from({length:18},(_,i)=>pack.start+i));
+  const ids=catalog.filter({packId:pack.id});assert.equal(ids.length,pack.count);
+  assert.deepEqual(ids.map(id=>L[id].displayNumber),Array.from({length:pack.count},(_,i)=>pack.start+i));
  }
 });
 
@@ -76,8 +77,8 @@ for(const id of catalog.order){const l=L[id];
    const without=X.replay(l,{omitTool:tool.id});
    assert.ok(without.result.bundle.count<l.targets.length,'the reference must need '+tool.id);
   }
-  const original=L[215+l.puzzle.sourceNumber];
-  for(const control of original.controls||[])if(suppressed(original,control.id)<original.targets.length){
+  const original=l.puzzle.sourceNumber<=216?L[215+l.puzzle.sourceNumber]:null;
+  for(const control of original?.controls||[])if(suppressed(original,control.id)<original.targets.length){
    assert.ok(suppressed(l,control.id)<l.targets.length,'redesign preserves the causal dependency on '+control.id);
   }
   for(const controlId of l.requiredControlIds||[])assert.ok(suppressed(l,controlId)<l.targets.length,'every authored physical control is needed: '+controlId);
@@ -85,6 +86,18 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
+test('the four additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[24,648,16,2],[55,649,130,33],[124,650,157,171],[219,651,215,216]];
+ for(const [n,id,previous,next] of neighbors){
+  assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
+  assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
+  assert.equal(L[catalog.order[n]].puzzle.sourceNumber,next);
+  assert.equal(L[id].puzzle.packId,L[catalog.order[n-2]].puzzle.packId);
+  assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
+ }
+ assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,220);
+});
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();
  for(const id of ids){const controls=L[id].controls.filter(c=>R.isInteractive(c));assert.ok(controls.length);controls.forEach(c=>kinds.add(c.kind));}

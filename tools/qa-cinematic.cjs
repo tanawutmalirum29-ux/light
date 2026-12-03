@@ -25,12 +25,12 @@ function reset(number,bot=false,target=h){
  target.set('bot',bot);target.set('level',String(id));return target.g.LightLevels[id];
 }
 function sheetFor(number,mode){
- const group=Math.floor((number-1)/18),key=String(group+1).padStart(2,'0')+'-'+mode;
+ const group=g.LightPuzzleCatalog.packs.findIndex(p=>number>=p.start&&number<=p.end),pack=g.LightPuzzleCatalog.packs[group],key=String(group+1).padStart(2,'0')+'-'+mode;
  if(!sheets.has(key)){
-  const c=native.createCanvas(6*180,3*350),ctx=c.getContext('2d');
+  const c=native.createCanvas(6*180,Math.ceil(pack.count/6)*350),ctx=c.getContext('2d');
   ctx.fillStyle='#08141e';ctx.fillRect(0,0,c.width,c.height);sheets.set(key,c);
  }
- return {canvas:sheets.get(key),slot:(number-1)%18};
+ return {canvas:sheets.get(key),slot:number-pack.start};
 }
 function sheetShot(number,mode,level){
  const {canvas:sheet,slot}=sheetFor(number,mode),ctx=sheet.getContext('2d');
@@ -76,7 +76,7 @@ async function main(){
  for(const number of selected){
   const level=reset(number),id=order[number-1],metadata=g.LightPuzzleCatalog.forLevel(id);
   sheetShot(number,'start',level);
-  const individual=!!only||extraShots.has(number)||number===1||number===216||(number-1)%18===0;
+  const individual=!!only||extraShots.has(number)||number===1||number===order.length||g.LightPuzzleCatalog.packs.some(p=>p.start===number)||[24,55,124,219].includes(number);
   if(individual)fs.writeFileSync(path.join(out,String(number).padStart(3,'0')+'-start.png'),canvas.toBuffer('image/png'));
   const pose=g.LightCampaignReplay.replay(level);
   if(!pose.result.bundle.hits.every(Boolean))throw Error('Reference light misses a target in puzzle '+number);
@@ -100,8 +100,8 @@ async function main(){
   if(withoutStars<=0)throw Error('Board-only render is blank in puzzle '+number);
   report.rendered.push({number,name:level.nameTh,category:metadata.category,targets:level.targets.length,completed:get().complete,boardBrightnessWithoutStars:withoutStars,boardBrightnessWithStars:withStars});
   console.log(`Rendered ${number}: ${level.nameTh}`);
-  if(!only&&number%18===0){
-   for(const mode of ['start','solved']){const key=String(number/18).padStart(2,'0')+'-'+mode;fs.writeFileSync(path.join(out,'pack-'+key+'.jpg'),sheets.get(key).toBuffer('image/jpeg',88));}
+  if(!only&&g.LightPuzzleCatalog.packs.some(p=>p.end===number)){
+   for(const mode of ['start','solved']){const key=String(g.LightPuzzleCatalog.packs.findIndex(p=>p.end===number)+1).padStart(2,'0')+'-'+mode;fs.writeFileSync(path.join(out,'pack-'+key+'.jpg'),sheets.get(key).toBuffer('image/jpeg',88));}
    fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
   }
  }
