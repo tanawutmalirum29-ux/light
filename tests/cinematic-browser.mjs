@@ -61,8 +61,13 @@ try{
    return LightGame.getState();
   },id);
   assert.equal(result.finish?.reason,'solved',`Puzzle ${number} physically solves in Chromium`);
-  assert.equal(result.presentation.kind,'board');assert.equal(result.pointer.visible,false);
+  assert.equal(result.presentation.kind,'stars');assert.equal(result.pointer.visible,false);
   await page.evaluate(()=>__advance(50));
+  const ending=await page.evaluate(()=>LightGame.getState());
+  assert.equal(ending.presentation.landed,ending.finish.stars);assert.equal(ending.presentation.done,true);
+  await page.evaluate(()=>{__set('endCard',false);__advance();});
+  assert.equal(await page.evaluate(()=>LightGame.getState().presentation.boardVisible),true);
+  await page.evaluate(()=>{__set('endCard',true);__advance();});
   await page.locator('#game').screenshot({path:path.join(out,String(number).padStart(3,'0')+'-solved.png')});
   const saved=await page.evaluate(()=>LightGame.registration.snapshot.save());
   await page.evaluate(snapshot=>{__set('start');LightGame.registration.snapshot.restore(snapshot);},saved);

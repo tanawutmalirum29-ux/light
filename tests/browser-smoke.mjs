@@ -66,12 +66,12 @@ try {
   assert.ok(early.finish.time-early.stableAt>=.18&&early.finish.time-early.stableAt<=.36);
   assert.ok(early.finish.time<=early.total&&!early.pointerVisible);
   assert.ok(early.panel>0&&!early.stars);
-  assert.equal(early.kind,'board');assert.match(early.title,/Puzzle 1 \/ 216/);assert.ok(early.idea.length>0);
+  assert.equal(early.kind,'stars');assert.match(early.title,/Puzzle 1 \/ 216/);assert.ok(early.idea.length>0);
   assert.equal(await page.locator('#ctrl-lessonFocus').count(),0);assert.equal(await page.locator('#ctrl-hint').count(),0);
   await page.evaluate(()=>{__advance(4);});
   await page.locator('#game').screenshot({path:path.join(out,'first-result-portrait.png')});
   await page.evaluate(()=>__set('speed',4));
-  console.log('Immediate result after optical lock; optical board stays visible without instructional controls.');
+  console.log('Immediate classic star result after optical lock; no instructional controls.');
  }
  for(const level of selected){
   const number=order.indexOf(level)+1;
