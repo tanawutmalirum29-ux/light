@@ -1610,10 +1610,29 @@ const azureDivergence={
  spacing:296.1,
  limit:57
 };
+// Find the lens position when the incoming directions are flipped. Red
+// and violet must pass opposite sides of the obstacle on the way down.
+const splitDescent={
+ name:"Split Descent",
+ source:{x:874,y:324,a:Math.PI,bandpass:650},
+ extraSources:[{x:874,y:389,a:Math.PI,bandpass:410}],
+ solution:[{id:"l",type:"concaveLens",x:570,y:353,a:Math.PI,placed:true}],
+ targets:[
+  {x:235,y:217.40404071972642,i:0,r:20,minReflections:0,precision:{coreRadius:15}},
+  {x:192,y:560.4297792396727,i:4,r:20,minReflections:0,precision:{coreRadius:15}}
+ ],
+ walls:[
+  {id:"straight-cap",x:432,y:304,w:21,h:106},
+  {id:"left-rail",shape:"circle",x:296,y:353,r:29}
+ ],
+ requiredTypes:["concaveLens"],
+ spacing:345.7,
+ limit:67
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,...legacyLevels.slice(5).map((_,i)=>i+5)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,...legacyLevels.slice(5).map((_,i)=>i+5)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('thirty authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,30);
- assert.equal(new Set(L.map(l=>l.name)).size,30);
+test('thirty-one authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,31);
+ assert.equal(new Set(L.map(l=>l.name)).size,31);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,...Array.from({length:9},(_,i)=>i+5)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,...Array.from({length:9},(_,i)=>i+5)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -262,4 +262,15 @@ test('Azure Divergence spreads transmitted beams around the divider using a conc
  for(const dy of [-25,25])assert.equal(solve({...p,y:p.y+dy}).count,0);
  for(const source of sources)assert.equal(solve(p,[source]).count,1);
  assert.equal(solve({...p,type:'convexLens'},sources,[]).count,0);
+});
+
+test('Split Descent needs independent concave-lens placement to get the two colors around the cap',()=>{
+ const l=L[30],p=l.solution[0],inputs=O.sourcesFor(l),solve=(tool=p,s=inputs,req=l.requiredTypes)=>O.spectralBundle(s,[tool],l.targets,l.walls,req);
+ assert.equal(l.starts,undefined);assert.deepEqual(inputs.map(e=>e.bandpass),[650,410]);
+ assert.deepEqual(inputs.map(e=>O.trace(e,[],e.bandpass,0,l.walls).blockedBy),['straight-cap','straight-cap']);
+ for(const dy of [-3,0,3])assert.equal(solve({...p,y:p.y+dy}).count,2);
+ for(const dx of [-5,5])assert.equal(solve({...p,x:p.x+dx}).count,2);
+ for(const dy of [-28,28])assert.equal(solve({...p,y:p.y+dy}).count,0);
+ for(const source of inputs)assert.equal(solve(p,[source]).count,1);
+ assert.equal(solve({...p,type:'convexLens'},inputs,[]).count,0);
 });
