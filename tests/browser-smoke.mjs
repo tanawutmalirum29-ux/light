@@ -150,6 +150,11 @@ try {
    return LightGame.getState();
   },level);
   assert.equal(manual.complete,true,`Level ${number} manual placement: ${JSON.stringify(manual)}`);
+  if(number===178||number===179){
+   const [r,g,b]=manual.receivers[0].hex.match(/[a-f0-9]{2}/gi).map(s=>parseInt(s,16));
+   assert.ok(r>=240&&g>=240&&b<20,'mixed detector registers displayed yellow in the running scene');
+  }
+
   await page.evaluate(()=>{__set('bot',true);LightGame.registration.recording.prepareRestart();});
   const frozen=await page.evaluate(()=>JSON.stringify(LightGame.getState().objects));
   await page.evaluate(()=>__advance(8));

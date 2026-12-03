@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('176 authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,176);
- assert.equal(new Set(L.map(l=>l.name)).size,176);
+test('200 authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,200);
+ assert.equal(new Set(L.map(l=>l.name)).size,200);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -32,7 +32,9 @@ for(let i=2;i<L.length;i++){
   for(const [index,target] of l.targets.entries()){
    const band=target.i,q=solved.receivers[index];
    if(target.mode==='broadband'){
-    assert.ok(q.whiteCore.filter(p=>p>=q.thresholds.minBandEnergy).length>=4);
+    assert.ok(q.whiteCore.filter(p=>p>=q.thresholds.minBandEnergy).length>=(target.minBands??4));
+   }else if(target.mode==='mixed'){
+    assert.ok(q.mixedCore.every((p,k)=>p>=target.components[k].minEnergy));
    }else{
     assert.equal(q.dominant,band);
     assert.ok(q.guided[band]>=1);
@@ -45,7 +47,7 @@ for(let i=2;i<L.length;i++){
    assert.ok(O.toolFits(p,l.walls),'tool does not cross obstacle');
    assert.ok(bundle(l.solution.filter(q=>q.id!==p.id)).count<total,'removing '+p.id+' loses a receiver');
   }
-  assert.equal(bundle([]).count,l.name==='Gather or Spread'?1:0,'only the mounted comparison may light a receiver before pickup');
+  assert.equal(bundle([]).count,['Gather or Spread','Filter Versus Prism'].includes(l.name)?1:0,'only the mounted comparison may light a receiver before pickup');
   if(l.extraSources)for(const source of O.sourcesFor(l))assert.ok(bundle(l.solution,[source]).count<total,'both emitters are needed');
   for(const t of l.targets)assert.ok(!l.walls.some(w=>O.inWall(t,w,t.r+2)));
  });
@@ -383,7 +385,7 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
   const defs=lesson[id], l=L[id];
   assert.ok(defs.chapter&&defs.focus);
   chapters.add(defs.chapter);
-  for(const p of [...(l.fixed||[]),...l.solution])if(!first.has(p.type)){
+  for(const p of [...(l.fixed||[]),...l.solution])if(!first.has(O.isDichroic(p.type)?'redDichroic':p.type)){
    assert.equal(defs.introduces,p.type);
    assert.equal(l.solution.length,1);
    assert.ok(l.starts?.[l.solution[0].id]?.placed,'first new tool is already on the board');
@@ -392,14 +394,14 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
    if(p.type==='prism')assert.equal(L[order[i+1]].choreography,'slidePrism');
    if(p.type==='concaveMirror')assert.equal(L[order[i+1]].choreography,'firstBounce');
    if(p.type==='convexMirror')assert.equal(L[order[i+1]].choreography,'slideFocus');
-   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens','beamSplitter'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
+   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens','beamSplitter','redDichroic'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
    assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
    assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
    first.set(p.type,id);
   }
  }
- assert.deepEqual([...first.keys()],['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter']);
- assert.equal(chapters.size,9);
+ assert.deepEqual([...first.keys()],['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter','redDichroic']);
+ assert.equal(chapters.size,10);
  assert.equal(order.at(-1),5,'Perimeter is the final challenge, not an early leap');
 });
 
@@ -756,7 +758,7 @@ test('wall-window exercises put actual barriers across the intended light routes
   const stop={id:'closed-window',shape:'polygon',points:[a[0],b[1],b[2],a[3]]};
   return O.spectralBundle(O.sourcesFor(l),[...(l.fixed||[]),...l.solution],l.targets,[...l.walls,stop]).count;
  }
- for(const [n,parts] of [[117,['double-port']],[128,['focus-gate']],[130,['lower-s-window','upper-s-window']],[132,['thin-white-slot','wide-color-slot']],[141,['straight-window','reflected-window']],[149,['focal-window']],[152,['middle-door','upper-door']],[159,['network-TT','network-TR']]]){
+ for(const [n,parts] of [[117,['double-port']],[128,['focus-gate']],[130,['lower-s-window','upper-s-window']],[132,['thin-white-slot','wide-color-slot']],[141,['straight-window','reflected-window']],[149,['focal-window']],[152,['middle-door','upper-door']],[159,['network-TT','network-TR']],[174,['focus-slot']]]){
   const l=stage(n);
   for(const p of parts){
    const wall=l.walls.filter(w=>w.id.startsWith(p));
@@ -798,5 +800,37 @@ test('beam splitter roadmap 137–160 matches each planned inventory and each op
  }
  for(const n of [143,152,157,159]){
   const l=at(n);assert.deepEqual(l.targets.map(t=>t.minSplits).sort(),[1,2,2]);
+ }
+});
+
+test('color selection roadmap 161–184 uses the exact hardware, with physically distinct jobs',()=>{
+ const at=n=>L[globalThis.LightLevelOrder[n-1]],k=['mirror','prism','concaveMirror','convexMirror','convexLens','concaveLens','beamSplitter'];
+ const plan=[
+  ['00000001','mirror'],['00000001',''],['00000001','prism'],['00000001',''],
+  ['00000001',''],['00000001',''],['00000002',''],['00000001','mirror'],
+  ['10000001',''],['01000001',''],['01000001',''],['00100001',''],
+  ['00010001',''],['00001001',''],['00000101',''],['00000011',''],
+  ['10000002',''],['10000002',''],['10001002',''],['11001010',''],
+  ['10000012',''],['01110001',''],['10001111',''],['11111111','']
+ ];
+ assert.deepEqual(plan,Array.from({length:24},(_,i)=>{
+  const l=at(161+i);return [[...k.map(type=>l.solution.filter(p=>p.type===type).length),l.solution.filter(p=>O.isDichroic(p.type)).length].join(''),(l.fixed||[]).map(p=>p.type).join(',')];
+ }));
+ assert.equal(at(165).solution[0].type,'greenDichroic');
+ assert.equal(at(166).solution[0].type,'blueDichroic');
+ assert.equal(globalThis.LightLevelLessons[globalThis.LightLevelOrder[184]].chapter,'9 · Mixed routes');
+ for(let n=161;n<=184;n++){
+  const l=at(n),s=O.sourcesFor(l),o=[...(l.fixed||[]),...l.solution],open=l.targets.map(t=>({...t,minSplits:0,minFilters:0,minReflections:0}));
+  const solve=(p,t=l.targets)=>O.spectralBundle(s,p,t,l.walls);
+  assert.equal(solve(o).count,l.targets.length,l.name);
+  for(const p of o)assert.ok(solve(o.filter(q=>q!==p),open).count<l.targets.length,l.name+' physically needs '+p.id);
+  for(const p of l.solution)for(const d of [-.05,.05]){
+   assert.equal(solve(o.map(q=>q===p?{...q,a:q.a+d*Math.PI/180}:q)).count,l.targets.length,l.name+' accepts fine rotation');
+  }
+ }
+ const before=at(170),after=at(171);
+ for(const [level,band,first,last] of [[before,470,'redDichroic','prism'],[after,530,'prism','greenDichroic']]){
+  const path=O.trace(level.source,level.solution,band,0,level.walls).path;
+  assert.ok(path.indexOf(first)>=0&&path.indexOf(first)<path.lastIndexOf(last));
  }
 });
