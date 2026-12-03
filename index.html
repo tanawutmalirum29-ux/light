@@ -73,7 +73,7 @@ body.studio-hosted #stage{width:100%;height:100%}
 </nav>
 <aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v2.5.0</span>
+<span class="version">LIGHT · v2.6.0</span>
 </aside>
 <script>
 (function(){
@@ -1952,11 +1952,29 @@ const blueRelay={
  requiredTypes:["mirror"],
  limit:55
 };
+// After the mounted relay, both mirrors move. The emitter and receiver at the
+// same end of the portrait board make the return path visibly distinct.
+const crimsonReturn={
+ name:"Crimson Return",
+ source:{x:875,y:420,a:Math.PI,bandpass:650},
+ solution:[
+  {id:"f",type:"mirror",x:685,y:420,a:1.9907963267948965,placed:true},
+  {id:"g",type:"mirror",x:505,y:219.18617725892318,a:.32,placed:true}
+ ],
+ targets:[{x:813.7699753488832,y:156.59540459193948,r:32,i:0,precision:{coreRadius:27},minReflections:2}],
+ walls:[
+  {id:"straight-stop",x:560,y:390,w:24,h:89},
+  {id:"center-column",shape:"circle",x:619,y:282,r:33},
+  {id:"top-divider",x:795,y:267,w:23,h:78}
+ ],
+ requiredTypes:["mirror"],
+ limit:65
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay];
-root.LightLevelOrder=Object.freeze([16,17,18,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn];
+root.LightLevelOrder=Object.freeze([16,17,18,19,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
 
