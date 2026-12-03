@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('thirty-one authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,31);
- assert.equal(new Set(L.map(l=>l.name)).size,31);
+test('thirty-two authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,32);
+ assert.equal(new Set(L.map(l=>l.name)).size,32);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,...Array.from({length:9},(_,i)=>i+5)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,3,27,28,4,29,30,31,...Array.from({length:9},(_,i)=>i+5)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -273,4 +273,15 @@ test('Split Descent needs independent concave-lens placement to get the two colo
  for(const dy of [-28,28])assert.equal(solve({...p,y:p.y+dy}).count,0);
  for(const source of inputs)assert.equal(solve(p,[source]).count,1);
  assert.equal(solve({...p,type:'convexLens'},inputs,[]).count,0);
+});
+
+test('Twin Turn needs the mirror to change heading before the concave lens widens the two-color fan',()=>{
+ const l=L[31],mirror=l.solution[0],lens=l.solution[1],sources=O.sourcesFor(l);
+ const solve=(optics,input=sources)=>O.spectralBundle(input,optics,l.targets,l.walls,l.requiredTypes);
+ for(const e of sources)assert.deepEqual(O.trace(e,l.solution,e.bandpass,0,l.walls).path.slice(0,3),['mirror','concaveLens','concaveLens']);
+ assert.equal(solve([mirror]).count,0);assert.equal(solve([lens]).count,0);
+ for(const d of [-.5,0,.5])assert.equal(solve([{...mirror,a:mirror.a+d*Math.PI/180},lens]).count,2);
+ for(const dy of [-30,30])assert.equal(solve([mirror,{...lens,y:lens.y+dy}]).count,0);
+ assert.equal(solve([mirror,{...lens,type:'convexLens'}]).count,0);
+ for(const e of sources)assert.equal(solve(l.solution,[e]).count,1);
 });
