@@ -3,9 +3,12 @@ const O=require('../src/optics.js'), L=require('../src/levels.js'), R=require('.
 const order=globalThis.LightLevelOrder, at=n=>L[order[n-1]];
 const answer=l=>(l.controls||[]).map(c=>c.answer);
 function score(l,tools,positions,targets=l.targets){return O.spectralBundle(O.sourcesFor(l),[...(l.fixed||[]),...tools],targets,R.walls(l,positions));}
-test('display IDs and every unrequested room, including archive lessons, are unchanged',()=>{
- assert.deepEqual(order.slice(0,36),[16,17,36,37,38,39,40,41,18,42,19,43,44,45,46,47,20,48,21,49,50,51,52,53,54,22,55,56,57,58,59,60,61,62,63,64]);
- const hash=crypto.createHash('sha256').update(JSON.stringify(order.slice(36).map(id=>[id,L[id],globalThis.LightLevelLessons[id]]))).digest('hex');
+test('Harbor rooms append with new IDs while every later legacy room and archive stays unchanged',()=>{
+ const original=crypto.createHash('sha256').update(JSON.stringify(L.slice(0,216))).digest('hex');
+ assert.equal(original,'a30d559d1edbc3216327eeebd1fca9bab14b0904a58e9614f2fc014c49a003c3','all original optical layouts retain their persistent IDs');
+ assert.deepEqual(order.slice(0,36),Array.from({length:36},(_,i)=>216+i));
+ assert.deepEqual(globalThis.LightLegacyLevelOrder.slice(0,36),[16,17,36,37,38,39,40,41,18,42,19,43,44,45,46,47,20,48,21,49,50,51,52,53,54,22,55,56,57,58,59,60,61,62,63,64]);
+ const hash=crypto.createHash('sha256').update(JSON.stringify(globalThis.LightLegacyLevelOrder.slice(36).map(id=>[id,L[id],globalThis.LightLevelLessons[id]]))).digest('hex');
  assert.equal(hash,'b8ff87c0fc226dd984db720d53fef31b948ca7355c9a89dc3d827d984f933d4e');
 });
 test('new devices and prisms arrive in separate tutorial groups',()=>{

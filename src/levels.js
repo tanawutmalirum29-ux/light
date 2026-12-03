@@ -5895,7 +5895,9 @@ const harborFocus=[
  'Fold the white light into a mounted prism','Open the shaft and disperse the white beam beyond it','Park the screen before folding and splitting the white light',
  'Redirect red without interrupting the violet branch','Park the screen and redirect just violet','Open the upper shutter and redirect violet separately'
 ];
-harborIds.forEach((id,i)=>{root.LightLevels[id]=harbor[i];});
+// Never replace a persistent scene ID. Snapshots from before the harbor redesign
+// still refer to the original geometry at indices 0–215. The v2.35–2.37 harbor
+// snapshots carry sceneRevision:'harbor-1' and are migrated explicitly below.
 const harborLessons=(start,count)=>harborIds.slice(start,start+count).map((id,i)=>[id,harborFocus[start+i]]);
 
 const chapters=[
@@ -5983,9 +5985,216 @@ const chapters=[
   [4,'Combine a lens with a curved reflection'],[10,'Follow the zigzag to the mounted prism'],[13,'Solve two different light feeds'],[5,'Deliver five colors around the perimeter']
  ]]
 ];
-root.LightCampaignLength=chapters.slice(0,9).reduce((total,[,,entries])=>total+entries.length,0);
-root.LightLevelOrder=Object.freeze(chapters.flatMap(([, , entries])=>entries.map(([id])=>id)));
-root.LightLevelLessons=Object.freeze(Object.fromEntries(chapters.flatMap(([chapter,introduces,entries])=>
- entries.map(([id,focus])=>[id,Object.freeze({chapter,focus,introduces})]))));
+const legacyOrder=chapters.flatMap(([, , entries])=>entries.map(([id])=>id));
+const legacyLessons=Object.fromEntries(chapters.flatMap(([chapter,introduces,entries])=>
+ entries.map(([id,focus])=>[id,Object.freeze({chapter,focus,introduces})])));
+// Original teaching notes accompany original snapshot geometry.
+Object.assign(legacyLessons,{
+ "16": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Turn the mirror toward the large receiver",
+  "introduces": "mirror"
+ },
+ "17": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Pick up and place one flat mirror",
+  "introduces": "mirror"
+ },
+ "18": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Use one mirror to feed the mounted relay",
+  "introduces": "mirror"
+ },
+ "19": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Return the beam to the side it came from",
+  "introduces": "mirror"
+ },
+ "20": {
+  "chapter": "2 · Prisms",
+  "focus": "Turn the mounted-fed prism toward red and violet",
+  "introduces": "prism"
+ },
+ "21": {
+  "chapter": "2 · Prisms",
+  "focus": "Pick up the prism in a prepared white feed",
+  "introduces": "prism"
+ },
+ "22": {
+  "chapter": "2 · Prisms",
+  "focus": "Split first, then turn the spread spectrum",
+  "introduces": "prism"
+ },
+ "36": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Reflect the beam at an oblique angle",
+  "introduces": "mirror"
+ },
+ "37": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Slide the mirror into the beam, then turn it",
+  "introduces": "mirror"
+ },
+ "38": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Reflect through the single wall opening",
+  "introduces": "mirror"
+ },
+ "39": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Bounce the top-fed beam toward the bottom",
+  "introduces": "mirror"
+ },
+ "40": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Read the diagonal beam from the corner",
+  "introduces": "mirror"
+ },
+ "41": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Reflect between two circular obstacles",
+  "introduces": "mirror"
+ },
+ "42": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Place both mirrors for a two-bounce relay",
+  "introduces": "mirror"
+ },
+ "43": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Send the beam through two offset openings",
+  "introduces": "mirror"
+ },
+ "44": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Round the triangle and the circular island",
+  "introduces": "mirror"
+ },
+ "45": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Use three mirrors through the zigzag",
+  "introduces": "mirror"
+ },
+ "46": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Cross the chamber toward the opposite corner",
+  "introduces": "mirror"
+ },
+ "47": {
+  "chapter": "1 · Flat mirrors",
+  "focus": "Solve the final three-layer reflection test",
+  "introduces": "mirror"
+ },
+ "48": {
+  "chapter": "2 · Prisms",
+  "focus": "Slide the prism and compare the color spacing",
+  "introduces": "prism"
+ },
+ "49": {
+  "chapter": "2 · Prisms",
+  "focus": "Catch three separate wavelength bands",
+  "introduces": "prism"
+ },
+ "50": {
+  "chapter": "2 · Prisms",
+  "focus": "Turn the white beam through the wide aperture",
+  "introduces": "prism"
+ },
+ "51": {
+  "chapter": "2 · Prisms",
+  "focus": "Send red and blue around opposite edges",
+  "introduces": "prism"
+ },
+ "52": {
+  "chapter": "2 · Prisms",
+  "focus": "Line up the spectrum with four receivers",
+  "introduces": "prism"
+ },
+ "53": {
+  "chapter": "2 · Prisms",
+  "focus": "Solve the one-prism challenge",
+  "introduces": "prism"
+ },
+ "54": {
+  "chapter": "2 · Prisms",
+  "focus": "Reflect white light before splitting it",
+  "introduces": "prism"
+ },
+ "55": {
+  "chapter": "2 · Prisms",
+  "focus": "Receive light from above and turn it diagonally",
+  "introduces": "prism"
+ },
+ "56": {
+  "chapter": "2 · Prisms",
+  "focus": "Carry white light through the slit",
+  "introduces": "prism"
+ },
+ "57": {
+  "chapter": "2 · Prisms",
+  "focus": "Send white light around two bends",
+  "introduces": "prism"
+ },
+ "58": {
+  "chapter": "2 · Prisms",
+  "focus": "Reflect both before and after dispersion",
+  "introduces": "prism"
+ },
+ "59": {
+  "chapter": "2 · Prisms",
+  "focus": "Turn opposite ends of the spectrum separately",
+  "introduces": "prism"
+ },
+ "60": {
+  "chapter": "2 · Prisms",
+  "focus": "Reshape the first fan with a second prism",
+  "introduces": "prism"
+ },
+ "61": {
+  "chapter": "2 · Prisms",
+  "focus": "Feed a narrow corridor and open into a fan",
+  "introduces": "prism"
+ },
+ "62": {
+  "chapter": "2 · Prisms",
+  "focus": "Bring the right-hand feed back to left-side receivers",
+  "introduces": "prism"
+ },
+ "63": {
+  "chapter": "2 · Prisms",
+  "focus": "Catch five bands from one folded feed",
+  "introduces": "prism"
+ },
+ "64": {
+  "chapter": "2 · Prisms",
+  "focus": "Manage two reflections and two prisms",
+  "introduces": "prism"
+ }
+});
+const curriculum=root.LightCampaignCurriculum||(typeof require!=='undefined'?require('./campaign-curriculum.js'):null);
+const focusRooms=root.LightFocusCampaign||(typeof require!=='undefined'?require('./campaign-focus.js'):[]);
+const systemRooms=root.LightSystemsCampaign||(typeof require!=='undefined'?require('./campaign-systems.js'):[]);
+const newRooms=[...harbor,...focusRooms,...systemRooms];
+if(newRooms.length!==216)throw Error('The LIGHT campaign must contain exactly 216 authored rooms');
+const offset=root.LightLevels.length,newLessons={};
+newRooms.forEach((room,i)=>{
+ const spec=curriculum.levels[i],lesson=curriculum.lessons[spec.lessonId-1],area=curriculum.areas[lesson.area];
+ const level={...room,revision:'campaign-216-1',displayNumber:i+1,nameTh:spec.nameTh,
+  area:area.id,lessonId:lesson.id,objective:spec.objective,success:spec.success,
+  ...(i<36?{choreography:'harbor',legacyHarborId:harborIds[i]}:{}),
+  hints:room.hints||[lesson.title,spec.objective,spec.success]};
+ root.LightLevels.push(level);
+ newLessons[offset+i]=Object.freeze({chapter:area.id+' · '+area.name+' / '+area.nameEn,
+  focus:lesson.title,introduces:room.lesson?.introduces??null,lesson:lesson.id,
+  lessonStart:lesson.start,lessonEnd:lesson.end,objective:spec.objective});
+});
+root.LightLegacyLevelOrder=Object.freeze(legacyOrder);
+root.LightLegacyHarborIds=Object.freeze(Object.fromEntries(harborIds.map((id,i)=>[id,offset+i])));
+root.LightCampaignLength=216;
+root.LightCampaignOrder=Object.freeze(newRooms.map((_,i)=>offset+i));
+root.LightArchiveOrder=Object.freeze(legacyOrder.slice(200));
+root.LightLevelOrder=Object.freeze([...root.LightCampaignOrder,...root.LightArchiveOrder]);
+root.LightLevelLessons=Object.freeze({...legacyLessons,...newLessons});
+root.LightCampaignAreas=Object.freeze(curriculum.areas.map(area=>Object.freeze({...area})));
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

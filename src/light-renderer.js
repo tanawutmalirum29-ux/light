@@ -37,7 +37,7 @@ function create(doc,width=960,height=700){
  }
  function cutObstacles(context){
   context.save();context.scale(1/scale,1/scale);context.globalCompositeOperation='destination-out';context.fillStyle='#000';
-  for(const wall of walls){surfacePath(context,wall);context.fill();}
+  for(const wall of walls){if(wall.spectralFilter)continue;surfacePath(context,wall);context.fill();}
   // Detectors absorb incident light at their disk boundary; their measured
   // glow and hardware are drawn separately by the game.
   for(const t of targets){context.beginPath();context.arc(t.x,t.y,t.r,0,Math.PI*2);context.fill();}

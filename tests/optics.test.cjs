@@ -42,7 +42,7 @@ for(const l of L.filter(level=>!level.revision))test(l.name+' — mandatory mirr
  assert.equal(new Set(l.targets.map(t=>Math.round(t.x)+','+Math.round(t.y))).size,l.targets.length);
 });
 
-test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,216);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
+test('fixed choreography has no wall overlap and reaches five colors',()=>{const C=require('../src/choreography.js');assert.equal(L.length,432);assert.ok(C.duration<L[0].limit);for(let t=0;t<=C.duration;t+=.06)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,L[0].walls));assert.equal(score(L[0].source,C.sample(C.duration).tools,L[0].targets,L[0].walls).count,5);});
 
 test('spectral physics uses vacuum nm and preserves frequency',()=>{assert.equal(O.spectrum.length,401);assert.equal(O.spectrum[0].nm,380);assert.equal(O.spectrum.at(-1).nm,780);for(let i=1;i<O.spectrum.length;i++)assert.equal(O.spectrum[i].nm-O.spectrum[i-1].nm,1);const a=O.spectralPhysics(550),b=O.spectralPhysics(550,1.5);close(b.mediumNm,550/1.5);close(a.frequencyHz,b.frequencyHz);close(b.phaseSpeed,299792458/1.5);close(O.fresnel(V(1,0),V(-1,0),1,1.5),.04);for(const c of O.spectrum)assert.match(c.hex,/^#[0-9a-f]{6}$/);});
 test('human motion remains collision free at 5ms samples',()=>{const C=require('../src/choreography.js'),l=L[0];for(let t=0;t<=C.duration;t+=.005)for(const p of C.sample(t).tools)if(p.placed)assert.ok(O.toolFits(p,l.walls));assert.equal(score(l.source,C.sample(C.duration).tools,l.targets,l.walls).count,5);});
@@ -115,7 +115,7 @@ test('fixed dichroic coatings reflect only their selected wavelengths and conser
 
 test('mixed detector accepts red and green together, not a yellow wavelength or a wrong ratio',()=>{
  for(const n of [178,179]){
-  const l=L[globalThis.LightLevelOrder[n-1]],s=O.sourcesFor(l),o=l.solution,t=l.targets;
+  const l=L[globalThis.LightLegacyLevelOrder[n-1]],s=O.sourcesFor(l),o=l.solution,t=l.targets;
   const calc=e=>O.spectralBundle(e,o,t,l.walls),q=calc(s).receivers[0];
   assert.ok(q.hit&&q.mixRatio>=2.58&&q.mixRatio<=2.75);
   const c=q.hex.match(/[a-f0-9]{2}/gi).map(v=>parseInt(v,16));
