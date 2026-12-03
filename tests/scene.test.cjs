@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,17);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,18);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -61,6 +61,9 @@ const handleOf=a=>({x:seed.x+83*Math.cos(a),y:seed.y+83*Math.sin(a)});
 const from=handleOf(seed.a),to=handleOf(goal.a);
 pointer('pointerdown',from.x,from.y);pointer('pointermove',to.x,to.y);pointer('pointerup',to.x,to.y);
 step(4);assert.ok(get().complete&&get().hits===1,'first puzzle can be solved by rotating the handle without a pickup');
+set('next');assert.equal(get().level,17);
+assert.equal(get().portrait.inventory[0].count,1);assert.equal(get().hits,0);
+set('bot',true);set('start');step(110);assert.ok(get().complete&&get().hits===1);
 set('next');assert.equal(get().level,14);
 set('bot',true);
 set('speed',4);set('cinematic',false);set('start');step(110);
