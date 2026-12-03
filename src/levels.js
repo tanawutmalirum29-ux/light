@@ -1480,10 +1480,28 @@ const spectrumTurn={
  spacing:65.8,
  limit:72
 };
+// Three parallel green beams enter at different heights. A curved surface
+// brings their energy into one aperture instead of sending them out in parallel.
+const greenFocus={
+ name:"Green Focus",
+ choreography:"firstBounce",
+ source:{x:195,y:400,a:0,bandpass:530},
+ extraSources:[{x:195,y:360,a:0,bandpass:530},{x:195,y:440,a:0,bandpass:530}],
+ solution:[{id:"m",type:"concaveMirror",x:610,y:400,a:-2.691592653589793,placed:true}],
+ starts:{m:{x:610,y:400,a:-2.516592653589793,placed:true}},
+ initialSelection:"m",
+ targets:[{x:563.3481718812866,y:341.21131543245735,i:2,r:15,precision:{coreRadius:11,minEnergy:45,minBandEnergy:35}}],
+ walls:[
+  {id:"beam-stop",x:694,y:338,w:22,h:120},
+  {id:"focus-shield",shape:"circle",x:522,y:512,r:28}
+ ],
+ requiredTypes:["concaveMirror"],
+ limit:58
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
