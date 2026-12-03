@@ -50,6 +50,10 @@ try{
   const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level ${n} / ${order.length} — `));
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
+ await jump(16);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Flat mirrors/);
+ await jump(17);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/Prisms/);
  await jump(21);
  const saved=await snap('save','save21');assert.equal(JSON.parse(saved.json).level,order[20]);
  await jump(22);

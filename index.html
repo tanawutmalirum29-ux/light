@@ -73,7 +73,7 @@ body.studio-hosted #stage{width:100%;height:100%}
 </nav>
 <aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v2.23.0</span>
+<span class="version">LIGHT · v2.24.0</span>
 </aside>
 <script>
 (function(){
@@ -1915,7 +1915,7 @@ const firstBounce={
  solution:[{id:"f",type:"mirror",x:430,y:370,a:1.065,placed:true}],
  starts:{f:{x:430,y:370,a:1.265,placed:true}},
  initialSelection:"f",
- targets:[{x:568.48998468647,y:148.71369983313176,i:2,r:24,precision:{coreRadius:18}}],
+ targets:[{x:568.48998468647,y:148.71369983313176,i:2,r:30,precision:{coreRadius:24}}],
  walls:[
   {id:"straight-stop",x:572,y:337,w:22,h:107},
   {id:"angle-island",shape:"circle",x:610,y:246,r:29}
@@ -2295,10 +2295,73 @@ const spectrumBranches={
  spacing:338.49,
  limit:86
 };
+// Author new introductory routes directly in the 640 × 1138 portrait frame.
+// Convert into the same rigid world as all legacy levels (default camera is -90°).
+const portraitPoint=([x,y])=>({x:1019-y,y:x+30});
+const angleTo=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+const rect=(id,x,y,w,h)=>({id,...portraitPoint([x,y+h]),w:h,h:w});
+const disk=(id,x,y,r)=>({id,shape:"circle",...portraitPoint([x,y]),r});
+const triangle=(id,...points)=>({id,shape:"polygon",points:points.map(portraitPoint)});
+const gate=(id,y,left,right,thickness=16)=>[
+ rect(id+"-left",50,y,left-50,thickness),
+ rect(id+"-right",right,y,590-right,thickness)
+];
+function reflectionLesson({name,path,band=2,r,core,limit,walls,start}){
+ const route=path.map(portraitPoint),solution=route.slice(1,-1).map((p,i)=>({
+  id:"m"+(i+1),type:"mirror",...p,
+  a:(angleTo(route[i],p)+angleTo(p,route[i+2]))/2+Math.PI/2,
+  placed:true
+ }));
+ const source={...route[0],a:angleTo(route[0],route[1]),bandpass:[650,590,530,470,410][band]};
+ const targets=[{...route.at(-1),i:band,r,precision:{coreRadius:core},minReflections:solution.length}];
+ return {name,source,solution,targets,walls,requiredTypes:["mirror"],limit,...(start?{
+  starts:{m1:{...portraitPoint(start),a:solution[0].a+.28,placed:true}},
+  choreography:"shiftMirror",initialSelection:"m1"
+ }:{})};
+}
+const reflectionFoundations=[
+ // #3. The high destination makes the required turn visibly different from 90°.
+ reflectionLesson({name:"Oblique Angle",path:[[112,724],[332,656],[473,280]],band:3,r:27,core:22,limit:52,
+  walls:[rect("incoming-stop",461,553,21,100),disk("angle-post",311,463,31)]}),
+ // #4. A rotated but unmoved mirror cannot intercept the horizontal feed.
+ reflectionLesson({name:"Shift and Turn",path:[[111,799],[335,799],[405,341]],band:4,r:28,core:23,limit:56,start:[335,655],
+  walls:[rect("feed-stop",480,758,21,89),disk("upper-post",280,484,30)]}),
+ // #5. One wall, one opening: a right angle leads into the closed section.
+ reflectionLesson({name:"Single Gate",path:[[112,751],[390,751],[510,299]],band:0,r:25,core:21,limit:60,
+  walls:[...gate("single-gate",480,424,503),rect("overshoot",533,712,20,79)]}),
+ // #6. The emitter is at the top of the actual portrait view.
+ reflectionLesson({name:"Top Down",path:[[229,140],[229,420],[481,821]],band:2,r:26,core:22,limit:62,
+  walls:[rect("down-feed-stop",129,584,140,19),disk("outer-post",465,522,28)]}),
+ // #7. The source comes diagonally from the lower right, not from an edge normal.
+ reflectionLesson({name:"Corner Inlet",path:[[530,865],[258,685],[444,280]],band:1,r:25,core:21,limit:65,
+  walls:[rect("diagonal-stop",103,559,86,23),triangle("corner-guide",[430,450],[493,489],[460,536])]}),
+ // #8. The reflected leg stays between two absorbing disks, not through either.
+ reflectionLesson({name:"Round Gates",path:[[115,792],[319,792],[485,272]],band:3,r:25,core:21,limit:68,
+  walls:[disk("left-orb",350,495,43),disk("right-orb",478,495,43),rect("incoming-stop",489,755,21,75)]}),
+ // #10. Two free mirrors introduce a relay before the same-side return.
+ reflectionLesson({name:"Double Step",path:[[309,924],[309,749],[453,540],[222,281]],band:4,r:34,core:29,limit:75,
+  walls:[rect("feed-stop",242,606,112,20),disk("turn-post",280,434,28)]}),
+ // #12. The first and second apertures have different horizontal centers.
+ reflectionLesson({name:"Offset Gates",path:[[236,915],[236,766],[438,506],[274,242]],band:2,r:29,core:25,limit:84,
+  walls:[...gate("lower-gate",660,282,360),...gate("upper-gate",409,343,410)]}),
+ // #13. A diagonal crossing between the polygon and circular absorber.
+ reflectionLesson({name:"Island Pair",path:[[126,801],[296,801],[493,570],[222,240]],band:1,r:29,core:25,limit:88,
+  walls:[triangle("triangle-island",[222,595],[315,568],[302,716]),disk("round-island",322,482,45),rect("feed-stop",464,764,19,79)]}),
+ // #14. Alternating shoulders carve three consecutive bends.
+ reflectionLesson({name:"Zigzag Passage",path:[[132,910],[132,767],[485,576],[157,374],[490,205]],band:3,r:33,core:28,limit:99,
+  walls:[rect("lower-shoulder",50,632,275,19),rect("middle-shoulder",415,484,175,15),rect("upper-shoulder",50,260,240,19)]}),
+ // #15. Use both sides of the central chamber before leaving from its opposite corner.
+ reflectionLesson({name:"Opposite Corners",path:[[130,898],[145,686],[462,580],[288,359],[520,164]],band:0,r:32,core:27,limit:103,
+  walls:[disk("chamber-island",294,531,54),rect("lower-baffle",239,731,172,20),triangle("upper-guide",[100,345],[185,289],[210,394])]}),
+ // #16. A three-mirror capstone through three spatially separated openings.
+ reflectionLesson({name:"Layered Trial",path:[[266,913],[266,751],[465,550],[181,358],[356,176]],band:4,r:31,core:27,limit:110,
+  walls:[...gate("lower-layer",645,329,409),...gate("middle-layer",454,278,374),...gate("upper-layer",265,234,296),disk("upper-island",462,220,31)]})
+];
+
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches];
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork,lensWindow,goldenAperture,azureDivergence,splitDescent,twinTurn,crossoverSlit,foldedFocus,forkedRelay,spectrumBranches,...reflectionFoundations];
 // Start the lens application with familiar pieces ready on the board.
 // Keeping them movable preserves the same four tool IDs in existing saves.
 level8.starts=Object.fromEntries(level8.solution.filter(p=>p.id!=='tool3').map(p=>[p.id,{x:p.x,y:p.y,a:p.a,placed:true}]));
@@ -2309,7 +2372,14 @@ legacyLevels.forEach((l,id)=>{l.limit=revisedLimits[id];});
 
 const chapters=[
  ['1 · Flat mirrors','mirror',[
-  [16,'Turn the mirror already in the beam'],[17,'Place one flat mirror'],[18,'Send light to the mounted mirror'],[19,'Build a two-mirror relay']
+  [16,'Turn the mirror toward the large receiver'],[17,'Pick up and place one flat mirror'],
+  [36,'Reflect the beam at an oblique angle'],[37,'Slide the mirror into the beam, then turn it'],
+  [38,'Reflect through the single wall opening'],[39,'Bounce the top-fed beam toward the bottom'],
+  [40,'Read the diagonal beam from the corner'],[41,'Reflect between two circular obstacles'],
+  [18,'Use one mirror to feed the mounted relay'],[42,'Place both mirrors for a two-bounce relay'],
+  [19,'Return the beam to the side it came from'],[43,'Send the beam through two offset openings'],
+  [44,'Round the triangle and the circular island'],[45,'Use three mirrors through the zigzag'],
+  [46,'Cross the chamber toward the opposite corner'],[47,'Solve the final three-layer reflection test']
  ]],
  ['2 · Prisms','prism',[
   [20,'Turn the prism to spread white light'],[21,'Place the prism and collect three colors'],[15,'Feed a mounted prism through a bend'],[22,'Turn the spread spectrum as a group']
@@ -2623,6 +2693,18 @@ function lensShiftPlan(level){
   ['hold',.6,'Confirming the result']
  ];
 }
+function shiftMirrorPlan(level){
+ const p=level.solution[0],start=level.starts[p.id],grip=handle(p.x,p.y,start.a);
+ return [
+  ['hold',.8,'Reading the beam and the misplaced mirror'],
+  ['move',1.65,'Reaching the mirror',start.x,start.y],
+  ['drag',1.65,'Sliding the mirror into the beam',p.id,start.x,start.y,p.x,p.y,start.a],
+  ['hold',.55,'Following the new reflection'],
+  ['move',.70,'Reaching the rotation handle',...grip],
+  ['rotate',1.35,'Turning the mirror toward the receiver',p.id,p.x,p.y,start.a,p.a],
+  ['hold',.65,'Watching the receiver lock']
+ ];
+}
 function prismPrimerPlan(level){
  const p=level.solution[0], start=level.starts[p.id].a, trial=p.a-.038;
  return [
@@ -2669,7 +2751,7 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):alignmentPlan(l))];
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):alignmentPlan(l))];
 // Older Top Drop bot snapshots refer to the original four-pickup timeline.
 const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
 const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;

@@ -43,9 +43,10 @@ try {
  const order=await page.evaluate(()=>Array.from(LightLevelOrder));
  const entry=await page.evaluate(()=>({id:LightGame.getState().level,first:document.querySelector('#ctrl-level').options[0].value}));
  assert.deepEqual(entry,{id:order[0],first:String(order[0])});
- const only=process.env.LIGHT_QA_LEVEL;
- const selected=only?order.filter((_,i)=>String(i+1)===only):order;
- assert.ok(selected.length,'LIGHT_QA_LEVEL must identify a displayed level');
+ const only=process.env.LIGHT_QA_LEVEL,range=process.env.LIGHT_QA_RANGE?.match(/^(\d+)-(\d+)$/);
+ assert.ok(!process.env.LIGHT_QA_RANGE||range,'LIGHT_QA_RANGE must be start-end');
+ const selected=only?order.filter((_,i)=>String(i+1)===only):range?order.slice(Number(range[1])-1,Number(range[2])):order;
+ assert.ok(selected.length,'Select at least one displayed level');
  if(selected.includes(order[0])){
   const early=await page.evaluate(first=>{
    __set('level',String(first));__set('bot',true);__set('speed',1);__set('start');

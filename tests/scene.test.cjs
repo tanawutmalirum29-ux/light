@@ -43,7 +43,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,36);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,48);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));
 const format=reg.scene.controls.find(control=>control.id==='format');
@@ -66,13 +66,24 @@ step(4);assert.ok(get().complete&&get().hits===1,'first puzzle can be solved by 
 set('next');assert.equal(get().level,17);
 assert.equal(get().portrait.inventory[0].count,1);assert.equal(get().hits,0);
 set('bot',true);set('start');step(110);assert.ok(get().complete&&get().hits===1);
+for(const id of [36,37,38,39,40,41]){
+  set('next');assert.equal(get().level,id);
+  set('start');step(130);assert.ok(get().complete&&get().hits===1);
+}
 set('next');assert.equal(get().level,18);
 assert.equal(get().portrait.inventory[0].total,1,'mounted relay does not enter the tray');
 set('start');step(110);assert.ok(get().complete&&get().hits===1);
+set('next');assert.equal(get().level,42);
+assert.equal(get().portrait.inventory[0].count,2);
+set('start');step(145);assert.ok(get().complete&&get().hits===1);
 set('next');assert.equal(get().level,19);
 assert.equal(get().portrait.inventory.length,1);
 assert.equal(get().portrait.inventory[0].count,2,'both mirrors are grouped and available');
 set('start');step(145);assert.ok(get().complete&&get().hits===1);
+for(const id of [43,44,45,46,47]){
+  set('next');assert.equal(get().level,id);
+  set('start');step(195);assert.ok(get().complete&&get().hits===1);
+}
 set('next');assert.equal(get().level,20);
 assert.ok(get().objects[0].placed);assert.equal(get().selected,'p');assert.equal(get().hits,0);
 set('start');step(110);assert.ok(get().complete&&get().hits===2);
@@ -246,7 +257,7 @@ set('level',String(order[20]));const lateSave=reg.snapshot.save();assert.equal(l
 reg.scene.setHostedUI(true);
 const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value:c.read(),options:c.options.slice(0,20)}:{id:c.id,kind:c.kind,value:c.read?.(),max:c.max});
 assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
-assert.match(host().find(c=>c.id==='chapter').value,/Concave lenses/);
+assert.match(host().find(c=>c.id==='chapter').value,/Concave mirrors/);
 assert.ok(host().find(c=>c.id==='lessonFocus').value.length>0);
 assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
 assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`Level number (1–${order.length})`);

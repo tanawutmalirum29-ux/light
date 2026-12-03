@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('thirty-six authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,36);
- assert.equal(new Set(L.map(l=>l.name)).size,36);
+test('forty-eight authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,48);
+ assert.equal(new Set(L.map(l=>l.name)).size,48);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -403,4 +403,41 @@ test('Top Drop keeps the old hardware and saves while only asking beginners to a
  assert.ok(C.durationFor(7)<C.durationFor(7,true));
  assert.ok(C.sample(0,7,true).tools.every(p=>!p.placed));
  assert.equal(C.sample(0,7).tools.filter(p=>p.placed).length,3);
+});
+
+test('the roadmap reserves levels 1–16 for flat mirrors, then unlocks the prism',()=>{
+ const ids=globalThis.LightLevelOrder, first=ids.slice(0,16).map(i=>L[i]);
+ assert.deepEqual(ids.slice(0,16),[16,17,36,37,38,39,40,41,18,42,19,43,44,45,46,47]);
+ assert.deepEqual(first.map(l=>l.solution.length),[1,1,1,1,1,1,1,1,1,2,2,2,2,3,3,3]);
+ assert.deepEqual(first.map(l=>l.fixed?.length||0),[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0]);
+ assert.equal(L[ids[16]].name,'Prism Primer');
+ for(const [n,l] of first.entries()){
+  const all=[...(l.fixed||[]),...l.solution], goal=l.targets[0];
+  assert.ok(l.source.bandpass&&all.every(p=>p.type==='mirror'));
+  assert.equal(goal.minReflections??1,all.length);
+  assert.equal(O.trace(l.source,all,l.source.bandpass,0,l.walls).path.length,all.length);
+  const testSolve=(optics,target=goal)=>O.spectralBundle(l.source,optics,[target],l.walls);
+  for(const p of all)assert.equal(testSolve(all.filter(q=>q!==p),{...goal,minReflections:0}).count,0,'Level '+(n+1)+' mirror '+p.id+' is physically needed');
+  for(const p of l.solution)for(const sign of [-1,1]){
+   const angle=n<4?1.5:n<13?1:.5;
+   const shifted=(k,amount)=>all.map(q=>q===p?{...p,[k]:p[k]+sign*amount}:q);
+   assert.equal(testSolve(shifted('a',angle*Math.PI/180)).count,1,'forgiving angle in '+l.name);
+   for(const axis of ['x','y'])assert.equal(testSolve(shifted(axis,2)).count,1,'forgiving position in '+l.name);
+  }
+ }
+});
+
+test('roadmap route signatures: rotate and slide, opposite edges, circular gap and layered apertures',()=>{
+ const P=require('../src/portrait-layout.js'), ids=globalThis.LightLevelOrder, q=n=>L[ids[n-1]];
+ const tilt=q(4), [mirror]=tilt.solution, seed=tilt.starts[mirror.id];
+ const solve=(p)=>O.spectralBundle(tilt.source,[p],tilt.targets,tilt.walls).count;
+ assert.equal(solve({...seed,type:'mirror',id:mirror.id,a:mirror.a}),0,'rotation alone cannot reach the incoming ray');
+ assert.equal(solve({...mirror,a:seed.a}),0,'sliding alone cannot reach the receiver');
+ assert.equal(solve(mirror),1);
+ const top=q(6);
+ assert.ok(P.project(top.source,ids[5]).y<170&&P.project(top.targets[0],ids[5]).y>790);
+ assert.equal(q(8).walls.filter(w=>w.shape==='circle').length,2);
+ assert.ok(q(13).walls.some(w=>w.points?.length===3)&&q(13).walls.some(w=>w.shape==='circle'));
+ assert.equal(q(12).walls.length,4);
+ assert.equal(q(16).walls.filter(w=>w.id.includes('layer-')).length,6);
 });
