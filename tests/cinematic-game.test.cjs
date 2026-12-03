@@ -30,7 +30,7 @@ test('creator entry exposes exactly 216 puzzles and no instructional mode or arc
  const visibleText=registration.scene.controls.map(c=>`${c.group} ${c.label}`).join('\n');
  assert.doesNotMatch(visibleText,/what to practice|บทเรียน|โหมดฝึก|tutorial/i);
  assert.equal(get().timerEnabled,false);assert.equal(get().autoNext,false);
- assert.equal(get().finalHold,3);assert.equal(get().catalog.levelId,order[0]);
+ assert.equal(get().finalHold,5);assert.equal(get().catalog.levelId,order[0]);
 });
 
 for(const id of order){
@@ -154,6 +154,23 @@ test('prepared recording rejects keyboard, pointer and fine-control mutations of
  registration.recording.launch();
 });
 
+test('relaxed creator preset, optical board hold, slow stars and safe next-shot timing',()=>{
+ clearFilters();select(order[0],{speed:1});
+ set('relaxedPace');assert.equal(control('speed').read(),.5);assert.equal(get().finalHold,5);
+ assert.match(control('shotDuration').read(),/^\d+:\d{2}/);assert.match(control('twoShotDuration').read(),/^\d+:\d{2}/);
+ set('finalHold',2);set('autoNext',true);set('start');
+ for(let i=0;i<Math.ceil((g.LightChoreography.durationFor(order[0])+1)/.03)&&!get().finish;i++)step();
+ assert.equal(get().finish?.reason,'solved');assert.equal(get().finish.relaxed,true);
+ assert.equal(get().presentation.boardVisible,true);assert.equal(get().presentation.panelAlpha,0);assert.ok(!get().presentation.launched.some(Boolean));
+ const saved=registration.snapshot.save();
+ registration.snapshot.restore(saved);assert.equal(get().finish.relaxed,true);set('pause',false);
+ step(20);assert.equal(get().presentation.boardVisible,true);assert.equal(get().level,order[0]);
+ set('pause',true);const paused=get().winTime;step(50);assert.equal(get().winTime,paused);
+ set('pause',false);step(10);assert.equal(get().presentation.boardVisible,false);assert.ok(get().presentation.panelAlpha>0);
+ step(8);assert.equal(get().level,order[0],'short configured hold must not cut the star animation');
+ for(let i=0;i<100&&get().level===order[0];i++)step();
+ assert.equal(get().level,order[1]);set('autoNext',false);set('finalHold',5);
+});
 test('directed playback remains solvable at slow and fast creator speeds',()=>{
  for(const speed of [.5,4])for(const ordinal of [0,54,108,162,215])solve(order[ordinal],{speed});
 });
