@@ -1416,10 +1416,32 @@ const crimsonReturn={
  requiredTypes:["mirror"],
  limit:65
 };
+// Introduce dispersion with the same flat-mirror hardware the player just
+// learned. It is mounted; only the prism is adjustable in this exercise.
+const prismPrimer={
+ name:"Prism Primer",
+ choreography:"prismPrimer",
+ source:{x:180,y:580,a:-Math.PI/2},
+ fixed:[{id:"relay",type:"mirror",mounted:true,x:180,y:345,a:Math.PI/4,placed:true}],
+ solution:[{id:"p",type:"prism",x:365,y:345,a:0,placed:true}],
+ starts:{p:{x:365,y:345,a:.08,placed:true}},
+ initialSelection:"p",
+ targets:[
+  {x:635.6735342236516,y:114,i:0,r:8,precision:{coreRadius:6,nominalWindow:16,centroidTolerance:11,purity:.63}},
+  {x:533.9795530342966,y:157,i:4,r:8,precision:{coreRadius:6,nominalWindow:16,centroidTolerance:11,purity:.63}}
+ ],
+ walls:[
+  {id:"white-stop",x:505,y:327,w:20,h:95},
+  {id:"high-island",shape:"circle",x:694,y:256,r:33}
+ ],
+ requiredTypes:["mirror","prism"],
+ spacing:110.4,
+ limit:56
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn];
-root.LightLevelOrder=Object.freeze([16,17,18,19,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
