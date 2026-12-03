@@ -39,8 +39,8 @@ try{
  assert.equal(cs.find(x=>x.id==='levelNumber').label,`Level number (1–200; archive 201–216)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Level 1 / ${campaign} — `));
- assert.match(cs.find(c=>c.id==='chapter').value,/Flat mirrors/);
- assert.match(cs.find(c=>c.id==='lessonFocus').value,/Turn the mirror/);
+ assert.match(cs.find(c=>c.id==='chapter').value,/room controls/);
+ assert.match(cs.find(c=>c.id==='lessonFocus').value,/Rotate the prepared mirror/);
  const command=async (type,payload,result,ok=true)=>{
   await page.evaluate(({type,payload})=>send(type,payload),{type,payload});
   await page.waitForFunction(id=>messages.some(x=>x.requestId===id),payload.requestId);
@@ -56,8 +56,8 @@ try{
  await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:217},'scene-result',false);
  assert.equal((await latest()).find(c=>c.id==='levelNumber').value,1);
  await jump(16);
- assert.match((await latest()).find(c=>c.id==='chapter').value,/Flat mirrors/);
- await jump(17);
+ assert.match((await latest()).find(c=>c.id==='chapter').value,/room controls/);
+ await jump(25);
  assert.match((await latest()).find(c=>c.id==='chapter').value,/Prisms/);
  await jump(21);
  const saved=await snap('save','save21');assert.equal(JSON.parse(saved.json).level,order[20]);

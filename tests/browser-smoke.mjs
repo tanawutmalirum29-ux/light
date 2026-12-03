@@ -66,7 +66,7 @@ try {
   assert.ok(early.finish.time-early.stableAt>=.18&&early.finish.time-early.stableAt<=.36);
   assert.ok(early.finish.time<early.total-1.3&&!early.pointerVisible);
   assert.ok(early.panel>0&&!early.stars);
-  assert.match(early.chapter,/Flat mirrors/);assert.match(early.focus,/Turn the mirror/);
+  assert.match(early.chapter,/Harbor greenhouse/);assert.match(early.focus,/Rotate the prepared mirror/);
   await page.evaluate(()=>{__advance(4);});
   await page.locator('#game').screenshot({path:path.join(out,'first-result-portrait.png')});
   await page.evaluate(()=>__set('speed',4));
@@ -129,6 +129,17 @@ try {
    const canvas=document.querySelector('#game'),O=LightOptics,P=LightPortrait,l=LightLevels[index],n=l.solution.length;
    function screenPointer(type,p){const r=canvas.getBoundingClientRect(),fit=P.fit(canvas.width,canvas.height),px=fit.x+p.x*fit.s,py=fit.y+p.y*fit.s;canvas.dispatchEvent(new PointerEvent(type,{clientX:r.left+px*r.width/canvas.width,clientY:r.top+py*r.height/canvas.height,pointerId:1,bubbles:true}));}
    const pointer=(type,x,y)=>screenPointer(type,P.project({x,y},index));
+   for(const c of l.controls||[]){
+    if(c.kind==='gate'){
+     pointer('pointerdown',c.anchor.x,c.anchor.y);pointer('pointerup',c.anchor.x,c.anchor.y);
+    }else{
+     const a=c.stops[c.initial],b=c.stops[c.answer];
+     pointer('pointerdown',a.x,a.y);pointer('pointermove',b.x,b.y);pointer('pointerup',b.x,b.y);
+    }
+    __advance(1);
+   }
+   const activeWalls=LightGame.getState().walls;
+
    for(let i=0;i<n;i++){
     const p=l.solution[i],seed=l.starts?.[p.id];
     if(seed?.placed){
@@ -136,6 +147,7 @@ try {
        pointer('pointerdown',seed.x,seed.y);pointer('pointermove',p.x,p.y);pointer('pointerup',p.x,p.y);__advance(1);
       }
       if(seed.a!==p.a){
+       pointer('pointerdown',p.x,p.y);pointer('pointerup',p.x,p.y);
        const handle=a=>({x:p.x+83*Math.cos(a),y:p.y+83*Math.sin(a)});
        const start=handle(seed.a),end=handle(p.a);
        pointer('pointerdown',start.x,start.y);pointer('pointermove',end.x,end.y);pointer('pointerup',end.x,end.y);__advance(1);
@@ -144,9 +156,9 @@ try {
     }
     screenPointer('pointerdown',P.toolTrayPos(i,l.solution));
     const initial=LightGame.getState().objects[i],occupied=LightGame.getState().objects.filter(q=>q.placed),clear=q=>occupied.every(other=>O.dist(other,q)>=145);let stage={x:p.x,y:p.y};
-    if(!O.toolFits({...p,a:initial.a},l.walls)||!clear(stage)){
+    if(!O.toolFits({...p,a:initial.a},activeWalls)||!clear(stage)){
      stage=null;
-     for(let y=170;y<=535&&!stage;y+=25)for(let x=115;x<=845&&!stage;x+=25)if(clear({x,y})&&O.toolFits({...p,x,y,a:initial.a},l.walls)&&O.toolFits({...p,x,y},l.walls))stage={x,y};
+     for(let y=170;y<=535&&!stage;y+=25)for(let x=115;x<=845&&!stage;x+=25)if(clear({x,y})&&O.toolFits({...p,x,y,a:initial.a},activeWalls)&&O.toolFits({...p,x,y},activeWalls))stage={x,y};
     }
     if(!stage)return {error:'No manual staging point',tool:p.id};
     pointer('pointermove',stage.x,stage.y);pointer('pointerup',stage.x,stage.y);__advance(1);
