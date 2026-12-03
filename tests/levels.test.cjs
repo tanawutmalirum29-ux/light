@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('twenty-two authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,22);
- assert.equal(new Set(L.map(l=>l.name)).size,22);
+test('twenty-three authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,23);
+ assert.equal(new Set(L.map(l=>l.name)).size,23);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -167,4 +167,13 @@ test('Spectrum Pickup requires finding a placement for the prism and separating 
  for(const deg of [-.35,0,.35])assert.equal(solve([m,{...p,a:p.a+deg*Math.PI/180}]).count,3);
  for(const dy of [-1,1])assert.equal(solve([m,{...p,y:p.y+dy}]).count,3);
  for(const deg of [-4,4])assert.equal(solve([m,{...p,a:p.a+deg*Math.PI/180}]).count,0);
+});
+
+test('Spectrum Turn makes the prism split first and a mirror redirect both selected bands',()=>{
+ const l=L[22],p=l.solution[0],m=l.solution[1],solve=tools=>O.spectralBundle(l.source,tools,l.targets,l.walls,l.requiredTypes);
+ for(const nm of [410,650])assert.deepEqual(O.trace(l.source,[p,m],nm,0,l.walls).path.slice(0,3),['prism','prism','mirror']);
+ assert.equal(solve([p]).count,0);assert.equal(solve([m]).count,0);
+ for(const deg of [-.5,0,.5])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180},m]).count,2);
+ for(const deg of [-.25,.25])assert.equal(solve([p,{...m,a:m.a+deg*Math.PI/180}]).count,2);
+ assert.equal(solve([p,{...m,a:m.a+4*Math.PI/180}]).count,0);
 });
