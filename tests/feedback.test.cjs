@@ -124,7 +124,7 @@ function scene() {
   let pending=[],now=0;
   const context={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>pending.push(fn),console};
   vm.createContext(context);
-  for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','levels.js','choreography.js','receiver-feedback.js']) {
+  for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','room-controls.js','harbor-levels.js','levels.js','choreography.js','receiver-feedback.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),context,{filename});
   }
   context.createLightAudio=()=>({setPaused:noop,setEnabled:noop,stopAll:noop,enable:noop,needsGesture:()=>false,status:()=> 'Test',getVolume:()=>.78,setVolume:noop,restartMusic:noop,musicPosition:()=>0,getMusicVolume:()=>.56,setMusicVolume:noop,play:(name,...args)=>cues.push({name,args})});

@@ -5879,25 +5879,30 @@ level8.targets=level8.targets.map(t=>({...t,r:6,precision:{coreRadius:5.2,nomina
 const revisedLimits=[74,86,92,85,102,125,76,68,90,97,110,100,94,114];
 legacyLevels.forEach((l,id)=>{l.limit=revisedLimits[id];});
 
+const harbor=root.LightHarborLevels||(typeof require!=='undefined'?require('./harbor-levels.js'):[]);
+const harborIds=[16,17,36,37,38,39,40,41,18,42,19,43,44,45,46,47,20,48,21,49,50,51,52,53,54,22,55,56,57,58,59,60,61,62,63,64];
+const harborFocus=[
+ 'Rotate the prepared mirror toward the ceiling','Use the floor mark to aim the amber reflection','Turn the red reflection through the angled opening',
+ 'Slide the prepared mirror into the beam','Place a mirror below the window','Read the oblique tunnel backward from the receiver',
+ 'Aim into the pinned relay','Turn around the folding wall','Choose the mounted relay that reaches the receiver',
+ 'Rotate two prepared mirrors around the stair','Fold the beam back to its original side','Relay through the two offset platforms',
+ 'Flip the linked shutters to clear the beam','Open the working port, then aim through it','Follow the pattern to its switch and turn the exit beam',
+ 'Read the route after each shutter before choosing','Choose the openings of both shutter pairs','Use the lower port and mounted mirror',
+ 'Drag the screen from one berth to the other','Move the screen away from the reflection','Trace the pinned mirrors and park behind the wall',
+ 'Clear the shutter and the screen in series','Clear the lower shutter and upper rail','Park the screen behind the pier and aim at the relay',
+ 'Turn the prism until red enters the receiver','Tune both edges of the spectral fan','Place the prism in the folded white beam',
+ 'Slide toward the screen to narrow the fan','Slide toward the emitter to spread the fan','Match the closer green and distant red and violet receivers',
+ 'Fold the white light into a mounted prism','Open the shaft and disperse the white beam beyond it','Park the screen before folding and splitting the white light',
+ 'Redirect red without interrupting the violet branch','Park the screen and redirect just violet','Open the upper shutter and redirect violet separately'
+];
+harborIds.forEach((id,i)=>{root.LightLevels[id]=harbor[i];});
+const harborLessons=(start,count)=>harborIds.slice(start,start+count).map((id,i)=>[id,harborFocus[start+i]]);
+
 const chapters=[
- ['1 · Flat mirrors','mirror',[
-  [16,'Turn the mirror toward the large receiver'],[17,'Pick up and place one flat mirror'],
-  [36,'Reflect the beam at an oblique angle'],[37,'Slide the mirror into the beam, then turn it'],
-  [38,'Reflect through the single wall opening'],[39,'Bounce the top-fed beam toward the bottom'],
-  [40,'Read the diagonal beam from the corner'],[41,'Reflect between two circular obstacles'],
-  [18,'Use one mirror to feed the mounted relay'],[42,'Place both mirrors for a two-bounce relay'],
-  [19,'Return the beam to the side it came from'],[43,'Send the beam through two offset openings'],
-  [44,'Round the triangle and the circular island'],[45,'Use three mirrors through the zigzag'],
-  [46,'Cross the chamber toward the opposite corner'],[47,'Solve the final three-layer reflection test']
- ]],
+ ['1 · Harbor greenhouse: mirrors and room controls','mirror',harborLessons(0,24)],
  ['2 · Prisms','prism',[
-  [20,"Turn the mounted-fed prism toward red and violet"],[48,"Slide the prism and compare the color spacing"],[21,"Pick up the prism in a prepared white feed"],
-  [49,"Catch three separate wavelength bands"],[50,"Turn the white beam through the wide aperture"],[51,"Send red and blue around opposite edges"],
-  [52,"Line up the spectrum with four receivers"],[53,"Solve the one-prism challenge"],[54,"Reflect white light before splitting it"],
-  [22,"Split first, then turn the spread spectrum"],[55,"Receive light from above and turn it diagonally"],[56,"Carry white light through the slit"],
-  [57,"Send white light around two bends"],[58,"Reflect both before and after dispersion"],[59,"Turn opposite ends of the spectrum separately"],
-  [60,"Reshape the first fan with a second prism"],[61,"Feed a narrow corridor and open into a fan"],[62,"Bring the right-hand feed back to left-side receivers"],
-  [63,"Catch five bands from one folded feed"],[64,"Manage two reflections and two prisms"],[65,"Route light around the ring core"],
+  ...harborLessons(24,12),
+  [65,"Route light around the ring core"],
   [66,"Solve the white and monochrome feeds together"],[67,"Fold the route before and after the prism"],[68,"Build the full relay and capture all five colors"],
  ]],
  ['3 · Concave mirrors','concaveMirror',[

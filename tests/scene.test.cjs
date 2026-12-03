@@ -26,7 +26,7 @@ const document={querySelector(selector){return selector==='#game'?canvas:selecto
 const window={addEventListener:(name,handler)=>{windowHandlers[name]=handler;},SimVerse:{register(value){reg=value;}}};
 const g={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>raf.push(fn),console};
 vm.createContext(g);
-for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','levels.js','choreography.js','music.js','action-audio.js','game.js']) {
+for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','room-controls.js','harbor-levels.js','levels.js','choreography.js','music.js','action-audio.js','game.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),g,{filename});
 }
 function set(id,value){const control=reg.scene.controls.find(item=>item.id===id);assert.equal(typeof control?.apply,'function','Missing actionable control '+id);control.apply(value);}
@@ -53,50 +53,40 @@ const levelsControl=reg.scene.controls.find(control=>control.id==='level');
 assert.equal(get().level,16);
 assert.equal(levelsControl.options[0].value,'16');
 assert.equal(levelsControl.label,`Level (200 + 16 archive)`);
-assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`Level 1 / ${g.LightCampaignLength} — First Bounce`);
-assert.match(JSON.stringify(levelsControl.options[0]),/Level 1.*First Bounce/);
-assert.ok(get().objects[0].placed);assert.equal(get().selected,'f');
+assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`Level 1 / ${g.LightCampaignLength} — Ceiling Dot`);
+assert.match(JSON.stringify(levelsControl.options[0]),/Level 1.*Ceiling Dot/);
+assert.ok(get().objects[0].placed);assert.equal(get().selected,'m1');
 assert.equal(get().hits,0);assert.equal(get().portrait.inventory[0].count,0);
 set('speed',4);set('cinematic',false);set('bot',false);set('start');
-const seed=g.LightLevels[16].starts.f, goal=g.LightLevels[16].solution[0];
+const seed=g.LightLevels[16].starts.m1, goal=g.LightLevels[16].solution[0];
 const handleOf=a=>({x:seed.x+83*Math.cos(a),y:seed.y+83*Math.sin(a)});
 const from=handleOf(seed.a),to=handleOf(goal.a);
 pointer('pointerdown',from.x,from.y);pointer('pointermove',to.x,to.y);pointer('pointerup',to.x,to.y);
 step(4);assert.ok(get().complete&&get().hits===1,'first puzzle can be solved by rotating the handle without a pickup');
-set('next');assert.equal(get().level,17);
-assert.equal(get().portrait.inventory[0].count,1);assert.equal(get().hits,0);
-set('bot',true);set('start');step(110);assert.ok(get().complete&&get().hits===1);
-for(const id of [36,37,38,39,40,41]){
-  set('next');assert.equal(get().level,id);
-  set('start');step(130);assert.ok(get().complete&&get().hits===1);
-}
-set('next');assert.equal(get().level,18);
-assert.equal(get().portrait.inventory[0].total,1,'mounted relay does not enter the tray');
-set('start');step(110);assert.ok(get().complete&&get().hits===1);
-set('next');assert.equal(get().level,42);
-assert.equal(get().portrait.inventory[0].count,2);
-set('start');step(145);assert.ok(get().complete&&get().hits===1);
-set('next');assert.equal(get().level,19);
-assert.equal(get().portrait.inventory.length,1);
-assert.equal(get().portrait.inventory[0].count,2,'both mirrors are grouped and available');
-set('start');step(145);assert.ok(get().complete&&get().hits===1);
-for(const id of [43,44,45,46,47]){
-  set('next');assert.equal(get().level,id);
-  set('start');step(195);assert.ok(get().complete&&get().hits===1);
-}
-set('next');assert.equal(get().level,20);
-assert.ok(get().objects[0].placed);assert.equal(get().selected,'p');assert.equal(get().hits,0);
-set('start');step(110);assert.ok(get().complete&&get().hits===2);
-for(const id of Array.from(g.LightLevelOrder).slice(17,40)){
+set('bot',true);
+for(const id of Array.from(g.LightLevelOrder).slice(1,40)){
   set('next');assert.equal(get().level,id);
   set('start');step(Math.ceil(g.LightChoreography.durationFor(id)/.24)+7);
-  assert.ok(get().complete&&get().hits===g.LightLevels[id].targets.length,'prism curriculum must be playable in order');
+  assert.ok(get().complete&&get().hits===g.LightLevels[id].targets.length,g.LightLevels[id].name+' must be playable in order');
 }
 for(const id of Array.from(g.LightLevelOrder).slice(40,64)){
   set('next');assert.equal(get().level,id);
   set('start');step(Math.ceil(g.LightChoreography.durationFor(id)/.24)+7);
   assert.ok(get().complete&&get().hits===g.LightLevels[id].targets.length,'concave chapter reaches its next level');
 }
+const resume=reg.snapshot.save(), idsByNumber=g.LightLevelOrder;
+set('bot',false);set('level',String(idsByNumber[18]));set('start');
+const rail=g.LightLevels[idsByNumber[18]].controls[0], [ra,rb]=rail.stops;
+pointer('pointerdown',ra.x,ra.y);pointer('pointermove',rb.x,rb.y);canvas.listeners.pointercancel();
+assert.equal(get().room[0],rail.initial,'cancelled pointer returns to its previous berth');
+pointer('pointerdown',ra.x,ra.y);pointer('pointermove',rb.x,rb.y);pointer('pointerup',rb.x,rb.y);
+const parked=reg.snapshot.save();assert.equal(parked.room[0],rail.answer);
+set('start');assert.equal(get().room[0],rail.initial);
+reg.snapshot.restore(parked);assert.equal(get().room[0],rail.answer);
+assert.throws(()=>reg.snapshot.restore({...parked,room:[2]}),/Invalid room controls/);
+reg.snapshot.restore({...parked,sceneRevision:undefined,room:undefined});
+assert.equal(get().level,idsByNumber[18]);assert.equal(get().room[0],rail.initial);assert.equal(get().elapsed,0);
+reg.snapshot.restore(resume);
 const starterSave=reg.snapshot.save();assert.equal(starterSave.level,g.LightLevelOrder[63]);
 set('next');assert.equal(get().level,g.LightLevelOrder[64]);assert.equal(get().complete,false);
 reg.snapshot.restore(starterSave);assert.ok(get().complete&&get().paused);assert.equal(get().level,g.LightLevelOrder[63]);
@@ -127,6 +117,16 @@ console.log('Hosted UI, legacy snapshot migration, frozen recording intro and ti
 function manualSolve(index) {
   const level=g.LightLevels[index], O=g.LightOptics;
   set('bot',false);set('level',String(index));set('start');step();
+  for(const c of level.controls||[]){
+    if(c.kind==='gate'){
+      pointer('pointerdown',c.anchor.x,c.anchor.y);pointer('pointerup',c.anchor.x,c.anchor.y);
+    }else{
+      const a=c.stops[c.initial],b=c.stops[c.answer];
+      pointer('pointerdown',a.x,a.y);pointer('pointermove',b.x,b.y);pointer('pointerup',b.x,b.y);
+    }
+    step();
+  }
+  const walls=get().walls;
   for(let i=0;i<level.solution.length;i++) {
     const target=level.solution[i];
     const seed=level.starts?.[target.id];
@@ -140,10 +140,10 @@ function manualSolve(index) {
     assert.equal(get().selected,target.id,'Level '+(index+1)+': upright tray picked the wrong tool');
     const initial=get().objects[i], occupied=get().objects.filter(tool=>tool.placed), clear=point=>occupied.every(tool=>O.dist(tool,point)>=145);
     let stage={x:target.x,y:target.y};
-    if(!O.toolFits({...target,a:initial.a},level.walls)||!clear(stage)) {
+    if(!O.toolFits({...target,a:initial.a},walls)||!clear(stage)) {
       stage=null;
       for(let y=170;y<=535&&!stage;y+=25)for(let x=115;x<=845&&!stage;x+=25) {
-        if(clear({x,y})&&O.toolFits({...target,x,y,a:initial.a},level.walls)&&O.toolFits({...target,x,y},level.walls))stage={x,y};
+        if(clear({x,y})&&O.toolFits({...target,x,y,a:initial.a},walls)&&O.toolFits({...target,x,y},walls))stage={x,y};
       }
     }
     assert.ok(stage,'Level '+(index+1)+': no collision-free manual staging point for '+target.id);
@@ -215,7 +215,8 @@ console.log('Panel shows final score before the star animation: PASS');
 
 set('next');assert.equal(get().level,g.LightLevelOrder[g.LightLevelOrder.indexOf(0)+1]);
 set('bot',true);set('start');step(240);assert.ok(get().complete);
-for(let index=1;index<g.LightLevels.length;index++) {
+const subset=process.env.LIGHT_SCENE_HARBOR ? [ ...g.LightLevelOrder.slice(0,36), g.LightLevelOrder[36] ] : g.LightLevels.map((_,i)=>i).slice(1);
+for(const index of subset) {
   const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
   set('bot',true);set('level',String(index));set('start');step(Math.ceil(duration/.24)+6);
   assert.ok(get().complete,'Level '+(index+1)+' bot did not solve');assert.equal(get().hits,level.targets.length);assert.ok(get().elapsed<level.limit);
@@ -250,7 +251,7 @@ set('level',String(order[20]));const lateSave=reg.snapshot.save();assert.equal(l
 reg.scene.setHostedUI(true);
 const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value:c.read(),options:c.options.slice(0,20)}:{id:c.id,kind:c.kind,value:c.read?.(),max:c.max});
 assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
-assert.match(host().find(c=>c.id==='chapter').value,/Prisms/);
+assert.match(host().find(c=>c.id==='chapter').value,/room controls/);
 assert.ok(host().find(c=>c.id==='lessonFocus').value.length>0);
 assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
 assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`Level number (1–200; archive 201–216)`);

@@ -397,7 +397,41 @@ function firstReflectionPlan(level){
   ['hold',.62,'Confirming the result']
  ];
 }
-const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideNegativeLens"?slideNegativeLensPlan(l):l.choreography==="rotateDichroic"?dichroicPlan(l):l.choreography==="rotateSplitter"||l.choreography==="slideSplitter"?splitterPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
+function harborPlan(level){
+ const plan=[['hold',.8,'Reading the board']];
+ const device=(c,i)=>{
+  if(c.kind==='gate'){
+   plan.push(['move',1.6,'Finding the paired shutters',c.anchor.x,c.anchor.y],['switch',.35,'Flipping the shutter lever',i,c.answer],['hold',.65,'Watching the opening']);
+  }else{
+   const a=c.stops[c.initial],b=c.stops[c.answer];
+   plan.push(['move',1.45,'Reaching the screen handle',a.x,a.y],['rail',1.2,'Sliding the screen into its berth',i,a.x,a.y,b.x,b.y],['hold',.55,'Checking the open route']);
+  }
+ };
+ // Solve a rotation-only lesson before moving its screen; elsewhere clear the access path first.
+ const deferred=level.name==='Clear the Elbow';
+ if(!deferred)(level.controls||[]).forEach(device);
+ for(const [i,p] of level.solution.entries()){
+  const at=level.starts?.[p.id];
+  if(at?.placed){
+   if(Math.hypot(at.x-p.x,at.y-p.y)>.01)plan.push(
+    ['move',1.4,'Reaching the prepared optic',at.x,at.y],
+    ['drag',1.45,'Sliding along the beam',p.id,at.x,at.y,p.x,p.y,at.a],['hold',.55,'Checking the beam']);
+   if(Math.abs(at.a-p.a)>.001)plan.push(
+    ['move',.8,'Reaching the rotation handle',...handle(p.x,p.y,at.a)],
+    ['rotate',1.45,'Aiming the prepared optic',p.id,p.x,p.y,at.a,p.a],['hold',.55,'Watching the receiver']);
+  }else{
+   const trayX=480+(i-(level.solution.length-1)/2)*156,a=p.a+.035;
+   plan.push(['move',2.1,'Reaching into the tray',trayX,658],
+    ['lift',2.45,'Placing the optic',p.id,trayX,658,p.x,p.y,a],
+    ['hold',.48,'Checking the path'],['move',.75,'Reaching the rotation handle',...handle(p.x,p.y,a)],
+    ['rotate',1.12,'Aiming the optic',p.id,p.x,p.y,a,p.a],['hold',.56,'Checking the light']);
+  }
+ }
+ if(deferred)(level.controls||[]).forEach(device);
+ plan.push(['move',2.2,'Moving cursor aside',480,600],['hold',.8,'Confirming the receivers']);
+ return plan;
+}
+const plans=[steps,secondSteps,...additionalPlans,...levels.slice(6).map(l=>l.revision==='harbor-1'?harborPlan(l):l.choreography==="firstReflection"?firstReflectionPlan(l):l.choreography==="lightBend"?lightBendPlan(l):l.choreography==="firstBounce"?firstBouncePlan(l):l.choreography==="prismPrimer"?prismPrimerPlan(l):l.choreography==="lensShift"?lensShiftPlan(l):l.choreography==="shiftMirror"?shiftMirrorPlan(l):l.choreography==="slidePrism"?slidePrismPlan(l):l.choreography==="slidePositiveLens"?slidePositiveLensPlan(l):l.choreography==="slideNegativeLens"?slideNegativeLensPlan(l):l.choreography==="rotateDichroic"?dichroicPlan(l):l.choreography==="rotateSplitter"||l.choreography==="slideSplitter"?splitterPlan(l):l.choreography==="slideFocus"?slideFocusPlan(l):alignmentPlan(l))];
 // Older Top Drop bot snapshots refer to the original four-pickup timeline.
 const legacyTopDropPlan=alignmentPlan({...levels[7],starts:undefined});
 const stepsFor=(i,legacy=false)=>i===7&&legacy?legacyTopDropPlan:plans[i]||steps;
@@ -433,10 +467,20 @@ function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),ol
  const scene=levels[level]||levels[0],inventory=scene.solution,types=inventory.map(p=>[p.id,p.type]);
  const start=portrait.unproject(portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=scene.initialSelection??null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
+ const room=(scene.controls||[]).map(c=>c.initial);let roomPreview=null;
  const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]||firstPickupAngles[0]);
- const tools=Object.fromEntries(types.map(([id,type])=>[id,{id,type,x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...(oldTopDrop?undefined:scene.starts?.[id])}]));
+ const tools=Object.fromEntries(types.map(([id,type],i)=>[id,{id,type,...(inventory[i].halfLength?{halfLength:inventory[i].halfLength}:{}),x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...(oldTopDrop?undefined:scene.starts?.[id])}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
+ if(k==='switch'){
+  cursor.down=!done;
+  if(u>=.55)room[a[0]]=a[1];
+ }
+ if(k==='rail'){
+  const [control,x0,y0,x1,y1]=a,c=scene.controls[control];
+  Object.assign(cursor,{x:mix(x0,x1,e),y:mix(y0,y1,e)});cursor.down=!done;
+  if(done)room[control]=c.answer;else roomPreview={index:control,value:mix(c.initial,c.answer,e)};
+ }
  if(k==='hold'&&!cursor.down){const envelope=Math.sin(Math.PI*u)**2;cursor.x+=envelope*(2.2*Math.sin(u*5+i)+1.1*Math.sin(u*12));cursor.y+=envelope*1.8*Math.sin(u*7+i);}
  if((k==='lift'||k==='drag')&&!tools[a[0]].placed){const [id,,,x1,y1,angle=0]=a,p=tools[id],slot=types.findIndex(([toolId])=>toolId===id);
   const screen=pickupPosition(portrait.toolTrayPos(slot,inventory),portrait.project({x:x1,y:y1},level),u),position=done?{x:x1,y:y1}:portrait.unproject(screen,level);
@@ -447,7 +491,7 @@ function sample(time,level=0,legacy=false){const steps=stepsFor(level,legacy),ol
  if(k==='rotate'){const [id,x,y,a0,a1]=a,p=tools[id];selected=id;p.x=x;p.y=y;p.a=mix(a0,a1,e)+Math.sign(a1-a0)*Math.min(.012,Math.abs(a1-a0)*.08)*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;p.placed=true;cursor.x=x+83*Math.cos(p.a);cursor.y=y+83*Math.sin(p.a);cursor.down=!done;}
  if(!done)break;rest-=d;
  }
- return {tools:Object.values(tools),cursor,selected,index,phase,kind,done:time>=durationFor(level,legacy)};
+ return {tools:Object.values(tools),room,roomPreview,cursor,selected,index,phase,kind,done:time>=durationFor(level,legacy)};
 }
 const api={steps,duration,sample,stepsFor,durationFor};root.LightChoreography=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

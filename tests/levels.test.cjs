@@ -26,6 +26,7 @@ test('200 campaign scenes and 16 archive scenes retain distinct identities',()=>
 
 for(let i=2;i<L.length;i++){
  const l=L[i], total=l.targets.length;
+ if(l.revision)continue; // redesigned rooms are covered by harbor.test.cjs
  const bundle=(tools,sources=O.sourcesFor(l))=>O.spectralBundle(sources,[...(l.fixed||[]),...tools],l.targets,l.walls,required(l));
  test(l.name+' collects every required spectral band and needs every tool',()=>{
   const solved=bundle(l.solution);
@@ -98,90 +99,6 @@ test('Side Corridor tuning accepts small final-mirror offsets without accepting 
  const l=L[6],solve=deg=>O.spectralBundle(l.source,l.solution.map((p,i)=>i===2?{...p,a:p.a+deg*Math.PI/180}:p),l.targets,l.walls,l.requiredTypes);
  for(const deg of [-.15,0,.15])assert.equal(solve(deg).count,3);
  for(const deg of [-.5,.5])assert.ok(solve(deg).count<3);
-});
-
-test('First Bounce isolates angle practice with a wide but physical reflected-light target',()=>{
- const l=L[16],p=l.solution[0],solve=(tools,source=l.source)=>O.spectralBundle(source,tools,l.targets,l.walls,l.requiredTypes);
- assert.equal(l.source.bandpass,530);assert.equal(l.solution.length,1);
- assert.ok(O.toolFits({...p,...l.starts.f},l.walls));
- assert.equal(solve([{...p,...l.starts.f}]).count,0);
- assert.equal(solve([]).count,0);
- assert.equal(O.trace(l.source,[],530,0,l.walls).blockedBy,'straight-stop');
- for(const angle of [-2,0,2]) assert.equal(solve([{...p,a:p.a+angle*Math.PI/180}]).count,1);
- for(const angle of [-5,5]) assert.equal(solve([{...p,a:p.a+angle*Math.PI/180}]).count,0);
- assert.equal(solve([p],{...l.source,bandpass:650}).count,0);
-});
-
-test('Amber Pickup requires intercepting the side emitter and gives a usable, finite aiming window',()=>{
- const l=L[17],p=l.solution[0],solve=tools=>O.spectralBundle(l.source,tools,l.targets,l.walls,l.requiredTypes);
- assert.equal(O.trace(l.source,[],590,0,l.walls).blockedBy,'direct-cap');
- assert.equal(solve([]).count,0);
- assert.equal(solve([{...p,x:p.x+100}]).count,0);
- for(const deg of [-1.25,0,1.25])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180}]).count,1);
- for(const deg of [-4,4])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180}]).count,0);
-});
-
-test('Blue Relay requires two physical bounces and does not credit a one-bounce shortcut',()=>{
- const l=L[18],p=l.solution[0],t=l.targets[0],fixed=l.fixed[0];
- const solve=(objects,targets=l.targets,walls=l.walls)=>O.spectralBundle(l.source,objects,targets,walls,l.requiredTypes);
- assert.deepEqual(O.trace(l.source,[p,fixed],470,0,l.walls).path.slice(0,2),['mirror','mirror']);
- assert.equal(solve([p]).count,0);assert.equal(solve([fixed]).count,0);
- for(const deg of [-1,0,1])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180},fixed]).count,1);
- for(const deg of [-4,4])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180},fixed]).count,0);
- // Enable a single-bounce route in a wall-free test fixture. The actual rays
- // still illuminate the target, but only the ordinary one-bounce goal scores.
- const shortcut={...p,a:(Math.PI+Math.atan2(t.y-p.y,t.x-p.x))/2};
- assert.equal(solve([shortcut],[{...t,minReflections:1}],[]).count,1);
- const rejected=solve([shortcut],l.targets,[]);
- assert.ok(rejected.receivers[0].energy>0);assert.equal(rejected.count,0);
-});
-
-test('Crimson Return puts both mirrors in play and rejects incorrectly folded returns',()=>{
- const l=L[19],t=l.targets[0];
- const solve=tools=>O.spectralBundle(l.source,tools,l.targets,l.walls,l.requiredTypes);
- const ray=O.trace(l.source,l.solution,650,0,l.walls);
- assert.deepEqual(ray.path.slice(0,2),['mirror','mirror']);
- assert.equal(O.sourcesFor(l).length,1);assert.equal(l.fixed,undefined);
- assert.equal(l.solution.length,2);assert.equal(t.minReflections,2);
- assert.equal(O.trace(l.source,[],650,0,l.walls).blockedBy,'straight-stop');
- for(let i=0;i<2;i++){
-  const adjusted=deg=>l.solution.map((p,n)=>n===i?{...p,a:p.a+deg*Math.PI/180}:p);
-  assert.equal(solve(l.solution.filter((p,n)=>i!==n)).count,0);
-  for(const deg of [-.75,.75])assert.equal(solve(adjusted(deg)).count,1);
-  for(const deg of [-4,4])assert.equal(solve(adjusted(deg)).count,0);
- }
-});
-
-test('Prism Primer isolates prism adjustment and scores the separated red and violet light',()=>{
- const l=L[20],p=l.solution[0],fixed=l.fixed[0],solve=(tools)=>O.spectralBundle(l.source,tools,l.targets,l.walls,l.requiredTypes);
- assert.equal(l.source.bandpass,undefined);
- assert.ok(O.toolFits({...p,...l.starts.p},l.walls));
- assert.equal(solve([fixed]).count,0);assert.equal(solve([p]).count,0);
- assert.equal(solve([fixed,{...p,...l.starts.p}]).count,0);
- assert.equal(O.trace(l.source,[fixed],650,0,l.walls).blockedBy,'white-stop');
- for(const deg of [-.5,0,.5])assert.equal(solve([fixed,{...p,a:deg*Math.PI/180}]).count,2);
- for(const deg of [-4,4])assert.equal(solve([fixed,{...p,a:deg*Math.PI/180}]).count,0);
-});
-
-test('Spectrum Pickup requires finding a placement for the prism and separating three colors',()=>{
- const l=L[21],p=l.solution[0],m=l.fixed[0],solve=tools=>O.spectralBundle(l.source,tools,l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(l.targets.map(t=>t.i),[0,2,4]);
- assert.equal(l.starts,undefined);
- assert.equal(O.trace(l.source,[m],650,0,l.walls).blockedBy,'straight-stop');
- assert.equal(solve([m]).count,0);assert.equal(solve([p]).count,0);
- assert.equal(solve([m,{...p,y:p.y+145}]).count,0);
- for(const deg of [-.35,0,.35])assert.equal(solve([m,{...p,a:p.a+deg*Math.PI/180}]).count,3);
- for(const dy of [-1,1])assert.equal(solve([m,{...p,y:p.y+dy}]).count,3);
- for(const deg of [-4,4])assert.equal(solve([m,{...p,a:p.a+deg*Math.PI/180}]).count,0);
-});
-
-test('Spectrum Turn makes the prism split first and a mirror redirect both selected bands',()=>{
- const l=L[22],p=l.solution[0],m=l.solution[1],solve=tools=>O.spectralBundle(l.source,tools,l.targets,l.walls,l.requiredTypes);
- for(const nm of [410,650])assert.deepEqual(O.trace(l.source,[p,m],nm,0,l.walls).path.slice(0,3),['prism','prism','mirror']);
- assert.equal(solve([p]).count,0);assert.equal(solve([m]).count,0);
- for(const deg of [-.5,0,.5])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180},m]).count,2);
- for(const deg of [-.25,.25])assert.equal(solve([p,{...m,a:m.a+deg*Math.PI/180}]).count,2);
- assert.equal(solve([p,{...m,a:m.a+4*Math.PI/180}]).count,0);
 });
 
 test('Green Focus concentrates three parallel beams and rejects an ordinary flat reflection',()=>{
@@ -390,12 +307,9 @@ test('chapters introduce each optic before remixing it, with a guided exercise f
    assert.equal(defs.introduces,p.type);
    assert.equal(l.solution.length,1);
    assert.ok(l.starts?.[l.solution[0].id]?.placed,'first new tool is already on the board');
-   // The roadmap gives prisms a distinct translation exercise between the
-   // first rotation and the first pickup, without introducing a new optic.
-   if(p.type==='prism')assert.equal(L[order[i+1]].choreography,'slidePrism');
    if(p.type==='concaveMirror')assert.equal(L[order[i+1]].choreography,'firstBounce');
    if(p.type==='convexMirror')assert.equal(L[order[i+1]].choreography,'slideFocus');
-   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens','beamSplitter','redDichroic'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:1)]];
+   const pickup=L[order[i+(['convexMirror','convexLens','concaveLens','beamSplitter','redDichroic'].includes(p.type)?3:['prism','concaveMirror'].includes(p.type)?2:p.type==='mirror'?4:1)]];
    assert.deepEqual(pickup.solution.map(q=>q.type),[p.type]);
    assert.ok(!pickup.starts?.[pickup.solution[0].id]?.placed);
    first.set(p.type,id);
@@ -417,96 +331,6 @@ test('Top Drop keeps the old hardware and saves while only asking beginners to a
  assert.ok(C.durationFor(7)<C.durationFor(7,true));
  assert.ok(C.sample(0,7,true).tools.every(p=>!p.placed));
  assert.equal(C.sample(0,7).tools.filter(p=>p.placed).length,3);
-});
-
-test('the roadmap reserves levels 1–16 for flat mirrors, then unlocks the prism',()=>{
- const ids=globalThis.LightLevelOrder, first=ids.slice(0,16).map(i=>L[i]);
- assert.deepEqual(ids.slice(0,16),[16,17,36,37,38,39,40,41,18,42,19,43,44,45,46,47]);
- assert.deepEqual(first.map(l=>l.solution.length),[1,1,1,1,1,1,1,1,1,2,2,2,2,3,3,3]);
- assert.deepEqual(first.map(l=>l.fixed?.length||0),[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0]);
- assert.equal(L[ids[16]].name,'Prism Primer');
- for(const [n,l] of first.entries()){
-  const all=[...(l.fixed||[]),...l.solution], goal=l.targets[0];
-  assert.ok(l.source.bandpass&&all.every(p=>p.type==='mirror'));
-  assert.equal(goal.minReflections??1,all.length);
-  assert.equal(O.trace(l.source,all,l.source.bandpass,0,l.walls).path.length,all.length);
-  const testSolve=(optics,target=goal)=>O.spectralBundle(l.source,optics,[target],l.walls);
-  for(const p of all)assert.equal(testSolve(all.filter(q=>q!==p),{...goal,minReflections:0}).count,0,'Level '+(n+1)+' mirror '+p.id+' is physically needed');
-  for(const p of l.solution)for(const sign of [-1,1]){
-   const angle=n<4?1.5:n<13?1:.5;
-   const shifted=(k,amount)=>all.map(q=>q===p?{...p,[k]:p[k]+sign*amount}:q);
-   assert.equal(testSolve(shifted('a',angle*Math.PI/180)).count,1,'forgiving angle in '+l.name);
-   for(const axis of ['x','y'])assert.equal(testSolve(shifted(axis,2)).count,1,'forgiving position in '+l.name);
-  }
- }
-});
-
-test('roadmap route signatures: rotate and slide, opposite edges, circular gap and layered apertures',()=>{
- const P=require('../src/portrait-layout.js'), ids=globalThis.LightLevelOrder, q=n=>L[ids[n-1]];
- const tilt=q(4), [mirror]=tilt.solution, seed=tilt.starts[mirror.id];
- const solve=(p)=>O.spectralBundle(tilt.source,[p],tilt.targets,tilt.walls).count;
- assert.equal(solve({...seed,type:'mirror',id:mirror.id,a:mirror.a}),0,'rotation alone cannot reach the incoming ray');
- assert.equal(solve({...mirror,a:seed.a}),0,'sliding alone cannot reach the receiver');
- assert.equal(solve(mirror),1);
- const top=q(6);
- assert.ok(P.project(top.source,ids[5]).y<170&&P.project(top.targets[0],ids[5]).y>790);
- assert.equal(q(8).walls.filter(w=>w.shape==='circle').length,2);
- assert.ok(q(13).walls.some(w=>w.points?.length===3)&&q(13).walls.some(w=>w.shape==='circle'));
- assert.equal(q(12).walls.length,4);
- assert.equal(q(16).walls.filter(w=>w.id.includes('layer-')).length,6);
-});
-
-test('the second roadmap chapter uses only flat mirrors and prisms, with the exact inventory',()=>{
- const order=globalThis.LightLevelOrder, chapter=order.slice(16,40).map(id=>L[id]);
- const expected=[[0,1,1],[0,1,0],[0,1,1],[0,1,0],[0,1,0],[0,1,0],[0,1,0],[0,1,0],
- [1,1,0],[1,1,0],[1,1,0],[1,1,0],[2,1,0],[2,1,0],[2,1,0],[1,2,0],[2,1,0],[2,1,0],
- [2,1,0],[2,2,0],[3,1,0],[2,1,0],[3,1,0],[3,1,0]];
- assert.deepEqual(chapter.map(l=>[l.solution.filter(p=>p.type==='mirror').length,l.solution.filter(p=>p.type==='prism').length,l.fixed?.length||0]),expected);
- assert.equal(L[order[40]].name,'Sliding Focus');
- for(const [n,l] of chapter.entries()){
-  const optics=[...(l.fixed||[]),...l.solution],sources=O.sourcesFor(l);
-  const solve=(z,t=l.targets)=>O.spectralBundle(sources,z,t,l.walls,required(l));
-  assert.ok(optics.every(p=>p.type==='mirror'||p.type==='prism'));
-  const b=solve(optics);
-  assert.equal(b.count,l.targets.length);
-  for(const q of b.receivers)assert.ok(q.nominalDistance!==null&&q.nominalDistance<1e-6,'Level '+(n+17)+' has a true centered ray');
-  for(const p of optics)assert.ok(O.spectralBundle(sources,optics.filter(q=>q!==p),
-   l.targets.map(t=>({...t,minReflections:0})),l.walls).count<l.targets.length,'Level '+(n+17)+' needs '+p.id+' without an artificial type gate');
-  if(n>=8&&n!==9)for(const p of l.solution)for(const d of [-.05,.05]){
-   const moved=optics.map(q=>q===p?{...p,a:p.a+d*Math.PI/180}:q);
-   assert.equal(solve(moved).count,l.targets.length,l.name+' tolerates a fine adjustment on '+p.id);
-  }
- }
-});
-
-test('prism lessons teach translation, color separation, serial optics and separate sources',()=>{
- const P=require('../src/portrait-layout.js'),order=globalThis.LightLevelOrder,stage=n=>L[order[n-1]];
- const use=(l,i)=>O.trace(l.source,[...(l.fixed||[]),...l.solution],O.colors[i].nm,0,l.walls).segments
-  .flatMap(s=>s.endSurface.startsWith('optic:')?[s.endSurface.split(':')[1]]:[]).filter((v,i,all)=>i===0||v!==all[i-1]);
- const l18=stage(18),p=l18.solution[0],seed=l18.starts[p.id];
- assert.equal(seed.a,p.a);
- assert.ok(O.dist(p,seed)>100);
- assert.equal(O.spectralBundle(l18.source,[{...p,...seed}],l18.targets,l18.walls).count,0);
- assert.equal(stage(20).targets.length,3);assert.equal(stage(23).targets.length,4);
- const l22=stage(22),post=l22.walls.find(w=>w.id==='spectral-divider');
- assert.deepEqual(l22.targets.map(t=>t.i),[0,3]);
- const [px,py]=Object.values(P.project(post,order[21]));
- const lanes=l22.targets.map(t=>{
-  const ray=O.trace(l22.source,l22.solution,O.colors[t.i].nm,0,l22.walls),seg=ray.segments.at(-1);
-  const a=P.project(seg.a,order[21]),b=P.project(seg.b,order[21]);
-  return a.x+(b.x-a.x)*(py-a.y)/(b.y-a.y)-px;
- });
- assert.ok(lanes[0]>post.r&&lanes[1]<-post.r);
- assert.ok(P.project(stage(27).source,order[26]).y<175);
- for(const n of [30,39])assert.deepEqual(use(stage(n),0),n===30?['m1','p1','m2']:['m1','m2','p1','m3']);
- assert.notEqual(use(stage(31),0).at(-1),use(stage(31),4).at(-1));
- for(const n of [32,36])for(const color of [0,4])assert.deepEqual(use(stage(n),color).slice(-2),['p1','p2']);
- const l34=stage(34);assert.ok(P.project(l34.source,order[33]).x>500&&l34.targets.every(t=>P.project(t,order[33]).x<320));
- for(const n of [35,40])assert.deepEqual(stage(n).targets.map(t=>t.i),[0,1,2,3,4]);
- const l38=stage(38);
- assert.equal(l38.source.bandpass,undefined);assert.equal(l38.extraSources[0].bandpass,530);
- assert.equal(O.spectralBundle(l38.extraSources[0],l38.solution,l38.targets,l38.walls).count,1);
- assert.deepEqual(use(stage(40),2),['m1','m2','m3','p1']);
 });
 
 test('concave roadmap 41–64 has the exact inventory and each curved surface is necessary',()=>{

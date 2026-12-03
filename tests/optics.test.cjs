@@ -7,7 +7,7 @@ test('total internal reflection above critical angle',()=>assert.equal(refract(V
 test('violet index exceeds red index',()=>{assert.ok(glass('prism',410)>glass('prism',650));assert.ok(glass('convexLens',410)>glass('convexLens',650));});
 test('converging and diverging lenses bend off-axis ray in opposite directions',()=>{let s={x:65,y:350,a:0};let c=trace(s,[P('l','convexLens',250,350)],530,15),d=trace(s,[P('l','concaveLens',250,350)],530,15);assert.ok(c.d.y<0);assert.ok(d.d.y>0);});
 test('curved mirrors reflect off-axis rays differently',()=>{let s={x:65,y:350,a:0};let c=trace(s,[P('m','concaveMirror',250,350,Math.PI)],530,15),d=trace(s,[P('m','convexMirror',250,350,Math.PI)],530,15);assert.ok(c.d.x<0&&d.d.x<0);assert.ok(c.d.y<0&&d.d.y>0);});
-for(const l of L)test(l.name+' — nominal detector rays require a guided path',()=>{
+for(const l of L.filter(level=>!level.revision))test(l.name+' — nominal detector rays require a guided path',()=>{
  const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
  const r=score(sources,optics,l.targets,l.walls);
  const spectral=l.targets.some(t=>t.mode==='broadband'||t.mode==='mixed')?O.spectralBundle(sources,optics,l.targets,l.walls,l.requiredTypes||[]):null;
@@ -30,7 +30,7 @@ for(const l of L)test(l.name+' — nominal detector rays require a guided path',
 });
 
 test('opaque rectangle absorbs light before a detector',()=>{const s={x:65,y:350,a:0},w={id:'wall',x:180,y:300,w:12,h:100};const r=trace(s,[],530,0,[w]);assert.equal(r.blockedBy,'wall');close(r.segments.at(-1).b.x,180);assert.ok(!O.toolFits(P('m','mirror',185,350),[w]));assert.ok(O.toolFits(P('m','mirror',250,350),[w]));});
-for(const l of L)test(l.name+' — mandatory mirror, solid obstacles, distinct targets',()=>{
+for(const l of L.filter(level=>!level.revision))test(l.name+' — mandatory mirror, solid obstacles, distinct targets',()=>{
  const sources=O.sourcesFor(l),optics=[...(l.fixed||[]),...l.solution];
  assert.ok(l.walls.length>0);
  if(l.targets.length>1)assert.ok(l.spacing>=20);

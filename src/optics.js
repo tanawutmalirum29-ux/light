@@ -35,7 +35,7 @@ function localShape(type){
 }
 const shapes=Object.fromEntries(Object.keys(TYPES).map(t=>[t,localShape(t)]));
 const isMirror=t=>t==='mirror'||t==='beamSplitter'||isDichroic(t)||t.endsWith('Mirror');
-function geom(p){return shapes[p.type].map(q=>add(rot(q,p.a),p));}
+function geom(p){const shape=p.type==='mirror'&&Number.isFinite(p.halfLength)?[V(0,-p.halfLength),V(0,p.halfLength)]:shapes[p.type];return shape.map(q=>add(rot(q,p.a),p));}
 function hitSeg(o,d,a,b){let e=sub(b,a),den=cross(d,e);if(Math.abs(den)<1e-10)return null;let r=sub(a,o),t=cross(r,e)/den,u=cross(r,d)/den;if(t<EPS||u< -1e-8||u>1+1e-8)return null;return {t,p:add(o,mul(d,t)),n:unit(V(e.y,-e.x))};}
 const bounds=[V(B.x,B.y),V(B.x+B.w,B.y),V(B.x+B.w,B.y+B.h),V(B.x,B.y+B.h)];
 function inside(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;}
