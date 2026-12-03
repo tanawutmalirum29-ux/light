@@ -202,3 +202,18 @@ assert.ok(get().complete);
 assert.equal(reg.scene.controls.find(control=>control.id==='next').disabled(),true);
 set('next');assert.equal(get().level,13);
 console.log('Last campaign stage never jumps to the new storage slot: PASS');
+
+const order=Array.from(g.LightLevelOrder);
+set('level',String(order[20]));const lateSave=reg.snapshot.save();assert.equal(lateSave.level,order[20]);
+reg.scene.setHostedUI(true);
+const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value:c.read(),options:c.options.slice(0,20)}:{id:c.id,kind:c.kind,value:c.read?.(),max:c.max});
+assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
+assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
+assert.equal(host().find(c=>c.id==='levelNumber').value,21);
+set('levelNumber',22);assert.equal(get().level,order[20],'editing the draft does not restart');
+set('goToLevel',null);assert.equal(get().level,order[21]);
+assert.match(host().find(c=>c.id==='currentLevel').value,/^Level 22 /);
+reg.snapshot.restore(lateSave);assert.equal(get().level,order[20]);assert.equal(host().find(c=>c.id==='levelNumber').value,21);
+set('levelNumber',0);set('levelNumber',21.5);assert.equal(host().find(c=>c.id==='levelNumber').value,21);
+reg.scene.setHostedUI(false);assert.equal(reg.scene.controls.find(c=>c.id==='level').options.length,order.length);
+console.log('Hosted level jump handles bridge limit and restores a stage above 20: PASS');
