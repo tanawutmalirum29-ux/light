@@ -215,6 +215,39 @@ test('recorded clip plays exactly two sequential puzzles and the pointer clicks 
  assert.equal(get().clipRun.done,true);assert.equal(get().level,order[1]);step(300);assert.equal(get().level,order[1]);
  set('clipCount',1);set('autoNext',false);set('start');
 });
+test('all cinematic openings begin at Next and go straight to the first real interaction',()=>{
+ const C=g.LightChoreography,P=g.LightPortrait;
+ for(const id of order){
+  const original=C.stepsFor(id);
+  for(const origin of [{x:320,y:717},{x:320,y:1028}]){
+   const route=C.openingFrom(id,origin);
+   assert.ok(route&&route.steps[0][0]==='move');
+   const q=P.project(C.sample(0,id,false,route).cursor,id);
+   assert.ok(Math.hypot(q.x-origin.x,q.y-origin.y)<1e-6);
+   assert.deepEqual(route.steps.filter(s=>s[0]!=='hold'&&s[0]!=='move'),original.filter(s=>s[0]!=='hold'&&s[0]!=='move'));
+   const mid=P.project(C.sample(route.firstMoveDuration/2,id,false,route).cursor,id);
+   const target=P.project(C.sample(route.firstMoveDuration,id,false,route).cursor,id);
+   assert.ok(Math.hypot(mid.x-origin.x,mid.y-origin.y)>1e-4||Math.hypot(route.target.x-origin.x,route.target.y-origin.y)<1e-4);
+   assert.ok(Math.hypot(target.x-route.target.x,target.y-route.target.y)<1e-6);
+   assert.ok(route.duration<=C.durationFor(id)+1e-6);
+  }
+ }
+});
+test('a two-puzzle take has no tray-center waypoint and resumes opening snapshots at the same pointer',()=>{
+ clearFilters();select(order[1],{speed:.5});set('clipCount',2);set('endCard',true);registration.recording.prepareRestart();registration.recording.launch();
+ const origin=get().openingRoute.origin;assert.equal(origin.x,320);assert.equal(origin.y,717);step(10,16);
+ const before=get(),saved=registration.snapshot.save();registration.snapshot.restore(saved);const restored=get();
+ assert.ok(Math.hypot(restored.portrait.pointer.x-before.portrait.pointer.x,restored.portrait.pointer.y-before.portrait.pointer.y)<1e-6);
+ assert.throws(()=>registration.snapshot.restore({...saved,openingOrigin:{x:-1,y:717}}));set('pause',false);
+ set('level',String(order[1]));set('clipCount',2);registration.recording.prepareRestart();registration.recording.launch();
+ let previous=get(),transition=false,firstDown=false;
+ for(let i=0;i<6000&&!firstDown;i++){step(1,16);const s=get();
+  if(s.level!==previous.level){transition=true;assert.equal(s.intro,0);assert.ok(Math.hypot(s.portrait.pointer.x-previous.portrait.pointer.x,s.portrait.pointer.y-previous.portrait.pointer.y)<1e-6);assert.equal(s.elapsed,0);assert.ok(s.openingRoute);}
+  if(transition&&s.pointer.down){firstDown=true;assert.ok(s.elapsed>=s.openingRoute.firstMoveDuration);}
+  previous=s;
+ }
+ assert.ok(transition&&firstDown);set('start');
+});
 test('branded outro renders before exactly one accepted capture stop, and retries a paused recorder',()=>{
  clearFilters();select(order[0],{speed:4});set('clipCount',1);set('outroName','Creator test');set('finalHold',2);
  const saved=registration.snapshot.save();assert.equal(saved.outroName,'Creator test');
