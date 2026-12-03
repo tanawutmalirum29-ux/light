@@ -333,6 +333,19 @@ function paintLevelPreview(surface,index,solved){
   drawTray(P.trayGroups(placed));
  }finally{ctx=liveContext;}
 }
+let sidePreview=false,previewIndex=null,previewSolved=false,previewFrame=null,previewSurface=null;
+function studioPreview(number,solved=false){
+ if(recordPrepared||!sidePreview||!Number.isInteger(number)||number<1||number>order.length)return;
+ const id=order[number-1];if(previewFrame&&previewIndex===number&&previewSolved===solved)return;
+ previewSurface??=document.createElement('canvas');previewSurface.width=324;previewSurface.height=576;
+ paintLevelPreview(previewSurface,id,solved);
+ let image=previewSurface.toDataURL('image/webp',.82);
+ // Older browsers may fall back to PNG. The frame bridge bounds the payload.
+ if(image.length>90000)image=previewSurface.toDataURL('image/jpeg',.72);
+ if(image.length>90000)throw Error('Preview exceeds size limit');
+ previewIndex=number;previewSolved=solved;
+ const l=L[id];previewFrame={image,title:levelHeading(number-1,false)+' · '+l.name,detail:lessons[id].chapter+' · '+l.targets.length+' จุดรับแสง'};
+}
 function openLevelPreview(){
  if(recordPrepared||!preview)return;
  preview.open();
@@ -386,9 +399,23 @@ const hostedControls=[
  currentLevel,
  ...controls.filter(c=>c.id!=='level'&&c.id!=='currentLevel')
 ];
+const previewOrdinal=()=>previewIndex??order.indexOf(state.level)+1;
+const studioPreviewControls=[
+ {...action('previewStart','Level preview','ดูพรีวิวด่าน',()=>studioPreview(order.indexOf(state.level)+1),()=>recordPrepared),lockDuringRecording:true},
+ {id:'previewNumber',group:'Level preview',label:'เลขด่านพรีวิว',kind:'number',min:1,max:order.length,step:1,input:'keypad',
+  read:previewOrdinal,apply:v=>studioPreview(v,previewSolved),disabled:()=>recordPrepared,lockDuringRecording:true},
+ {...bool('previewSolved','Level preview','แสดงคำตอบ',()=>previewSolved,v=>studioPreview(previewOrdinal(),v)),
+  disabled:()=>recordPrepared,lockDuringRecording:true},
+ {id:'previewFrame',group:'Level preview',label:'ภาพพรีวิวด่าน',kind:'preview',read:()=>previewFrame,lockDuringRecording:true}
+];
+const hostedDockControls=[...hostedControls.filter(c=>c.id!=='previewLevels'),...studioPreviewControls];
 function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){let section=document.createElement('section');let h=document.createElement('h2');h.textContent=group;section.append(h);let grid=document.createElement('div');grid.className='control-grid';section.append(grid);for(const c of controls.filter(c=>c.group===group)){let wrap=document.createElement('label');wrap.className='control '+c.kind;let label=document.createElement('span');label.textContent=c.label;wrap.append(label);let el;if(c.kind==='action'){el=document.createElement('button');el.textContent=c.label;label.hidden=true;el.onclick=()=>{if(c.id!=='previewLevels')unlock();c.apply();syncUI();};}else if(c.kind==='status'){el=document.createElement('output');}else if(c.kind==='select'){el=document.createElement('select');for(let o of c.options){let op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.append(op);}el.onchange=()=>{unlock();c.apply(el.value);syncUI();};}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':'number';if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;}el.onchange=()=>{unlock();if(c.kind==='boolean')c.apply(el.checked);else if(el.value!==''&&Number.isFinite(Number(el.value)))c.apply(clamp(Number(el.value),c.min,c.max));syncUI();};}el.id='ctrl-'+c.id;wrap.append(el);grid.append(wrap);}ui.append(section);}}
 function syncUI(){for(const c of controls){const e=$('#ctrl-'+c.id);if(!e)continue;e.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='status')e.value=c.read();else if(c.kind==='boolean')e.checked=c.read();else if(c.kind!=='action'&&document.activeElement!==e)e.value=c.kind==='number'?String(Math.round(c.read()*1000)/1000):c.read();}}
-function setHostedUI(enabled){hosted=enabled===true;document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;}
+function setHostedUI(enabled,options){
+ hosted=enabled===true;sidePreview=hosted&&options?.sidePreview===true;preview?.close();
+ if(!sidePreview){previewIndex=null;previewSolved=false;previewFrame=null;}
+ document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;
+}
 function save(){return {level:state.level,...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',bot:state.bot,speed:state.speed,autoNext:false,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
 function restore(s){
  const target=L[s?.level],revised=target?.revision&&target.revision!==s.sceneRevision;
@@ -402,12 +429,12 @@ function restore(s){
  if(s.receiverFeedback!==undefined)receiverFeedback.restore(s.receiverFeedback,receivers,opticalHits);else receiverFeedback.prime(receivers,opticalHits,{locked:!!s.finish});
  syncReceiverResult();sparks=[];draw();syncUI();}
 const previewDialog=$('#level-preview');
-if(previewDialog&&typeof previewDialog.showModal==='function')preview=LightLevelPreview.create(previewDialog,{
+if(previewDialog&&typeof previewDialog.querySelector==='function')preview=LightLevelPreview.create(previewDialog,{
  levels:L,order,lessons,campaign,current:()=>state.level,paint:paintLevelPreview,
  onVisibility:()=>{last=0;syncPauseAudio();}
 });
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
-const registration={canvas,scene:{get controls(){return hosted?hostedControls:controls;},setHostedUI},recording:{prepareRestart(){recordPrepared=true;preview?.close();setPause(true);reset();recalc();draw();},launch(){preview?.close();recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
+const registration={canvas,scene:{get controls(){return hosted?(sidePreview?hostedDockControls:hostedControls):controls;},setHostedUI},recording:{prepareRestart(){recordPrepared=true;preview?.close();setPause(true);reset();recalc();draw();},launch(){preview?.close();recordPrepared=false;setPause(false);last=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
 window.LightGame={getState:()=>({level:state.level,paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
 })();
