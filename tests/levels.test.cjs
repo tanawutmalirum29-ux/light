@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('twenty-six authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,26);
- assert.equal(new Set(L.map(l=>l.name)).size,26);
+test('twenty-seven authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,27);
+ assert.equal(new Set(L.map(l=>l.name)).size,27);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,...Array.from({length:11},(_,i)=>i+3)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,...Array.from({length:11},(_,i)=>i+3)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -213,5 +213,17 @@ test('Blue Scatter needs a convex surface to separate parallel same-color inputs
  for(const angle of [-4,4])assert.equal(solve({...p,a:p.a+angle*Math.PI/180}).count,0);
  assert.equal(solve({...p,...l.starts.v}).count,0);
  for(const source of sources)assert.equal(solve(p,[source]).count,1);
+ for(const type of ['mirror','concaveMirror'])assert.equal(solve({...p,type},sources,[]).count,0);
+});
+
+test('Chromatic Fork sends two differently colored inputs off the same convex mirror',()=>{
+ const l=L[26],p=l.solution[0],sources=O.sourcesFor(l);
+ const solve=(m=p,emitters=sources,types=l.requiredTypes)=>O.spectralBundle(emitters,[m],l.targets,l.walls,types);
+ assert.notEqual(sources[0].a,sources[1].a);
+ assert.deepEqual(sources.map(s=>s.bandpass),[590,470]);assert.equal(l.starts,undefined);
+ for(const angle of [-1,0,1])assert.equal(solve({...p,a:p.a+angle*Math.PI/180}).count,2);
+ for(const angle of [-5,5])assert.equal(solve({...p,a:p.a+angle*Math.PI/180}).count,0);
+ for(const source of sources)assert.equal(solve(p,[source]).count,1);
+ assert.equal(solve(p,[{...sources[0],bandpass:470},{...sources[1],bandpass:590}]).count,0);
  for(const type of ['mirror','concaveMirror'])assert.equal(solve({...p,type},sources,[]).count,0);
 });

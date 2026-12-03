@@ -1535,10 +1535,29 @@ const blueScatter={
  spacing:255.5,
  limit:60
 };
+// Place a convex mirror where the two colored feeds approach from different
+// angles. Its spreading surface sends them back into two separate lanes.
+const chromaticFork={
+ name:"Chromatic Fork",
+ source:{x:612.6834543383505,y:365.7571447069826,a:3.5331345274097594,bandpass:590},
+ extraSources:[{x:577.812135793867,y:470.9968181041779,a:-2.41497180198183,bandpass:470}],
+ solution:[{id:"v",type:"convexMirror",x:500,y:354,a:.45,placed:true}],
+ targets:[
+  {x:773.2403697038646,y:351.6124564725775,i:1,r:19,precision:{coreRadius:14}},
+  {x:710.2159172134203,y:551.0539726829186,i:3,r:19,precision:{coreRadius:14}}
+ ],
+ walls:[
+  {id:"infeed-stop",x:399,y:278,w:19,h:128},
+  {id:"fan-divider",shape:"circle",x:702,y:461,r:23}
+ ],
+ requiredTypes:["convexMirror"],
+ spacing:209.2,
+ limit:68
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter];
-root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,...legacyLevels.slice(3).map((_,i)=>i+3)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay,crimsonReturn,prismPrimer,spectrumPickup,spectrumTurn,greenFocus,amberConfluence,blueScatter,chromaticFork];
+root.LightLevelOrder=Object.freeze([16,17,18,19,20,21,22,23,24,14,0,15,1,2,25,26,...legacyLevels.slice(3).map((_,i)=>i+3)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);
