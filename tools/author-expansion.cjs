@@ -1,0 +1,841 @@
+/* Hand-authored expansion geometry. Source numbers 217–220; inserted by puzzle-catalog.js.
+ * Each room is calibrated and validated by tools/author-puzzles.cjs against the actual spectral solver.
+ */
+'use strict';
+module.exports = [
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 217,
+    "name": "The Switchback Window",
+    "nameTh": "หน้าต่างทางหักกลับ",
+    "limit": 600,
+    "puzzleSourceNumber": 217,
+    "training": false,
+    "walls": [
+      {
+        "id": "partition-top",
+        "x": 495,
+        "y": 80,
+        "w": 18,
+        "h": 65
+      },
+      {
+        "id": "partition-middle",
+        "x": 495,
+        "y": 245,
+        "w": 18,
+        "h": 155
+      },
+      {
+        "id": "partition-bottom",
+        "x": 495,
+        "y": 480,
+        "w": 18,
+        "h": 140
+      },
+      {
+        "id": "upper-baffle",
+        "x": 365,
+        "y": 286,
+        "w": 90,
+        "h": 18
+      },
+      {
+        "id": "right-baffle",
+        "x": 600,
+        "y": 286,
+        "w": 66,
+        "h": 18
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "cross-shutter",
+        "kind": "gate",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 455,
+          "y": 340
+        },
+        "doors": [
+          {
+            "wall": {
+              "id": "upper-shutter",
+              "x": 495,
+              "y": 145,
+              "w": 18,
+              "h": 100
+            },
+            "center": {
+              "x": 504,
+              "y": 195
+            }
+          },
+          {
+            "wall": {
+              "id": "lower-shutter",
+              "x": 495,
+              "y": 400,
+              "w": 18,
+              "h": 80
+            },
+            "center": {
+              "x": 504,
+              "y": 440
+            }
+          }
+        ]
+      }
+    ],
+    "solution": [
+      {
+        "id": "entry",
+        "type": "mirror",
+        "x": 320,
+        "y": 200,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 42
+      },
+      {
+        "id": "lower",
+        "type": "mirror",
+        "x": 320,
+        "y": 440,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 42
+      },
+      {
+        "id": "exit",
+        "type": "mirror",
+        "x": 720,
+        "y": 440,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 42
+      }
+    ],
+    "targets": [
+      {
+        "x": 720,
+        "y": 165,
+        "i": 2,
+        "r": 22,
+        "minReflections": 3,
+        "precision": {
+          "coreRadius": 17.6,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "cross-shutter"
+    ],
+    "designChanges": [
+      "curated-physical-puzzle",
+      "expansion-220",
+      "alternating-apertures-three-reflections"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0
+    ],
+    "source": {
+      "x": 110,
+      "y": 200,
+      "a": 0,
+      "bandpass": 530,
+      "power": 1
+    },
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "entry",
+        "x": 320,
+        "y": 200,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "lower",
+        "x": 320,
+        "y": 440,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "cross-shutter",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "exit",
+        "x": 720,
+        "y": 440,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 218,
+    "name": "A Rainbow Behind the Sliding Shade",
+    "nameTh": "รุ้งหลังม่านเลื่อน",
+    "limit": 600,
+    "puzzleSourceNumber": 218,
+    "training": false,
+    "walls": [
+      {
+        "id": "divider",
+        "x": 285,
+        "y": 365,
+        "w": 16,
+        "h": 57
+      },
+      {
+        "id": "spectral-bank",
+        "x": 375,
+        "y": 455,
+        "w": 190,
+        "h": 18
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "shade",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 185,
+            "y": 465
+          },
+          {
+            "x": 315,
+            "y": 465
+          }
+        ],
+        "size": {
+          "w": 78,
+          "h": 20
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "fork",
+        "type": "beamSplitter",
+        "x": 185,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "glass",
+        "type": "prism",
+        "x": 480,
+        "y": 330,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "x": 185,
+        "y": 565,
+        "i": 2,
+        "r": 20,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 8,
+          "minBandEnergy": 1.3
+        },
+        "mode": "broadband",
+        "minBands": 4
+      },
+      {
+        "x": 715.443519758547,
+        "y": 132,
+        "i": 0,
+        "r": 13,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 10,
+          "purity": 0.52,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "x": 656.5092816541264,
+        "y": 132,
+        "i": 4,
+        "r": 13,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 10,
+          "purity": 0.52,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "shade"
+    ],
+    "designChanges": [
+      "curated-physical-puzzle",
+      "expansion-220",
+      "white-branch-spectrum-rail"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
+    ],
+    "source": {
+      "x": 185,
+      "y": 125,
+      "a": 1.5707963267948966,
+      "power": 1
+    },
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "fork",
+        "x": 185,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "glass",
+        "x": 480,
+        "y": 330,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "shade",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 219,
+    "name": "Three Colors on Separate Lines",
+    "nameTh": "สามสีสามทางส่ง",
+    "limit": 600,
+    "puzzleSourceNumber": 219,
+    "training": false,
+    "walls": [
+      {
+        "id": "green-divider",
+        "x": 374,
+        "y": 110,
+        "w": 16,
+        "h": 168
+      },
+      {
+        "id": "red-divider",
+        "x": 578,
+        "y": 422,
+        "w": 16,
+        "h": 155
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "red-wheel",
+        "kind": "filter",
+        "anchor": {
+          "x": 500,
+          "y": 465
+        },
+        "initial": 0,
+        "answer": 1,
+        "window": {
+          "id": "red-window",
+          "x": 465,
+          "y": 458,
+          "w": 70,
+          "h": 14
+        }
+      },
+      {
+        "id": "blue-wheel",
+        "kind": "filter",
+        "anchor": {
+          "x": 670,
+          "y": 350
+        },
+        "initial": 0,
+        "answer": 3,
+        "window": {
+          "id": "blue-window",
+          "x": 663,
+          "y": 315,
+          "w": 14,
+          "h": 70
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "green-tap",
+        "type": "greenDichroic",
+        "x": 300,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "fork",
+        "type": "beamSplitter",
+        "x": 500,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "x": 300,
+        "y": 145,
+        "i": 2,
+        "r": 19,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15.200000000000001,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "x": 500,
+        "y": 565,
+        "i": 0,
+        "r": 19,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15.200000000000001,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "x": 820,
+        "y": 350,
+        "i": 3,
+        "r": 19,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15.200000000000001,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "red-wheel",
+      "blue-wheel"
+    ],
+    "designChanges": [
+      "curated-physical-puzzle",
+      "expansion-220",
+      "dichroic-recovery-and-selective-branches"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2
+    ],
+    "source": {
+      "x": 100,
+      "y": 350,
+      "a": 0,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 100,
+        "y": 350,
+        "a": 0,
+        "bandpass": 530,
+        "power": 1
+      },
+      {
+        "x": 100,
+        "y": 350,
+        "a": 0,
+        "bandpass": 470,
+        "power": 1
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "green-tap",
+        "x": 300,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "fork",
+        "x": 500,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "red-wheel",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "blue-wheel",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 220,
+    "name": "The Beacon's Second Shift",
+    "nameTh": "เวรสุดท้ายก่อนเปิดไฟ",
+    "limit": 600,
+    "puzzleSourceNumber": 220,
+    "training": false,
+    "walls": [
+      {
+        "id": "upper-wall-a",
+        "x": 400,
+        "y": 80,
+        "w": 16,
+        "h": 180
+      },
+      {
+        "id": "upper-wall-b",
+        "x": 400,
+        "y": 340,
+        "w": 16,
+        "h": 120
+      },
+      {
+        "id": "lower-wall-b",
+        "x": 400,
+        "y": 540,
+        "w": 16,
+        "h": 80
+      },
+      {
+        "id": "floor-divider",
+        "x": 450,
+        "y": 395,
+        "w": 420,
+        "h": 16
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "emitter",
+        "kind": "source",
+        "initial": 1,
+        "answer": 1,
+        "sourceIndex": 0,
+        "angles": [
+          -1.5707963267948966,
+          0
+        ],
+        "anchor": {
+          "x": 120,
+          "y": 300
+        }
+      },
+      {
+        "id": "key",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "x": 120,
+          "y": 125,
+          "i": 2,
+          "r": 17,
+          "minReflections": 0,
+          "precision": {
+            "coreRadius": 13.600000000000001,
+            "purity": 0.86,
+            "nominalWindow": 14,
+            "centroidTolerance": 12,
+            "minEnergy": 2,
+            "minBandEnergy": 1.3
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "key-door",
+            "x": 400,
+            "y": 260,
+            "w": 16,
+            "h": 80
+          },
+          "center": {
+            "x": 408,
+            "y": 300
+          }
+        }
+      },
+      {
+        "id": "weight",
+        "kind": "weight",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 265,
+            "y": 150
+          },
+          {
+            "x": 265,
+            "y": 220
+          }
+        ],
+        "plateStop": 1,
+        "door": {
+          "wall": {
+            "id": "lower-door",
+            "x": 400,
+            "y": 460,
+            "w": 16,
+            "h": 80
+          },
+          "center": {
+            "x": 408,
+            "y": 500
+          }
+        }
+      },
+      {
+        "id": "blue-wheel",
+        "kind": "filter",
+        "anchor": {
+          "x": 575,
+          "y": 500
+        },
+        "initial": 0,
+        "answer": 3,
+        "window": {
+          "id": "wheel-window",
+          "x": 568,
+          "y": 465,
+          "w": 14,
+          "h": 70
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "relay-mirror",
+        "type": "mirror",
+        "x": 600,
+        "y": 300,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 42
+      }
+    ],
+    "targets": [
+      {
+        "x": 600,
+        "y": 125,
+        "i": 2,
+        "r": 19,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 15.200000000000001,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "x": 820,
+        "y": 500,
+        "i": 3,
+        "r": 19,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15.200000000000001,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "emitter",
+      "key",
+      "weight",
+      "blue-wheel"
+    ],
+    "designChanges": [
+      "curated-physical-puzzle",
+      "expansion-220",
+      "latched-handoff-and-independent-color-feed"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "key"
+        ]
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      3
+    ],
+    "source": {
+      "x": 120,
+      "y": 300,
+      "a": 0,
+      "bandpass": 530,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 120,
+        "y": 500,
+        "a": 0,
+        "bandpass": 650,
+        "power": 1
+      },
+      {
+        "x": 120,
+        "y": 500,
+        "a": 0,
+        "bandpass": 470,
+        "power": 1
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "emitter",
+        "value": 0
+      },
+      {
+        "kind": "wait",
+        "duration": 0.6
+      },
+      {
+        "kind": "control",
+        "id": "emitter",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "relay-mirror",
+        "x": 600,
+        "y": 300,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "weight",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "blue-wheel",
+        "value": 3
+      }
+    ]
+  }
+];
