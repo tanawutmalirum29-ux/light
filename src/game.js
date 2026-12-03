@@ -173,7 +173,11 @@ function renderBoard(){box(B.x,B.y,B.w,B.h,17,'#0a1727','#2b435b');ctx.save();ct
  for(const w of level.walls)renderObstacle(w);
  // Wall ends are not painted with artificial colored dots.
  for(const p of level.fixed||[]){
-  if(p.mounted){
+  if(p.mounted&&p.type==='mirror'){
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
+   for(const dy of [-56,56]){box(-13,dy-6,26,12,4,'#304b65','#7b99b3');circle(-8,dy,2,'#bccbd5');circle(8,dy,2,'#bccbd5');}
+   ctx.restore();
+  }else if(p.mounted){
    box(p.x-54,p.y-71,108,142,12,null,'#56738b77');
    for(const dx of [-46,46])for(const dy of [-63,63])circle(p.x+dx,p.y+dy,3,'#48647a','#9eb6c488',1);
   }

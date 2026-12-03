@@ -1383,10 +1383,25 @@ const amberPickup={
  requiredTypes:["mirror"],
  limit:50
 };
+// One fixed relay and one tray mirror introduce a second bounce without
+// requiring the player to line up both surfaces at once.
+const blueRelay={
+ name:"Blue Relay",
+ source:{x:70,y:355,a:0,bandpass:470},
+ fixed:[{id:"relay",type:"mirror",mounted:true,x:530,y:187.47764000028312,a:1.5357963267948964,placed:true}],
+ solution:[{id:"f",type:"mirror",x:305,y:355,a:1.2507963267948965,placed:true}],
+ targets:[{x:828.0750402562007,y:378.53436685454506,r:30,i:3,precision:{coreRadius:24},minReflections:2}],
+ walls:[
+  {id:"direct-stop",x:453,y:330,w:26,h:102},
+  {id:"relay-island",shape:"circle",x:575,y:304,r:36}
+ ],
+ requiredTypes:["mirror"],
+ limit:55
+};
 // Original array indices are persistent snapshot IDs and choreography/camera keys.
 // Display and Next level follow a separate order so inserting a scene is safe.
 const legacyLevels=[level,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12,level13,level14];
-root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup];
-root.LightLevelOrder=Object.freeze([16,17,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
+root.LightLevels=[...legacyLevels,firstReflection,lightBend,firstBounce,amberPickup,blueRelay];
+root.LightLevelOrder=Object.freeze([16,17,18,14,0,15,...legacyLevels.slice(1).map((_,i)=>i+1)]);
 if(typeof module!=='undefined')module.exports=root.LightLevels;
 })(globalThis);

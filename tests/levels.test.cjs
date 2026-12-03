@@ -7,9 +7,9 @@ const C=require('../src/choreography.js');
 const required=l=>l.requiredTypes||l.solution.map(p=>p.type);
 const inBoard=p=>p.x>=O.B.x&&p.x<=O.B.x+O.B.w&&p.y>=O.B.y&&p.y<=O.B.y+O.B.h;
 
-test('eighteen authored scenes include separate return paths and several optical tool types',()=>{
- assert.equal(L.length,18);
- assert.equal(new Set(L.map(l=>l.name)).size,18);
+test('nineteen authored scenes include separate return paths and several optical tool types',()=>{
+ assert.equal(L.length,19);
+ assert.equal(new Set(L.map(l=>l.name)).size,19);
  const types=new Set(L.slice(2).flatMap(l=>l.solution.map(p=>p.type)));
  for(const type of ['prism','mirror','concaveMirror','convexMirror','convexLens'])assert.ok(types.has(type));
  for(const l of L.slice(2,6)){
@@ -68,7 +68,7 @@ for(let i=2;i<L.length;i++){
 test('First Reflection is a forgiving first step without accepting the wrong optical path',()=>{
  const l=L[14],p=l.solution[0];
  const solve=(tools,fixed=l.fixed)=>O.spectralBundle(l.source,[...fixed,...tools],l.targets,l.walls,l.requiredTypes);
- assert.deepEqual(globalThis.LightLevelOrder,[16,17,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
+ assert.deepEqual(globalThis.LightLevelOrder,[16,17,18,14,0,15,...Array.from({length:13},(_,i)=>i+1)]);
  assert.equal(l.solution.length,1);
  assert.deepEqual(l.targets.map(t=>t.i),[0,4]);
  for(const [dx,dy,deg] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -113,4 +113,19 @@ test('Amber Pickup requires intercepting the side emitter and gives a usable, fi
  assert.equal(solve([{...p,x:p.x+100}]).count,0);
  for(const deg of [-1.25,0,1.25])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180}]).count,1);
  for(const deg of [-4,4])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180}]).count,0);
+});
+
+test('Blue Relay requires two physical bounces and does not credit a one-bounce shortcut',()=>{
+ const l=L[18],p=l.solution[0],t=l.targets[0],fixed=l.fixed[0];
+ const solve=(objects,targets=l.targets,walls=l.walls)=>O.spectralBundle(l.source,objects,targets,walls,l.requiredTypes);
+ assert.deepEqual(O.trace(l.source,[p,fixed],470,0,l.walls).path.slice(0,2),['mirror','mirror']);
+ assert.equal(solve([p]).count,0);assert.equal(solve([fixed]).count,0);
+ for(const deg of [-1,0,1])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180},fixed]).count,1);
+ for(const deg of [-4,4])assert.equal(solve([{...p,a:p.a+deg*Math.PI/180},fixed]).count,0);
+ // Enable a single-bounce route in a wall-free test fixture. The actual rays
+ // still illuminate the target, but only the ordinary one-bounce goal scores.
+ const shortcut={...p,a:(Math.PI+Math.atan2(t.y-p.y,t.x-p.x))/2};
+ assert.equal(solve([shortcut],[{...t,minReflections:1}],[]).count,1);
+ const rejected=solve([shortcut],l.targets,[]);
+ assert.ok(rejected.receivers[0].energy>0);assert.equal(rejected.count,0);
 });
