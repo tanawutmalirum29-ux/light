@@ -2209,23 +2209,23 @@ const twinTurn={
 // lens, placed beyond that crossing, widens them onto opposite receivers.
 const crossoverSlit={
  name:"Crossover Slit",
- source:{x:450,y:558,a:-Math.PI/2,bandpass:650},
- extraSources:[{x:510,y:558,a:-Math.PI/2,bandpass:470}],
+ source:{x:860,y:380,a:Math.PI,bandpass:650},
+ extraSources:[{x:860,y:320,a:Math.PI,bandpass:470}],
  solution:[
-  {id:"p",type:"convexLens",x:480,y:435,a:-Math.PI/2,placed:true},
-  {id:"n",type:"concaveLens",x:480,y:255,a:-Math.PI/2,placed:true}
+  {id:"p",type:"convexLens",x:675,y:350,a:Math.PI,placed:true},
+  {id:"n",type:"concaveLens",x:495,y:350,a:Math.PI,placed:true}
  ],
  targets:[
-  {x:574.082,y:120,i:0,r:20,minReflections:0,precision:{coreRadius:16}},
-  {x:390.007,y:135,i:3,r:20,minReflections:0,precision:{coreRadius:16}}
+  {x:250,y:193.628,i:0,r:20,minReflections:0,precision:{coreRadius:16}},
+  {x:270,y:502.753,i:3,r:20,minReflections:0,precision:{coreRadius:16}}
  ],
  walls:[
-  {id:"slit-left",x:143,y:322,w:319,h:15},
-  {id:"slit-right",x:498,y:322,w:319,h:15},
-  {id:"exit-island",shape:"circle",x:478,y:165,r:21}
+  {id:"slit-left",x:562,y:102,w:15,h:230},
+  {id:"slit-right",x:562,y:368,w:15,h:230},
+  {id:"exit-island",shape:"circle",x:388,y:350,r:26}
  ],
  requiredTypes:["convexLens","concaveLens"],
- spacing:184.68,
+ spacing:309.77,
  limit:78
 };
 // Original array indices are persistent snapshot IDs and choreography/camera keys.

@@ -290,16 +290,16 @@ test('Crossover Slit crosses colors at a shared aperture before widening onto op
  const l=L[32], [positive,negative]=l.solution, sources=O.sourcesFor(l);
  // Deliberately omit type gates here: geometry alone should require both lenses.
  const solve=(optics,input=sources)=>O.spectralBundle(input,optics,l.targets,l.walls);
- const crossX=(ray,y)=>{
-  const s=ray.segments.find(({a,b})=>a.y>y&&b.y<y);
+ const crossY=(ray,x)=>{
+  const s=ray.segments.find(({a,b})=>a.x>x&&b.x<x);
   assert.ok(s);
-  return s.a.x+(s.b.x-s.a.x)*(y-s.a.y)/(s.b.y-s.a.y);
+  return s.a.y+(s.b.y-s.a.y)*(x-s.a.x)/(s.b.x-s.a.x);
  };
  for(const [i,source] of sources.entries()){
   const ray=O.trace(source,l.solution,source.bandpass,0,l.walls);
   assert.deepEqual(ray.path,['convexLens','convexLens','concaveLens','concaveLens']);
-  for(const y of [322,337])assert.ok(Math.abs(crossX(ray,y)-480)<18);
-  assert.equal(Math.sign(crossX(ray,150)-480),i===0?1:-1);
+  for(const x of [562,577])assert.ok(Math.abs(crossY(ray,x)-350)<18);
+  assert.equal(Math.sign(crossY(ray,310)-350),i===0?-1:1);
   assert.equal(solve(l.solution,[source]).count,1);
   assert.match(O.trace(source,[negative],source.bandpass,0,l.walls).blockedBy,/^slit-/);
  }
