@@ -13,7 +13,7 @@ const parentHtml=`<!doctype html><script>
 const messages=[];const frame=()=>document.querySelector('iframe');
 addEventListener('message',e=>{if(e.source===frame()?.contentWindow&&e.origin===location.origin&&e.data?.session==='light-qa')messages.push(e.data)});
 function send(type,data={}){frame().contentWindow.postMessage({source:'simverse-studio',session:'light-qa',type,...data},location.origin)}
-</script><iframe src="/game"></iframe>`;
+</script><iframe src="/game" style="width:640px;height:700px"></iframe>`;
 const server=http.createServer((req,res)=>{
  if(req.url==='/boot.js'){res.setHeader('Content-Type','application/javascript');return res.end(bridge+"\nboot({session:'light-qa',parentOrigin:location.origin});");}
  res.setHeader('Content-Type','text/html; charset=utf-8');
@@ -52,6 +52,20 @@ try{
   const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(n<=campaign?`Level ${n} / ${campaign} — `:`Archive ${n-campaign} / ${order.length-campaign} — `));
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
+ const gameFrame=page.frameLocator('iframe');
+ const previewControl=cs.find(c=>c.id==='previewLevels');
+ assert.equal(previewControl?.group,'Level preview');assert.equal(previewControl.kind,'action');
+ const beforePreview=JSON.parse((await snap('save','before-preview')).json);
+ await command('scene-command',{requestId:'preview',id:'previewLevels',value:null},'scene-result');
+ assert.ok(await gameFrame.locator('#level-preview').isVisible());
+ await gameFrame.locator('#preview-search').fill('36');
+ assert.match(await gameFrame.locator('#preview-heading').textContent(),/ด่าน 36/);
+ const duringPreview=JSON.parse((await snap('save','during-preview')).json);
+ assert.equal(duringPreview.level,beforePreview.level);
+ assert.deepEqual(duringPreview.objects,beforePreview.objects);
+ await gameFrame.locator('#preview-close').click();
+ assert.ok(!await gameFrame.locator('#level-preview').isVisible());
+
  await command('scene-command',{requestId:'fraction',id:'levelNumber',value:12.5},'scene-result',false);
  await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:217},'scene-result',false);
  assert.equal((await latest()).find(c=>c.id==='levelNumber').value,1);

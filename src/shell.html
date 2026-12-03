@@ -56,6 +56,45 @@ button:focus-visible,input:focus-visible,select:focus-visible,#game:focus-visibl
 body.studio-hosted{--tools-height:0px;--stage-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 body.studio-hosted #ui,body.studio-hosted #controls-bar{display:none!important}
 body.studio-hosted #stage{width:100%;height:100%}
+
+#level-preview{width:min(920px,calc(100vw - 22px));max-width:none;max-height:calc(100dvh - 22px);margin:auto;padding:0;color:#e6f4ff;background:#101d2e;border:1px solid #476780;border-radius:19px;box-shadow:0 12px 68px #000a;overflow:auto;overscroll-behavior:contain}
+#level-preview::backdrop{background:#030812c9}
+#level-preview [hidden]{display:none!important}
+.preview-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#132235;border-bottom:1px solid #30495e}
+.preview-top h2{margin:0;font-size:20px}.preview-head-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#level-preview button,#level-preview input[type=search],#level-preview select{min-height:40px;padding:7px 11px;border:1px solid #435d75;border-radius:9px;background:#182c42;color:#e6f4ff}
+#level-preview button:not(:disabled){cursor:pointer}
+.preview-grid{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.35fr);gap:17px;padding:16px 18px}
+.preview-sidebar,.preview-main{min-width:0}
+.preview-filters{display:grid;gap:8px}
+.preview-filters label{display:grid;gap:4px;font-size:13px;color:#c2d7ea}
+.preview-count{margin:8px 0 5px;color:#9fb8ce;font-size:12px;font-variant-numeric:tabular-nums}
+#preview-list{display:grid;gap:5px;list-style:none;padding:2px 4px 3px;margin:0;max-height:min(57dvh,510px);overflow:auto;scrollbar-color:#4b6a82 #182638}
+#preview-list button{width:100%;text-align:left;min-height:37px;font-size:13px}
+#preview-list button[aria-current=true]{background:#22475a;border-color:#91e2d6;font-weight:700}
+.preview-main h3{margin:0;line-height:1.3;font-size:18px}
+.preview-meta{margin:5px 0;font-size:12px;color:#a7c4d9;line-height:1.4}
+#preview-focus{margin:5px 0 9px;color:#bbd0e2;font-size:13px;line-height:1.35}
+.preview-stage{display:grid;place-items:center;min-height:0;padding:7px;background:#0a131f;border-radius:12px;border:1px solid #30465c}
+#preview-canvas{display:block;width:min(100%,calc(min(53dvh,580px) * .5625));height:auto;aspect-ratio:9/16;border-radius:6px}
+.preview-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:7px}
+.preview-footer label{display:flex;align-items:center;gap:6px;min-height:38px;font-size:13px}
+#preview-solved{width:19px;height:19px;accent-color:#8bd6ec}
+.preview-nav{display:flex;gap:6px}
+.preview-note{color:#a6c4d8;font-size:12px;margin:9px 0 0}
+#level-preview[data-zoom=true] .preview-grid{grid-template-columns:minmax(0,1fr)}
+#level-preview[data-zoom=true] .preview-sidebar{display:none}
+#level-preview[data-zoom=true] #preview-canvas{width:min(100%,calc(min(69dvh,720px) * .5625))}
+#ctrl-previewLevels{border-color:#7ab2b9;color:#cff8f4}
+@media(max-width:580px){
+ .preview-top{padding:10px 12px}.preview-top h2{font-size:17px}
+ .preview-grid{padding:10px 12px;gap:10px;grid-template-columns:minmax(0,1fr)}
+ .preview-filters{grid-template-columns:1fr .78fr}
+ .preview-filters input,.preview-filters select{width:100%;min-width:0;font-size:13px}
+ #preview-list{max-height:94px}
+ #preview-canvas{width:min(100%,calc(38dvh * .5625))}
+ .preview-main h3{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -73,8 +112,34 @@ body.studio-hosted #stage{width:100%;height:100%}
 </nav>
 <aside id="ui" aria-label="Game controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Game controls</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v2.31.0</span>
+<span class="version">LIGHT · v2.36.0</span>
 </aside>
+
+<dialog id="level-preview" aria-labelledby="preview-title" lang="th">
+ <header class="preview-top"><h2 id="preview-title">พรีวิวด่าน LIGHT</h2><div class="preview-head-actions"><button id="preview-zoom" type="button" aria-pressed="false">ขยายภาพ</button><button id="preview-close" type="button" autofocus>ปิด</button></div></header>
+ <div class="preview-grid">
+  <nav class="preview-sidebar" aria-label="รายชื่อด่าน">
+   <div class="preview-filters">
+    <label>ค้นหาด่าน <input id="preview-search" type="search" placeholder="เลขหรือชื่อด่าน" autocomplete="off"></label>
+    <label>หมวด <select id="preview-scope"><option value="campaign">แคมเปญ</option><option value="archive">Archive</option><option value="all">ทุกด่าน</option></select></label>
+   </div>
+   <p class="preview-count" id="preview-count" aria-live="polite"></p><ul id="preview-list"></ul>
+  </nav>
+  <section class="preview-main" aria-label="ภาพพรีวิว">
+   <div id="preview-body">
+    <h3 id="preview-heading" aria-live="polite"></h3><p class="preview-meta" id="preview-summary"></p><p id="preview-focus"></p>
+    <div class="preview-stage"><canvas id="preview-canvas" width="540" height="960"></canvas></div>
+    <div class="preview-footer">
+     <label><input id="preview-solved" type="checkbox"> แสดงคำตอบ</label>
+     <div class="preview-nav"><button id="preview-previous" type="button">ก่อนหน้า</button><button id="preview-next" type="button">ถัดไป</button></div>
+    </div>
+   </div>
+   <p id="preview-empty" hidden>ไม่พบด่าน ลองเปลี่ยนคำค้นหรือหมวด</p>
+   <p class="preview-note">ดูอย่างเดียว ไม่เปลี่ยนด่านที่กำลังเล่น</p>
+  </section>
+ </div>
+</dialog>
+
 <script>
 (function(){
  'use strict';
@@ -92,7 +157,7 @@ body.studio-hosted #stage{width:100%;height:100%}
  // Replay/navigation reveal the game; tuning controls keep the drawer open.
  panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next'].includes(button.id))resumePlay();});
  panel.addEventListener('change',event=>{if(event.target.id==='ctrl-level'&&!event.target.disabled)resumePlay();});
- window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open){event.preventDefault();setOpen(false);}});
+ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open&&!document.getElementById('level-preview').open){event.preventDefault();setOpen(false);}});
  if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener(update);
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});
  update();
