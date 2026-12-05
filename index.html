@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07111d">
-<title>LIGHT — Cinematic Puzzles</title>
+<title>LIGHT — Visual Awakening</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;background:#070e19;color:#e6f2ff;font:16px system-ui,-apple-system,sans-serif}
@@ -33,6 +33,7 @@ body.controls-open #ui{visibility:visible;transform:translateY(0)}
 output{font-size:14px;color:#a5e0f1;min-height:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .control select,.control input,.control button{width:100%;min-height:44px;max-width:100%;padding:9px;color:#eaf6ff;border:1px solid #3d5871;border-radius:9px;background:#1a2e42;accent-color:#8bd6ec}
 .control button{cursor:pointer;text-align:left;font-weight:550}
+#ctrl-startAfterSix{grid-column:1/-1;background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
 #ctrl-start{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
 #ctrl-next{border-color:#6b8ba7}
 button:disabled,input:disabled,select:disabled{opacity:.4;cursor:default}
@@ -87,28 +88,28 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </head>
 <body>
 <main id="stage">
-<canvas id="game" width="1080" height="1920" aria-label="LIGHT ปริศนาแสง 220 ช็อต: ลากเครื่องมือ หมุนด้วยด้าม แตะสวิตช์ และใช้ Ctrl หรือ Command Z ย้อนการขยับ" tabindex="0"></canvas>
-<button id="unlock-audio" type="button">เปิดเสียงสด</button>
+<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 220 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
+<button id="unlock-audio" type="button">Enable live audio</button>
 <audio id="live-audio" playsinline></audio>
 </main>
 <nav id="controls-bar" aria-label="Game settings">
 <button id="controls-toggle" type="button" aria-controls="ui" aria-expanded="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#182b3c"/><circle cx="15" cy="17" r="3" fill="#182b3c"/></svg>
-<span>จัดการช็อต</span>
+<span>Shot controls</span>
 </button>
 <span class="format">9:16</span>
 </nav>
-<aside id="ui" aria-label="แผงควบคุมผู้สร้างวิดีโอ" aria-hidden="true" inert>
-<div class="panel-heading"><h1>สตูดิโอปริศนา</h1><button id="controls-close" type="button" aria-label="Close game controls">ปิด</button></div>
-<span class="version">LIGHT · v4.0.11 · 220 ปริศนาสำหรับวิดีโอ</span>
+<aside id="ui" aria-label="Creator controls" aria-hidden="true" inert>
+<div class="panel-heading"><h1>Puzzle Studio</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
+<span class="version">LIGHT · v4.1 · Visual Awakening · 220 puzzles</span>
 </aside>
 
-<aside id="level-preview" aria-label="พรีวิวด่าน LIGHT" lang="th" hidden>
- <header><strong>พรีวิวด่าน</strong><label><input id="preview-solved" type="checkbox"> แสดงคำตอบ</label><button id="preview-close" type="button">ปิด</button></header>
+<aside id="level-preview" aria-label="LIGHT puzzle preview" lang="en" hidden>
+ <header><strong>Puzzle preview</strong><label><input id="preview-solved" type="checkbox"> Show solution</label><button id="preview-close" type="button">Close</button></header>
  <form id="preview-nav">
-  <button id="preview-previous" type="button" aria-label="ด่านก่อนหน้า">‹</button>
-  <input id="preview-number" type="number" min="1" step="1" inputmode="numeric" aria-label="เลขด่านพรีวิว" required>
-  <button type="submit">ดู</button><button id="preview-next" type="button" aria-label="ด่านถัดไป">›</button>
+  <button id="preview-previous" type="button" aria-label="Previous puzzle">‹</button>
+  <input id="preview-number" type="number" min="1" step="1" inputmode="numeric" aria-label="Preview puzzle number" required>
+  <button type="submit">Go</button><button id="preview-next" type="button" aria-label="Next puzzle">›</button>
  </form>
  <div class="preview-meta"><strong id="preview-heading" aria-live="polite"></strong><span id="preview-detail"></span></div>
  <div class="preview-stage"><canvas id="preview-canvas" width="540" height="960"></canvas></div>
@@ -129,8 +130,8 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
  toggle.addEventListener('click',()=>setOpen(!open));close.addEventListener('click',()=>setOpen(false));
  // Delegated listeners run after each generated control's own action handler.
  // Replay/navigation reveal the game; tuning controls keep the drawer open.
- panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next','ctrl-previous'].includes(button.id))resumePlay();});
- panel.addEventListener('change',event=>{if(event.target.id==='ctrl-level'&&!event.target.disabled)resumePlay();});
+ panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next','ctrl-previous','ctrl-startAfterSix','ctrl-playClip'].includes(button.id))resumePlay();});
+ panel.addEventListener('change',event=>{if(['ctrl-level','ctrl-shotPreset'].includes(event.target.id)&&!event.target.disabled)resumePlay();});
  window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open&&document.getElementById('level-preview').hidden){event.preventDefault();setOpen(false);}});
  if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener(update);
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -653,6 +654,324 @@ function create(count){
  return {sync,advance,read,hits,reset,prime,save,restore};
 }
 const api={create,validateSaved,DEFAULTS};root.LightReceivers=api;if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+
+/* Creator presentation choices and captions. This module observes solved room
+ * state; it never changes optics, targets, choreography, or storage identities.
+ * Captions are keyed by authored source number, not a mutable display ordinal.
+ */
+(function(root){'use strict';
+const freeze=Object.freeze;
+const presets=freeze({
+ classic:freeze({id:'classic',label:'Classic',labelEn:'Classic',description:'Keep the existing speed and settings with the classic presentation.',preserveSettings:true,presentation:'classic',openingSeconds:null,predictSeconds:0}),
+ short:freeze({id:'short',label:'Short',labelEn:'Short',description:'Open with a question, show live feedback, and hold the solution briefly.',preserveSettings:false,speed:1,cinematic:true,endCard:false,finalHold:2,showStopwatch:false,clipCount:1,outroMode:'compact',presentation:'story',openingSeconds:1.2,predictSeconds:0,captions:true,reactiveScene:true}),
+ predict:freeze({id:'predict',label:'Predict',labelEn:'Predict',description:'Give viewers time to guess before the optics move.',preserveSettings:false,speed:1,cinematic:true,endCard:false,finalHold:2,showStopwatch:false,clipCount:1,outroMode:'compact',presentation:'challenge',openingSeconds:1.2,predictSeconds:2.4,captions:true,reactiveScene:true}),
+ relaxed:freeze({id:'relaxed',label:'Relaxed',labelEn:'Relaxed',description:'Show each optical movement and result with a slower star ending.',preserveSettings:false,speed:.5,cinematic:true,endCard:true,finalHold:5,showStopwatch:true,clipCount:1,outroMode:'full',presentation:'story',openingSeconds:1.6,predictSeconds:0,captions:true,reactiveScene:true})
+});
+const presetList=freeze(['classic','short','predict','relaxed'].map(id=>presets[id]));
+function getPreset(id){return Object.hasOwn(presets,id)?presets[id]:presets.classic;}
+
+const copy=en=>freeze(en);
+// Opening questions establish the problem without revealing the placement or
+// control sequence. Success text is only used after confirmed completion.
+const stories=freeze({
+ 118:copy({hook:'KEY DARK. GATE STILL OPEN?',question:'How can the light reach its next destination?',success:'The latch remembers. The receiver is lit.'}),
+ 187:copy({hook:'HOW MANY EYES OPEN THIS GATE?',question:'Can you keep both eyes lit together?',success:'Both eyes are lit. The final path works.'}),
+ 149:copy({hook:'CAN A MIRROR CHOOSE A COLOR?',question:'Which color turns, and which passes through?',success:'Green turns. Blue passes. Both arrive.'}),
+ 83:copy({hook:'HOW DOES LIGHT CLEAR THE PILLAR?',question:'Can both receivers light up together?',success:'Both paths clear the pillar.'}),
+ 214:copy({hook:'KEEP BOTH ROOMS LIT',question:'Can you open a new path and keep the other side lit?',success:'Both rooms are lit together.'}),
+ 62:copy({hook:'IS THE DIRECT ROUTE ENOUGH?',question:'How can you unlock the route to the receiver?',success:'The detour unlocks the final route.'}),
+ 131:copy({hook:'ONE RED BRANCH. TWO STATIONS.',question:'Can the red branch supply both receivers?',success:'Two red receivers and one violet receiver lit.'}),
+ 101:copy({hook:'MOVE IT BACK. WHAT STAYS?',question:'What happens to the gate when the screen returns?',success:'The latch stays open. The receiver is lit.'}),
+ 179:copy({hook:'WHICH MIX BELONGS ON EACH SIDE?',question:'Can you separate and mix light for both receivers?',success:'Both color mixtures match.'}),
+ 192:copy({hook:'SWITCH THE BEAM. WILL THE GATE CLOSE?',question:'Can the light change routes while both eyes stay lit?',success:'The route changes. Both eyes stay lit.'}),
+ 72:copy({hook:'BRING THE WHOLE SYSTEM TO LIGHT',question:'Can you open a route to all three receivers?',success:'Green, red, and violet complete the system.'}),
+ 212:copy({hook:'ONE MIRROR. TWO LOCKS.',question:'Can you unlock both gates and deliver the colors?',success:'Both gates unlock. Red and violet arrive.'})
+});
+const families=freeze({
+ maze:copy({hook:'WHICH ROUTE REACHES THE LIGHT?',question:'How can the light reach every receiver?',success:'Light reaches every receiver.'}),
+ spectrum:copy({hook:'WHERE DOES EACH COLOR GO?',question:'Can each receiver get the color it needs?',success:'Every required color reaches its receiver.'}),
+ mix:copy({hook:'CAN YOU MATCH THE MIX?',question:'Can every receiver get the right color balance?',success:'Every color mixture matches.'}),
+ energy:copy({hook:'IS THERE ENOUGH LIGHT TO SHARE?',question:'Can every receiver get enough light?',success:'Every receiver gets enough light.'}),
+ focus:copy({hook:'WHERE WILL THE LIGHT MEET?',question:'Can you bring the light onto its receivers?',success:'The focused light reaches its targets.'}),
+ spread:copy({hook:'CAN EVERY BRANCH REACH ITS TARGET?',question:'Can the light find a way to every receiver?',success:'Every branch reaches its destination.'}),
+ locks:copy({hook:'THE WAY IS CLOSED. WHERE TO START?',question:'How can you open the paths to every receiver?',success:'The paths open and every receiver is lit.'}),
+ keys:copy({hook:'CAN LIGHT UNLOCK ITS OWN PATH?',question:'How can the light keys open the next route?',success:'The keys unlock the final path.'}),
+ dual:copy({hook:'TWO EYES. ONE SHARED CONDITION.',question:'Can you keep both eyes lit and reach the receiver?',success:'Both eyes stay lit and the final path works.'}),
+ misdirection:copy({hook:'DOES THAT ROUTE REALLY WORK?',question:'Which route can connect every receiver?',success:'The working route lights every receiver.'}),
+ diagnosis:copy({hook:'WHAT IS THIS SYSTEM MISSING?',question:'What is stopping the light from reaching every target?',success:'The fault is fixed. Every receiver is lit.'}),
+ crossfire:copy({hook:'CAN EVERY PATH CONNECT?',question:'Can each path reach the receiver it belongs to?',success:'Every path reaches its receiver.'}),
+ reuse:copy({hook:'WHAT ELSE CAN THIS PIECE DO?',question:'Can the same pieces connect each stage of the route?',success:'The same pieces complete every stage.'}),
+ return:copy({hook:'LIGHT RETURNS. WHERE NEXT?',question:'Can the returning light reach its receivers?',success:'The return route connects every receiver.'}),
+ balance:copy({hook:'CAN EVERY SIDE GET ITS LIGHT?',question:'Can you keep every receiver working together?',success:'Every side receives the light it needs.'}),
+ timing:copy({hook:'CAN YOU COMPLETE THE HANDOFF?',question:'Can the light change routes and complete the system?',success:'The handoff lights the complete system.'}),
+ chain:copy({hook:'WHAT OPENS THE NEXT PATH?',question:'Can each condition help the light reach its receivers?',success:'The connected conditions complete the route.'}),
+ mega:copy({hook:'CAN THE WHOLE SYSTEM LIGHT UP?',question:'Can every mechanism and color work together?',success:'The whole light system works together.'})
+});
+const sourceFor=scene=>scene?.puzzle?.sourceNumber??scene?.puzzleSourceNumber;
+function forLevel(scene){
+ const source=sourceFor(scene),category=scene?.puzzle?.category??scene?.category;
+ const content=(Object.hasOwn(stories,source)?stories[source]:Object.hasOwn(families,category)?families[category]:families.maze);
+ const ordinal=scene?.displayNumber??scene?.puzzle?.displayNumber;
+ const eyebrow=Number.isInteger(ordinal)&&ordinal>0?'LEVEL '+ordinal:'LIGHT PUZZLE';
+ return freeze({eyebrow,...content});
+}
+
+/* `hits` may be the game's boolean result.hits array or its numeric count.
+ * Array hits (or explicit targetHits) permit per-color captions. A lingering
+ * glow or raw sensor energy must never be treated as a live optical hit.
+ * lit/total describe the active caption's mechanism; targetLit/targetTotal and
+ * progress always describe final receivers. A success caption additionally
+ * requires complete=true, since lit receivers alone do not finish every room.
+ */
+function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,complete=false}={}){
+ const targetTotal=scene?.targets?.length||0;
+ const directFlags=Array.isArray(targetHits)?targetHits:Array.isArray(hits)?hits:null;
+ const receiverFlags=Array.isArray(receivers)&&receivers.length&&receivers.every(q=>typeof q?.status==='string'&&typeof q.qualifiesNow==='boolean')?receivers.map(q=>q.status==='locked'&&q.qualifiesNow===true):null;
+ const flags=directFlags||receiverFlags;
+ const count=directFlags?directFlags.slice(0,targetTotal).filter(v=>v===true).length:Number.isFinite(hits)?Math.floor(hits):receiverFlags?receiverFlags.slice(0,targetTotal).filter(v=>v===true).length:0;
+ const targetLit=Math.max(0,Math.min(targetTotal,count)),progress=targetTotal?targetLit/targetTotal:0;
+ const targets='RECEIVERS '+targetLit+'/'+targetTotal;
+ const result=(kind,text,detail='',extra={})=>freeze({kind,text,detail,lit:targetLit,total:targetTotal,progress,targetLit,targetTotal,...extra});
+ if(complete===true&&targetTotal>0&&targetLit===targetTotal)return result('success',forLevel(scene).success,targets);
+ const controls=Array.isArray(scene?.controls)?scene.controls:[],list=Array.isArray(sensors)?sensors:[];
+ const sensorLit=(index,sensorIndex)=>list.some(s=>s?.controlIndex===index&&s.sensorIndex===sensorIndex&&s.lit===true);
+ const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
+ const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
+ if(remembered.length){
+  const text=latches.length===1?'KEY DARK · LATCH STILL OPEN':'KEYS DARK · '+remembered.length+' LATCHES REMEMBER';
+  return result('memory',text,targets,{lit:unlocked.length,total:latches.length,gateOpen:true});
+ }
+ const duals=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='dual'&&c.sensors?.length);
+ if(duals.length){
+  const total=duals.reduce((sum,{c})=>sum+c.sensors.length,0),lit=duals.reduce((sum,{c,index})=>sum+c.sensors.filter((_,i)=>sensorLit(index,i)).length,0),open=duals.filter(({index})=>room?.[index]===1).length;
+  const gateOpen=open===duals.length;
+  const gate=duals.length===1?(gateOpen?'GATE OPEN':'GATE CLOSED'):'GATES OPEN '+open+'/'+duals.length;
+  return result(gateOpen?'gate':'sensors','EYES LIT '+lit+'/'+total,gate+' · '+targets,{lit,total,gateOpen});
+ }
+ if(latches.length){
+  const text=unlocked.length?'LATCHES OPEN '+unlocked.length+'/'+latches.length:'LATCH AWAITS LIGHT';
+  return result(unlocked.length?'gate':'ready',text,targets,{lit:unlocked.length,total:latches.length,gateOpen:unlocked.length===latches.length});
+ }
+ if(sourceFor(scene)===149&&flags){
+  if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);
+  if(flags[1]===true&&flags[0]!==true)return result('color','BLUE ARRIVES · GREEN STILL MISSING',targets);
+ }
+ if(!targetTotal)return result('ready','CONNECT THE LIGHT');
+ return result(targetLit?'progress':'ready',targets,targetLit<targetTotal?(targetTotal-targetLit)+' STILL TO LIGHT':'LIGHT REACHES EVERY RECEIVER');
+}
+const api=freeze({presets,presetList,getPreset,forLevel,textForState});
+root.LightShotProfiles=api;if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+
+/* Presentation only. The room solver owns every sensor and door state; receiver
+ * eligibility comes from the existing receiver feedback. These effects never
+ * trace rays, change geometry, write room values or contribute to the score. */
+(function(root){'use strict';
+const O=root.LightOptics||(typeof require!=='undefined'?require('./optics.js'):null);
+const BOARD=O?.B||{x:35,y:80,w:890,h:540};
+const TINTS=['#76d9cf','#f3bf6d','#a8b9ff','#eea3cd'];
+const finite=(n,fallback=0)=>Number.isFinite(n)?n:fallback;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+const rotate=(p,a)=>({x:p.x*Math.cos(a)-p.y*Math.sin(a),y:p.x*Math.sin(a)+p.y*Math.cos(a)});
+const copyPoint=p=>({x:p.x,y:p.y});
+const rgba=(hex,a)=>{const h=/^#[0-9a-f]{6}$/i.test(hex||'')?hex:'#9fe9d2';return `rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${clamp(a,0,1)})`;};
+function bounds(w){
+ if(!w)return null;
+ if(w.shape==='circle'&&point(w)&&Number.isFinite(w.r))return {x:w.x-w.r,y:w.y-w.r,w:w.r*2,h:w.r*2};
+ if(w.shape==='polygon'&&w.points?.length){const xs=w.points.map(p=>p.x),ys=w.points.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys);return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};}
+ return ['x','y','w','h'].every(k=>Number.isFinite(w[k]))?{x:w.x,y:w.y,w:w.w,h:w.h}:null;
+}
+function inspect(scene,room=[],sensors=[],hits=[]){
+ const controls=[];
+ for(const [index,c] of (scene?.controls||[]).entries()){
+  if(c.kind!=='latch'&&c.kind!=='dual')continue;
+  const wall=c.door?.wall||c.door||c.wall,b=bounds(wall);
+  if(!b)continue;
+  const door=point(c.door?.center)?copyPoint(c.door.center):{x:b.x+b.w/2,y:b.y+b.h/2};
+  const definitions=c.kind==='latch'?[c.sensor]:c.sensors||[];
+  const own=definitions.map((definition,sensorIndex)=>{
+   const measured=(sensors||[]).find(s=>s.controlIndex===index&&s.sensorIndex===sensorIndex);
+   const target=measured?.target||definition;
+   return {sensorIndex,lit:measured?.lit===true,target:point(target)?{...copyPoint(target),r:Math.max(1,finite(target.r,16))}:null};
+  });
+  controls.push({id:c.id||String(index),controlIndex:index,kind:c.kind,door,bounds:b,tint:TINTS[index%TINTS.length],open:room?.[index]===1,
+   total:definitions.length,litCount:own.filter(s=>s.lit).length,sensors:own});
+ }
+ return {controls,hits:(scene?.targets||[]).map((_,i)=>hits?.[i]===true)};
+}
+function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function glow(ctx,p,r,color,strength){
+ if(strength<=.001)return;
+ const gradient=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+ gradient.addColorStop(0,rgba(color,strength));gradient.addColorStop(.42,rgba(color,strength*.43));gradient.addColorStop(1,rgba(color,0));
+ ctx.fillStyle=gradient;ctx.fillRect(p.x-r,p.y-r,r*2,r*2);
+}
+function clip(ctx,board){ctx.beginPath();ctx.roundRect(board.x+1,board.y+1,board.w-2,board.h-2,16);ctx.clip();}
+function rectPoints(b){return [{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];}
+function projection(points,origin,angle,pad=0){
+ const ps=points.map(p=>rotate({x:p.x-origin.x,y:p.y-origin.y},angle));
+ const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y),x=Math.min(...xs)-pad,y=Math.min(...ys)-pad;
+ return {x,y,w:Math.max(...xs)+pad-x,h:Math.max(...ys)+pad-y};
+}
+function obstacleRects(scene,placed,walls,origin,angle,sensors){
+ const rectangles=[],circle=(p,r)=>{if(point(p)){const q=rotate({x:p.x-origin.x,y:p.y-origin.y},angle);rectangles.push({x:q.x-r,y:q.y-r,w:r*2,h:r*2});}};
+ for(const target of scene?.targets||[])circle(target,finite(target.r,18)+22);
+ for(const sensor of sensors)if(sensor.target)circle(sensor.target,sensor.target.r+23);
+ for(const source of [scene?.source,...(scene?.extraSources||[])])circle(source,30);
+ for(const tool of [...(scene?.fixed||[]),...(placed||[])]){
+  if(tool.placed===false||!point(tool))continue;
+  const geometry=O?.TYPES?.[tool.type]?O.geom(tool):null;
+  if(geometry?.length)rectangles.push(projection(geometry,origin,angle,9));else circle(tool,28);
+ }
+ for(const wall of walls||scene?.walls||[]){const b=bounds(wall);if(b)rectangles.push(projection(rectPoints(b),origin,angle,5));}
+ for(const c of scene?.controls||[]){
+  if(c.kind==='latch'||c.kind==='dual')continue;
+  if(point(c.anchor))circle(c.anchor,35);
+  for(const stop of c.stops||[])circle(stop,28);
+ }
+ return rectangles;
+}
+function badgePosition(control,options,allSensors,used){
+ const {scene,placed,walls}=options,board=options.board||BOARD,angle=finite(options.angle),width=84,height=24;
+ const door=control.door,projected=projection(rectPoints(control.bounds),door,angle);
+ const side=Math.max(Math.abs(projected.x),Math.abs(projected.x+projected.w))+width/2+13;
+ const vertical=Math.max(Math.abs(projected.y),Math.abs(projected.y+projected.h))+height/2+14;
+ const candidates=[{x:side,y:0},{x:0,y:vertical},{x:0,y:-vertical-12},{x:-side,y:0},
+  {x:side,y:36},{x:-side,y:36},{x:side,y:-36},{x:-side,y:-36},
+  {x:side+22,y:0},{x:0,y:vertical+30},{x:0,y:-vertical-42}];
+ const obstacles=obstacleRects(scene,placed,walls,door,angle,allSensors);
+ // Reserve other status badges too. No panel is preferable to a panel hiding
+ // the real optic or receiver in a crowded room; the door status stays visible.
+ for(const previous of used)obstacles.push(projection(previous,door,angle,5));
+ for(const p of candidates){
+  const r={x:p.x-width/2,y:p.y-height/2,w:width,h:height};
+  const corners=rectPoints(r).map(q=>{const v=rotate(q,-angle);return {x:door.x+v.x,y:door.y+v.y};});
+  if(corners.some(q=>q.x<board.x+8||q.x>board.x+board.w-8||q.y<board.y+8||q.y>board.y+board.h-8))continue;
+  if(obstacles.some(q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y))continue;
+  const offset=rotate(p,-angle);used.push(corners);return {x:door.x+offset.x,y:door.y+offset.y,width,height};
+ }
+ return null;
+}
+function create({reducedMotion=false,language='en'}={}){
+ let currentScene=null,facts={controls:[],hits:[]},motion=[],receiverGlows=[],elapsed=0;
+ function reset(scene=null,room=[],sensors=[],hits=[]){
+  currentScene=scene;facts=inspect(scene,room,sensors,hits);elapsed=0;
+  motion=facts.controls.map(c=>({id:c.id,openAge:99,sensors:c.sensors.map(()=>({age:99}))}));
+  receiverGlows=facts.hits.map(hit=>hit?1:0);
+ }
+ function sync(scene,room=[],sensors=[],hits=[]){
+  if(scene!==currentScene){reset(scene,room,sensors,hits);return;}
+  const next=inspect(scene,room,sensors,hits);
+  const previous=new Map(facts.controls.map((c,i)=>[c.id,{facts:c,motion:motion[i]}]));
+  motion=next.controls.map(c=>{
+   const old=previous.get(c.id);
+   return {id:c.id,openAge:old?(!old.facts.open&&c.open?0:old.motion.openAge):99,
+    sensors:c.sensors.map((s,i)=>({age:old?(!old.facts.sensors[i]?.lit&&s.lit?0:old.motion.sensors[i]?.age??99):99}))};
+  });
+  receiverGlows=next.hits.map((_,i)=>receiverGlows[i]||0);facts=next;
+ }
+ function advance(dt){
+  dt=Math.max(0,finite(dt));if(!dt)return;
+  elapsed=(elapsed+dt)%3600;
+  for(const m of motion){m.openAge=Math.min(99,m.openAge+dt);for(const sensor of m.sensors)sensor.age=Math.min(99,sensor.age+dt);}
+  receiverGlows=receiverGlows.map((value,i)=>{const goal=facts.hits[i]?1:0;return reducedMotion?goal:value+(goal-value)*(1-Math.exp(-dt/(goal? .14:.28)));});
+ }
+ function view(options){
+  const scene=options.scene||currentScene;
+  // A preview may draw through this instance without changing its live state.
+  // Passing its real measurements produces an honest, static presentation.
+  const same=scene===currentScene;
+  let latest=same?facts:inspect(scene);
+  if(options.room||options.sensors||options.hits){
+   const room=options.room||(same?facts.controls.reduce((values,c)=>{values[c.controlIndex]=c.open?1:0;return values;},[]):[]);
+   const sensors=options.sensors||(same?facts.controls.flatMap(c=>c.sensors.map(s=>({controlIndex:c.controlIndex,sensorIndex:s.sensorIndex,target:s.target,lit:s.lit}))):[]);
+   latest=inspect(scene,room,sensors,options.hits||(same?facts.hits:[]));
+  }
+  const animated=same?motion:[];
+  return {scene,facts:latest,motion:animated,glows:same?receiverGlows:latest.hits.map(hit=>hit?1:0),reduced:options.reducedMotion??reducedMotion};
+ }
+ function drawBackground(ctx,options={}){
+  const state=view(options),scene=state.scene;if(!ctx||!scene)return;
+  const board=options.board||BOARD;ctx.save();clip(ctx,board);
+  for(const [i,target] of (scene.targets||[]).entries()){
+   if(!point(target)||!state.facts.hits[i])continue;
+   const strength=state.reduced?1:state.glows[i]||0;
+   // Mixed/broadband target.i is a bookkeeping band, not the measured color.
+   // Use the real received spectrum for those modes, with a neutral fallback.
+   const measuredColor=options.receivers?.[i]?.hex;
+   const color=target.mode==='mixed'||target.mode==='broadband'?(measuredColor||'#c8f4e4'):(O?.colors?.[target.i]?.hex||measuredColor||'#c8f4e4');
+   // Local reflected ambience stays behind hardware and the real spectral field.
+   glow(ctx,target,116,color,.105*strength);
+   const edges=[{x:board.x+4,y:target.y},{x:board.x+board.w-4,y:target.y},{x:target.x,y:board.y+4},{x:target.x,y:board.y+board.h-4}];
+   const nearest=edges.sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))[0];
+   if(Math.hypot(nearest.x-target.x,nearest.y-target.y)<150)glow(ctx,nearest,80,color,.07*strength);
+  }
+  for(const [i,c] of state.facts.controls.entries()){
+   if(c.open)glow(ctx,c.door,34,'#9ce6bf',c.kind==='latch'&&c.litCount===0?.085:.13);
+   if(state.reduced)continue;
+   const animation=state.motion[i];
+   for(const [j,sensor] of c.sensors.entries()){
+    const age=animation?.sensors[j]?.age??99;if(!sensor.lit||!sensor.target||age>=.92)continue;
+    const from=sensor.target,dx=c.door.x-from.x,dy=c.door.y-from.y,length=Math.hypot(dx,dy);
+    if(length<sensor.target.r+15)continue;
+    // Tiny square electrical packets follow only the already drawn control
+    // wire, never a proposed or solved optical path. A single activation burst.
+    for(const lag of [0,.075,.15]){
+     const t=(age-lag)/.72;if(t<=0||t>=1)continue;
+     const distance=sensor.target.r+7+(length-sensor.target.r-15)*t;
+     const p={x:from.x+dx/length*distance,y:from.y+dy/length*distance};
+     ctx.fillStyle=rgba(c.tint,.8*(1-lag*2));ctx.fillRect(p.x-1.7,p.y-1.7,3.4,3.4);
+    }
+   }
+  }
+  ctx.restore();
+ }
+ function drawForeground(ctx,options={}){
+  const state=view(options),scene=state.scene;if(!ctx||!scene)return;
+  const angle=finite(options.angle),board=options.board||BOARD,used=[],allSensors=state.facts.controls.flatMap(c=>c.sensors);
+  ctx.save();clip(ctx,board);
+  for(const [i,c] of state.facts.controls.entries()){
+   const age=state.motion[i]?.openAge??99;
+   if(c.open){
+    const b=c.bounds,color=c.kind==='latch'&&c.litCount===0?'#98dec0':'#b5f6ce';
+    // End caps leave the traversable opening clear. They identify stored
+    // latch state even after the sensor's incident light has gone away.
+    ctx.strokeStyle=rgba(color,.72);ctx.lineWidth=2;ctx.beginPath();
+    if(b.w>=b.h){ctx.moveTo(b.x,b.y);ctx.lineTo(b.x,b.y+b.h);ctx.moveTo(b.x+b.w,b.y);ctx.lineTo(b.x+b.w,b.y+b.h);}
+    else{ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+b.w,b.y);ctx.moveTo(b.x,b.y+b.h);ctx.lineTo(b.x+b.w,b.y+b.h);}
+    ctx.stroke();
+    if(!state.reduced&&age<.7){ctx.strokeStyle=rgba(color,.36*(1-age/.7));ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(c.door.x,c.door.y,12+age*19,0,Math.PI*2);ctx.stroke();}
+   }
+   const badge=badgePosition(c,{...options,scene},allSensors,used);if(!badge)continue;
+   ctx.save();ctx.translate(badge.x,badge.y);ctx.rotate(-angle);
+   rounded(ctx,-badge.width/2,-badge.height/2,badge.width,badge.height,8);
+   ctx.fillStyle='rgba(8,24,34,.94)';ctx.fill();ctx.strokeStyle=c.open?'#6fbd9a':'#496675';ctx.lineWidth=1;ctx.stroke();
+   ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='700 10px system-ui, sans-serif';
+   if(c.kind==='dual'){
+    for(let j=0;j<Math.min(c.total,3);j++){
+     const on=c.sensors[j]?.lit,x=-29+j*10;
+     rounded(ctx,x-3,-3,6,6,1.4);ctx.fillStyle=on?'#a3efbe':'#253f4e';ctx.fill();ctx.strokeStyle=on?'#b7f6cf':'#5b7886';ctx.lineWidth=.8;ctx.stroke();
+    }
+    ctx.fillStyle=c.open?'#c2f7d4':'#bed2dc';ctx.font='700 11px system-ui, sans-serif';ctx.fillText(`${c.litCount} / ${c.total}`,13,0);
+   }else{
+    ctx.strokeStyle=c.open?'#a3efbe':'#91a7b4';ctx.lineWidth=1.5;ctx.lineCap='round';
+    rounded(ctx,-32,-1,9,7,1.6);ctx.stroke();ctx.beginPath();
+    if(c.open){ctx.moveTo(-30,-1);ctx.lineTo(-30,-4);ctx.quadraticCurveTo(-27,-9,-23,-5);}
+    else{ctx.moveTo(-30,-1);ctx.lineTo(-30,-4);ctx.quadraticCurveTo(-27.5,-8,-25,-4);ctx.lineTo(-25,-1);}
+    ctx.stroke();ctx.fillStyle=c.open?'#c2f7d4':'#bdced8';ctx.font='700 9.5px system-ui, sans-serif';
+    ctx.fillText(c.open?'STORED':'LOCKED',8,0);
+   }
+   ctx.restore();
+  }
+  ctx.restore();
+ }
+ function draw(ctx,options={}){if(options.pass==='foreground')drawForeground(ctx,options);else if(options.pass==='background')drawBackground(ctx,options);else{drawBackground(ctx,options);drawForeground(ctx,options);}}
+ function read(){return {controls:facts.controls.map((c,i)=>({...c,door:{...c.door},bounds:{...c.bounds},sensors:c.sensors.map((s,j)=>({...s,target:s.target?{...s.target}:null,signalAge:motion[i]?.sensors[j]?.age??99})),openAge:motion[i]?.openAge??99})),hits:facts.hits.slice(),receiverGlows:receiverGlows.slice(),elapsed,reducedMotion};}
+ return {reset,sync,advance,drawBackground,drawForeground,draw,read};
+}
+const api={create};root.LightVisualFeedback=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 
 /* Physical room mechanisms. Input, light transport, collision and drawing share
@@ -31589,6 +31908,176 @@ function turningPointFor(level){
  if(beat?.kind==='route-extended')return 'แสงข้ามมุมใหม่ ก่อนที่ปลายทางทั้งหมดจะเชื่อมเป็นระบบเดียว';
  return 'จุดขัดข้องถูกแก้ และแสงที่ขาดหายกลับถึงปลายทาง';
 }
+// Authored English public titles, keyed by stable source number (not display order).
+const englishTitles=Object.freeze({
+ "38": "Shadow Beneath the Balcony",
+ "39": "The Basin Edge",
+ "41": "The Long Basin",
+ "42": "The Well Opening",
+ "43": "Fold at the Elbow",
+ "44": "The Room Beside the Well",
+ "45": "Fold Downstairs",
+ "47": "Three Streams of Rain",
+ "48": "The Angled Window",
+ "49": "The Pinhole",
+ "50": "Twin Windows",
+ "51": "Slide the Opening",
+ "52": "The Balcony Turns Back",
+ "53": "Beyond the Beam",
+ "54": "Twin Halls",
+ "55": "The Gate That Remembers",
+ "56": "The Key on the Shelf",
+ "57": "Turn Back After Unlocking",
+ "58": "The Key Behind the First Gate",
+ "59": "Unlock Across the Water",
+ "60": "Read from the Receiver",
+ "61": "Open Above, Finish Below",
+ "62": "The Bypass",
+ "63": "Borrow the Lens",
+ "64": "Across the Canal",
+ "65": "Room for the Wide Beam",
+ "66": "Reflect Across, Transmit Down",
+ "67": "The Key at the Fan",
+ "68": "The Color Vault",
+ "69": "Two Colors, Different Times",
+ "70": "Two Receivers Beyond the Lock",
+ "71": "Keep the Upper Route",
+ "72": "The Night Shift",
+ "74": "The Eaves",
+ "75": "Three Seats",
+ "77": "The Shallow Balcony",
+ "78": "Uneven Landings",
+ "79": "The Right Wing",
+ "80": "The Mezzanine Tower",
+ "81": "A Gap in the Fan",
+ "83": "Around the Pillar",
+ "84": "Three Shutter Openings",
+ "85": "The Narrow Passage",
+ "86": "Separate Gates",
+ "87": "Bottleneck and Twin Beams",
+ "88": "Parallel Paths",
+ "89": "The Next Meeting Point",
+ "90": "Before the Island",
+ "92": "The Sky Receiver",
+ "93": "The Wrong Entry Angle",
+ "94": "Fan Beyond the Bridge",
+ "95": "Reflect Outside the Tower",
+ "96": "The Opening in the Fan",
+ "97": "The Lower Branch",
+ "98": "The West Checkpoint",
+ "99": "Two Axes, Two Towers",
+ "100": "Sliding Gate at the Warehouse",
+ "101": "Twin Well Openings",
+ "102": "The Relay Gate",
+ "103": "The First Crossroads",
+ "104": "Borrow a Single Source",
+ "105": "Color Keys in the Tower",
+ "106": "The Garden Beyond the Gate",
+ "107": "Two Floors by the Water",
+ "108": "Restore Light to the Observatory",
+ "110": "Fork Beneath the Balcony",
+ "111": "Shadow of the Triangular Pillar",
+ "112": "Slide Beneath the Shaft",
+ "113": "The Two-Level Veranda",
+ "114": "Offset Openings by the Bay",
+ "116": "Twin Lines on Separate Walls",
+ "117": "The Rail Across the Beam",
+ "118": "Save the Light Before Moving",
+ "119": "The Sign at the Rail's End",
+ "120": "Across the Courtyard",
+ "121": "Turn into the Harbor",
+ "122": "Canal Express",
+ "123": "Opposite Sides of the Island",
+ "124": "Three Branches",
+ "125": "The Bright Spot Below",
+ "126": "Switch Sides at the Powerhouse",
+ "127": "The Long Slot Window",
+ "128": "Keep the Wide Path",
+ "129": "The Brighter Detour",
+ "130": "One White Room, One Rainbow Room",
+ "131": "Two Red Stations",
+ "132": "White Around the Corner",
+ "133": "Two Paths, One Receiver",
+ "134": "Bridges on Opposite Sides",
+ "135": "Split Three, Return Two",
+ "136": "Split Across the Axis",
+ "137": "The Crossroads That Remembers",
+ "138": "Turn Back in the Tower",
+ "139": "Two Openings Beyond the Lens",
+ "140": "One Side Wide, One Side Narrow",
+ "141": "Loop Back to the Focus",
+ "142": "Return the Signal",
+ "143": "The Violet Key",
+ "144": "The Shift Relay Station",
+ "146": "Gather Green Under the Bridge",
+ "147": "The Blue Passage",
+ "148": "Two Platforms",
+ "149": "Turn or Pass Through",
+ "150": "Priority for the Straight Path",
+ "151": "Trackside Station",
+ "152": "Filter at the Elbow",
+ "153": "Two Floors in One Well",
+ "155": "Window by the Well",
+ "156": "Two Shafts, Two Colors",
+ "157": "Before the Color Wheel",
+ "158": "Where Is the Splitter?",
+ "159": "Keep Both After the Turn",
+ "160": "The Missing Half",
+ "161": "Meet at the Well Corner",
+ "162": "Crossing Before the Core",
+ "163": "Meet at the Crossroads",
+ "164": "The Vertical Pipe",
+ "165": "Back to the Focus",
+ "166": "Dim Red Only",
+ "167": "Who Gets Half?",
+ "168": "A Destination for the Leftover Light",
+ "169": "Separate the Blue",
+ "170": "Filter the Side Branch",
+ "171": "The Filtered Color Has a Job",
+ "172": "One Green Source, Two Tables",
+ "173": "Two Rooms Borrow Red",
+ "174": "Shared Blue Beyond the Barrier",
+ "175": "Borrow Red to Open the Room",
+ "176": "Blue Round Trip",
+ "177": "Unlock from Different Angles",
+ "178": "Remove One, Add One",
+ "179": "Gather Green from Both Sides",
+ "180": "The Two-Recipe Printworks",
+ "182": "Between the Boats",
+ "183": "Two Trips from One Lamp",
+ "184": "The Harbor Watchman's Window",
+ "185": "Around the Back of the Pillar",
+ "186": "Color Keys of the Dockyard",
+ "187": "The Two-Eyed Gate",
+ "188": "North Line, South Line",
+ "189": "Hand Over the Shift",
+ "190": "The Pumping Station",
+ "191": "The Lighthouse Light Budget",
+ "192": "The Backup Route",
+ "193": "Match the Buoy Color",
+ "194": "The Red Overtaking Lane",
+ "195": "A Letter to the Beacon",
+ "196": "Open the Engine Room",
+ "197": "Open the Repair Passage",
+ "198": "Save Enough Light",
+ "199": "The Watch Room Map",
+ "200": "The Harbor Opening Ceremony",
+ "201": "Morning Shift After the Storm",
+ "202": "The Crane's Shadow",
+ "203": "The Faded Flag",
+ "204": "Changing the Watch",
+ "205": "Borrow Light on the Bridge",
+ "206": "One Lamp, Two Shifts",
+ "207": "The Narrow Eaves",
+ "208": "The Deep Channel",
+ "209": "The Rooftop Fan Trail",
+ "210": "The Watch Tunnel",
+ "211": "Crossroads in the Wall",
+ "212": "Escape Beneath the Pier",
+ "213": "Taking Turns in the Watch Room",
+ "214": "Two Rooms Need Light",
+ "216": "First Night at the Lighthouse"
+});
 const offset=levels.length,order=[],metadata=new Map(),packs=[];
 if(offset!==432)throw Error('Cinematic IDs must follow the preserved 432 legacy scenes');
 let displayStart=1;
@@ -31597,7 +32086,9 @@ for(const [packIndex,definition] of packDefinitions.entries()){
  packs.push(Object.freeze({id:packId,title,name:title,nameEn,theme,start,end,count:sources.length}));
  for(const [inPack,n] of sources.entries()){
   const original=authored[n-1],displayNumber=start+inPack,id=offset+stableSourceOrder.indexOf(n);
-  const level={...original,displayNumber,area:packIndex+1,revision:'cinematic-216-1'};
+  const titleEn=englishTitles[n]||original.name;
+  if(typeof titleEn!=='string'||!titleEn.trim()||/[\u0e00-\u0e7f]/.test(titleEn))throw Error('Missing English title for source '+n);
+  const level={...original,name:titleEn,displayNumber,area:packIndex+1,revision:'cinematic-216-1'};
   const category=categoryFor(level),family=families.find(f=>f.id===category),difficulty=difficultyFor(level,category);
   const finalHold=3;
   const p={id:'light-'+String(id-offset+1).padStart(3,'0'),levelId:id,displayNumber,title:level.nameTh,titleEn:level.name,packId,packTitle:title,category,categoryTitle:family.title,
@@ -32561,7 +33052,7 @@ function createLightAudio(win,doc){
  }
  function setMusicVolume(v){if(!Number.isFinite(v))return;musicVolume=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume*musicFade;}
  function setMusicFade(v){if(!Number.isFinite(v))return;musicFade=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume*musicFade;}
- const update=()=>{if(button){button.hidden=disposed||!context||context.state==='closed'||(live&&context.state==='running');button.textContent='เปิดเสียงสด';}};
+ const update=()=>{if(button){button.hidden=disposed||!context||context.state==='closed'||(live&&context.state==='running');button.textContent='Enable live audio';}};
  function route(on){live=!!on&&context?.state==='running';if(direct)direct.gain.value=live?0:1;update();}
  function stopAll(){for(const voice of [...active]){try{voice.source.stop();}catch{}voice.clean();}last.clear();}
  function setPaused(v){v=!!v;if(v&&!paused)stopAll();paused=v;syncMusic();}
@@ -32594,11 +33085,11 @@ function create(dock,{levels,order,campaign,detail,current,paint,onVisibility}){
  let selected=0,previousFocus=null;
  function refresh(){
   const id=order[selected],l=levels[id];
-  const label=selected<campaign?'ด่าน '+(selected+1):'Archive '+(selected-campaign+1);
+  const label=selected<campaign?'Puzzle '+(selected+1):'Archive '+(selected-campaign+1);
   input.value=String(selected+1);get('previous').disabled=selected===0;get('next').disabled=selected===order.length-1;
-  get('heading').textContent=label+' · '+(l.nameTh||l.name);
-  get('detail').textContent=detail?detail(l):l.targets.length+' จุดรับแสง';
-  canvas.setAttribute('aria-label',label+' '+(l.nameTh||l.name)+(solved.checked?' แสดงคำตอบ':' ก่อนเริ่ม'));
+  get('heading').textContent=label+' · '+([l.puzzle?.titleEn,l.nameEn,l.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle');
+  get('detail').textContent=detail?detail(l):l.targets.length+' receivers';
+  canvas.setAttribute('aria-label',label+' '+([l.puzzle?.titleEn,l.nameEn,l.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle')+(solved.checked?' solution':' opening'));
   paint(canvas,id,solved.checked);
  }
  function select(i){if(Number.isInteger(i)&&i>=0&&i<order.length){selected=i;refresh();}}
@@ -32627,17 +33118,21 @@ const R=LightRoomControls,O=LightOptics,L=LightLevels,C=LightChoreography,P=Ligh
 const canvas=document.querySelector('#game'),$=s=>document.querySelector(s),ui=$('#ui');
 let ctx=canvas.getContext('2d'),preview=null,previewRenderer=null;
 const order=globalThis.LightLevelOrder,campaign=globalThis.LightCampaignLength;
-const catalog=globalThis.LightPuzzleCatalog,director=globalThis.LightCinematicDirector;
+const catalog=globalThis.LightPuzzleCatalog,director=globalThis.LightCinematicDirector,S=LightShotProfiles;
 const filterDefaults=Object.freeze({packId:'all',category:'all',difficulty:'all',durationClass:'all'});
 let legacyTopDrop=false;
 const RELAXED_SPEED=.5, DEFAULT_FINAL_HOLD=5, OUTRO_SECONDS=4.5, OUTRO_NAME='SimVerse';
 const OUTRO_COVER=.85, NEXT_REVEAL=.22;
-const validOutroName=v=>typeof v==='string'&&v.length<=40&&v.trim().length>0&&!/[\u0000-\u001f\u007f]/.test(v);
-const state={level:order[0],bot:true,speed:RELAXED_SPEED,paused:false,autoNext:false,hud:true,showStopwatch:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:true,finalHold:DEFAULT_FINAL_HOLD,clipCount:1,outroName:OUTRO_NAME,filters:{...filterDefaults}};
+const validLegacyOutroName=v=>typeof v==='string'&&v.length<=40&&v.trim().length>0&&!/[\u0000-\u001f\u007f]/.test(v);
+// English-only public presentation; accept legacy snapshots without rendering non-English branding.
+const validOutroName=v=>validLegacyOutroName(v)&&/^[\x20-\x7e]+$/.test(v);
+const state={level:order[0],bot:true,speed:RELAXED_SPEED,paused:false,autoNext:false,hud:true,showStopwatch:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:true,finalHold:DEFAULT_FINAL_HOLD,clipCount:1,outroName:OUTRO_NAME,shotPreset:'classic',captionLanguage:'en',captions:false,reactiveScene:false,outroMode:'full',filters:{...filterDefaults}};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,playTime=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
-let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
+let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,predictionLeft=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
 const lightRenderer=LightRenderer.create(document,W,H);
+const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
+const visualFeedback=LightVisualFeedback.create({reducedMotion});
 let receiverFeedback;
 let room=[],roomPreview=null,activeWalls=[],activeSources=[],roomSensors=[],fieldTargets=[],hintStep=0,undoStack=[];
 function updateRoom(next,preview=null){
@@ -32665,7 +33160,12 @@ function undoMove(){
  activeWalls=R.walls(level,room);pointer.down=false;receiverFeedback=LightReceivers.create(level.targets.length);changed();recalc();sfx('return');
 }
 const puzzleMeta=(scene=level)=>scene?.puzzle||null;
-const levelTitle=scene=>scene.nameTh||scene.name;
+const shotProfile=()=>S.getPreset(state.shotPreset);
+const story=()=>S.forLevel(level,state.captionLanguage);
+const openingSeconds=(first=true)=>state.cinematic&&(first||state.shotPreset!=='classic')?(shotProfile().openingSeconds??C.firstLookSeconds):0;
+const predictionSeconds=()=>state.cinematic?(shotProfile().predictSeconds||0):0;
+const outroDuration=(mode=outro?.mode??state.outroMode)=>mode==='none'?0:mode==='compact'?1.2:OUTRO_SECONDS;
+const levelTitle=scene=>[scene.puzzle?.titleEn,scene.nameEn,scene.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle';
 const collection=()=>order.filter(id=>{
  const meta=puzzleMeta(L[id]);
  return Object.entries(state.filters).every(([key,value])=>value==='all'||meta&&(key==='category'?(meta.category===value||meta.secondaryCategories?.includes(value)):String(meta[key])===value));
@@ -32719,7 +33219,7 @@ function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=state.bo
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
-function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=!transitionFrom&&state.cinematic?C.firstLookSeconds:0;}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=openingSeconds(!transitionFrom);predictionLeft=predictionSeconds();}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;visualFeedback.reset(level,room,[],[]);recalc();visualFeedback.reset(level,room,roomSensors,result.hits);if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,elapsedLimit()),...(reason==='solved'&&relaxedPlayback()?{relaxed:true}:{})};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Puzzle complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=complete&&state.bot&&(!!finish.relaxed||state.autoNext||!!clipRun);uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
@@ -32733,12 +33233,13 @@ function recalc(){
  result=score(activeSources,[...(level.fixed||[]),...objects],level.targets,activeWalls);
  spectralRays=bundle.samples;receivers=bundle.receivers;opticalHits=bundle.hits;
  receiverFeedback.sync(receivers,opticalHits);syncReceiverResult();
+ visualFeedback.sync(level,room,roomSensors,result.hits);
  lightRenderer.setField(spectralRays,activeWalls,fieldTargets);dirty=false;
  if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;}
  uiDirty=true;
 }
 function advanceReceivers(dt,qualificationDt=dt){
- const events=receiverFeedback.advance(dt,qualificationDt);syncReceiverResult();
+ const events=receiverFeedback.advance(dt,qualificationDt);syncReceiverResult();visualFeedback.sync(level,room,roomSensors,result.hits);
  if(finish||waiting)return;
  for(const i of events.locked){
   sfx('hit',[1,1.122,1.26,1.498,1.682][i],.8);
@@ -32749,7 +33250,7 @@ function advanceReceivers(dt,qualificationDt=dt){
  if(result.count===level.targets.length&&objects.every(p=>p.optional||p.placed)&&!roomPreview&&drag?.kind!=='rail')finishRound('solved');
 }
 function changed(){dirty=true;uiDirty=true;}
-function setBot(v){if(recordPrepared)return;v=!!v;if(v===state.bot)return;clipRun=null;captureStop=null;outro=null;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;nextPressed=null;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){if(roomPreview)updateRoom(room);pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
+function setBot(v){if(recordPrepared)return;v=!!v;if(v===state.bot)return;clipRun=null;captureStop=null;outro=null;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){if(roomPreview)updateRoom(room);pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
 function select(id){selected=objects.find(p=>p.id===id)?.id||null;uiDirty=true;}
 function active(){return objects.find(p=>p.id===selected);}
 function place(p,x,y){if(p.lockedPosition)return false;const q={...p,x:clamp(x,B.x+18,B.x+B.w-18),y:clamp(y,B.y+18,B.y+B.h-18),placed:true};if(!O.toolFits(q,R.placementWalls(level,room,roomPreview)))return false;Object.assign(p,q);changed();return true;}
@@ -32909,7 +33410,7 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
   }else if(c.kind==='latch'||c.kind==='dual'){
    const w=c.door?.wall||c.door||c.wall,b=O.wallBounds(w),door=c.door?.center||V(b.x+b.w/2,b.y+b.h/2),own=sensors.filter(q=>q.controlIndex===i);
    if(!front){
-    doorFrame(c.door||c.wall,tint,label+(c.kind==='latch'?' · KEY':' · AND'),index);
+    doorFrame(c.door||c.wall,tint,state.reactiveScene?'':label+(c.kind==='latch'?' · KEY':' · AND'),index);
     for(const entry of own)roomWire(entry.target,door,tint);
    }else{
     const opened=!!positions[i];circle(door.x,door.y,6,opened?'#a3e9b4':'#b58b6d','#112932',1.5);
@@ -33022,8 +33523,10 @@ function receiverLabels(scene,index){
  receiverLabelCache.set(index,labels);return labels;
 }
 function renderBoard({scene=level,index=state.level,placed=objects,walls=activeWalls,positions=room,dragPreview=roomPreview,sensorValues=roomSensors,sources=activeSources,
- values=receivers,visuals=receiverVisuals,hits=result?.hits,particles=sparks,drawField=drawSpectrum,showSelection=true}={}){const theme=palette(scene);box(B.x,B.y,B.w,B.h,17,theme.board,theme.border);ctx.save();ctx.beginPath();ctx.roundRect(B.x,B.y,B.w,B.h,17);ctx.clip();for(let x=B.x;x<B.x+B.w;x+=26)line(V(x,B.y),V(x,B.y+B.h),theme.grid,1);for(let y=B.y;y<B.y+B.h;y+=26)line(V(B.x,y),V(B.x+B.w,y),theme.grid,1);
+ values=receivers,visuals=receiverVisuals,hits=result?.hits,particles=sparks,drawField=drawSpectrum,showSelection=true,feedback=visualFeedback}={}){const theme=palette(scene);box(B.x,B.y,B.w,B.h,17,theme.board,theme.border);ctx.save();ctx.beginPath();ctx.roundRect(B.x,B.y,B.w,B.h,17);ctx.clip();for(let x=B.x;x<B.x+B.w;x+=26)line(V(x,B.y),V(x,B.y+B.h),theme.grid,1);for(let y=B.y;y<B.y+B.h;y+=26)line(V(B.x,y),V(B.x+B.w,y),theme.grid,1);
  renderRoomFurniture(false,scene,index,positions,dragPreview,sensorValues);
+ const feedbackOptions={scene,room:positions,sensors:sensorValues,hits,receivers:values,palette:theme,board:B,angle:P.angleFor(index),placed,walls,language:state.captionLanguage};
+ if(state.reactiveScene)feedback.drawBackground(ctx,feedbackOptions);
  // Draw a single white beam before dispersion (additive rendering of overlapping spectral samples).
  drawField();
  // Emitter and optical hardware
@@ -33048,28 +33551,54 @@ function renderBoard({scene=level,index=state.level,placed=objects,walls=activeW
  // breathe into its margin, so edge receivers never lose their success cue.
  for(let i=0;i<scene.targets.length;i++)renderReceiver(i,scene,values,visuals,hits);
  if(scene.revision&&scene.targets.length>1)for(const label of receiverLabels(scene,index))roomText(label.text,label.point,index,9,label.color);
+ if(state.reactiveScene)feedback.drawForeground(ctx,feedbackOptions);
  for(const p of particles){ctx.globalAlpha=Math.max(0,1-p.age/.65)*.8;circle(p.x,p.y,1.25,p.hex);ctx.globalAlpha=1;}
 }
 function drawHUD(){
- const theme=palette(level),number=order.indexOf(state.level)+1;
+ const theme=palette(level),number=order.indexOf(state.level)+1,y=state.captions?25:53;
  if(state.hud){
-  if(number>0)txt(String(number).padStart(3,'0')+' / '+campaign,50,53,13,theme.muted,650);
+  if(number>0)txt(String(number).padStart(3,'0')+' / '+campaign,50,y,state.captions?11:13,theme.muted,650);
   const n=level.targets.length,spacing=Math.min(19,100/Math.max(1,n));
-  txt(`${result.count} / ${n}`,458,53,12,theme.muted,650,'right');
-  for(let i=0;i<n;i++)circle(480+i*spacing,53,4,result.hits[i]?detectorLock(i):'#101f30',detectorColor(i),1.1);
+  txt(`${result.count} / ${n}`,458,y,12,theme.muted,650,'right');
+  for(let i=0;i<n;i++)circle(480+i*spacing,y,4,result.hits[i]?detectorLock(i):'#101f30',detectorColor(i),1.1);
  }
  // Compact independent stopwatch in the quiet margin above the optical board.
  if(state.showStopwatch){
   const ink=finish?.reason==='solved'?theme.accent:'#e3f1f8';
+  ctx.save();if(state.captions){ctx.translate(64,-17.4);ctx.scale(.8,.8);}
   box(246,31,148,44,15,'#07111bd9',theme.border);
   circle(267,53,8,null,ink,1.4);
   line(V(267,53),V(267,48),ink,1.3);line(V(267,53),V(271,55),ink,1.3);line(V(264,42),V(270,42),ink,1.3);
   txt(stopwatchText(),328,53,23,ink,700,'center');
+  ctx.restore();
  }
- if(state.timer&&!finish){
+ if(state.timer&&!finish&&!state.captions){
   const remaining=Math.max(0,level.limit-elapsed),col=remaining<6?'#ff9aaa':theme.muted;
   txt('LEFT '+timeText(Math.ceil(remaining)),590,22,12,col,650,'right');
  }
+}
+// Captions live in the existing portrait margins. Optical coordinates, tool
+// hit tests, the board size and the recorded 9:16 composition remain identical.
+function storyText(value,x,y,size,width,color,weight=650,align='center'){
+ let fitted=size;ctx.font=`${weight} ${fitted}px system-ui, sans-serif`;
+ while(fitted>16&&ctx.measureText(value).width>width){fitted--;ctx.font=`${weight} ${fitted}px system-ui, sans-serif`;}
+ fittedText(value,x,y,fitted,width,color,weight,align);
+}
+function drawStoryHeader(scene=level,index=state.level,solved=complete){
+ if(!state.captions)return;
+ const text=S.forLevel(scene,state.captionLanguage),theme=palette(scene);
+ if(!state.hud)fittedText(text.eyebrow,320,25,11,530,theme.muted,600,'center');
+ box(50,52,3,27,1.5,solved?theme.accent:'#ccebf3');
+ storyText(solved?text.success:text.hook,70,66,25,515,'#eff8fc',750,'left');
+}
+function drawStoryFooter(){
+ if(!state.captions||waiting)return;
+ const theme=palette(level),text=story(),status=S.textForState({scene:level,room,sensors:roomSensors,hits:result.hits,receivers:receiverVisuals,complete,language:state.captionLanguage});
+ const remaining=predictionLeft+openingLook,guessing=state.shotPreset==='predict'&&state.bot&&remaining>0;
+ storyText(guessing?text.question:status.text,320,1098,16,530,complete?theme.accent:'#d0e5eb');
+ const detail=guessing?'STARTS IN '+Math.ceil(remaining):(status.detail||'');
+ fittedText(detail+(state.timer&&!finish?' · '+timeText(Math.ceil(level.limit-elapsed)):''),320,1121,11,530,theme.muted,500,'center');
+ if(guessing){box(50,1084,540,2,1,theme.border);box(50,1084,540*clamp(1-remaining/Math.max(.01,predictionSeconds()+openingSeconds()),0,1),2,1,theme.accent);}
 }
 const compactToolNames={mirror:'Plane',prism:'Prism',concaveMirror:'C-Mirror',convexMirror:'V-Mirror',convexLens:'C-Lens',concaveLens:'D-Lens',beamSplitter:'Split',redDichroic:'Red coat',greenDichroic:'Green coat',blueDichroic:'Blue coat'};
 function drawTray(groups=trayInventory()){
@@ -33099,6 +33628,7 @@ function paintLevelPreview(surface,index,solved){
  const scene=L[index],pose=solved?LightCampaignReplay.replay(scene):LightCampaignReplay.initial(scene),simulation=pose.result||LightCampaignReplay.resolve(scene,pose);
  const positions=simulation.state,walls=simulation.walls,placed=pose.tools,field=simulation.bundle;
  const feedback=LightReceivers.create(scene.targets.length);feedback.prime(field.receivers,field.hits,{locked:solved});
+ const sceneFeedback=LightVisualFeedback.create({reducedMotion:true});sceneFeedback.reset(scene,positions,simulation.sensors,feedback.hits());
  previewRenderer??=LightRenderer.create(document,W,H);previewRenderer.setField(field.samples,walls,simulation.allTargets);
  const target=surface.getContext('2d');if(!target)return;
  // The same board painter targets a second canvas synchronously. The live
@@ -33107,9 +33637,9 @@ function paintLevelPreview(surface,index,solved){
  try{
   backdrop(surface,undefined,scene);ctx.save();
   try{P.apply(ctx,index);renderBoard({scene,index,placed,walls,positions,dragPreview:null,sensorValues:simulation.sensors,sources:simulation.sources,values:field.receivers,visuals:feedback.read(),
-   hits:feedback.hits(),particles:[],showSelection:false,drawField:()=>previewRenderer.draw(ctx,0,true)});}
+   hits:feedback.hits(),particles:[],showSelection:false,feedback:sceneFeedback,drawField:()=>previewRenderer.draw(ctx,0,true)});}
   finally{ctx.restore();}
-  drawTray(P.trayGroups(placed));
+  drawTray(P.trayGroups(placed));drawStoryHeader(scene,index,solved);
  }finally{ctx=liveContext;}
 }
 let sidePreview=false,previewIndex=null,previewSolved=false,previewFrame=null,previewSurface=null;
@@ -33133,11 +33663,11 @@ function draw(){
  if(!level||!result)return;
  layout=P.fit(canvas.width,canvas.height);backdrop(canvas,layout);
  if(outro&&outroPresentation().cover>=1){drawOutro();return;}
- drawHUD();ctx.save();P.apply(ctx,state.level);renderBoard();ctx.restore();if(!finish||state.endCard)drawTray();
+ drawHUD();drawStoryHeader();ctx.save();P.apply(ctx,state.level);renderBoard();ctx.restore();if(!finish||state.endCard)drawTray();
  if(pointer.down&&pointer.visible){const p=active();if(p&&!p.placed){const q=P.project(pointer,state.level),lift=state.bot?(pointer.liftScale??.28):.28+.72*smooth(dist(pointer,drag?.start||pointer)/54);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(P.angleFor(state.level));ctx.scale(lift,lift);renderObject({...p,x:0,y:0},true);ctx.restore();}}
 
- if(waiting){box(50,995,540,82,16,'#09192def',palette(level).border);txt('พร้อมบันทึก',320,1022,22,'#e9f8ff',750,'center');txt('กดเล่นซ้ำเพื่อเริ่มปริศนา',320,1052,14,palette(level).muted,500,'center');}
- drawFinish();
+ if(waiting){box(50,995,540,82,16,'#09192def',palette(level).border);txt('READY TO RECORD',320,1022,22,'#e9f8ff',750,'center');txt('Press Play / Replay to begin',320,1052,14,palette(level).muted,500,'center');}
+ drawFinish();drawStoryFooter();
  // A brief scene fade replaces the title card, keeping the recording focused on play.
  if(intro>0&&!waiting){ctx.save();ctx.globalAlpha=smooth(intro/introDuration());ctx.fillStyle='#06111d';ctx.fillRect(0,0,P.W,P.H);ctx.restore();}
  drawResultNext();
@@ -33150,15 +33680,30 @@ function frame(now){
   const d=dt*state.speed;
   const gravity=P.unprojectVector(V(0,60),state.level);for(const p of sparks){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx+=gravity.x*dt;p.vy+=gravity.y*dt;}sparks=sparks.filter(p=>p.age<.65);
   if(finish){winTime=Math.min(30,winTime+dt);advanceReceivers(dt,0);uiDirty=true;advanceResult(dt);}
+  else if(predictionLeft>0){predictionLeft=Math.max(0,predictionLeft-dt);uiDirty=true;}
   else if(openingLook>0){openingLook=Math.max(0,openingLook-dt);}
   else if(entryMotion){advanceStopwatch(realDt);advanceEntry(dt);}
   else if(intro>0){intro=Math.max(0,intro-d);if(intro===0)sfx('start');}
   else{advanceStopwatch(realDt);elapsed=Math.min(elapsedLimit(),elapsed+d);if(state.bot)updateBot(d);recalc();advanceReceivers(dt,d);if(!finish&&state.timer&&elapsed>=level.limit)finishRound('timeout');}
-  updateSound(dt);
+  visualFeedback.advance(dt);updateSound(dt);
  }
  recalc();draw();requestClipStopAfterDraw(dt);if(uiDirty){syncUI();uiDirty=false;}const audioStatus=$('#ctrl-audioStatus');if(audioStatus)audioStatus.value=sound?.status()||'Unavailable';requestAnimationFrame(frame);
 }
 function startExperiment(){if(recordPrepared)return;clipRun=null;captureStop=null;preview?.close();state.paused=false;reset(state.level);}
+function applyShotPreset(id,restart=true){
+ if(recordPrepared||!Object.hasOwn(S.presets,id))return;
+ const profile=S.getPreset(id);state.shotPreset=id;
+ state.captions=id!=='classic';state.reactiveScene=id!=='classic';
+ if(!profile.preserveSettings){
+  for(const key of ['speed','cinematic','endCard','finalHold','showStopwatch','clipCount','outroMode'])state[key]=profile[key];
+  state.bot=true;state.timer=false;state.autoNext=false;
+ }
+ previewFrame=null;uiDirty=true;if(restart)startExperiment();
+}
+function startAfterSix(){
+ if(recordPrepared)return;
+ applyShotPreset('short',false);state.filters={...filterDefaults};chooseLevel(order[6]);
+}
 function chooseLevel(v){const i=Number(v);if(!Number.isInteger(i)||!L[i]||recordPrepared)return;clipRun=null;captureStop=null;preview?.close();state.paused=false;reset(i);}
 function adjacentLevelId(direction){
  const ids=collection(),position=ids.indexOf(state.level);
@@ -33174,7 +33719,7 @@ function shouldAdvance(){return state.bot&&resultNextId()!==undefined&&(clipRun?
 function nextRect(){return state.endCard?{x:186,y:690,w:268,h:54}:{x:186,y:1001,w:268,h:54};}
 function nextButtonCenter(){const r=nextRect();return V(r.x+r.w/2,r.y+r.h/2);}
 // Button visibility belongs to the result card, not to the recording's remaining queue.
-function resultNextVisible(){return !!finish&&complete&&(!outro||outroPresentation().cover<1)&&(state.endCard?resultPresentation().done:winTime>=.85);}
+function resultNextVisible(){return !!finish&&complete&&(!outro||outro.mode==='full'&&outroPresentation().cover<1)&&(state.endCard?resultPresentation().done:winTime>=.85);}
 function resultNextEnabled(){return resultNextVisible()&&!outro&&resultNextId()!==undefined;}
 function resultNextAlpha(){return resultNextVisible()?smooth((winTime-(state.endCard?resultPresentation().doneAt:.85))/NEXT_REVEAL):0;}
 function setScreenCursor(screen,down=false){pointer={...P.unproject(screen,state.level),down,visible:true};}
@@ -33201,12 +33746,14 @@ function advanceResult(dt){
 function advanceEntry(dt){const m=entryMotion;m.time+=dt;setScreenCursor(cursorTravel(m.from,m.to,m.time/m.duration));if(m.time>=m.duration)entryMotion=null;}
 // Branded outro belongs to the captured canvas and is played only once per finite clip.
 function beginOutro(){
- outro={time:0,name:state.outroName,stopAccepted:false};nextMotion=null;nextPressed=null;pointer.down=false;stopRetry=0;uiDirty=true;sfx('outro',1,.68);
+ outro={time:0,name:state.outroName,mode:state.outroMode,stopAccepted:false};nextMotion=null;nextPressed=null;pointer.down=false;stopRetry=0;uiDirty=true;
+ if(outro.mode==='full')sfx('outro',1,.68);else pointer.visible=false;
+ if(outro.mode==='none')clipRun.done=true;
 }
 function advanceOutro(dt){
- outro.time=Math.min(OUTRO_SECONDS,outro.time+dt);
- sound?.setMusicFade?.(1-smooth((outro.time-3.1)/1.3));
- if(outro.time>=OUTRO_SECONDS&&!clipRun.done){clipRun.done=true;uiDirty=true;}
+ const duration=outroDuration();outro.time=Math.min(duration,outro.time+dt);
+ if(outro.mode!=='none')sound?.setMusicFade?.(1-smooth(outro.mode==='full'?(outro.time-3.1)/1.3:outro.time/duration));
+ if(outro.time>=duration&&!clipRun.done){clipRun.done=true;uiDirty=true;}
 }
 function requestClipStopAfterDraw(dt){
  if(!outro||!clipRun?.done||outro.stopAccepted||!captureStop||state.paused||recordPrepared||preview?.isOpen())return;
@@ -33215,9 +33762,15 @@ function requestClipStopAfterDraw(dt){
  try{if(captureStop()){outro.stopAccepted=true;captureStop=null;uiDirty=true;}else stopRetry=.5;}catch{captureStop=null;uiDirty=true;}
 }
 // One continuous transition: cover the old scene completely before revealing any logo.
-function outroPresentation(t=outro?.time??0){return {cover:smooth(t/OUTRO_COVER),prism:smooth((t-OUTRO_COVER)/.65),input:smooth((t-1.12)/.72),internal:smooth((t-1.72)/.42),spectrum:smooth((t-1.98)/.75),title:smooth((t-2.20)/.7)};}
+function outroPresentation(t=outro?.time??0){if((outro?.mode??state.outroMode)!=='full')return {cover:0,prism:0,input:0,internal:0,spectrum:0,title:outro?.mode==='compact'?smooth(t/.22):0};return {cover:smooth(t/OUTRO_COVER),prism:smooth((t-OUTRO_COVER)/.65),input:smooth((t-1.12)/.72),internal:smooth((t-1.72)/.42),spectrum:smooth((t-1.98)/.75),title:smooth((t-2.20)/.7)};}
 function drawOutro(){
+ if(outro.mode==='none')return;
  const p=outroPresentation(),theme=palette(level),cx=P.W/2,cy=430;
+ if(outro.mode==='compact'){
+  ctx.save();ctx.globalAlpha*=p.title;box(94,995,452,78,16,'#091a27ed',theme.border);
+  fittedText(outro.name,cx,1024,25,410,'#f3fbff',750,'center');
+  const bar=ctx.createLinearGradient(240,0,400,0);['#ff7185','#f5df8d','#8ae5b8','#7bcafa','#b79aff'].forEach((c,i)=>bar.addColorStop(i/4,c));box(240,1050,160,2.5,1.25,bar);ctx.restore();return;
+ }
  if(p.cover<=0)return;
  ctx.save();ctx.globalAlpha*=p.cover;
  const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,650);bg.addColorStop(0,theme.background);bg.addColorStop(.52,'#0b1827');bg.addColorStop(1,'#030911');ctx.fillStyle=bg;ctx.fillRect(0,0,P.W,P.H);
@@ -33261,69 +33814,75 @@ function changeFilter(key,value){
 function clearFilters(){if(recordPrepared)return;state.filters={...filterDefaults};uiDirty=true;}
 function previewDetail(scene){
  const meta=puzzleMeta(scene);
- return (meta?.packTitle||'ฉากที่บันทึกไว้')+' · '+scene.targets.length+' จุดรับแสง';
+ return (catalog?.packs.find(p=>p.id===meta?.packId)?.nameEn||'Saved scene')+' · '+scene.targets.length+' receivers';
 }
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
-function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk'),opening=route?(first&&state.cinematic?C.firstLookSeconds:0):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
+function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk'),opening=route?(openingSeconds(first)+predictionSeconds()):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
 function transitionOverheadFor(scene,relaxed){const t=relaxed?RELAXED_RESULT:RESULT_TIMING,visible=state.endCard?t.delay+t.launch+Math.max(0,scene.targets.length-1)*t.stagger+t.rise+t.fall+t.flight:.85,travel=2.8*(state.speed<=.75?1.15:1)+.18;return Math.max(0,visible+travel-endingHoldFor(scene,relaxed));}
-function clipEstimate(){const ids=clipIds(),relaxed=state.bot||ids.length>1;return ids.reduce((sum,id,i)=>sum+shotSeconds(id,i===0,relaxed)+(i<ids.length-1?transitionOverheadFor(L[id],relaxed):0),0)+OUTRO_SECONDS;}
-function clipRangeText(){const ids=clipRun?.ids||clipIds(),first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;return (first>0?(first===last?'Puzzle '+first:'Puzzle '+first+'–'+last):'Saved scene')+' · '+ids.length+' ด่าน';}
+function clipEstimate(){const ids=clipIds(),relaxed=state.bot||ids.length>1;return ids.reduce((sum,id,i)=>sum+shotSeconds(id,i===0,relaxed)+(i<ids.length-1?transitionOverheadFor(L[id],relaxed):0),0)+outroDuration(state.outroMode);}
+function clipRangeText(){const ids=clipRun?.ids||clipIds(),first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;return (first>0?(first===last?'Puzzle '+first:'Puzzle '+first+'–'+last):'Saved scene')+' · '+ids.length+' puzzles';}
 const levelHeading=(i,total)=>i<0?'Saved scene':`Puzzle ${i+1}${total?' / '+campaign:''}`;
-const currentLevel=status('currentLevel','เลือกปริศนา','ปริศนาที่เลือก',()=>`${levelHeading(order.indexOf(state.level),true)} — ${levelTitle(level)}`);
-const filterControl=(id,key,label,options)=>({id,group:'ค้นหาช็อต',label,kind:'select',options:[opt('ทั้งหมด','all'),...options],read:()=>state.filters[key],apply:v=>changeFilter(key,v),disabled:()=>recordPrepared,lockDuringRecording:true});
+const currentLevel=status('currentLevel','Puzzles','Selected puzzle',()=>`${levelHeading(order.indexOf(state.level),true)} — ${levelTitle(level)}`);
+const filterControl=(id,key,label,options)=>({id,group:'Find a shot',label,kind:'select',options:[opt('All','all'),...options],read:()=>state.filters[key],apply:v=>changeFilter(key,v),disabled:()=>recordPrepared,lockDuringRecording:true});
 const controls=[
- {id:'level',group:'เลือกปริศนา',label:`Puzzle (${campaign})`,kind:'select',get options(){return collection().map(id=>opt(levelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(state.level),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
+ action('startAfterSix','Creator presets','Start Level 7 · Short',startAfterSix),
+ {id:'shotPreset',group:'Creator presets',label:'Shot preset (restarts the shot)',kind:'select',options:S.presetList.map(p=>opt(p.labelEn,p.id)),read:()=>state.shotPreset,apply:applyShotPreset},
+ status('shotPresetDescription','Creator presets','Shot pacing',()=>shotProfile().description),
+ bool('captions','Creator presets','Opening question / live status',()=>state.captions,v=>{state.captions=!!v;previewFrame=null;uiDirty=true;}),
+ bool('reactiveScene','Creator presets','Sensor signals / reactive scene',()=>state.reactiveScene,v=>{state.reactiveScene=!!v;visualFeedback.reset(level,room,roomSensors,result.hits);previewFrame=null;uiDirty=true;}),
+ {id:'level',group:'Puzzles',label:`Puzzle (${campaign})`,kind:'select',get options(){return collection().map(id=>opt(levelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(state.level),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
  currentLevel,
- action('previous','เลือกปริศนา','ปริศนาก่อนหน้า',previousLevel,()=>adjacentLevelId(-1)===undefined||recordPrepared),
- action('next','เลือกปริศนา','ปริศนาถัดไป',nextLevel,()=>nextLevelId()===undefined||recordPrepared),
- action('start','เลือกปริศนา','เล่น / เล่นซ้ำ',startExperiment,()=>recordPrepared),
- action('restart','เลือกปริศนา','เริ่มช็อตใหม่',startExperiment,()=>recordPrepared),
- status('progress','เลือกปริศนา','จุดรับแสง',()=>`${result?.count||0} / ${level.targets.length}`),
- status('shotIdea','เลือกปริศนา','โจทย์ของช็อต',()=>puzzleMeta()?.opening||levelTitle(level)),
- status('shotDuration','เลือกปริศนา','เวลาคลิป 1 ด่าน (ประมาณ)',()=>timeText(Math.ceil(shotSeconds(state.level)))+' · รวมภาพจบ'),
- status('twoShotDuration','เลือกปริศนา','เวลาคลิป 2 ด่าน (ประมาณ)',()=>{const next=order[order.indexOf(state.level)+1];return next===undefined?'—':timeText(Math.ceil(shotSeconds(state.level,true,true)+shotSeconds(next,false,true)+transitionOverheadFor(level,true)))+' · รวมการคลิกเปลี่ยนด่าน';}),
- status('stars','เลือกปริศนา','ผลลัพธ์',()=>finish?finish.stars+' / '+level.targets.length+' · '+stopwatchText():'—'),
- filterControl('pack','packId','ชุดคอนเทนต์',(catalog?.packs||[]).map(p=>opt(p.title||p.name,String(p.id)))),
- filterControl('category','category','ชนิดปริศนา',(catalog?.families||[]).map(p=>opt(p.name||p.title,String(p.id)))),
- filterControl('difficulty','difficulty','ความซับซ้อน',[opt('ดูง่าย','easy'),opt('ปานกลาง','medium'),opt('ซับซ้อน','hard'),opt('ชุดใหญ่','mega')]),
- filterControl('durationClass','durationClass','ความยาวโดยประมาณที่ 1×',[opt('ต่ำกว่า 12 วินาที','quick'),opt('12–20 วินาที','standard'),opt('20–35 วินาที','complex'),opt('35 วินาทีขึ้นไป','epic')]),
- status('filterCount','ค้นหาช็อต','ผลการค้นหา',()=>collection().length?collection().length+' / '+campaign+' ปริศนา':'ไม่พบปริศนา ลองลดตัวกรองหรือแสดงทั้งหมด'),
- action('clearFilters','ค้นหาช็อต','แสดงปริศนาทั้งหมด',clearFilters,()=>recordPrepared),
- {...action('previewLevels','พรีวิว','ดูภาพก่อนเริ่ม / หลังเฉลย',openLevelPreview,()=>recordPrepared||!preview),lockDuringRecording:true},
- bool('bot','การเล่น','เล่นปริศนาอัตโนมัติ',()=>state.bot,setBot),
- bool('pause','การเล่น','พักภาพ',()=>state.paused,setPause),
- {id:'speed',group:'การเล่น',label:'ความเร็วการเล่น (0.5× = ชิล)',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{if(Number.isFinite(Number(v)))state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
- action('relaxedPace','การเล่น','จังหวะชิล 0.5× / ค้าง 5 วิ',()=>{state.speed=RELAXED_SPEED;state.finalHold=DEFAULT_FINAL_HOLD;uiDirty=true;}),
- status('format','วิดีโอ','ขนาดภาพ',()=> '1080 × 1920 · 9:16'),
- bool('cinematic','วิดีโอ','จังหวะเปิดช็อตแรก',()=>state.cinematic,v=>{state.cinematic=!!v;if(!state.cinematic)openingLook=0;uiDirty=true;}),
- bool('hud','วิดีโอ','แสดงเลขด่านและความคืบหน้า',()=>state.hud,v=>{state.hud=!!v;uiDirty=true;}),
- bool('stopwatch','วิดีโอ','แสดงตัวจับเวลา (นับขึ้น)',()=>state.showStopwatch,v=>{state.showStopwatch=!!v;uiDirty=true;}),
- bool('cursor','วิดีโอ','แสดงเคอร์เซอร์',()=>state.showCursor,v=>{state.showCursor=!!v;uiDirty=true;}),
- bool('endCard','วิดีโอ','แสดงหน้าจบแบบดาว',()=>state.endCard,v=>{state.endCard=!!v;uiDirty=true;}),
- bool('timer','วิดีโอ','จำกัดเวลา (นับถอยหลัง)',()=>state.timer,v=>{state.timer=!!v;uiDirty=true;}),
- bool('autoNext','วิดีโอ','เล่นต่อเนื่องนอกชุดคลิป',()=>state.autoNext,v=>{state.autoNext=!!v;uiDirty=true;}),
- {id:'clipCount',group:'วิดีโอ',label:'จำนวนด่านต่อคลิป (เริ่มจากด่านที่เลือก)',kind:'number',input:'keypad',min:1,max:campaign,step:1,read:()=>state.clipCount,apply:v=>{if(Number.isFinite(Number(v)))state.clipCount=clamp(Math.round(Number(v)),1,campaign);uiDirty=true;}},
- status('clipRange','วิดีโอ','ช่วงด่านที่จะถ่าย',clipRangeText),
- status('clipTotal','วิดีโอ','เวลาชุดคลิปรวมฉากปิด (ประมาณ)',()=>timeText(Math.ceil(clipEstimate()))),
- {id:'outroName',group:'วิดีโอ',label:'ชื่อท้ายคลิป / ชื่อช่อง',kind:'text',maxLength:40,read:()=>state.outroName,apply:v=>{if(validOutroName(v)){state.outroName=v.trim();uiDirty=true;}}},
- status('clipProgress','วิดีโอ','สถานะชุดคลิป',()=>clipRun?(outro?(outro.stopAccepted?'จบชุดคลิป · ส่งคำสั่งบันทึกแล้ว':clipRun.done?(captureStop?'จบฉากปิด · รอตัวบันทึก':'จบฉากปิด · หยุดบันทึกได้'):'กำลังแสดงฉากปิด'):('ด่าน '+(clipRun.index+1)+' / '+clipRun.ids.length)):'เลือกจำนวนด่านแล้วเริ่มบันทึกแบบเริ่มใหม่'),
- action('playClip','วิดีโอ','ทดลองเล่นชุดคลิป',()=>{preview?.close();beginClip();state.paused=false;reset();}),
- {id:'finalHold',group:'วิดีโอ',label:'ค้างภาพจบก่อนช็อตถัดไป (วินาที)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
- status('endingMode','วิดีโอ','เมื่อจบปริศนา',()=>clipRun?(clipRun.done?'จบชุดคลิปแล้ว':clipRun.index+1<clipRun.ids.length?'บอทจะกด Next Level เมื่อดาวลงครบ':'ค้างภาพเมื่อจบชุดคลิป'):state.autoNext?'บอทจะกด Next Level หลังค้างภาพจบ':'ค้างภาพจบจนกว่าจะสั่งเล่นใหม่'),
- bool('bundle','ภาพแสง','แสดงแสงฟุ้ง',()=>state.showBundle,v=>{state.showBundle=!!v;uiDirty=true;}),
- bool('audio','เสียง','เปิดเสียง',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),
- {id:'volume',group:'เสียง',label:'ระดับเสียงเกม',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},
- {id:'musicVolume',group:'เสียง',label:'ระดับเสียงเพลง',kind:'number',min:0,max:100,step:4,read:()=>Math.round((sound?.getMusicVolume()??.56)*100),apply:v=>{sound?.setMusicVolume(v/100);uiDirty=true;}},
- status('audioStatus','เสียง','สถานะเสียง',()=>sound?.status()||'Unavailable'),
- status('spectrumRange','ข้อมูลแสง','ช่วงความยาวคลื่น',()=> '380–780 nm · 1 nm samples'),
- status('detectorWavelengths','ข้อมูลแสง','แสงที่จุดรับต้องการ',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),
- action('undo','การจัดช็อตด้วยมือ','ย้อนการขยับ (Ctrl / ⌘ Z)',undoMove,()=>!undoStack.length||finish||waiting||recordPrepared),
- status('selection','การจัดช็อตด้วยมือ','เครื่องมือที่เลือก',()=>active()?names[active().type]:'—'),
- action('rotateLeft','การจัดช็อตด้วยมือ','หมุน −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),
- action('rotateRight','การจัดช็อตด้วยมือ','หมุน +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),
- action('returnTool','การจัดช็อตด้วยมือ','เก็บเครื่องมือกลับถาด',putBack,()=>!active()?.placed),
- ...[['x','ตำแหน่ง X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','ตำแหน่ง Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','มุม (องศา)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'การจัดช็อตด้วยมือ',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
+ action('previous','Puzzles','Previous puzzle',previousLevel,()=>adjacentLevelId(-1)===undefined||recordPrepared),
+ action('next','Puzzles','Next puzzle',nextLevel,()=>nextLevelId()===undefined||recordPrepared),
+ action('start','Puzzles','Play / Replay',startExperiment,()=>recordPrepared),
+ action('restart','Puzzles','Restart shot',startExperiment,()=>recordPrepared),
+ status('progress','Puzzles','Receivers',()=>`${result?.count||0} / ${level.targets.length}`),
+ status('shotIdea','Puzzles','Shot question',()=>S.forLevel(level).question),
+ status('shotDuration','Puzzles','1-puzzle clip (estimate)',()=>timeText(Math.ceil(shotSeconds(state.level)))+' · includes final hold'),
+ status('twoShotDuration','Puzzles','2-puzzle clip (estimate)',()=>{const next=order[order.indexOf(state.level)+1];return next===undefined?'—':timeText(Math.ceil(shotSeconds(state.level,true,true)+shotSeconds(next,false,true)+transitionOverheadFor(level,true)))+' · includes transition';}),
+ status('stars','Puzzles','Result',()=>finish?finish.stars+' / '+level.targets.length+' · '+stopwatchText():'—'),
+ filterControl('pack','packId','Collection',(catalog?.packs||[]).map(p=>opt(p.nameEn,String(p.id)))),
+ filterControl('category','category','Puzzle type',(catalog?.families||[]).map(p=>opt(p.nameEn,String(p.id)))),
+ filterControl('difficulty','difficulty','Difficulty',[opt('Easy','easy'),opt('Medium','medium'),opt('Hard','hard'),opt('Mega','mega')]),
+ filterControl('durationClass','durationClass','Estimated duration at 1×',[opt('Under 12 seconds','quick'),opt('12–20 seconds','standard'),opt('20–35 seconds','complex'),opt('35 seconds or more','epic')]),
+ status('filterCount','Find a shot','Search results',()=>collection().length?collection().length+' / '+campaign+' puzzles':'No puzzles match. Clear or adjust filters.'),
+ action('clearFilters','Find a shot','Show all puzzles',clearFilters,()=>recordPrepared),
+ {...action('previewLevels','Preview','Preview opening / solution',openLevelPreview,()=>recordPrepared||!preview),lockDuringRecording:true},
+ bool('bot','Playback','Autoplay',()=>state.bot,setBot),
+ bool('pause','Playback','Pause',()=>state.paused,setPause),
+ {id:'speed',group:'Playback',label:'Playback speed (0.5× = relaxed)',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{if(Number.isFinite(Number(v)))state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
+ action('relaxedPace','Playback','Relaxed pace 0.5× / 5s hold',()=>{state.speed=RELAXED_SPEED;state.finalHold=DEFAULT_FINAL_HOLD;uiDirty=true;}),
+ status('format','Video','Frame size',()=> '1080 × 1920 · 9:16'),
+ bool('cinematic','Video','Opening hold',()=>state.cinematic,v=>{state.cinematic=!!v;if(!state.cinematic){openingLook=0;predictionLeft=0;}uiDirty=true;}),
+ bool('hud','Video','Show level number and progress',()=>state.hud,v=>{state.hud=!!v;uiDirty=true;}),
+ bool('stopwatch','Video','Show stopwatch',()=>state.showStopwatch,v=>{state.showStopwatch=!!v;uiDirty=true;}),
+ bool('cursor','Video','Show cursor',()=>state.showCursor,v=>{state.showCursor=!!v;uiDirty=true;}),
+ bool('endCard','Video','Show star result',()=>state.endCard,v=>{state.endCard=!!v;uiDirty=true;}),
+ bool('timer','Video','Time limit (countdown)',()=>state.timer,v=>{state.timer=!!v;uiDirty=true;}),
+ bool('autoNext','Video','Auto-advance outside clip',()=>state.autoNext,v=>{state.autoNext=!!v;uiDirty=true;}),
+ {id:'clipCount',group:'Video',label:'Puzzles per clip (from selected puzzle)',kind:'number',input:'keypad',min:1,max:campaign,step:1,read:()=>state.clipCount,apply:v=>{if(Number.isFinite(Number(v)))state.clipCount=clamp(Math.round(Number(v)),1,campaign);uiDirty=true;}},
+ status('clipRange','Video','Clip range',clipRangeText),
+ status('clipTotal','Video','Total clip duration (estimate)',()=>timeText(Math.ceil(clipEstimate()))),
+ {id:'outroName',group:'Video',label:'Outro / channel name (English)',kind:'text',maxLength:40,read:()=>state.outroName,apply:v=>{if(validOutroName(v)){state.outroName=v.trim();uiDirty=true;}}},
+ {id:'outroMode',group:'Video',label:'Clip outro',kind:'select',options:[opt('Full-screen prism · 4.5s','full'),opt('Channel name over solution · 1.2s','compact'),opt('End on solution','none')],read:()=>state.outroMode,apply:v=>{if(['full','compact','none'].includes(v)){state.outroMode=v;uiDirty=true;}}},
+ status('clipProgress','Video','Clip status',()=>clipRun?(outro?(outro.stopAccepted?'Clip finished · Stop requested':clipRun.done?(captureStop?'Outro finished · Waiting for recorder':'Outro finished · Stop recording'):'Playing outro'):('Puzzle '+(clipRun.index+1)+' / '+clipRun.ids.length)):'Choose clip length and restart recording'),
+ action('playClip','Video','Preview clip sequence',()=>{preview?.close();beginClip();state.paused=false;reset();}),
+ {id:'finalHold',group:'Video',label:'Final hold (seconds)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
+ status('endingMode','Video','After solving',()=>clipRun?(clipRun.done?'Clip sequence complete':clipRun.index+1<clipRun.ids.length?'Bot clicks Next Level after stars settle':'Hold the final solution'):state.autoNext?'Bot clicks Next Level after final hold':'Hold until replay'),
+ bool('bundle','Light visuals','Show light scatter',()=>state.showBundle,v=>{state.showBundle=!!v;uiDirty=true;}),
+ bool('audio','Audio','Enable audio',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),
+ {id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},
+ {id:'musicVolume',group:'Audio',label:'Music volume',kind:'number',min:0,max:100,step:4,read:()=>Math.round((sound?.getMusicVolume()??.56)*100),apply:v=>{sound?.setMusicVolume(v/100);uiDirty=true;}},
+ status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
+ status('spectrumRange','Light information','Wavelength range',()=> '380–780 nm · 1 nm samples'),
+ status('detectorWavelengths','Light information','Receiver wavelengths',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),
+ action('undo','Manual controls','Undo (Ctrl / ⌘ Z)',undoMove,()=>!undoStack.length||finish||waiting||recordPrepared),
+ status('selection','Manual controls','Selected tool',()=>active()?names[active().type]:'—'),
+ action('rotateLeft','Manual controls','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),
+ action('rotateRight','Manual controls','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),
+ action('returnTool','Manual controls','Return tool to tray',putBack,()=>!active()?.placed),
+ ...[['x','X position',P.board.x+18,P.board.x+P.board.w-18,.1],['y','Y position',P.board.y+18,P.board.y+P.board.h-18,.1],['a','Angle (degrees)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Manual controls',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
 // Preparing a recording freezes its configuration as well as its clock. These
 // guards also apply to direct Studio control calls, not only disabled HTML.
@@ -33335,7 +33894,7 @@ for(const c of controls)if(c.apply){
 // Studio forwards at most 20 choices; all 220 puzzles are directly addressable
 // through a confirmed number, without progress gates or a lesson sequence.
 const hostedControls=[
- {id:'levelNumber',group:'เลือกปริศนา',label:`เลขปริศนา (1–${campaign})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
+ {id:'levelNumber',group:'Puzzles',label:`Puzzle number (1–${campaign})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
   disabled:()=>recordPrepared,lockDuringRecording:true,read:()=>Math.max(1,order.indexOf(state.level)+1),
   apply:v=>{if(Number.isInteger(v)&&v>=1&&v<=order.length&&order[v-1]!==state.level)chooseLevel(order[v-1]);}},
  currentLevel,
@@ -33343,12 +33902,12 @@ const hostedControls=[
 ];
 const previewOrdinal=()=>previewIndex??order.indexOf(state.level)+1;
 const studioPreviewControls=[
- {...action('previewStart','Level preview','ดูพรีวิวด่าน',()=>studioPreview(order.indexOf(state.level)+1),()=>recordPrepared),lockDuringRecording:true},
- {id:'previewNumber',group:'Level preview',label:'เลขด่านพรีวิว',kind:'number',min:1,max:order.length,step:1,input:'keypad',
+ {...action('previewStart','Level preview','Preview puzzle',()=>studioPreview(order.indexOf(state.level)+1),()=>recordPrepared),lockDuringRecording:true},
+ {id:'previewNumber',group:'Level preview',label:'Preview puzzle number',kind:'number',min:1,max:order.length,step:1,input:'keypad',
   read:previewOrdinal,apply:v=>studioPreview(v,previewSolved),disabled:()=>recordPrepared,lockDuringRecording:true},
- {...bool('previewSolved','Level preview','แสดงคำตอบ',()=>previewSolved,v=>studioPreview(previewOrdinal(),v)),
+ {...bool('previewSolved','Level preview','Show solution',()=>previewSolved,v=>studioPreview(previewOrdinal(),v)),
   disabled:()=>recordPrepared,lockDuringRecording:true},
- {id:'previewFrame',group:'Level preview',label:'ภาพพรีวิวด่าน',kind:'preview',read:()=>previewFrame,lockDuringRecording:true}
+ {id:'previewFrame',group:'Level preview',label:'Puzzle preview',kind:'preview',read:()=>previewFrame,lockDuringRecording:true}
 ];
 const hostedDockControls=[...hostedControls.filter(c=>c.id!=='previewLevels'),...studioPreviewControls];
 function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){let section=document.createElement('section');let h=document.createElement('h2');h.textContent=group;section.append(h);let grid=document.createElement('div');grid.className='control-grid';section.append(grid);for(const c of controls.filter(c=>c.group===group)){let wrap=document.createElement('label');wrap.className='control '+c.kind;let label=document.createElement('span');label.textContent=c.label;wrap.append(label);let el;if(c.kind==='action'){el=document.createElement('button');el.textContent=c.label;label.hidden=true;el.onclick=()=>{if(c.id!=='previewLevels')unlock();c.apply();syncUI();};}else if(c.kind==='status'){el=document.createElement('output');}else if(c.kind==='select'){el=document.createElement('select');for(let o of c.options){let op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.append(op);}el.onchange=()=>{unlock();c.apply(el.value);syncUI();};}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':c.kind==='text'?'text':'number';if(c.kind==='text')el.maxLength=c.maxLength;if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;}el.onchange=()=>{unlock();if(c.kind==='boolean')c.apply(el.checked);else if(c.kind==='text')c.apply(el.value);else if(el.value!==''&&Number.isFinite(Number(el.value)))c.apply(clamp(Number(el.value),c.min,c.max));syncUI();};}el.id='ctrl-'+c.id;wrap.append(el);grid.append(wrap);}ui.append(section);}}
@@ -33366,7 +33925,7 @@ function setHostedUI(enabled,options){
  if(!sidePreview){previewIndex=null;previewSolved=false;previewFrame=null;}
  document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;
 }
-function save(){return {snapshotVersion:4,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
+function save(){return {snapshotVersion:4,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
 function validateSnapshot(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid Light snapshot');
  let s=input;
@@ -33377,11 +33936,16 @@ function validateSnapshot(input){
   !Array.isArray(s.objects)||s.objects.length!==target.solution.length)throw Error('Invalid Light snapshot');
  if(s.sceneRevision!==undefined&&s.sceneRevision!==target.revision)throw Error('Unsupported scene revision');
  if(s.snapshotVersion!==undefined&&(!Number.isInteger(s.snapshotVersion)||s.snapshotVersion<1||s.snapshotVersion>4))throw Error('Unsupported snapshot version');
+ if(s.shotPreset!==undefined&&!Object.hasOwn(S.presets,s.shotPreset))throw Error('Invalid shot preset');
+ if(s.captionLanguage!==undefined&&!['th','en'].includes(s.captionLanguage))throw Error('Invalid caption language');
+ if(s.captions!==undefined&&typeof s.captions!=='boolean'||s.reactiveScene!==undefined&&typeof s.reactiveScene!=='boolean')throw Error('Invalid visual presentation');
+ if(s.outroMode!==undefined&&!['full','compact','none'].includes(s.outroMode))throw Error('Invalid outro mode');
+ if(s.predictionLeft!==undefined&&(!Number.isFinite(s.predictionLeft)||s.predictionLeft<0||s.predictionLeft>S.presets.predict.predictSeconds||s.predictionLeft>0&&(!s.bot||!s.cinematic||s.shotPreset!=='predict'||!s.openingOrigin||s.elapsed!==0||s.finish)))throw Error('Invalid prediction countdown');
  if(s.endCard!==undefined&&typeof s.endCard!=='boolean')throw Error('Invalid star result setting');
  if(s.timerEnabled!==undefined&&typeof s.timerEnabled!=='boolean')throw Error('Invalid timer setting');
  if(s.showStopwatch!==undefined&&typeof s.showStopwatch!=='boolean')throw Error('Invalid stopwatch visibility');
  if(s.playTime!==undefined&&(!Number.isFinite(s.playTime)||s.playTime<0||s.playTime>1e8))throw Error('Invalid stopwatch time');
- if(s.outroName!==undefined&&!validOutroName(s.outroName))throw Error('Invalid outro name');
+ if(s.outroName!==undefined&&!validLegacyOutroName(s.outroName))throw Error('Invalid outro name');
  if(s.clipCount!==undefined&&(!Number.isInteger(s.clipCount)||s.clipCount<1||s.clipCount>campaign))throw Error('Invalid clip count');
  if(s.openingOrigin!==undefined&&(!s.openingOrigin||![s.openingOrigin.x,s.openingOrigin.y].every(Number.isFinite)||s.openingOrigin.x<0||s.openingOrigin.x>P.W||s.openingOrigin.y<0||s.openingOrigin.y>P.H))throw Error('Invalid opening cursor');
  if(s.openingPace!==undefined&&!['classic','thoughtful','concise','brisk'].includes(s.openingPace))throw Error('Invalid opening pacing');
@@ -33424,10 +33988,11 @@ function restore(input){
  // changing any setting. A rejected save must leave the current game intact.
  const {s,restart}=validateSnapshot(input);
  for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];
- state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=s.outroName?.trim()||OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
+ state.shotPreset=s.shotPreset??'classic';state.captionLanguage='en';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=s.outroMode??'full';previewFrame=null;
+ state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=validOutroName(s.outroName)?s.outroName.trim():OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
  if(restart){syncUI();return;}
- legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic'):null;openingLook=openingRoute?(s.openingLook??0):0;room=s.room?.slice()||R.initial(level);
+ legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic'):null;openingLook=openingRoute?(s.openingLook??0):0;predictionLeft=s.predictionLeft??0;room=s.room?.slice()||R.initial(level);
  hintStep=Math.min(s.hintStep||0,level.hints?.length||0);activeWalls=R.walls(level,room);
  objects=s.objects.map(({id,type,x,y,a,placed},i)=>({...level.solution[i],id,type,x,y,a,placed}));
  selected=s.selected;elapsed=Math.min(s.elapsed,elapsedLimit());playTime=s.playTime??Math.min(1e8,(s.finish?.time??elapsed)/s.speed);intro=0;complete=false;changed();recalc();
@@ -33442,7 +34007,7 @@ function restore(input){
   pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;updateRoom(pose.room,pose.roomPreview);changed();recalc();
  }else{job=null;queue=[];}
  if(s.receiverFeedback!==undefined)receiverFeedback.restore(s.receiverFeedback,receivers,opticalHits);else receiverFeedback.prime(receivers,opticalHits,{locked:!!s.finish});
- syncReceiverResult();sparks=[];draw();syncUI();
+ syncReceiverResult();visualFeedback.reset(level,room,roomSensors,result.hits);sparks=[];draw();syncUI();
 }
 const previewDialog=$('#level-preview');
 if(previewDialog&&typeof previewDialog.querySelector==='function')preview=LightLevelPreview.create(previewDialog,{
@@ -33453,7 +34018,7 @@ document.addEventListener?.('visibilitychange',()=>{last=0;});
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{get controls(){return hosted?(sidePreview?hostedDockControls:hostedControls):controls;},setHostedUI},recording:{prepareRestart(){recordPrepared=true;preview?.close();beginClip();setPause(true);reset();recalc();draw();},launch(){preview?.close();if(!recordPrepared&&!clipRun&&state.clipCount>1&&state.bot)beginClip();recordPrepared=false;setPause(false);last=0;uiDirty=true;},onCaptureStart({requestStop}={}){if(typeof requestStop!=='function')return;if(clipRun?.done)return;if(!clipRun)beginClip();captureStop=requestStop;stopRetry=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,speed:state.speed,clipCount:state.clipCount,outroName:state.outroName,outro:outro?{...outro,duration:OUTRO_SECONDS,presentation:outroPresentation()}:null,clipRun:clipRun?{ids:clipRun.ids.slice(),index:clipRun.index,done:clipRun.done}:null,nextButton:{visible:resultNextVisible(),enabled:resultNextEnabled(),alpha:resultNextAlpha(),rect:nextRect(),pressed:nextPressed!==null,moving:nextMotion?.stage==='move'},openingLook,entryMoving:!!entryMotion||!!(openingRoute&&!finish&&openingLook<=0&&elapsed<openingRoute.firstMoveDuration),openingRoute:openingRoute?{origin:{...openingRoute.origin},target:{...openingRoute.target},duration:openingRoute.duration,firstMoveDuration:openingRoute.firstMoveDuration,pacing:openingRoute.pacing}:null,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,stopwatchText:stopwatchText(),endCard:state.endCard,finalHold:state.finalHold,autoNext:state.autoNext,filters:{...state.filters},filteredIds:collection(),catalog:puzzleMeta(),paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,speed:state.speed,clipCount:state.clipCount,outroName:state.outroName,outro:outro?{...outro,duration:outroDuration(),presentation:outroPresentation()}:null,clipRun:clipRun?{ids:clipRun.ids.slice(),index:clipRun.index,done:clipRun.done}:null,nextButton:{visible:resultNextVisible(),enabled:resultNextEnabled(),alpha:resultNextAlpha(),rect:nextRect(),pressed:nextPressed!==null,moving:nextMotion?.stage==='move'},openingLook,predictionLeft,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,story:story(),visualFeedback:visualFeedback.read(),entryMoving:!!entryMotion||!!(openingRoute&&!finish&&openingLook<=0&&predictionLeft<=0&&elapsed<openingRoute.firstMoveDuration),openingRoute:openingRoute?{origin:{...openingRoute.origin},target:{...openingRoute.target},duration:openingRoute.duration,firstMoveDuration:openingRoute.firstMoveDuration,pacing:openingRoute.pacing}:null,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,stopwatchText:stopwatchText(),endCard:state.endCard,finalHold:state.finalHold,autoNext:state.autoNext,filters:{...state.filters},filteredIds:collection(),catalog:puzzleMeta(),paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
 })();
 
 </script>

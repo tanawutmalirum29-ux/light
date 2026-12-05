@@ -1,0 +1,65 @@
+{
+  "version": "4.1 Visual Awakening",
+  "baselineCommit": "d726843d27a3f6e7ee22c3081e9aef5abcb3d624",
+  "regression": {
+    "command": "LIGHT_SCENE_HARBOR=1 node --test tests/*.test.cjs",
+    "passed": 3145,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 141.341733,
+    "scope": "Full suite after initial integration, before the final focused review fixes."
+  },
+  "finalFocused": {
+    "command": "node --test tests/shot-profiles.test.cjs tests/visual-feedback.test.cjs tests/visual-awakening.test.cjs",
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 8.395125,
+    "scope": "Final source after all review fixes. Overlaps the full suite; counts must not be added."
+  },
+  "preserved": {
+    "publicOrder": true,
+    "physicalPuzzles": 220,
+    "existingRouteVariants": 880
+  },
+  "nativeVideos": [
+    {
+      "number": 7,
+      "file": "007-short-silent.mp4",
+      "seconds": 8.933333333333334,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "complete": true,
+      "acceptedStops": 1,
+      "audio": false
+    },
+    {
+      "number": 8,
+      "file": "008-short-silent.mp4",
+      "seconds": 10.133333333333333,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "complete": true,
+      "acceptedStops": 1,
+      "audio": false
+    },
+    {
+      "number": 9,
+      "file": "009-short-silent.mp4",
+      "seconds": 11.766666666666667,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "complete": true,
+      "acceptedStops": 1,
+      "audio": false
+    }
+  ],
+  "limitations": [
+    "Videos are silent native Canvas previews at 540 × 960, using the production controller and real optics.",
+    "Production logical canvas remains 1080 × 1920.",
+    "No actual browser/mobile-device, WebAudio or live SimVerse capture verification in this environment. Chromium was unavailable and its download returned HTTP 403."
+  ]
+}

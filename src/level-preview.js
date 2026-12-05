@@ -6,11 +6,11 @@ function create(dock,{levels,order,campaign,detail,current,paint,onVisibility}){
  let selected=0,previousFocus=null;
  function refresh(){
   const id=order[selected],l=levels[id];
-  const label=selected<campaign?'ด่าน '+(selected+1):'Archive '+(selected-campaign+1);
+  const label=selected<campaign?'Puzzle '+(selected+1):'Archive '+(selected-campaign+1);
   input.value=String(selected+1);get('previous').disabled=selected===0;get('next').disabled=selected===order.length-1;
-  get('heading').textContent=label+' · '+(l.nameTh||l.name);
-  get('detail').textContent=detail?detail(l):l.targets.length+' จุดรับแสง';
-  canvas.setAttribute('aria-label',label+' '+(l.nameTh||l.name)+(solved.checked?' แสดงคำตอบ':' ก่อนเริ่ม'));
+  get('heading').textContent=label+' · '+([l.puzzle?.titleEn,l.nameEn,l.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle');
+  get('detail').textContent=detail?detail(l):l.targets.length+' receivers';
+  canvas.setAttribute('aria-label',label+' '+([l.puzzle?.titleEn,l.nameEn,l.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle')+(solved.checked?' solution':' opening'));
   paint(canvas,id,solved.checked);
  }
  function select(i){if(Number.isInteger(i)&&i>=0&&i<order.length){selected=i;refresh();}}

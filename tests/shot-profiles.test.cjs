@@ -1,0 +1,120 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const L=require('../src/levels.js'),catalog=require('../src/puzzle-catalog.js'),X=require('../src/campaign-replay.js'),R=require('../src/room-controls.js');
+const S=require('../src/shot-profiles.js');
+const sceneAt=display=>L[catalog.order[display-1]];
+const caption=(scene,pose,extra={})=>S.textForState({scene,room:pose.room,sensors:pose.result.sensors,hits:pose.result.bundle.hits,language:'en',...extra});
+
+test('classic is opt-in presentation only; explicit presets are immutable and respect existing setting ranges',()=>{
+ assert.equal(globalThis.LightShotProfiles,S);
+ assert.equal(S.getPreset('not-a-preset'),S.presets.classic);
+ assert.equal(S.getPreset('toString'),S.presets.classic);
+ assert.equal(S.presets.classic.preserveSettings,true);
+ for(const key of ['speed','endCard','finalHold','showStopwatch','clipCount','outroMode'])assert.equal(Object.hasOwn(S.presets.classic,key),false,'classic must preserve '+key);
+ for(const p of S.presetList){
+  assert.ok(Object.isFrozen(p));
+  if(p.preserveSettings)continue;
+  assert.ok(p.speed>=.25&&p.speed<=4);
+  assert.ok(p.finalHold>=2&&p.finalHold<=10);
+  assert.ok(p.openingSeconds>=0&&p.openingSeconds<=1.6);
+  assert.ok(['compact','full','none'].includes(p.outroMode));
+  assert.equal(p.captions,true);assert.equal(p.reactiveScene,true);
+ }
+ assert.ok(S.presets.predict.predictSeconds>0);
+ assert.equal(S.presets.short.predictSeconds,0);
+ assert.equal(S.presets.short.endCard,false);
+});
+
+test('all 220 rooms have English-only questions without modifying catalog or physical data',()=>{
+ const before=JSON.stringify(L);
+ for(const id of catalog.order){
+  const scene=L[id];
+  for(const language of ['th','en']){
+   const text=S.forLevel(scene,language);
+   for(const field of ['eyebrow','hook','question','success'])assert.ok(typeof text[field]==='string'&&text[field].length>0,scene.name+' '+field);
+   assert.ok(text.question.endsWith('?'),scene.name+' has an opening question');
+   assert.ok(Object.isFrozen(text));
+   for(const value of Object.values(text))assert.doesNotMatch(value,/[\u0e00-\u0e7f]/);
+  }
+  assert.deepEqual(S.forLevel(scene,'unsupported'),S.forLevel(scene,'en'));
+ }
+ assert.equal(JSON.stringify(L),before);
+ for(const preset of S.presetList)for(const value of [preset.label,preset.labelEn,preset.description])assert.doesNotMatch(value,/[\u0e00-\u0e7f]/);
+ assert.ok(S.forLevel(null).hook);
+ assert.ok(S.forLevel({category:'toString',puzzleSourceNumber:'toString'}).hook);
+});
+
+test('specific stories follow stable authored source numbers even if display order changes',()=>{
+ const scene=sceneAt(7),copy={...scene,displayNumber:97,puzzle:{...scene.puzzle,displayNumber:97}};
+ assert.equal(S.forLevel(scene).hook,S.forLevel(copy).hook);
+ assert.equal(S.forLevel(copy,'en').eyebrow,'LEVEL 97');
+ const other={...scene,puzzle:{...scene.puzzle,sourceNumber:1,category:'maze'}};
+ assert.notEqual(S.forLevel(other).hook,S.forLevel(scene).hook);
+ const pillar=sceneAt(10);
+ assert.equal(pillar.extraSources.length,1,'the pillar room really has two emitters');
+ assert.doesNotMatch(S.forLevel(pillar,'en').hook,/one (beam|source|emitter)/i);
+});
+
+test('level 7 captions distinguish live key illumination from a latch that remembers after the key goes dark',()=>{
+ const scene=sceneAt(7),states=[];
+ X.replay(scene,{onStep(pose){states.push(caption(scene,pose));}});
+ assert.ok(states.some(s=>s.kind==='ready'&&s.lit===0));
+ assert.ok(states.some(s=>s.kind==='gate'&&s.gateOpen));
+ assert.ok(states.some(s=>s.kind==='memory'&&s.gateOpen&&s.text.includes('KEY DARK')));
+ assert.ok(states.every(s=>s.kind!=='success'),'physical receiver counts alone are not round completion');
+ const solved=X.replay(scene),finished=caption(scene,solved,{complete:true});
+ assert.equal(finished.kind,'success');assert.equal(finished.targetLit,1);
+});
+
+test('level 8 reports its real 1/2 opening and 2/2 gate separately from the final receiver, and closes when one eye loses light',()=>{
+ const scene=sceneAt(8),states=[];
+ X.replay(scene,{onStep(pose){states.push(caption(scene,pose));}});
+ assert.equal(states[0].lit,1,'the unobstructed first source already lights one eye');
+ for(const lit of [1,2])assert.ok(states.some(s=>s.lit===lit&&s.total===2),'measured eye count '+lit);
+ assert.ok(states.some(s=>s.lit===2&&s.gateOpen&&s.targetLit===0),'opening the gate does not falsely finish the puzzle');
+ const final=X.replay(scene),dual=scene.controls.findIndex(c=>c.kind==='dual');
+ const mirror=final.tools.find(p=>p.id==='second-eye');assert.ok(mirror);
+ mirror.placed=false;
+ const result=R.resolve(scene,final.room,final.tools);
+ assert.equal(result.state[dual],0);
+ const lost=caption(scene,{room:result.state,result});
+ assert.equal(lost.gateOpen,false);assert.ok(lost.lit<lost.total);assert.equal(lost.kind,'sensors');
+});
+
+test('level 9 names a reached color only when its actual receiver is lit',()=>{
+ const scene=sceneAt(9),states=[];
+ X.replay(scene,{onStep(pose){states.push(caption(scene,pose));}});
+ assert.ok(states.some(s=>s.kind==='color'&&s.text.includes('GREEN ARRIVES')&&s.targetLit===1));
+ assert.equal(states.at(-1).targetLit,2);assert.notEqual(states.at(-1).kind,'success');
+ const numeric=S.textForState({scene,hits:1,language:'en'});
+ assert.equal(numeric.kind,'progress');assert.doesNotMatch(numeric.text,/GREEN|BLUE/);
+ const measured=S.textForState({scene,hits:1,receivers:[{energy:100},{energy:0}],language:'en'});
+ assert.equal(measured.targetLit,1);assert.notEqual(measured.kind,'color');
+ const lingering=S.textForState({scene,receivers:[{status:'locked',qualifiesNow:false,glow:1},{status:'dark',qualifiesNow:false}],language:'en'});
+ assert.equal(lingering.targetLit,0);assert.notEqual(lingering.kind,'color');
+ const contradictory=S.textForState({scene,hits:[false,false],complete:true});
+ assert.notEqual(contradictory.kind,'success');
+});
+
+test('sensor glow and duplicate readings cannot fabricate a live gate or completed challenge',()=>{
+ const scene=sceneAt(8),index=scene.controls.findIndex(c=>c.kind==='dual'),room=R.initial(scene);
+ const sensors=[{controlIndex:index,sensorIndex:0,lit:true},{controlIndex:index,sensorIndex:0,lit:true},{controlIndex:index,sensorIndex:1,lit:false,energy:100}];
+ const one=S.textForState({scene,room,sensors,hits:0});
+ assert.equal(one.lit,1);assert.equal(one.total,2);assert.equal(one.gateOpen,false);
+ sensors[2].lit=true;
+ const closed=S.textForState({scene,room,sensors,hits:0});
+ assert.equal(closed.lit,2);assert.equal(closed.gateOpen,false,'actual room state also determines whether the gate is open');
+});
+
+test('level 15 completion describes matched spectra without assuming an RGB color name',()=>{
+ const scene=sceneAt(15),pose=X.replay(scene);
+ assert.ok(scene.targets.every(t=>t.mode==='mixed'));
+ assert.equal(pose.result.bundle.count,2);
+ // Equal spectral-band energy is not the same as equal display-RGB channels.
+ // Report the measured target condition, not a hard-coded cyan/yellow picture.
+ for(const language of ['th','en']){
+  const text=caption(scene,pose,{complete:true,language});
+  assert.equal(text.kind,'success');
+  assert.doesNotMatch(text.text,/cyan|yellow|white|ฟ้า|เหลือง|ขาว/i);
+ }
+});
