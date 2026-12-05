@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07111d">
-<title>LIGHT — Cinematic Puzzles</title>
+<title>LIGHT — Visual Awakening</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;background:#070e19;color:#e6f2ff;font:16px system-ui,-apple-system,sans-serif}
@@ -33,6 +33,7 @@ body.controls-open #ui{visibility:visible;transform:translateY(0)}
 output{font-size:14px;color:#a5e0f1;min-height:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .control select,.control input,.control button{width:100%;min-height:44px;max-width:100%;padding:9px;color:#eaf6ff;border:1px solid #3d5871;border-radius:9px;background:#1a2e42;accent-color:#8bd6ec}
 .control button{cursor:pointer;text-align:left;font-weight:550}
+#ctrl-startAfterSix{grid-column:1/-1;background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
 #ctrl-start{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
 #ctrl-next{border-color:#6b8ba7}
 button:disabled,input:disabled,select:disabled{opacity:.4;cursor:default}
@@ -100,7 +101,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" aria-label="แผงควบคุมผู้สร้างวิดีโอ" aria-hidden="true" inert>
 <div class="panel-heading"><h1>สตูดิโอปริศนา</h1><button id="controls-close" type="button" aria-label="Close game controls">ปิด</button></div>
-<span class="version">LIGHT · v4.0.11 · 220 ปริศนาสำหรับวิดีโอ</span>
+<span class="version">LIGHT · v4.1 · Visual Awakening · 220 ปริศนา</span>
 </aside>
 
 <aside id="level-preview" aria-label="พรีวิวด่าน LIGHT" lang="th" hidden>
@@ -129,8 +130,8 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
  toggle.addEventListener('click',()=>setOpen(!open));close.addEventListener('click',()=>setOpen(false));
  // Delegated listeners run after each generated control's own action handler.
  // Replay/navigation reveal the game; tuning controls keep the drawer open.
- panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next','ctrl-previous'].includes(button.id))resumePlay();});
- panel.addEventListener('change',event=>{if(event.target.id==='ctrl-level'&&!event.target.disabled)resumePlay();});
+ panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next','ctrl-previous','ctrl-startAfterSix','ctrl-playClip'].includes(button.id))resumePlay();});
+ panel.addEventListener('change',event=>{if(['ctrl-level','ctrl-shotPreset'].includes(event.target.id)&&!event.target.disabled)resumePlay();});
  window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open&&document.getElementById('level-preview').hidden){event.preventDefault();setOpen(false);}});
  if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener(update);
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});

@@ -1,7 +1,7 @@
 // Run the production game/controller without a browser. The optional native
 // Canvas mode also renders production light fields, hardware and text to PNG.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','level-preview.js','game.js'];
+const files=['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','level-preview.js','game.js'];
 function create({render=false,renderScale=1}={}){
  if(!Number.isFinite(renderScale)||renderScale<=0||renderScale>1)throw Error('Invalid QA render scale');
  const noop=()=>{},ids={},keys={},classes=new Set();let native=null,frames=[],clock=0,registration,mainCreated=false,mainSurface=null;

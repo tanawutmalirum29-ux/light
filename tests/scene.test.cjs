@@ -26,7 +26,7 @@ const document={querySelector(selector){return selector==='#game'?canvas:selecto
 const window={addEventListener:(name,handler)=>{windowHandlers[name]=handler;},SimVerse:{register(value){reg=value;}}};
 const g={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>raf.push(fn),console};
 vm.createContext(g);
-for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','game.js']) {
+for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','game.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),g,{filename});
 }
 function set(id,value){const control=reg.scene.controls.find(item=>item.id===id);assert.equal(typeof control?.apply,'function','Missing actionable control '+id);control.apply(value);}

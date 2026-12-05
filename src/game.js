@@ -3,17 +3,19 @@ const R=LightRoomControls,O=LightOptics,L=LightLevels,C=LightChoreography,P=Ligh
 const canvas=document.querySelector('#game'),$=s=>document.querySelector(s),ui=$('#ui');
 let ctx=canvas.getContext('2d'),preview=null,previewRenderer=null;
 const order=globalThis.LightLevelOrder,campaign=globalThis.LightCampaignLength;
-const catalog=globalThis.LightPuzzleCatalog,director=globalThis.LightCinematicDirector;
+const catalog=globalThis.LightPuzzleCatalog,director=globalThis.LightCinematicDirector,S=LightShotProfiles;
 const filterDefaults=Object.freeze({packId:'all',category:'all',difficulty:'all',durationClass:'all'});
 let legacyTopDrop=false;
 const RELAXED_SPEED=.5, DEFAULT_FINAL_HOLD=5, OUTRO_SECONDS=4.5, OUTRO_NAME='SimVerse';
 const OUTRO_COVER=.85, NEXT_REVEAL=.22;
 const validOutroName=v=>typeof v==='string'&&v.length<=40&&v.trim().length>0&&!/[\u0000-\u001f\u007f]/.test(v);
-const state={level:order[0],bot:true,speed:RELAXED_SPEED,paused:false,autoNext:false,hud:true,showStopwatch:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:true,finalHold:DEFAULT_FINAL_HOLD,clipCount:1,outroName:OUTRO_NAME,filters:{...filterDefaults}};
+const state={level:order[0],bot:true,speed:RELAXED_SPEED,paused:false,autoNext:false,hud:true,showStopwatch:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:true,finalHold:DEFAULT_FINAL_HOLD,clipCount:1,outroName:OUTRO_NAME,shotPreset:'classic',captionLanguage:'th',captions:false,reactiveScene:false,outroMode:'full',filters:{...filterDefaults}};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,playTime=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
-let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
+let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,predictionLeft=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
 const lightRenderer=LightRenderer.create(document,W,H);
+const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
+const visualFeedback=LightVisualFeedback.create({reducedMotion});
 let receiverFeedback;
 let room=[],roomPreview=null,activeWalls=[],activeSources=[],roomSensors=[],fieldTargets=[],hintStep=0,undoStack=[];
 function updateRoom(next,preview=null){
@@ -41,6 +43,11 @@ function undoMove(){
  activeWalls=R.walls(level,room);pointer.down=false;receiverFeedback=LightReceivers.create(level.targets.length);changed();recalc();sfx('return');
 }
 const puzzleMeta=(scene=level)=>scene?.puzzle||null;
+const shotProfile=()=>S.getPreset(state.shotPreset);
+const story=()=>S.forLevel(level,state.captionLanguage);
+const openingSeconds=(first=true)=>state.cinematic&&(first||state.shotPreset!=='classic')?(shotProfile().openingSeconds??C.firstLookSeconds):0;
+const predictionSeconds=()=>state.cinematic?(shotProfile().predictSeconds||0):0;
+const outroDuration=(mode=outro?.mode??state.outroMode)=>mode==='none'?0:mode==='compact'?1.2:OUTRO_SECONDS;
 const levelTitle=scene=>scene.nameTh||scene.name;
 const collection=()=>order.filter(id=>{
  const meta=puzzleMeta(L[id]);
@@ -95,7 +102,7 @@ function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=state.bo
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
-function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=!transitionFrom&&state.cinematic?C.firstLookSeconds:0;}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;recalc();if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=openingSeconds(!transitionFrom);predictionLeft=predictionSeconds();}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;visualFeedback.reset(level,room,[],[]);recalc();visualFeedback.reset(level,room,roomSensors,result.hits);if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,elapsedLimit()),...(reason==='solved'&&relaxedPlayback()?{relaxed:true}:{})};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Puzzle complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=complete&&state.bot&&(!!finish.relaxed||state.autoNext||!!clipRun);uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
@@ -109,12 +116,13 @@ function recalc(){
  result=score(activeSources,[...(level.fixed||[]),...objects],level.targets,activeWalls);
  spectralRays=bundle.samples;receivers=bundle.receivers;opticalHits=bundle.hits;
  receiverFeedback.sync(receivers,opticalHits);syncReceiverResult();
+ visualFeedback.sync(level,room,roomSensors,result.hits);
  lightRenderer.setField(spectralRays,activeWalls,fieldTargets);dirty=false;
  if(!finish&&!waiting){const seen=new Set(result.rays.flatMap(r=>r.path));for(const type of seen)if(!opticalPaths.has(type))sfx(type==='prism'?'prism':isMirror(type)?'reflect':'lens',1,.65);opticalPaths=seen;}
  uiDirty=true;
 }
 function advanceReceivers(dt,qualificationDt=dt){
- const events=receiverFeedback.advance(dt,qualificationDt);syncReceiverResult();
+ const events=receiverFeedback.advance(dt,qualificationDt);syncReceiverResult();visualFeedback.sync(level,room,roomSensors,result.hits);
  if(finish||waiting)return;
  for(const i of events.locked){
   sfx('hit',[1,1.122,1.26,1.498,1.682][i],.8);
@@ -125,7 +133,7 @@ function advanceReceivers(dt,qualificationDt=dt){
  if(result.count===level.targets.length&&objects.every(p=>p.optional||p.placed)&&!roomPreview&&drag?.kind!=='rail')finishRound('solved');
 }
 function changed(){dirty=true;uiDirty=true;}
-function setBot(v){if(recordPrepared)return;v=!!v;if(v===state.bot)return;clipRun=null;captureStop=null;outro=null;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;nextPressed=null;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){if(roomPreview)updateRoom(room);pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
+function setBot(v){if(recordPrepared)return;v=!!v;if(v===state.bot)return;clipRun=null;captureStop=null;outro=null;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){if(roomPreview)updateRoom(room);pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
 function select(id){selected=objects.find(p=>p.id===id)?.id||null;uiDirty=true;}
 function active(){return objects.find(p=>p.id===selected);}
 function place(p,x,y){if(p.lockedPosition)return false;const q={...p,x:clamp(x,B.x+18,B.x+B.w-18),y:clamp(y,B.y+18,B.y+B.h-18),placed:true};if(!O.toolFits(q,R.placementWalls(level,room,roomPreview)))return false;Object.assign(p,q);changed();return true;}
@@ -285,7 +293,7 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
   }else if(c.kind==='latch'||c.kind==='dual'){
    const w=c.door?.wall||c.door||c.wall,b=O.wallBounds(w),door=c.door?.center||V(b.x+b.w/2,b.y+b.h/2),own=sensors.filter(q=>q.controlIndex===i);
    if(!front){
-    doorFrame(c.door||c.wall,tint,label+(c.kind==='latch'?' · KEY':' · AND'),index);
+    doorFrame(c.door||c.wall,tint,state.reactiveScene?'':label+(c.kind==='latch'?' · KEY':' · AND'),index);
     for(const entry of own)roomWire(entry.target,door,tint);
    }else{
     const opened=!!positions[i];circle(door.x,door.y,6,opened?'#a3e9b4':'#b58b6d','#112932',1.5);
@@ -398,8 +406,10 @@ function receiverLabels(scene,index){
  receiverLabelCache.set(index,labels);return labels;
 }
 function renderBoard({scene=level,index=state.level,placed=objects,walls=activeWalls,positions=room,dragPreview=roomPreview,sensorValues=roomSensors,sources=activeSources,
- values=receivers,visuals=receiverVisuals,hits=result?.hits,particles=sparks,drawField=drawSpectrum,showSelection=true}={}){const theme=palette(scene);box(B.x,B.y,B.w,B.h,17,theme.board,theme.border);ctx.save();ctx.beginPath();ctx.roundRect(B.x,B.y,B.w,B.h,17);ctx.clip();for(let x=B.x;x<B.x+B.w;x+=26)line(V(x,B.y),V(x,B.y+B.h),theme.grid,1);for(let y=B.y;y<B.y+B.h;y+=26)line(V(B.x,y),V(B.x+B.w,y),theme.grid,1);
+ values=receivers,visuals=receiverVisuals,hits=result?.hits,particles=sparks,drawField=drawSpectrum,showSelection=true,feedback=visualFeedback}={}){const theme=palette(scene);box(B.x,B.y,B.w,B.h,17,theme.board,theme.border);ctx.save();ctx.beginPath();ctx.roundRect(B.x,B.y,B.w,B.h,17);ctx.clip();for(let x=B.x;x<B.x+B.w;x+=26)line(V(x,B.y),V(x,B.y+B.h),theme.grid,1);for(let y=B.y;y<B.y+B.h;y+=26)line(V(B.x,y),V(B.x+B.w,y),theme.grid,1);
  renderRoomFurniture(false,scene,index,positions,dragPreview,sensorValues);
+ const feedbackOptions={scene,room:positions,sensors:sensorValues,hits,receivers:values,palette:theme,board:B,angle:P.angleFor(index),placed,walls,language:state.captionLanguage};
+ if(state.reactiveScene)feedback.drawBackground(ctx,feedbackOptions);
  // Draw a single white beam before dispersion (additive rendering of overlapping spectral samples).
  drawField();
  // Emitter and optical hardware
@@ -424,28 +434,54 @@ function renderBoard({scene=level,index=state.level,placed=objects,walls=activeW
  // breathe into its margin, so edge receivers never lose their success cue.
  for(let i=0;i<scene.targets.length;i++)renderReceiver(i,scene,values,visuals,hits);
  if(scene.revision&&scene.targets.length>1)for(const label of receiverLabels(scene,index))roomText(label.text,label.point,index,9,label.color);
+ if(state.reactiveScene)feedback.drawForeground(ctx,feedbackOptions);
  for(const p of particles){ctx.globalAlpha=Math.max(0,1-p.age/.65)*.8;circle(p.x,p.y,1.25,p.hex);ctx.globalAlpha=1;}
 }
 function drawHUD(){
- const theme=palette(level),number=order.indexOf(state.level)+1;
+ const theme=palette(level),number=order.indexOf(state.level)+1,y=state.captions?25:53;
  if(state.hud){
-  if(number>0)txt(String(number).padStart(3,'0')+' / '+campaign,50,53,13,theme.muted,650);
+  if(number>0)txt(String(number).padStart(3,'0')+' / '+campaign,50,y,state.captions?11:13,theme.muted,650);
   const n=level.targets.length,spacing=Math.min(19,100/Math.max(1,n));
-  txt(`${result.count} / ${n}`,458,53,12,theme.muted,650,'right');
-  for(let i=0;i<n;i++)circle(480+i*spacing,53,4,result.hits[i]?detectorLock(i):'#101f30',detectorColor(i),1.1);
+  txt(`${result.count} / ${n}`,458,y,12,theme.muted,650,'right');
+  for(let i=0;i<n;i++)circle(480+i*spacing,y,4,result.hits[i]?detectorLock(i):'#101f30',detectorColor(i),1.1);
  }
  // Compact independent stopwatch in the quiet margin above the optical board.
  if(state.showStopwatch){
   const ink=finish?.reason==='solved'?theme.accent:'#e3f1f8';
+  ctx.save();if(state.captions){ctx.translate(64,-17.4);ctx.scale(.8,.8);}
   box(246,31,148,44,15,'#07111bd9',theme.border);
   circle(267,53,8,null,ink,1.4);
   line(V(267,53),V(267,48),ink,1.3);line(V(267,53),V(271,55),ink,1.3);line(V(264,42),V(270,42),ink,1.3);
   txt(stopwatchText(),328,53,23,ink,700,'center');
+  ctx.restore();
  }
- if(state.timer&&!finish){
+ if(state.timer&&!finish&&!state.captions){
   const remaining=Math.max(0,level.limit-elapsed),col=remaining<6?'#ff9aaa':theme.muted;
   txt('LEFT '+timeText(Math.ceil(remaining)),590,22,12,col,650,'right');
  }
+}
+// Captions live in the existing portrait margins. Optical coordinates, tool
+// hit tests, the board size and the recorded 9:16 composition remain identical.
+function storyText(value,x,y,size,width,color,weight=650,align='center'){
+ let fitted=size;ctx.font=`${weight} ${fitted}px system-ui, sans-serif`;
+ while(fitted>16&&ctx.measureText(value).width>width){fitted--;ctx.font=`${weight} ${fitted}px system-ui, sans-serif`;}
+ fittedText(value,x,y,fitted,width,color,weight,align);
+}
+function drawStoryHeader(scene=level,index=state.level,solved=complete){
+ if(!state.captions)return;
+ const text=S.forLevel(scene,state.captionLanguage),theme=palette(scene);
+ if(!state.hud)fittedText(text.eyebrow,320,25,11,530,theme.muted,600,'center');
+ box(50,52,3,27,1.5,solved?theme.accent:'#ccebf3');
+ storyText(solved?text.success:text.hook,70,66,25,515,'#eff8fc',750,'left');
+}
+function drawStoryFooter(){
+ if(!state.captions||waiting)return;
+ const theme=palette(level),text=story(),status=S.textForState({scene:level,room,sensors:roomSensors,hits:result.hits,receivers:receiverVisuals,complete,language:state.captionLanguage});
+ const remaining=predictionLeft+openingLook,guessing=state.shotPreset==='predict'&&state.bot&&remaining>0;
+ storyText(guessing?text.question:status.text,320,1098,16,530,complete?theme.accent:'#d0e5eb');
+ const detail=guessing?(state.captionLanguage==='th'?'เริ่มเฉลยใน ':'STARTS IN ')+Math.ceil(remaining):(status.detail||'');
+ fittedText(detail+(state.timer&&!finish?' · '+timeText(Math.ceil(level.limit-elapsed)):''),320,1121,11,530,theme.muted,500,'center');
+ if(guessing){box(50,1084,540,2,1,theme.border);box(50,1084,540*clamp(1-remaining/Math.max(.01,predictionSeconds()+openingSeconds()),0,1),2,1,theme.accent);}
 }
 const compactToolNames={mirror:'Plane',prism:'Prism',concaveMirror:'C-Mirror',convexMirror:'V-Mirror',convexLens:'C-Lens',concaveLens:'D-Lens',beamSplitter:'Split',redDichroic:'Red coat',greenDichroic:'Green coat',blueDichroic:'Blue coat'};
 function drawTray(groups=trayInventory()){
@@ -475,6 +511,7 @@ function paintLevelPreview(surface,index,solved){
  const scene=L[index],pose=solved?LightCampaignReplay.replay(scene):LightCampaignReplay.initial(scene),simulation=pose.result||LightCampaignReplay.resolve(scene,pose);
  const positions=simulation.state,walls=simulation.walls,placed=pose.tools,field=simulation.bundle;
  const feedback=LightReceivers.create(scene.targets.length);feedback.prime(field.receivers,field.hits,{locked:solved});
+ const sceneFeedback=LightVisualFeedback.create({reducedMotion:true});sceneFeedback.reset(scene,positions,simulation.sensors,feedback.hits());
  previewRenderer??=LightRenderer.create(document,W,H);previewRenderer.setField(field.samples,walls,simulation.allTargets);
  const target=surface.getContext('2d');if(!target)return;
  // The same board painter targets a second canvas synchronously. The live
@@ -483,9 +520,9 @@ function paintLevelPreview(surface,index,solved){
  try{
   backdrop(surface,undefined,scene);ctx.save();
   try{P.apply(ctx,index);renderBoard({scene,index,placed,walls,positions,dragPreview:null,sensorValues:simulation.sensors,sources:simulation.sources,values:field.receivers,visuals:feedback.read(),
-   hits:feedback.hits(),particles:[],showSelection:false,drawField:()=>previewRenderer.draw(ctx,0,true)});}
+   hits:feedback.hits(),particles:[],showSelection:false,feedback:sceneFeedback,drawField:()=>previewRenderer.draw(ctx,0,true)});}
   finally{ctx.restore();}
-  drawTray(P.trayGroups(placed));
+  drawTray(P.trayGroups(placed));drawStoryHeader(scene,index,solved);
  }finally{ctx=liveContext;}
 }
 let sidePreview=false,previewIndex=null,previewSolved=false,previewFrame=null,previewSurface=null;
@@ -509,11 +546,11 @@ function draw(){
  if(!level||!result)return;
  layout=P.fit(canvas.width,canvas.height);backdrop(canvas,layout);
  if(outro&&outroPresentation().cover>=1){drawOutro();return;}
- drawHUD();ctx.save();P.apply(ctx,state.level);renderBoard();ctx.restore();if(!finish||state.endCard)drawTray();
+ drawHUD();drawStoryHeader();ctx.save();P.apply(ctx,state.level);renderBoard();ctx.restore();if(!finish||state.endCard)drawTray();
  if(pointer.down&&pointer.visible){const p=active();if(p&&!p.placed){const q=P.project(pointer,state.level),lift=state.bot?(pointer.liftScale??.28):.28+.72*smooth(dist(pointer,drag?.start||pointer)/54);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(P.angleFor(state.level));ctx.scale(lift,lift);renderObject({...p,x:0,y:0},true);ctx.restore();}}
 
  if(waiting){box(50,995,540,82,16,'#09192def',palette(level).border);txt('พร้อมบันทึก',320,1022,22,'#e9f8ff',750,'center');txt('กดเล่นซ้ำเพื่อเริ่มปริศนา',320,1052,14,palette(level).muted,500,'center');}
- drawFinish();
+ drawFinish();drawStoryFooter();
  // A brief scene fade replaces the title card, keeping the recording focused on play.
  if(intro>0&&!waiting){ctx.save();ctx.globalAlpha=smooth(intro/introDuration());ctx.fillStyle='#06111d';ctx.fillRect(0,0,P.W,P.H);ctx.restore();}
  drawResultNext();
@@ -526,15 +563,30 @@ function frame(now){
   const d=dt*state.speed;
   const gravity=P.unprojectVector(V(0,60),state.level);for(const p of sparks){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx+=gravity.x*dt;p.vy+=gravity.y*dt;}sparks=sparks.filter(p=>p.age<.65);
   if(finish){winTime=Math.min(30,winTime+dt);advanceReceivers(dt,0);uiDirty=true;advanceResult(dt);}
+  else if(predictionLeft>0){predictionLeft=Math.max(0,predictionLeft-dt);uiDirty=true;}
   else if(openingLook>0){openingLook=Math.max(0,openingLook-dt);}
   else if(entryMotion){advanceStopwatch(realDt);advanceEntry(dt);}
   else if(intro>0){intro=Math.max(0,intro-d);if(intro===0)sfx('start');}
   else{advanceStopwatch(realDt);elapsed=Math.min(elapsedLimit(),elapsed+d);if(state.bot)updateBot(d);recalc();advanceReceivers(dt,d);if(!finish&&state.timer&&elapsed>=level.limit)finishRound('timeout');}
-  updateSound(dt);
+  visualFeedback.advance(dt);updateSound(dt);
  }
  recalc();draw();requestClipStopAfterDraw(dt);if(uiDirty){syncUI();uiDirty=false;}const audioStatus=$('#ctrl-audioStatus');if(audioStatus)audioStatus.value=sound?.status()||'Unavailable';requestAnimationFrame(frame);
 }
 function startExperiment(){if(recordPrepared)return;clipRun=null;captureStop=null;preview?.close();state.paused=false;reset(state.level);}
+function applyShotPreset(id,restart=true){
+ if(recordPrepared||!Object.hasOwn(S.presets,id))return;
+ const profile=S.getPreset(id);state.shotPreset=id;
+ state.captions=id!=='classic';state.reactiveScene=id!=='classic';
+ if(!profile.preserveSettings){
+  for(const key of ['speed','cinematic','endCard','finalHold','showStopwatch','clipCount','outroMode'])state[key]=profile[key];
+  state.bot=true;state.timer=false;state.autoNext=false;
+ }
+ previewFrame=null;uiDirty=true;if(restart)startExperiment();
+}
+function startAfterSix(){
+ if(recordPrepared)return;
+ applyShotPreset('short',false);state.filters={...filterDefaults};chooseLevel(order[6]);
+}
 function chooseLevel(v){const i=Number(v);if(!Number.isInteger(i)||!L[i]||recordPrepared)return;clipRun=null;captureStop=null;preview?.close();state.paused=false;reset(i);}
 function adjacentLevelId(direction){
  const ids=collection(),position=ids.indexOf(state.level);
@@ -550,7 +602,7 @@ function shouldAdvance(){return state.bot&&resultNextId()!==undefined&&(clipRun?
 function nextRect(){return state.endCard?{x:186,y:690,w:268,h:54}:{x:186,y:1001,w:268,h:54};}
 function nextButtonCenter(){const r=nextRect();return V(r.x+r.w/2,r.y+r.h/2);}
 // Button visibility belongs to the result card, not to the recording's remaining queue.
-function resultNextVisible(){return !!finish&&complete&&(!outro||outroPresentation().cover<1)&&(state.endCard?resultPresentation().done:winTime>=.85);}
+function resultNextVisible(){return !!finish&&complete&&(!outro||outro.mode==='full'&&outroPresentation().cover<1)&&(state.endCard?resultPresentation().done:winTime>=.85);}
 function resultNextEnabled(){return resultNextVisible()&&!outro&&resultNextId()!==undefined;}
 function resultNextAlpha(){return resultNextVisible()?smooth((winTime-(state.endCard?resultPresentation().doneAt:.85))/NEXT_REVEAL):0;}
 function setScreenCursor(screen,down=false){pointer={...P.unproject(screen,state.level),down,visible:true};}
@@ -577,12 +629,14 @@ function advanceResult(dt){
 function advanceEntry(dt){const m=entryMotion;m.time+=dt;setScreenCursor(cursorTravel(m.from,m.to,m.time/m.duration));if(m.time>=m.duration)entryMotion=null;}
 // Branded outro belongs to the captured canvas and is played only once per finite clip.
 function beginOutro(){
- outro={time:0,name:state.outroName,stopAccepted:false};nextMotion=null;nextPressed=null;pointer.down=false;stopRetry=0;uiDirty=true;sfx('outro',1,.68);
+ outro={time:0,name:state.outroName,mode:state.outroMode,stopAccepted:false};nextMotion=null;nextPressed=null;pointer.down=false;stopRetry=0;uiDirty=true;
+ if(outro.mode==='full')sfx('outro',1,.68);else pointer.visible=false;
+ if(outro.mode==='none')clipRun.done=true;
 }
 function advanceOutro(dt){
- outro.time=Math.min(OUTRO_SECONDS,outro.time+dt);
- sound?.setMusicFade?.(1-smooth((outro.time-3.1)/1.3));
- if(outro.time>=OUTRO_SECONDS&&!clipRun.done){clipRun.done=true;uiDirty=true;}
+ const duration=outroDuration();outro.time=Math.min(duration,outro.time+dt);
+ if(outro.mode!=='none')sound?.setMusicFade?.(1-smooth(outro.mode==='full'?(outro.time-3.1)/1.3:outro.time/duration));
+ if(outro.time>=duration&&!clipRun.done){clipRun.done=true;uiDirty=true;}
 }
 function requestClipStopAfterDraw(dt){
  if(!outro||!clipRun?.done||outro.stopAccepted||!captureStop||state.paused||recordPrepared||preview?.isOpen())return;
@@ -591,9 +645,15 @@ function requestClipStopAfterDraw(dt){
  try{if(captureStop()){outro.stopAccepted=true;captureStop=null;uiDirty=true;}else stopRetry=.5;}catch{captureStop=null;uiDirty=true;}
 }
 // One continuous transition: cover the old scene completely before revealing any logo.
-function outroPresentation(t=outro?.time??0){return {cover:smooth(t/OUTRO_COVER),prism:smooth((t-OUTRO_COVER)/.65),input:smooth((t-1.12)/.72),internal:smooth((t-1.72)/.42),spectrum:smooth((t-1.98)/.75),title:smooth((t-2.20)/.7)};}
+function outroPresentation(t=outro?.time??0){if((outro?.mode??state.outroMode)!=='full')return {cover:0,prism:0,input:0,internal:0,spectrum:0,title:outro?.mode==='compact'?smooth(t/.22):0};return {cover:smooth(t/OUTRO_COVER),prism:smooth((t-OUTRO_COVER)/.65),input:smooth((t-1.12)/.72),internal:smooth((t-1.72)/.42),spectrum:smooth((t-1.98)/.75),title:smooth((t-2.20)/.7)};}
 function drawOutro(){
+ if(outro.mode==='none')return;
  const p=outroPresentation(),theme=palette(level),cx=P.W/2,cy=430;
+ if(outro.mode==='compact'){
+  ctx.save();ctx.globalAlpha*=p.title;box(94,995,452,78,16,'#091a27ed',theme.border);
+  fittedText(outro.name,cx,1024,25,410,'#f3fbff',750,'center');
+  const bar=ctx.createLinearGradient(240,0,400,0);['#ff7185','#f5df8d','#8ae5b8','#7bcafa','#b79aff'].forEach((c,i)=>bar.addColorStop(i/4,c));box(240,1050,160,2.5,1.25,bar);ctx.restore();return;
+ }
  if(p.cover<=0)return;
  ctx.save();ctx.globalAlpha*=p.cover;
  const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,650);bg.addColorStop(0,theme.background);bg.addColorStop(.52,'#0b1827');bg.addColorStop(1,'#030911');ctx.fillStyle=bg;ctx.fillRect(0,0,P.W,P.H);
@@ -641,14 +701,20 @@ function previewDetail(scene){
 }
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
-function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk'),opening=route?(first&&state.cinematic?C.firstLookSeconds:0):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
+function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk'),opening=route?(openingSeconds(first)+predictionSeconds()):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
 function transitionOverheadFor(scene,relaxed){const t=relaxed?RELAXED_RESULT:RESULT_TIMING,visible=state.endCard?t.delay+t.launch+Math.max(0,scene.targets.length-1)*t.stagger+t.rise+t.fall+t.flight:.85,travel=2.8*(state.speed<=.75?1.15:1)+.18;return Math.max(0,visible+travel-endingHoldFor(scene,relaxed));}
-function clipEstimate(){const ids=clipIds(),relaxed=state.bot||ids.length>1;return ids.reduce((sum,id,i)=>sum+shotSeconds(id,i===0,relaxed)+(i<ids.length-1?transitionOverheadFor(L[id],relaxed):0),0)+OUTRO_SECONDS;}
+function clipEstimate(){const ids=clipIds(),relaxed=state.bot||ids.length>1;return ids.reduce((sum,id,i)=>sum+shotSeconds(id,i===0,relaxed)+(i<ids.length-1?transitionOverheadFor(L[id],relaxed):0),0)+outroDuration(state.outroMode);}
 function clipRangeText(){const ids=clipRun?.ids||clipIds(),first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;return (first>0?(first===last?'Puzzle '+first:'Puzzle '+first+'–'+last):'Saved scene')+' · '+ids.length+' ด่าน';}
 const levelHeading=(i,total)=>i<0?'Saved scene':`Puzzle ${i+1}${total?' / '+campaign:''}`;
 const currentLevel=status('currentLevel','เลือกปริศนา','ปริศนาที่เลือก',()=>`${levelHeading(order.indexOf(state.level),true)} — ${levelTitle(level)}`);
 const filterControl=(id,key,label,options)=>({id,group:'ค้นหาช็อต',label,kind:'select',options:[opt('ทั้งหมด','all'),...options],read:()=>state.filters[key],apply:v=>changeFilter(key,v),disabled:()=>recordPrepared,lockDuringRecording:true});
 const controls=[
+ action('startAfterSix','เริ่มถ่ายต่อ','เริ่มด่าน 7 · คลิปสั้น',startAfterSix),
+ {id:'shotPreset',group:'เริ่มถ่ายต่อ',label:'รูปแบบคลิป (เลือกแล้วเริ่มช็อตใหม่)',kind:'select',options:S.presetList.map(p=>opt(p.label,p.id)),read:()=>state.shotPreset,apply:applyShotPreset},
+ status('shotPresetDescription','เริ่มถ่ายต่อ','จังหวะของคลิป',()=>shotProfile().description),
+ {id:'captionLanguage',group:'เริ่มถ่ายต่อ',label:'ภาษาข้อความในภาพ',kind:'select',options:[opt('ภาษาไทย','th'),opt('English','en')],read:()=>state.captionLanguage,apply:v=>{if(['th','en'].includes(v)){state.captionLanguage=v;previewFrame=null;uiDirty=true;}}},
+ bool('captions','เริ่มถ่ายต่อ','คำถามเปิดช็อต / สถานะกลไก',()=>state.captions,v=>{state.captions=!!v;previewFrame=null;uiDirty=true;}),
+ bool('reactiveScene','เริ่มถ่ายต่อ','สัญญาณเซนเซอร์ / ฉากตอบสนอง',()=>state.reactiveScene,v=>{state.reactiveScene=!!v;visualFeedback.reset(level,room,roomSensors,result.hits);previewFrame=null;uiDirty=true;}),
  {id:'level',group:'เลือกปริศนา',label:`Puzzle (${campaign})`,kind:'select',get options(){return collection().map(id=>opt(levelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(state.level),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
  currentLevel,
  action('previous','เลือกปริศนา','ปริศนาก่อนหน้า',previousLevel,()=>adjacentLevelId(-1)===undefined||recordPrepared),
@@ -672,7 +738,7 @@ const controls=[
  {id:'speed',group:'การเล่น',label:'ความเร็วการเล่น (0.5× = ชิล)',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{if(Number.isFinite(Number(v)))state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
  action('relaxedPace','การเล่น','จังหวะชิล 0.5× / ค้าง 5 วิ',()=>{state.speed=RELAXED_SPEED;state.finalHold=DEFAULT_FINAL_HOLD;uiDirty=true;}),
  status('format','วิดีโอ','ขนาดภาพ',()=> '1080 × 1920 · 9:16'),
- bool('cinematic','วิดีโอ','จังหวะเปิดช็อตแรก',()=>state.cinematic,v=>{state.cinematic=!!v;if(!state.cinematic)openingLook=0;uiDirty=true;}),
+ bool('cinematic','วิดีโอ','จังหวะเปิดช็อตแรก',()=>state.cinematic,v=>{state.cinematic=!!v;if(!state.cinematic){openingLook=0;predictionLeft=0;}uiDirty=true;}),
  bool('hud','วิดีโอ','แสดงเลขด่านและความคืบหน้า',()=>state.hud,v=>{state.hud=!!v;uiDirty=true;}),
  bool('stopwatch','วิดีโอ','แสดงตัวจับเวลา (นับขึ้น)',()=>state.showStopwatch,v=>{state.showStopwatch=!!v;uiDirty=true;}),
  bool('cursor','วิดีโอ','แสดงเคอร์เซอร์',()=>state.showCursor,v=>{state.showCursor=!!v;uiDirty=true;}),
@@ -683,6 +749,7 @@ const controls=[
  status('clipRange','วิดีโอ','ช่วงด่านที่จะถ่าย',clipRangeText),
  status('clipTotal','วิดีโอ','เวลาชุดคลิปรวมฉากปิด (ประมาณ)',()=>timeText(Math.ceil(clipEstimate()))),
  {id:'outroName',group:'วิดีโอ',label:'ชื่อท้ายคลิป / ชื่อช่อง',kind:'text',maxLength:40,read:()=>state.outroName,apply:v=>{if(validOutroName(v)){state.outroName=v.trim();uiDirty=true;}}},
+ {id:'outroMode',group:'วิดีโอ',label:'ฉากปิดชุดคลิป',kind:'select',options:[opt('ปริซึมเต็มจอ · 4.5 วิ','full'),opt('ชื่อช่องบนภาพเฉลย · 1.2 วิ','compact'),opt('จบที่ภาพเฉลย','none')],read:()=>state.outroMode,apply:v=>{if(['full','compact','none'].includes(v)){state.outroMode=v;uiDirty=true;}}},
  status('clipProgress','วิดีโอ','สถานะชุดคลิป',()=>clipRun?(outro?(outro.stopAccepted?'จบชุดคลิป · ส่งคำสั่งบันทึกแล้ว':clipRun.done?(captureStop?'จบฉากปิด · รอตัวบันทึก':'จบฉากปิด · หยุดบันทึกได้'):'กำลังแสดงฉากปิด'):('ด่าน '+(clipRun.index+1)+' / '+clipRun.ids.length)):'เลือกจำนวนด่านแล้วเริ่มบันทึกแบบเริ่มใหม่'),
  action('playClip','วิดีโอ','ทดลองเล่นชุดคลิป',()=>{preview?.close();beginClip();state.paused=false;reset();}),
  {id:'finalHold',group:'วิดีโอ',label:'ค้างภาพจบก่อนช็อตถัดไป (วินาที)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
@@ -742,7 +809,7 @@ function setHostedUI(enabled,options){
  if(!sidePreview){previewIndex=null;previewSolved=false;previewFrame=null;}
  document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;
 }
-function save(){return {snapshotVersion:4,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
+function save(){return {snapshotVersion:4,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
 function validateSnapshot(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid Light snapshot');
  let s=input;
@@ -753,6 +820,11 @@ function validateSnapshot(input){
   !Array.isArray(s.objects)||s.objects.length!==target.solution.length)throw Error('Invalid Light snapshot');
  if(s.sceneRevision!==undefined&&s.sceneRevision!==target.revision)throw Error('Unsupported scene revision');
  if(s.snapshotVersion!==undefined&&(!Number.isInteger(s.snapshotVersion)||s.snapshotVersion<1||s.snapshotVersion>4))throw Error('Unsupported snapshot version');
+ if(s.shotPreset!==undefined&&!Object.hasOwn(S.presets,s.shotPreset))throw Error('Invalid shot preset');
+ if(s.captionLanguage!==undefined&&!['th','en'].includes(s.captionLanguage))throw Error('Invalid caption language');
+ if(s.captions!==undefined&&typeof s.captions!=='boolean'||s.reactiveScene!==undefined&&typeof s.reactiveScene!=='boolean')throw Error('Invalid visual presentation');
+ if(s.outroMode!==undefined&&!['full','compact','none'].includes(s.outroMode))throw Error('Invalid outro mode');
+ if(s.predictionLeft!==undefined&&(!Number.isFinite(s.predictionLeft)||s.predictionLeft<0||s.predictionLeft>S.presets.predict.predictSeconds||s.predictionLeft>0&&(!s.bot||!s.cinematic||s.shotPreset!=='predict'||!s.openingOrigin||s.elapsed!==0||s.finish)))throw Error('Invalid prediction countdown');
  if(s.endCard!==undefined&&typeof s.endCard!=='boolean')throw Error('Invalid star result setting');
  if(s.timerEnabled!==undefined&&typeof s.timerEnabled!=='boolean')throw Error('Invalid timer setting');
  if(s.showStopwatch!==undefined&&typeof s.showStopwatch!=='boolean')throw Error('Invalid stopwatch visibility');
@@ -800,10 +872,11 @@ function restore(input){
  // changing any setting. A rejected save must leave the current game intact.
  const {s,restart}=validateSnapshot(input);
  for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];
+ state.shotPreset=s.shotPreset??'classic';state.captionLanguage=s.captionLanguage??'th';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=s.outroMode??'full';previewFrame=null;
  state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=s.outroName?.trim()||OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
  if(restart){syncUI();return;}
- legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic'):null;openingLook=openingRoute?(s.openingLook??0):0;room=s.room?.slice()||R.initial(level);
+ legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic'):null;openingLook=openingRoute?(s.openingLook??0):0;predictionLeft=s.predictionLeft??0;room=s.room?.slice()||R.initial(level);
  hintStep=Math.min(s.hintStep||0,level.hints?.length||0);activeWalls=R.walls(level,room);
  objects=s.objects.map(({id,type,x,y,a,placed},i)=>({...level.solution[i],id,type,x,y,a,placed}));
  selected=s.selected;elapsed=Math.min(s.elapsed,elapsedLimit());playTime=s.playTime??Math.min(1e8,(s.finish?.time??elapsed)/s.speed);intro=0;complete=false;changed();recalc();
@@ -818,7 +891,7 @@ function restore(input){
   pointer={...pose.cursor};selected=pose.selected;botStep=pose.index;updateRoom(pose.room,pose.roomPreview);changed();recalc();
  }else{job=null;queue=[];}
  if(s.receiverFeedback!==undefined)receiverFeedback.restore(s.receiverFeedback,receivers,opticalHits);else receiverFeedback.prime(receivers,opticalHits,{locked:!!s.finish});
- syncReceiverResult();sparks=[];draw();syncUI();
+ syncReceiverResult();visualFeedback.reset(level,room,roomSensors,result.hits);sparks=[];draw();syncUI();
 }
 const previewDialog=$('#level-preview');
 if(previewDialog&&typeof previewDialog.querySelector==='function')preview=LightLevelPreview.create(previewDialog,{
@@ -829,5 +902,5 @@ document.addEventListener?.('visibilitychange',()=>{last=0;});
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{get controls(){return hosted?(sidePreview?hostedDockControls:hostedControls):controls;},setHostedUI},recording:{prepareRestart(){recordPrepared=true;preview?.close();beginClip();setPause(true);reset();recalc();draw();},launch(){preview?.close();if(!recordPrepared&&!clipRun&&state.clipCount>1&&state.bot)beginClip();recordPrepared=false;setPause(false);last=0;uiDirty=true;},onCaptureStart({requestStop}={}){if(typeof requestStop!=='function')return;if(clipRun?.done)return;if(!clipRun)beginClip();captureStop=requestStop;stopRetry=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,speed:state.speed,clipCount:state.clipCount,outroName:state.outroName,outro:outro?{...outro,duration:OUTRO_SECONDS,presentation:outroPresentation()}:null,clipRun:clipRun?{ids:clipRun.ids.slice(),index:clipRun.index,done:clipRun.done}:null,nextButton:{visible:resultNextVisible(),enabled:resultNextEnabled(),alpha:resultNextAlpha(),rect:nextRect(),pressed:nextPressed!==null,moving:nextMotion?.stage==='move'},openingLook,entryMoving:!!entryMotion||!!(openingRoute&&!finish&&openingLook<=0&&elapsed<openingRoute.firstMoveDuration),openingRoute:openingRoute?{origin:{...openingRoute.origin},target:{...openingRoute.target},duration:openingRoute.duration,firstMoveDuration:openingRoute.firstMoveDuration,pacing:openingRoute.pacing}:null,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,stopwatchText:stopwatchText(),endCard:state.endCard,finalHold:state.finalHold,autoNext:state.autoNext,filters:{...state.filters},filteredIds:collection(),catalog:puzzleMeta(),paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,speed:state.speed,clipCount:state.clipCount,outroName:state.outroName,outro:outro?{...outro,duration:outroDuration(),presentation:outroPresentation()}:null,clipRun:clipRun?{ids:clipRun.ids.slice(),index:clipRun.index,done:clipRun.done}:null,nextButton:{visible:resultNextVisible(),enabled:resultNextEnabled(),alpha:resultNextAlpha(),rect:nextRect(),pressed:nextPressed!==null,moving:nextMotion?.stage==='move'},openingLook,predictionLeft,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,story:story(),visualFeedback:visualFeedback.read(),entryMoving:!!entryMotion||!!(openingRoute&&!finish&&openingLook<=0&&predictionLeft<=0&&elapsed<openingRoute.firstMoveDuration),openingRoute:openingRoute?{origin:{...openingRoute.origin},target:{...openingRoute.target},duration:openingRoute.duration,firstMoveDuration:openingRoute.firstMoveDuration,pacing:openingRoute.pacing}:null,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,stopwatchText:stopwatchText(),endCard:state.endCard,finalHold:state.finalHold,autoNext:state.autoNext,filters:{...state.filters},filteredIds:collection(),catalog:puzzleMeta(),paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
 })();
