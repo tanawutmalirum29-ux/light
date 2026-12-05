@@ -165,7 +165,7 @@ function create({reducedMotion=false,language='en'}={}){
  function drawForeground(ctx,options={}){
   const state=view(options),scene=state.scene;if(!ctx||!scene)return;
   const angle=finite(options.angle),board=options.board||BOARD,used=[],allSensors=state.facts.controls.flatMap(c=>c.sensors);
-  const lang=options.language||language;ctx.save();clip(ctx,board);
+  ctx.save();clip(ctx,board);
   for(const [i,c] of state.facts.controls.entries()){
    const age=state.motion[i]?.openAge??99;
    if(c.open){
@@ -194,8 +194,8 @@ function create({reducedMotion=false,language='en'}={}){
     rounded(ctx,-32,-1,9,7,1.6);ctx.stroke();ctx.beginPath();
     if(c.open){ctx.moveTo(-30,-1);ctx.lineTo(-30,-4);ctx.quadraticCurveTo(-27,-9,-23,-5);}
     else{ctx.moveTo(-30,-1);ctx.lineTo(-30,-4);ctx.quadraticCurveTo(-27.5,-8,-25,-4);ctx.lineTo(-25,-1);}
-    ctx.stroke();ctx.fillStyle=c.open?'#c2f7d4':'#bdced8';ctx.font=`700 ${lang==='th'?11:9.5}px system-ui, sans-serif`;
-    ctx.fillText(lang==='th'?(c.open?'เก็บแล้ว':'ล็อก'):(c.open?'STORED':'LOCKED'),8,0);
+    ctx.stroke();ctx.fillStyle=c.open?'#c2f7d4':'#bdced8';ctx.font='700 9.5px system-ui, sans-serif';
+    ctx.fillText(c.open?'STORED':'LOCKED',8,0);
    }
    ctx.restore();
   }

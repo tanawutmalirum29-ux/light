@@ -14,7 +14,7 @@ const native=paint.native;
 fs.mkdirSync(output,{recursive:true});
 
 function setup(h,number){
- h.set('shotPreset',preset);h.set('captionLanguage','th');h.set('audio',false);
+ h.set('shotPreset',preset);h.set('audio',false);
  h.set('level',String(h.g.LightLevelOrder[number-1]));
 }
 function capture(number,label){

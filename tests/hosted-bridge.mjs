@@ -38,7 +38,7 @@ try{
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
  assert.equal(cs.find(x=>x.id==='levelNumber').input,'keypad');
  assert.ok(!cs.some(x=>x.id==='goToLevel'));
- assert.equal(cs.find(x=>x.id==='levelNumber').label,`เลขปริศนา (1–220)`);
+ assert.equal(cs.find(x=>x.id==='levelNumber').label,`Puzzle number (1–220)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Puzzle 1 / ${campaign} — `));
  assert.ok(!cs.some(c=>['chapter','lessonFocus','lessonNumber','hint','area'].includes(c.id)));

@@ -56,7 +56,7 @@ const firstCampaign=g.LightLevelOrder[0],firstLegacy=216,legacyCampaign=Array.fr
 assert.equal(get().level,firstCampaign);
 assert.equal(levelsControl.options[0].value,String(firstCampaign));
 assert.equal(levelsControl.label,`Puzzle (220)`);assert.equal(levelsControl.options.length,220);
-assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`Puzzle 1 / ${g.LightCampaignLength} — ${g.LightLevels[firstCampaign].nameTh}`);
+assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`Puzzle 1 / ${g.LightCampaignLength} — ${g.LightLevels[firstCampaign].name}`);
 assert.match(JSON.stringify(levelsControl.options[0]),/Puzzle 1/);
 assert.equal(get().complete,false);
 // Retain the old direct-rotation pointer fixture without exposing it in the v4 catalog.
@@ -264,19 +264,19 @@ const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value
 assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
 assert.ok(!host().some(c=>c.id==='chapter'||c.id==='lessonFocus'));assert.ok(host().find(c=>c.id==='shotIdea').value.length>0);
 assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
-assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`เลขปริศนา (1–220)`);
+assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`Puzzle number (1–220)`);
 assert.equal(host().filter(c=>c.id==='currentLevel').length,1);
 assert.equal(host().find(c=>c.id==='levelNumber').value,21);
 assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').input,'keypad');
 assert.ok(!host().some(c=>c.id==='goToLevel'));
 set('levelNumber',22);assert.equal(get().level,order[21],'one number command selects the level');
-assert.equal(host().find(c=>c.id==='currentLevel').value,`Puzzle 22 / ${g.LightCampaignLength} — ${g.LightLevels[order[21]].nameTh}`);
+assert.equal(host().find(c=>c.id==='currentLevel').value,`Puzzle 22 / ${g.LightCampaignLength} — ${g.LightLevels[order[21]].name}`);
 reg.snapshot.restore(lateSave);assert.equal(get().level,order[20]);assert.equal(host().find(c=>c.id==='levelNumber').value,21);
 set('levelNumber',0);set('levelNumber',21.5);assert.equal(host().find(c=>c.id==='levelNumber').value,21);
-assert.equal(host().find(c=>c.id==='currentLevel').value,`Puzzle 21 / ${g.LightCampaignLength} — ${g.LightLevels[order[20]].nameTh}`);
+assert.equal(host().find(c=>c.id==='currentLevel').value,`Puzzle 21 / ${g.LightCampaignLength} — ${g.LightLevels[order[20]].name}`);
 set('levelNumber',order.length+1);assert.equal(host().find(c=>c.id==='levelNumber').value,21);
 set('levelNumber',order.length);assert.equal(get().level,order.at(-1));
-assert.equal(host().find(c=>c.id==='currentLevel').value,`Puzzle 220 / 220 — ${g.LightLevels[order.at(-1)].nameTh}`);
+assert.equal(host().find(c=>c.id==='currentLevel').value,`Puzzle 220 / 220 — ${g.LightLevels[order.at(-1)].name}`);
 reg.scene.setHostedUI(false);assert.equal(reg.scene.controls.find(c=>c.id==='level').options.length,order.length);
-assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`Puzzle 220 / 220 — ${g.LightLevels[order.at(-1)].nameTh}`);
+assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`Puzzle 220 / 220 — ${g.LightLevels[order.at(-1)].name}`);
 console.log('Hosted level jump handles bridge limit and restores a stage above 20: PASS');

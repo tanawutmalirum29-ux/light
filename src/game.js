@@ -8,8 +8,10 @@ const filterDefaults=Object.freeze({packId:'all',category:'all',difficulty:'all'
 let legacyTopDrop=false;
 const RELAXED_SPEED=.5, DEFAULT_FINAL_HOLD=5, OUTRO_SECONDS=4.5, OUTRO_NAME='SimVerse';
 const OUTRO_COVER=.85, NEXT_REVEAL=.22;
-const validOutroName=v=>typeof v==='string'&&v.length<=40&&v.trim().length>0&&!/[\u0000-\u001f\u007f]/.test(v);
-const state={level:order[0],bot:true,speed:RELAXED_SPEED,paused:false,autoNext:false,hud:true,showStopwatch:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:true,finalHold:DEFAULT_FINAL_HOLD,clipCount:1,outroName:OUTRO_NAME,shotPreset:'classic',captionLanguage:'th',captions:false,reactiveScene:false,outroMode:'full',filters:{...filterDefaults}};
+const validLegacyOutroName=v=>typeof v==='string'&&v.length<=40&&v.trim().length>0&&!/[\u0000-\u001f\u007f]/.test(v);
+// English-only public presentation; accept legacy snapshots without rendering non-English branding.
+const validOutroName=v=>validLegacyOutroName(v)&&/^[\x20-\x7e]+$/.test(v);
+const state={level:order[0],bot:true,speed:RELAXED_SPEED,paused:false,autoNext:false,hud:true,showStopwatch:true,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:true,finalHold:DEFAULT_FINAL_HOLD,clipCount:1,outroName:OUTRO_NAME,shotPreset:'classic',captionLanguage:'en',captions:false,reactiveScene:false,outroMode:'full',filters:{...filterDefaults}};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,playTime=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
 let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,predictionLeft=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
@@ -48,7 +50,7 @@ const story=()=>S.forLevel(level,state.captionLanguage);
 const openingSeconds=(first=true)=>state.cinematic&&(first||state.shotPreset!=='classic')?(shotProfile().openingSeconds??C.firstLookSeconds):0;
 const predictionSeconds=()=>state.cinematic?(shotProfile().predictSeconds||0):0;
 const outroDuration=(mode=outro?.mode??state.outroMode)=>mode==='none'?0:mode==='compact'?1.2:OUTRO_SECONDS;
-const levelTitle=scene=>scene.nameTh||scene.name;
+const levelTitle=scene=>scene.name||scene.puzzle?.titleEn||'Light Puzzle';
 const collection=()=>order.filter(id=>{
  const meta=puzzleMeta(L[id]);
  return Object.entries(state.filters).every(([key,value])=>value==='all'||meta&&(key==='category'?(meta.category===value||meta.secondaryCategories?.includes(value)):String(meta[key])===value));
@@ -479,7 +481,7 @@ function drawStoryFooter(){
  const theme=palette(level),text=story(),status=S.textForState({scene:level,room,sensors:roomSensors,hits:result.hits,receivers:receiverVisuals,complete,language:state.captionLanguage});
  const remaining=predictionLeft+openingLook,guessing=state.shotPreset==='predict'&&state.bot&&remaining>0;
  storyText(guessing?text.question:status.text,320,1098,16,530,complete?theme.accent:'#d0e5eb');
- const detail=guessing?(state.captionLanguage==='th'?'เริ่มเฉลยใน ':'STARTS IN ')+Math.ceil(remaining):(status.detail||'');
+ const detail=guessing?'STARTS IN '+Math.ceil(remaining):(status.detail||'');
  fittedText(detail+(state.timer&&!finish?' · '+timeText(Math.ceil(level.limit-elapsed)):''),320,1121,11,530,theme.muted,500,'center');
  if(guessing){box(50,1084,540,2,1,theme.border);box(50,1084,540*clamp(1-remaining/Math.max(.01,predictionSeconds()+openingSeconds()),0,1),2,1,theme.accent);}
 }
@@ -549,7 +551,7 @@ function draw(){
  drawHUD();drawStoryHeader();ctx.save();P.apply(ctx,state.level);renderBoard();ctx.restore();if(!finish||state.endCard)drawTray();
  if(pointer.down&&pointer.visible){const p=active();if(p&&!p.placed){const q=P.project(pointer,state.level),lift=state.bot?(pointer.liftScale??.28):.28+.72*smooth(dist(pointer,drag?.start||pointer)/54);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(P.angleFor(state.level));ctx.scale(lift,lift);renderObject({...p,x:0,y:0},true);ctx.restore();}}
 
- if(waiting){box(50,995,540,82,16,'#09192def',palette(level).border);txt('พร้อมบันทึก',320,1022,22,'#e9f8ff',750,'center');txt('กดเล่นซ้ำเพื่อเริ่มปริศนา',320,1052,14,palette(level).muted,500,'center');}
+ if(waiting){box(50,995,540,82,16,'#09192def',palette(level).border);txt('READY TO RECORD',320,1022,22,'#e9f8ff',750,'center');txt('Press Play / Replay to begin',320,1052,14,palette(level).muted,500,'center');}
  drawFinish();drawStoryFooter();
  // A brief scene fade replaces the title card, keeping the recording focused on play.
  if(intro>0&&!waiting){ctx.save();ctx.globalAlpha=smooth(intro/introDuration());ctx.fillStyle='#06111d';ctx.fillRect(0,0,P.W,P.H);ctx.restore();}
@@ -697,76 +699,75 @@ function changeFilter(key,value){
 function clearFilters(){if(recordPrepared)return;state.filters={...filterDefaults};uiDirty=true;}
 function previewDetail(scene){
  const meta=puzzleMeta(scene);
- return (meta?.packTitle||'ฉากที่บันทึกไว้')+' · '+scene.targets.length+' จุดรับแสง';
+ return (catalog?.packs.find(p=>p.id===meta?.packId)?.nameEn||'Saved scene')+' · '+scene.targets.length+' receivers';
 }
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
 function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk'),opening=route?(openingSeconds(first)+predictionSeconds()):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
 function transitionOverheadFor(scene,relaxed){const t=relaxed?RELAXED_RESULT:RESULT_TIMING,visible=state.endCard?t.delay+t.launch+Math.max(0,scene.targets.length-1)*t.stagger+t.rise+t.fall+t.flight:.85,travel=2.8*(state.speed<=.75?1.15:1)+.18;return Math.max(0,visible+travel-endingHoldFor(scene,relaxed));}
 function clipEstimate(){const ids=clipIds(),relaxed=state.bot||ids.length>1;return ids.reduce((sum,id,i)=>sum+shotSeconds(id,i===0,relaxed)+(i<ids.length-1?transitionOverheadFor(L[id],relaxed):0),0)+outroDuration(state.outroMode);}
-function clipRangeText(){const ids=clipRun?.ids||clipIds(),first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;return (first>0?(first===last?'Puzzle '+first:'Puzzle '+first+'–'+last):'Saved scene')+' · '+ids.length+' ด่าน';}
+function clipRangeText(){const ids=clipRun?.ids||clipIds(),first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;return (first>0?(first===last?'Puzzle '+first:'Puzzle '+first+'–'+last):'Saved scene')+' · '+ids.length+' puzzles';}
 const levelHeading=(i,total)=>i<0?'Saved scene':`Puzzle ${i+1}${total?' / '+campaign:''}`;
-const currentLevel=status('currentLevel','เลือกปริศนา','ปริศนาที่เลือก',()=>`${levelHeading(order.indexOf(state.level),true)} — ${levelTitle(level)}`);
-const filterControl=(id,key,label,options)=>({id,group:'ค้นหาช็อต',label,kind:'select',options:[opt('ทั้งหมด','all'),...options],read:()=>state.filters[key],apply:v=>changeFilter(key,v),disabled:()=>recordPrepared,lockDuringRecording:true});
+const currentLevel=status('currentLevel','Puzzles','Selected puzzle',()=>`${levelHeading(order.indexOf(state.level),true)} — ${levelTitle(level)}`);
+const filterControl=(id,key,label,options)=>({id,group:'Find a shot',label,kind:'select',options:[opt('All','all'),...options],read:()=>state.filters[key],apply:v=>changeFilter(key,v),disabled:()=>recordPrepared,lockDuringRecording:true});
 const controls=[
- action('startAfterSix','เริ่มถ่ายต่อ','เริ่มด่าน 7 · คลิปสั้น',startAfterSix),
- {id:'shotPreset',group:'เริ่มถ่ายต่อ',label:'รูปแบบคลิป (เลือกแล้วเริ่มช็อตใหม่)',kind:'select',options:S.presetList.map(p=>opt(p.label,p.id)),read:()=>state.shotPreset,apply:applyShotPreset},
- status('shotPresetDescription','เริ่มถ่ายต่อ','จังหวะของคลิป',()=>shotProfile().description),
- {id:'captionLanguage',group:'เริ่มถ่ายต่อ',label:'ภาษาข้อความในภาพ',kind:'select',options:[opt('ภาษาไทย','th'),opt('English','en')],read:()=>state.captionLanguage,apply:v=>{if(['th','en'].includes(v)){state.captionLanguage=v;previewFrame=null;uiDirty=true;}}},
- bool('captions','เริ่มถ่ายต่อ','คำถามเปิดช็อต / สถานะกลไก',()=>state.captions,v=>{state.captions=!!v;previewFrame=null;uiDirty=true;}),
- bool('reactiveScene','เริ่มถ่ายต่อ','สัญญาณเซนเซอร์ / ฉากตอบสนอง',()=>state.reactiveScene,v=>{state.reactiveScene=!!v;visualFeedback.reset(level,room,roomSensors,result.hits);previewFrame=null;uiDirty=true;}),
- {id:'level',group:'เลือกปริศนา',label:`Puzzle (${campaign})`,kind:'select',get options(){return collection().map(id=>opt(levelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(state.level),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
+ action('startAfterSix','Creator presets','Start Level 7 · Short',startAfterSix),
+ {id:'shotPreset',group:'Creator presets',label:'Shot preset (restarts the shot)',kind:'select',options:S.presetList.map(p=>opt(p.labelEn,p.id)),read:()=>state.shotPreset,apply:applyShotPreset},
+ status('shotPresetDescription','Creator presets','Shot pacing',()=>shotProfile().description),
+ bool('captions','Creator presets','Opening question / live status',()=>state.captions,v=>{state.captions=!!v;previewFrame=null;uiDirty=true;}),
+ bool('reactiveScene','Creator presets','Sensor signals / reactive scene',()=>state.reactiveScene,v=>{state.reactiveScene=!!v;visualFeedback.reset(level,room,roomSensors,result.hits);previewFrame=null;uiDirty=true;}),
+ {id:'level',group:'Puzzles',label:`Puzzle (${campaign})`,kind:'select',get options(){return collection().map(id=>opt(levelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(state.level),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
  currentLevel,
- action('previous','เลือกปริศนา','ปริศนาก่อนหน้า',previousLevel,()=>adjacentLevelId(-1)===undefined||recordPrepared),
- action('next','เลือกปริศนา','ปริศนาถัดไป',nextLevel,()=>nextLevelId()===undefined||recordPrepared),
- action('start','เลือกปริศนา','เล่น / เล่นซ้ำ',startExperiment,()=>recordPrepared),
- action('restart','เลือกปริศนา','เริ่มช็อตใหม่',startExperiment,()=>recordPrepared),
- status('progress','เลือกปริศนา','จุดรับแสง',()=>`${result?.count||0} / ${level.targets.length}`),
- status('shotIdea','เลือกปริศนา','โจทย์ของช็อต',()=>puzzleMeta()?.opening||levelTitle(level)),
- status('shotDuration','เลือกปริศนา','เวลาคลิป 1 ด่าน (ประมาณ)',()=>timeText(Math.ceil(shotSeconds(state.level)))+' · รวมภาพจบ'),
- status('twoShotDuration','เลือกปริศนา','เวลาคลิป 2 ด่าน (ประมาณ)',()=>{const next=order[order.indexOf(state.level)+1];return next===undefined?'—':timeText(Math.ceil(shotSeconds(state.level,true,true)+shotSeconds(next,false,true)+transitionOverheadFor(level,true)))+' · รวมการคลิกเปลี่ยนด่าน';}),
- status('stars','เลือกปริศนา','ผลลัพธ์',()=>finish?finish.stars+' / '+level.targets.length+' · '+stopwatchText():'—'),
- filterControl('pack','packId','ชุดคอนเทนต์',(catalog?.packs||[]).map(p=>opt(p.title||p.name,String(p.id)))),
- filterControl('category','category','ชนิดปริศนา',(catalog?.families||[]).map(p=>opt(p.name||p.title,String(p.id)))),
- filterControl('difficulty','difficulty','ความซับซ้อน',[opt('ดูง่าย','easy'),opt('ปานกลาง','medium'),opt('ซับซ้อน','hard'),opt('ชุดใหญ่','mega')]),
- filterControl('durationClass','durationClass','ความยาวโดยประมาณที่ 1×',[opt('ต่ำกว่า 12 วินาที','quick'),opt('12–20 วินาที','standard'),opt('20–35 วินาที','complex'),opt('35 วินาทีขึ้นไป','epic')]),
- status('filterCount','ค้นหาช็อต','ผลการค้นหา',()=>collection().length?collection().length+' / '+campaign+' ปริศนา':'ไม่พบปริศนา ลองลดตัวกรองหรือแสดงทั้งหมด'),
- action('clearFilters','ค้นหาช็อต','แสดงปริศนาทั้งหมด',clearFilters,()=>recordPrepared),
- {...action('previewLevels','พรีวิว','ดูภาพก่อนเริ่ม / หลังเฉลย',openLevelPreview,()=>recordPrepared||!preview),lockDuringRecording:true},
- bool('bot','การเล่น','เล่นปริศนาอัตโนมัติ',()=>state.bot,setBot),
- bool('pause','การเล่น','พักภาพ',()=>state.paused,setPause),
- {id:'speed',group:'การเล่น',label:'ความเร็วการเล่น (0.5× = ชิล)',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{if(Number.isFinite(Number(v)))state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
- action('relaxedPace','การเล่น','จังหวะชิล 0.5× / ค้าง 5 วิ',()=>{state.speed=RELAXED_SPEED;state.finalHold=DEFAULT_FINAL_HOLD;uiDirty=true;}),
- status('format','วิดีโอ','ขนาดภาพ',()=> '1080 × 1920 · 9:16'),
- bool('cinematic','วิดีโอ','จังหวะเปิดช็อตแรก',()=>state.cinematic,v=>{state.cinematic=!!v;if(!state.cinematic){openingLook=0;predictionLeft=0;}uiDirty=true;}),
- bool('hud','วิดีโอ','แสดงเลขด่านและความคืบหน้า',()=>state.hud,v=>{state.hud=!!v;uiDirty=true;}),
- bool('stopwatch','วิดีโอ','แสดงตัวจับเวลา (นับขึ้น)',()=>state.showStopwatch,v=>{state.showStopwatch=!!v;uiDirty=true;}),
- bool('cursor','วิดีโอ','แสดงเคอร์เซอร์',()=>state.showCursor,v=>{state.showCursor=!!v;uiDirty=true;}),
- bool('endCard','วิดีโอ','แสดงหน้าจบแบบดาว',()=>state.endCard,v=>{state.endCard=!!v;uiDirty=true;}),
- bool('timer','วิดีโอ','จำกัดเวลา (นับถอยหลัง)',()=>state.timer,v=>{state.timer=!!v;uiDirty=true;}),
- bool('autoNext','วิดีโอ','เล่นต่อเนื่องนอกชุดคลิป',()=>state.autoNext,v=>{state.autoNext=!!v;uiDirty=true;}),
- {id:'clipCount',group:'วิดีโอ',label:'จำนวนด่านต่อคลิป (เริ่มจากด่านที่เลือก)',kind:'number',input:'keypad',min:1,max:campaign,step:1,read:()=>state.clipCount,apply:v=>{if(Number.isFinite(Number(v)))state.clipCount=clamp(Math.round(Number(v)),1,campaign);uiDirty=true;}},
- status('clipRange','วิดีโอ','ช่วงด่านที่จะถ่าย',clipRangeText),
- status('clipTotal','วิดีโอ','เวลาชุดคลิปรวมฉากปิด (ประมาณ)',()=>timeText(Math.ceil(clipEstimate()))),
- {id:'outroName',group:'วิดีโอ',label:'ชื่อท้ายคลิป / ชื่อช่อง',kind:'text',maxLength:40,read:()=>state.outroName,apply:v=>{if(validOutroName(v)){state.outroName=v.trim();uiDirty=true;}}},
- {id:'outroMode',group:'วิดีโอ',label:'ฉากปิดชุดคลิป',kind:'select',options:[opt('ปริซึมเต็มจอ · 4.5 วิ','full'),opt('ชื่อช่องบนภาพเฉลย · 1.2 วิ','compact'),opt('จบที่ภาพเฉลย','none')],read:()=>state.outroMode,apply:v=>{if(['full','compact','none'].includes(v)){state.outroMode=v;uiDirty=true;}}},
- status('clipProgress','วิดีโอ','สถานะชุดคลิป',()=>clipRun?(outro?(outro.stopAccepted?'จบชุดคลิป · ส่งคำสั่งบันทึกแล้ว':clipRun.done?(captureStop?'จบฉากปิด · รอตัวบันทึก':'จบฉากปิด · หยุดบันทึกได้'):'กำลังแสดงฉากปิด'):('ด่าน '+(clipRun.index+1)+' / '+clipRun.ids.length)):'เลือกจำนวนด่านแล้วเริ่มบันทึกแบบเริ่มใหม่'),
- action('playClip','วิดีโอ','ทดลองเล่นชุดคลิป',()=>{preview?.close();beginClip();state.paused=false;reset();}),
- {id:'finalHold',group:'วิดีโอ',label:'ค้างภาพจบก่อนช็อตถัดไป (วินาที)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
- status('endingMode','วิดีโอ','เมื่อจบปริศนา',()=>clipRun?(clipRun.done?'จบชุดคลิปแล้ว':clipRun.index+1<clipRun.ids.length?'บอทจะกด Next Level เมื่อดาวลงครบ':'ค้างภาพเมื่อจบชุดคลิป'):state.autoNext?'บอทจะกด Next Level หลังค้างภาพจบ':'ค้างภาพจบจนกว่าจะสั่งเล่นใหม่'),
- bool('bundle','ภาพแสง','แสดงแสงฟุ้ง',()=>state.showBundle,v=>{state.showBundle=!!v;uiDirty=true;}),
- bool('audio','เสียง','เปิดเสียง',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),
- {id:'volume',group:'เสียง',label:'ระดับเสียงเกม',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},
- {id:'musicVolume',group:'เสียง',label:'ระดับเสียงเพลง',kind:'number',min:0,max:100,step:4,read:()=>Math.round((sound?.getMusicVolume()??.56)*100),apply:v=>{sound?.setMusicVolume(v/100);uiDirty=true;}},
- status('audioStatus','เสียง','สถานะเสียง',()=>sound?.status()||'Unavailable'),
- status('spectrumRange','ข้อมูลแสง','ช่วงความยาวคลื่น',()=> '380–780 nm · 1 nm samples'),
- status('detectorWavelengths','ข้อมูลแสง','แสงที่จุดรับต้องการ',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),
- action('undo','การจัดช็อตด้วยมือ','ย้อนการขยับ (Ctrl / ⌘ Z)',undoMove,()=>!undoStack.length||finish||waiting||recordPrepared),
- status('selection','การจัดช็อตด้วยมือ','เครื่องมือที่เลือก',()=>active()?names[active().type]:'—'),
- action('rotateLeft','การจัดช็อตด้วยมือ','หมุน −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),
- action('rotateRight','การจัดช็อตด้วยมือ','หมุน +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),
- action('returnTool','การจัดช็อตด้วยมือ','เก็บเครื่องมือกลับถาด',putBack,()=>!active()?.placed),
- ...[['x','ตำแหน่ง X',P.board.x+18,P.board.x+P.board.w-18,.1],['y','ตำแหน่ง Y',P.board.y+18,P.board.y+P.board.h-18,.1],['a','มุม (องศา)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'การจัดช็อตด้วยมือ',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
+ action('previous','Puzzles','Previous puzzle',previousLevel,()=>adjacentLevelId(-1)===undefined||recordPrepared),
+ action('next','Puzzles','Next puzzle',nextLevel,()=>nextLevelId()===undefined||recordPrepared),
+ action('start','Puzzles','Play / Replay',startExperiment,()=>recordPrepared),
+ action('restart','Puzzles','Restart shot',startExperiment,()=>recordPrepared),
+ status('progress','Puzzles','Receivers',()=>`${result?.count||0} / ${level.targets.length}`),
+ status('shotIdea','Puzzles','Shot question',()=>S.forLevel(level).question),
+ status('shotDuration','Puzzles','1-puzzle clip (estimate)',()=>timeText(Math.ceil(shotSeconds(state.level)))+' · includes final hold'),
+ status('twoShotDuration','Puzzles','2-puzzle clip (estimate)',()=>{const next=order[order.indexOf(state.level)+1];return next===undefined?'—':timeText(Math.ceil(shotSeconds(state.level,true,true)+shotSeconds(next,false,true)+transitionOverheadFor(level,true)))+' · includes transition';}),
+ status('stars','Puzzles','Result',()=>finish?finish.stars+' / '+level.targets.length+' · '+stopwatchText():'—'),
+ filterControl('pack','packId','Collection',(catalog?.packs||[]).map(p=>opt(p.nameEn,String(p.id)))),
+ filterControl('category','category','Puzzle type',(catalog?.families||[]).map(p=>opt(p.nameEn,String(p.id)))),
+ filterControl('difficulty','difficulty','Difficulty',[opt('Easy','easy'),opt('Medium','medium'),opt('Hard','hard'),opt('Mega','mega')]),
+ filterControl('durationClass','durationClass','Estimated duration at 1×',[opt('Under 12 seconds','quick'),opt('12–20 seconds','standard'),opt('20–35 seconds','complex'),opt('35 seconds or more','epic')]),
+ status('filterCount','Find a shot','Search results',()=>collection().length?collection().length+' / '+campaign+' puzzles':'No puzzles match. Clear or adjust filters.'),
+ action('clearFilters','Find a shot','Show all puzzles',clearFilters,()=>recordPrepared),
+ {...action('previewLevels','Preview','Preview opening / solution',openLevelPreview,()=>recordPrepared||!preview),lockDuringRecording:true},
+ bool('bot','Playback','Autoplay',()=>state.bot,setBot),
+ bool('pause','Playback','Pause',()=>state.paused,setPause),
+ {id:'speed',group:'Playback',label:'Playback speed (0.5× = relaxed)',kind:'number',min:.25,max:4,step:.25,read:()=>state.speed,apply:v=>{if(Number.isFinite(Number(v)))state.speed=clamp(Number(v),.25,4);uiDirty=true;}},
+ action('relaxedPace','Playback','Relaxed pace 0.5× / 5s hold',()=>{state.speed=RELAXED_SPEED;state.finalHold=DEFAULT_FINAL_HOLD;uiDirty=true;}),
+ status('format','Video','Frame size',()=> '1080 × 1920 · 9:16'),
+ bool('cinematic','Video','Opening hold',()=>state.cinematic,v=>{state.cinematic=!!v;if(!state.cinematic){openingLook=0;predictionLeft=0;}uiDirty=true;}),
+ bool('hud','Video','Show level number and progress',()=>state.hud,v=>{state.hud=!!v;uiDirty=true;}),
+ bool('stopwatch','Video','Show stopwatch',()=>state.showStopwatch,v=>{state.showStopwatch=!!v;uiDirty=true;}),
+ bool('cursor','Video','Show cursor',()=>state.showCursor,v=>{state.showCursor=!!v;uiDirty=true;}),
+ bool('endCard','Video','Show star result',()=>state.endCard,v=>{state.endCard=!!v;uiDirty=true;}),
+ bool('timer','Video','Time limit (countdown)',()=>state.timer,v=>{state.timer=!!v;uiDirty=true;}),
+ bool('autoNext','Video','Auto-advance outside clip',()=>state.autoNext,v=>{state.autoNext=!!v;uiDirty=true;}),
+ {id:'clipCount',group:'Video',label:'Puzzles per clip (from selected puzzle)',kind:'number',input:'keypad',min:1,max:campaign,step:1,read:()=>state.clipCount,apply:v=>{if(Number.isFinite(Number(v)))state.clipCount=clamp(Math.round(Number(v)),1,campaign);uiDirty=true;}},
+ status('clipRange','Video','Clip range',clipRangeText),
+ status('clipTotal','Video','Total clip duration (estimate)',()=>timeText(Math.ceil(clipEstimate()))),
+ {id:'outroName',group:'Video',label:'Outro / channel name (English)',kind:'text',maxLength:40,read:()=>state.outroName,apply:v=>{if(validOutroName(v)){state.outroName=v.trim();uiDirty=true;}}},
+ {id:'outroMode',group:'Video',label:'Clip outro',kind:'select',options:[opt('Full-screen prism · 4.5s','full'),opt('Channel name over solution · 1.2s','compact'),opt('End on solution','none')],read:()=>state.outroMode,apply:v=>{if(['full','compact','none'].includes(v)){state.outroMode=v;uiDirty=true;}}},
+ status('clipProgress','Video','Clip status',()=>clipRun?(outro?(outro.stopAccepted?'Clip finished · Stop requested':clipRun.done?(captureStop?'Outro finished · Waiting for recorder':'Outro finished · Stop recording'):'Playing outro'):('Puzzle '+(clipRun.index+1)+' / '+clipRun.ids.length)):'Choose clip length and restart recording'),
+ action('playClip','Video','Preview clip sequence',()=>{preview?.close();beginClip();state.paused=false;reset();}),
+ {id:'finalHold',group:'Video',label:'Final hold (seconds)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
+ status('endingMode','Video','After solving',()=>clipRun?(clipRun.done?'Clip sequence complete':clipRun.index+1<clipRun.ids.length?'Bot clicks Next Level after stars settle':'Hold the final solution'):state.autoNext?'Bot clicks Next Level after final hold':'Hold until replay'),
+ bool('bundle','Light visuals','Show light scatter',()=>state.showBundle,v=>{state.showBundle=!!v;uiDirty=true;}),
+ bool('audio','Audio','Enable audio',()=>state.audio,v=>{state.audio=!!v;sound?.setEnabled(state.audio);uiDirty=true;}),
+ {id:'volume',group:'Audio',label:'Game volume',kind:'number',min:0,max:100,step:5,read:()=>Math.round((sound?.getVolume()??.78)*100),apply:v=>{sound?.setVolume(Number(v)/100);uiDirty=true;}},
+ {id:'musicVolume',group:'Audio',label:'Music volume',kind:'number',min:0,max:100,step:4,read:()=>Math.round((sound?.getMusicVolume()??.56)*100),apply:v=>{sound?.setMusicVolume(v/100);uiDirty=true;}},
+ status('audioStatus','Audio','Audio status',()=>sound?.status()||'Unavailable'),
+ status('spectrumRange','Light information','Wavelength range',()=> '380–780 nm · 1 nm samples'),
+ status('detectorWavelengths','Light information','Receiver wavelengths',()=>level.targets.map((t,i)=>t.mode==='mixed'?t.components.map(m=>m.nm+' nm').join(' + '):t.mode==='broadband'?'Broadband':colors[t.i??i].nm+' nm').join(' / ')),
+ action('undo','Manual controls','Undo (Ctrl / ⌘ Z)',undoMove,()=>!undoStack.length||finish||waiting||recordPrepared),
+ status('selection','Manual controls','Selected tool',()=>active()?names[active().type]:'—'),
+ action('rotateLeft','Manual controls','Rotate −0.05°',()=>rotateSelected(-.05),()=>!active()?.placed),
+ action('rotateRight','Manual controls','Rotate +0.05°',()=>rotateSelected(.05),()=>!active()?.placed),
+ action('returnTool','Manual controls','Return tool to tray',putBack,()=>!active()?.placed),
+ ...[['x','X position',P.board.x+18,P.board.x+P.board.w-18,.1],['y','Y position',P.board.y+18,P.board.y+P.board.h-18,.1],['a','Angle (degrees)',-180,180,.025]].map(([prop,label,min,max,step])=>({id:'tool'+prop,group:'Manual controls',label,kind:'number',min,max,step,disabled:()=>!active()?.placed,read:()=>{const p=active();return p?.placed?(prop==='a'?angleDiff(0,p.a+P.angleFor(state.level))*180/Math.PI:P.project(p,state.level)[prop]):prop==='a'?0:min;},apply:v=>editSelected(prop,v)}))
 ];
 // Preparing a recording freezes its configuration as well as its clock. These
 // guards also apply to direct Studio control calls, not only disabled HTML.
@@ -778,7 +779,7 @@ for(const c of controls)if(c.apply){
 // Studio forwards at most 20 choices; all 220 puzzles are directly addressable
 // through a confirmed number, without progress gates or a lesson sequence.
 const hostedControls=[
- {id:'levelNumber',group:'เลือกปริศนา',label:`เลขปริศนา (1–${campaign})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
+ {id:'levelNumber',group:'Puzzles',label:`Puzzle number (1–${campaign})`,kind:'number',input:'keypad',min:1,max:order.length,step:1,
   disabled:()=>recordPrepared,lockDuringRecording:true,read:()=>Math.max(1,order.indexOf(state.level)+1),
   apply:v=>{if(Number.isInteger(v)&&v>=1&&v<=order.length&&order[v-1]!==state.level)chooseLevel(order[v-1]);}},
  currentLevel,
@@ -786,12 +787,12 @@ const hostedControls=[
 ];
 const previewOrdinal=()=>previewIndex??order.indexOf(state.level)+1;
 const studioPreviewControls=[
- {...action('previewStart','Level preview','ดูพรีวิวด่าน',()=>studioPreview(order.indexOf(state.level)+1),()=>recordPrepared),lockDuringRecording:true},
- {id:'previewNumber',group:'Level preview',label:'เลขด่านพรีวิว',kind:'number',min:1,max:order.length,step:1,input:'keypad',
+ {...action('previewStart','Level preview','Preview puzzle',()=>studioPreview(order.indexOf(state.level)+1),()=>recordPrepared),lockDuringRecording:true},
+ {id:'previewNumber',group:'Level preview',label:'Preview puzzle number',kind:'number',min:1,max:order.length,step:1,input:'keypad',
   read:previewOrdinal,apply:v=>studioPreview(v,previewSolved),disabled:()=>recordPrepared,lockDuringRecording:true},
- {...bool('previewSolved','Level preview','แสดงคำตอบ',()=>previewSolved,v=>studioPreview(previewOrdinal(),v)),
+ {...bool('previewSolved','Level preview','Show solution',()=>previewSolved,v=>studioPreview(previewOrdinal(),v)),
   disabled:()=>recordPrepared,lockDuringRecording:true},
- {id:'previewFrame',group:'Level preview',label:'ภาพพรีวิวด่าน',kind:'preview',read:()=>previewFrame,lockDuringRecording:true}
+ {id:'previewFrame',group:'Level preview',label:'Puzzle preview',kind:'preview',read:()=>previewFrame,lockDuringRecording:true}
 ];
 const hostedDockControls=[...hostedControls.filter(c=>c.id!=='previewLevels'),...studioPreviewControls];
 function buildUI(){for(const group of [...new Set(controls.map(c=>c.group))]){let section=document.createElement('section');let h=document.createElement('h2');h.textContent=group;section.append(h);let grid=document.createElement('div');grid.className='control-grid';section.append(grid);for(const c of controls.filter(c=>c.group===group)){let wrap=document.createElement('label');wrap.className='control '+c.kind;let label=document.createElement('span');label.textContent=c.label;wrap.append(label);let el;if(c.kind==='action'){el=document.createElement('button');el.textContent=c.label;label.hidden=true;el.onclick=()=>{if(c.id!=='previewLevels')unlock();c.apply();syncUI();};}else if(c.kind==='status'){el=document.createElement('output');}else if(c.kind==='select'){el=document.createElement('select');for(let o of c.options){let op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.append(op);}el.onchange=()=>{unlock();c.apply(el.value);syncUI();};}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':c.kind==='text'?'text':'number';if(c.kind==='text')el.maxLength=c.maxLength;if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;}el.onchange=()=>{unlock();if(c.kind==='boolean')c.apply(el.checked);else if(c.kind==='text')c.apply(el.value);else if(el.value!==''&&Number.isFinite(Number(el.value)))c.apply(clamp(Number(el.value),c.min,c.max));syncUI();};}el.id='ctrl-'+c.id;wrap.append(el);grid.append(wrap);}ui.append(section);}}
@@ -829,7 +830,7 @@ function validateSnapshot(input){
  if(s.timerEnabled!==undefined&&typeof s.timerEnabled!=='boolean')throw Error('Invalid timer setting');
  if(s.showStopwatch!==undefined&&typeof s.showStopwatch!=='boolean')throw Error('Invalid stopwatch visibility');
  if(s.playTime!==undefined&&(!Number.isFinite(s.playTime)||s.playTime<0||s.playTime>1e8))throw Error('Invalid stopwatch time');
- if(s.outroName!==undefined&&!validOutroName(s.outroName))throw Error('Invalid outro name');
+ if(s.outroName!==undefined&&!validLegacyOutroName(s.outroName))throw Error('Invalid outro name');
  if(s.clipCount!==undefined&&(!Number.isInteger(s.clipCount)||s.clipCount<1||s.clipCount>campaign))throw Error('Invalid clip count');
  if(s.openingOrigin!==undefined&&(!s.openingOrigin||![s.openingOrigin.x,s.openingOrigin.y].every(Number.isFinite)||s.openingOrigin.x<0||s.openingOrigin.x>P.W||s.openingOrigin.y<0||s.openingOrigin.y>P.H))throw Error('Invalid opening cursor');
  if(s.openingPace!==undefined&&!['classic','thoughtful','concise','brisk'].includes(s.openingPace))throw Error('Invalid opening pacing');
@@ -872,8 +873,8 @@ function restore(input){
  // changing any setting. A rejected save must leave the current game intact.
  const {s,restart}=validateSnapshot(input);
  for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];
- state.shotPreset=s.shotPreset??'classic';state.captionLanguage=s.captionLanguage??'th';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=s.outroMode??'full';previewFrame=null;
- state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=s.outroName?.trim()||OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
+ state.shotPreset=s.shotPreset??'classic';state.captionLanguage='en';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=s.outroMode??'full';previewFrame=null;
+ state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=validOutroName(s.outroName)?s.outroName.trim():OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
  if(restart){syncUI();return;}
  legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic'):null;openingLook=openingRoute?(s.openingLook??0):0;predictionLeft=s.predictionLeft??0;room=s.room?.slice()||R.initial(level);

@@ -31,7 +31,7 @@ function physical(state){
 test('creator defaults preserve the classic presentation and each preset applies its intended settings',()=>{
  const h=create(),initial=h.get();
  assert.equal(initial.shotPreset,'classic');
- assert.equal(initial.captionLanguage,'th');
+ assert.equal(initial.captionLanguage,'en');
  assert.equal(initial.captions,false);
  assert.equal(initial.reactiveScene,false);
  assert.equal(initial.outroMode,'full');
@@ -123,7 +123,7 @@ test('prediction time freezes the physical scene and stopwatch, pauses safely an
 });
 
 test('the prediction question and visible countdown remain until the actual first action can start',()=>{
- const h=create();configure(h,7,'predict');h.set('captionLanguage','en');
+ const h=create();configure(h,7,'predict');
  const context=h.canvas.getContext('2d'),fillText=context.fillText;let texts=[];
  context.fillText=(text,...args)=>{texts.push(String(text));return fillText(text,...args);};
  const paint=()=>{texts=[];h.step(1,0);return texts;};
@@ -149,7 +149,7 @@ test('prepared recording freezes new presentation state and rejects all new crea
  h.registration.recording.prepareRestart();
  const saved=JSON.stringify(h.registration.snapshot.save());
  const feedback=JSON.stringify(h.get().visualFeedback);
- const fields=[['shotPreset','relaxed'],['captionLanguage','en'],['captions',false],
+ const fields=[['shotPreset','relaxed'],['captions',false],
   ['reactiveScene',false],['outroMode','none'],['startAfterSix',undefined]];
  for(const [id,value] of fields)h.set(id,value);
  h.step(100);
@@ -167,18 +167,18 @@ test('prepared recording freezes new presentation state and rejects all new crea
 
 test('new snapshot fields round-trip and absent v4 fields restore the classic presentation',()=>{
  const h=create();configure(h,9,'short');
- h.set('captionLanguage','en');h.set('outroMode','compact');
+ h.set('outroMode','compact');
  const saved=h.registration.snapshot.save();
  assert.equal(saved.snapshotVersion,4);
  for(const key of ['shotPreset','captionLanguage','captions','reactiveScene','outroMode'])assert.equal(saved[key],h.get()[key]);
- h.set('shotPreset','relaxed');h.set('captionLanguage','th');h.set('outroMode','full');
+ h.set('shotPreset','relaxed');h.set('outroMode','full');
  h.registration.snapshot.restore(saved);
  for(const key of ['shotPreset','captionLanguage','captions','reactiveScene','outroMode'])assert.equal(h.get()[key],saved[key]);
  const legacy={...saved};
  for(const key of ['shotPreset','captionLanguage','captions','reactiveScene','outroMode','predictionLeft'])delete legacy[key];
  h.registration.snapshot.restore(legacy);
  assert.equal(h.get().shotPreset,'classic');
- assert.equal(h.get().captionLanguage,'th');
+ assert.equal(h.get().captionLanguage,'en');
  assert.equal(h.get().captions,false);
  assert.equal(h.get().reactiveScene,false);
  assert.equal(h.get().outroMode,'full');
@@ -215,14 +215,15 @@ test('invalid new snapshot values reject atomically without resetting the curren
  }
 });
 
-test('story language and scene feedback are presentation changes with no optical side effects',()=>{
- const h=create();configure(h,8,'short');h.step(110);
+test('English-only migration and scene feedback have no optical side effects',()=>{
+ const h=create();configure(h,8,'short');
+ const saved=h.registration.snapshot.save();h.registration.snapshot.restore(saved);
  const before=physical(h.get());
  for(const language of ['th','en']){
-  h.set('captionLanguage',language);
+  h.registration.snapshot.restore({...h.registration.snapshot.save(),captionLanguage:language});
   const story=h.get().story;
   for(const key of ['eyebrow','hook','question','success'])assert.ok(typeof story[key]==='string'&&story[key].trim(),key);
-  assert.equal(/[\u0e00-\u0e7f]/.test(story.hook),language==='th');
+  assert.equal(/[\u0e00-\u0e7f]/.test(story.hook),false);
   assert.deepEqual(physical(h.get()),before);
  }
  h.set('captions',false);h.set('reactiveScene',false);
@@ -339,4 +340,22 @@ test('compact capture stop retries a rejected request without duplicate accepted
  until(h,s=>s.outro?.stopAccepted);
  assert.equal(requests,2);
  h.step(100);assert.equal(requests,2);
+});
+
+test('English-only output covers standalone and hosted controls, every title, Canvas and legacy branding',()=>{
+ const h=create(),thai=/[\u0e00-\u0e7f]/,english=value=>assert.doesNotMatch(String(value),thai);
+ const controls=()=>{for(const c of h.registration.scene.controls){english(c.label);english(c.group);for(const o of c.options||[])english(o.label);if(c.kind==='status')english(c.read());}};
+ assert.ok(!h.registration.scene.controls.some(c=>c.id==='captionLanguage'));
+ controls();
+ for(const id of h.g.LightCampaignOrder){english(h.g.LightLevels[id].name);for(const value of Object.values(h.g.LightShotProfiles.forLevel(h.g.LightLevels[id],'th')))english(value);}
+ h.registration.scene.setHostedUI(true,{sidePreview:true});controls();
+ h.registration.scene.setHostedUI(false);
+ configure(h,7,'short');const snap=h.registration.snapshot.save();
+ h.set('outroName','Light Studio');
+ h.set('outroName','\u0e41\u0e2a\u0e07');assert.equal(h.get().outroName,'Light Studio');
+ h.registration.snapshot.restore({...snap,captionLanguage:'th',outroName:'\u0e41\u0e2a\u0e07'});
+ assert.equal(h.get().captionLanguage,'en');assert.equal(h.get().outroName,'SimVerse');assert.equal(h.get().level,snap.level);
+ const ctx=h.canvas.getContext('2d'),fillText=ctx.fillText;
+ ctx.fillText=(value,...args)=>{english(value);return fillText(value,...args);};
+ for(const n of [7,8,9])for(const preset of presets){configure(h,n,preset);controls();until(h,s=>s.complete);h.step(100);}
 });

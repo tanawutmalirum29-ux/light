@@ -97,7 +97,7 @@ test('reduced motion keeps status while suppressing moving packets and door cele
  const scene=latchRoom(),feedback=F.create({reducedMotion:true,language:'th'}),off=R.resolve(scene,[0],[scene.solution[0]]),on=R.resolve(scene,[0],[{...scene.solution[0],a:Math.PI/4}]);
  feedback.reset(scene,off.state,off.sensors);feedback.sync(scene,on.state,on.sensors);feedback.advance(.2);
  const a=context(),b=context();feedback.draw(a.ctx,{scene,angle:-Math.PI/2});feedback.advance(.2);feedback.draw(b.ctx,{scene,angle:-Math.PI/2});
- assert.deepEqual(a.operations,b.operations);assert.ok(a.operations.some(op=>op.kind==='text'&&op.text==='เก็บแล้ว'));
+ assert.deepEqual(a.operations,b.operations);assert.ok(a.operations.some(op=>op.kind==='text'&&op.text==='STORED'));
 });
 test('dense or edge-adjacent rooms never force status panels over real tools or targets',()=>{
  const scene=latchRoom();scene.targets=[{x:350,y:439,r:240,i:2}];

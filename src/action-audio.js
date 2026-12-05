@@ -61,7 +61,7 @@ function createLightAudio(win,doc){
  }
  function setMusicVolume(v){if(!Number.isFinite(v))return;musicVolume=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume*musicFade;}
  function setMusicFade(v){if(!Number.isFinite(v))return;musicFade=Math.min(1,Math.max(0,v));if(musicBus)musicBus.gain.value=musicVolume*musicFade;}
- const update=()=>{if(button){button.hidden=disposed||!context||context.state==='closed'||(live&&context.state==='running');button.textContent='เปิดเสียงสด';}};
+ const update=()=>{if(button){button.hidden=disposed||!context||context.state==='closed'||(live&&context.state==='running');button.textContent='Enable live audio';}};
  function route(on){live=!!on&&context?.state==='running';if(direct)direct.gain.value=live?0:1;update();}
  function stopAll(){for(const voice of [...active]){try{voice.source.stop();}catch{}voice.clean();}last.clear();}
  function setPaused(v){v=!!v;if(v&&!paused)stopAll();paused=v;syncMusic();}

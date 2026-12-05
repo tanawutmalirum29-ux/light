@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 220 rooms have Thai and English questions without modifying catalog or physical data',()=>{
+test('all 220 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -34,10 +34,12 @@ test('all 220 rooms have Thai and English questions without modifying catalog or
    for(const field of ['eyebrow','hook','question','success'])assert.ok(typeof text[field]==='string'&&text[field].length>0,scene.name+' '+field);
    assert.ok(text.question.endsWith('?'),scene.name+' has an opening question');
    assert.ok(Object.isFrozen(text));
+   for(const value of Object.values(text))assert.doesNotMatch(value,/[\u0e00-\u0e7f]/);
   }
-  assert.deepEqual(S.forLevel(scene,'unsupported'),S.forLevel(scene,'th'));
+  assert.deepEqual(S.forLevel(scene,'unsupported'),S.forLevel(scene,'en'));
  }
  assert.equal(JSON.stringify(L),before);
+ for(const preset of S.presetList)for(const value of [preset.label,preset.labelEn,preset.description])assert.doesNotMatch(value,/[\u0e00-\u0e7f]/);
  assert.ok(S.forLevel(null).hook);
  assert.ok(S.forLevel({category:'toString',puzzleSourceNumber:'toString'}).hook);
 });
