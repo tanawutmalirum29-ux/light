@@ -50,7 +50,7 @@ const story=()=>S.forLevel(level,state.captionLanguage);
 const openingSeconds=(first=true)=>state.cinematic&&(first||state.shotPreset!=='classic')?(shotProfile().openingSeconds??C.firstLookSeconds):0;
 const predictionSeconds=()=>state.cinematic?(shotProfile().predictSeconds||0):0;
 const outroDuration=(mode=outro?.mode??state.outroMode)=>mode==='none'?0:mode==='compact'?1.2:OUTRO_SECONDS;
-const levelTitle=scene=>scene.name||scene.puzzle?.titleEn||'Light Puzzle';
+const levelTitle=scene=>[scene.puzzle?.titleEn,scene.nameEn,scene.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle';
 const collection=()=>order.filter(id=>{
  const meta=puzzleMeta(L[id]);
  return Object.entries(state.filters).every(([key,value])=>value==='all'||meta&&(key==='category'?(meta.category===value||meta.secondaryCategories?.includes(value)):String(meta[key])===value));

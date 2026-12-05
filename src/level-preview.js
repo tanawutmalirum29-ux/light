@@ -8,9 +8,9 @@ function create(dock,{levels,order,campaign,detail,current,paint,onVisibility}){
   const id=order[selected],l=levels[id];
   const label=selected<campaign?'Puzzle '+(selected+1):'Archive '+(selected-campaign+1);
   input.value=String(selected+1);get('previous').disabled=selected===0;get('next').disabled=selected===order.length-1;
-  get('heading').textContent=label+' · '+(l.name||'Light Puzzle');
+  get('heading').textContent=label+' · '+([l.puzzle?.titleEn,l.nameEn,l.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle');
   get('detail').textContent=detail?detail(l):l.targets.length+' receivers';
-  canvas.setAttribute('aria-label',label+' '+(l.name||'Light Puzzle')+(solved.checked?' solution':' opening'));
+  canvas.setAttribute('aria-label',label+' '+([l.puzzle?.titleEn,l.nameEn,l.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle')+(solved.checked?' solution':' opening'));
   paint(canvas,id,solved.checked);
  }
  function select(i){if(Number.isInteger(i)&&i>=0&&i<order.length){selected=i;refresh();}}
