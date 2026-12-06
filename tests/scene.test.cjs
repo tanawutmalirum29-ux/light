@@ -33,7 +33,7 @@ function set(id,value){const control=window.LightGame.controls.find(item=>item.i
 const get=()=>window.LightGame.getState();
 function step(count=1){for(let i=0;i<count;i++){const callbacks=raf;raf=[];now+=60;callbacks.forEach(fn=>fn(now));}}
 function finishAutomaticRecording(){
-  assert.equal(get().recordingMode,'short');assert.equal(get().speed,1);
+  assert.equal(get().recordingMode,'short');assert.equal(get().speed,.75);
   for(let frame=0;frame<4000&&!get().complete;frame++)step();
   assert.ok(get().complete,'the automatic recording must solve its actual optical scene');
   assert.equal(get().finish.reason,'solved');
@@ -58,7 +58,11 @@ const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(g
 
 assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,652);assert.equal(g.LightCampaignLength,220);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
-assert.equal(reg.scene.controls.length,8,'default creator panel is compact');
+assert.deepEqual(Array.from(reg.scene.controls,c=>c.id),['recordingMode','level','speed','recordingSummary','playClip','pause','audio','audioStatus','creatorSettings'],'the compact creator panel includes the restored speed control');
+const playbackSpeed=reg.scene.controls.find(c=>c.id==='speed');
+assert.equal(playbackSpeed.kind,'number');assert.equal(playbackSpeed.read(),.75);
+assert.equal(playbackSpeed.min,.25);assert.equal(playbackSpeed.max,4);
+assert.equal(get().speed,.75);
 assert.equal(get().recordingMode,'short');
 assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));assert.equal(get().autoNext,false);
 set('advancedControls',true);set('recordingMode','custom');set('shotPreset','classic');
