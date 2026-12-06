@@ -114,3 +114,15 @@ test('credit time cannot influence the nearest whole-puzzle content boundary',()
  assert.ok(Math.abs(boundary.contentSeconds-60)<Math.abs(51-60));
  assert.ok(Math.abs(boundary.estimatedSeconds-60)>Math.abs(51+4.5-60));
 });
+
+test('explicit creator speed retimes routes and budgets without stretching the mandatory credit',()=>{
+ const D=require('../src/recording-director.js');
+ const route={steps:[['hold',12],['move',4]],duration:16};
+ const normal=D.pace(route,{},'short'),slow=D.pace(route,{},'short',.75);
+ close(slow.duration*.75,normal.duration);close(slow.sourceDuration,normal.sourceDuration);
+ const make=speed=>D.plan({mode:'short',startLevel:0,order:[0],levels:[{}],routeFor:()=>route,speed});
+ const p=make(.75),q=make(1.5);
+ assert.ok(p.contentSeconds>q.contentSeconds);assert.equal(p.outroSeconds,4.5);assert.equal(q.outroSeconds,4.5);
+ close(D.sourceTime(slow,slow.duration),normal.sourceDuration);
+ assert.throws(()=>D.pace(route,{},'short',0),/Invalid playback speed/);
+});

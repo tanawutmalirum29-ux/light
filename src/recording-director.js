@@ -17,7 +17,8 @@ const isMode=id=>typeof id==='string'&&Object.hasOwn(byId,id);
 const getMode=id=>isMode(id)?byId[id]:byId.short;
 const seconds=value=>Number.isFinite(value)?Math.max(0,value):0;
 
-function pace(route,level,mode='short'){
+function pace(route,level,mode='short',speed=1){
+ if(!Number.isFinite(speed)||speed<.25||speed>4)throw Error('Invalid playback speed');
  if(!route||!Array.isArray(route.steps)||!route.steps.length)throw Error('A recording needs a nonempty choreography route');
  const profile=getMode(typeof mode==='string'?mode:mode?.id);
  const complex=['hard','mega'].includes(level?.puzzle?.difficulty);
@@ -28,7 +29,8 @@ function pace(route,level,mode='short'){
   // Empty reaches can be brisk. Keep the actual pickup, release, rotation,
   // switches, rails, and every authored hold at their original readable rate.
   // In particular, do not shorten the upright release or a sensor dependency.
-  const wallDuration=profile.id!=='custom'&&kind==='move'?Math.min(duration,Math.max(.22,duration*(complex?.8:.74))):duration;
+  const nominalDuration=profile.id!=='custom'&&kind==='move'?Math.min(duration,Math.max(.22,duration*(complex?.8:.74))):duration;
+  const wallDuration=nominalDuration/speed;
   const segment=freeze({index,kind,sourceStart:source,sourceEnd:source+duration,wallStart:wall,wallEnd:wall+wallDuration});
   source+=duration;wall+=wallDuration;return segment;
  });
@@ -47,7 +49,7 @@ function remap(timeline,time,fromStart,fromEnd,toStart,toEnd,fromDuration,toDura
 const sourceTime=(timeline,wallSeconds)=>remap(timeline,wallSeconds,'wallStart','wallEnd','sourceStart','sourceEnd','duration','sourceDuration');
 const wallTime=(timeline,sourceSeconds)=>remap(timeline,sourceSeconds,'sourceStart','sourceEnd','wallStart','wallEnd','sourceDuration','duration');
 
-function plan({mode='short',startLevel,order,levels,routeFor,clipCount=1}={}){
+function plan({mode='short',startLevel,order,levels,routeFor,clipCount=1,speed=1}={}){
  if(!Number.isInteger(startLevel)||!levels?.[startLevel]||!Array.isArray(order)||typeof routeFor!=='function')throw Error('Invalid recording plan');
  const profile=getMode(typeof mode==='string'?mode:mode?.id),start=order.indexOf(startLevel);
  // Archived scenes are still valid recording subjects, but never jump into
@@ -58,7 +60,7 @@ function plan({mode='short',startLevel,order,levels,routeFor,clipCount=1}={}){
  const shots=[];let estimate=0;
  for(const id of available.slice(0,limit)){
   if(!levels[id])throw Error('Recording plan refers to an unknown level');
-  const first=shots.length===0,route=routeFor(id),timing=pace(route,levels[id],profile);
+  const first=shots.length===0,route=routeFor(id),timing=pace(route,levels[id],profile,speed);
   const openingSeconds=first?profile.openingSeconds:profile.nextOpeningSeconds;
   const transitionSeconds=first?0:profile.transitionSeconds;
   const estimatedSeconds=openingSeconds+profile.predictSeconds+timing.duration+profile.finalHold+transitionSeconds;
@@ -74,7 +76,7 @@ function plan({mode='short',startLevel,order,levels,routeFor,clipCount=1}={}){
   if(profile.targetSeconds>0&&estimate>=profile.targetSeconds)break;
  }
  const ids=freeze(shots.map(shot=>shot.id));
- return freeze({mode:profile.id,ids,shots:freeze(shots),contentSeconds:estimate,estimatedSeconds:estimate+profile.outroSeconds,targetSeconds:profile.targetSeconds,maxSeconds:profile.maxSeconds,outroSeconds:profile.outroSeconds,
+ return freeze({mode:profile.id,speed,ids,shots:freeze(shots),contentSeconds:estimate,estimatedSeconds:estimate+profile.outroSeconds,targetSeconds:profile.targetSeconds,maxSeconds:profile.maxSeconds,outroSeconds:profile.outroSeconds,
   endsAtCampaignEnd:start>=0&&ids.at(-1)===order.at(-1),overBudget:profile.maxSeconds>0&&estimate>profile.maxSeconds});
 }
 

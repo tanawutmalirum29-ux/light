@@ -6,16 +6,16 @@ const order=globalThis.LightLevelOrder,campaign=globalThis.LightCampaignLength;
 const catalog=globalThis.LightPuzzleCatalog,director=globalThis.LightCinematicDirector,S=LightShotProfiles,D=LightRecordingDirector;
 const filterDefaults=Object.freeze({packId:'all',category:'all',difficulty:'all',durationClass:'all'});
 let legacyTopDrop=false;
-const RELAXED_SPEED=.5, DEFAULT_FINAL_HOLD=5, OUTRO_SECONDS=4.5, OUTRO_NAME='SimVerse';
+const DEFAULT_SPEED=.75, RELAXED_SPEED=.5, DEFAULT_FINAL_HOLD=5, OUTRO_SECONDS=4.5, OUTRO_NAME='SimVerse';
 const OUTRO_COVER=.85, NEXT_REVEAL=.22;
 const validLegacyOutroName=v=>typeof v==='string'&&v.length<=40&&v.trim().length>0&&!/[\u0000-\u001f\u007f]/.test(v);
 // English-only public presentation; accept legacy snapshots without rendering non-English branding.
 const validOutroName=v=>validLegacyOutroName(v)&&/^[\x20-\x7e]+$/.test(v);
-const state={level:order[0],recordingStartLevel:order[0],recordingMode:'short',bot:true,speed:1,paused:false,autoNext:false,hud:true,showStopwatch:false,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:false,finalHold:2,clipCount:1,outroName:OUTRO_NAME,shotPreset:'short',captionLanguage:'en',captions:true,reactiveScene:true,outroMode:'full',filters:{...filterDefaults}};
+const state={level:order[0],recordingStartLevel:order[0],recordingMode:'short',bot:true,speed:DEFAULT_SPEED,paused:false,autoNext:false,hud:true,showStopwatch:false,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:false,finalHold:2,clipCount:1,outroName:OUTRO_NAME,shotPreset:'short',captionLanguage:'en',captions:true,reactiveScene:true,outroMode:'full',filters:{...filterDefaults}};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,playTime=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
 let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,predictionLeft=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
-let autoPacing=null,recordingPlanCache=null,customPlanCache=null,creatorPlanCache=null,creatorMode='short';
+let autoPacing=null,recordingPlanCache=null,customPlanCache=null,creatorPlanCache=null,creatorMode='short',creatorSpeed=DEFAULT_SPEED;
 const lightRenderer=LightRenderer.create(document,W,H);
 const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
 const visualFeedback=LightVisualFeedback.create({reducedMotion});
@@ -110,7 +110,7 @@ function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=state.bo
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
-function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk','upright'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=openingSeconds(!transitionFrom);predictionLeft=predictionSeconds();}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;visualFeedback.reset(level,room,[],[]);recalc();visualFeedback.reset(level,room,roomSensors,result.hits);autoPacing=automaticRecording()&&state.bot?D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode):null;if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk','upright'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=openingSeconds(!transitionFrom);predictionLeft=predictionSeconds();}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;visualFeedback.reset(level,room,[],[]);recalc();visualFeedback.reset(level,room,roomSensors,result.hits);autoPacing=automaticRecording()&&state.bot?D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode,state.speed):null;if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,elapsedLimit()),...(reason==='solved'&&relaxedPlayback()?{relaxed:true}:{})};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Puzzle complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=complete&&state.bot&&(!!finish.relaxed||state.autoNext||!!clipRun);uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
@@ -594,7 +594,7 @@ function useCustomRecording(){
 }
 function configureAutomaticRecording(){
  if(!automaticRecording())return;
- state.bot=true;state.speed=1;state.timer=false;state.autoNext=false;
+ state.bot=true;state.speed=creatorSpeed;state.timer=false;state.autoNext=false;
  state.cinematic=true;state.endCard=false;state.finalHold=2;state.showStopwatch=false;
  state.shotPreset=state.recordingMode==='challenge'?'predict':'short';
  state.outroMode='full';
@@ -608,9 +608,9 @@ function applyRecordingMode(id){
 }
 function plannedRecording(start=creatorLevel()){
  if(!automaticRecording())return null;
- const key=state.recordingMode+':'+start;
+ const key=state.recordingMode+':'+start+':'+state.speed;
  if(recordingPlanCache?.key===key)return recordingPlanCache.plan;
- const plan=D.plan({mode:state.recordingMode,startLevel:start,order,levels:L,
+ const plan=D.plan({mode:state.recordingMode,startLevel:start,order,levels:L,speed:state.speed,
   routeFor:id=>C.openingFrom(id,V(P.W/2,1028),false,'brisk','upright')||{steps:C.stepsFor(id),duration:C.durationFor(id)}});
  recordingPlanCache={key,plan};return plan;
 }
@@ -631,22 +631,40 @@ function startClipPreview(){
  preview?.close();beginClip();state.paused=false;reset(clipRun.ids[0]);
 }
 // Preserve restored scene geometry while keeping the creator's next recording
-// independent of obsolete manual speed and level-count settings.
+// independent of obsolete legacy timing commands and level-count settings.
 function creatorRecordingMode(){return automaticRecording()?state.recordingMode:creatorMode;}
 function creatorRecordingLevel(){return creatorLevel();}
 function creatorRecordingPlan(){
  if(automaticRecording())return plannedRecording();
- const mode=creatorRecordingMode(),start=creatorRecordingLevel(),key=mode+':'+start;
+ const mode=creatorRecordingMode(),start=creatorRecordingLevel(),key=mode+':'+start+':'+creatorSpeed;
  if(creatorPlanCache?.key===key)return creatorPlanCache.plan;
- const plan=D.plan({mode,startLevel:start,order,levels:L,
+ const plan=D.plan({mode,startLevel:start,order,levels:L,speed:creatorSpeed,
   routeFor:id=>C.openingFrom(id,V(P.W/2,1028),false,'brisk','upright')||{steps:C.stepsFor(id),duration:C.durationFor(id)}});
  creatorPlanCache={key,plan};return plan;
+}
+// The public creator speed is independent of legacy custom timing commands.
+function creatorSpeedLocked(){return recordPrepared||!!(captureStop&&!clipRun?.done);}
+function setCreatorSpeed(value){
+ if(creatorSpeedLocked()||value===null||value===''||!Number.isFinite(Number(value)))return;
+ creatorSpeed=clamp(Number(value),.25,4);state.speed=creatorSpeed;
+ if(automaticRecording()&&state.bot){
+  autoPacing=D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode,state.speed);
+  // An already running preview retains its selected whole-puzzle queue. Its
+  // summary is the estimated full duration at the new speed, not a new queue.
+  const plan=clipRun?.plan;
+  if(plan&&!clipRun.done){
+   const routeSeconds=plan.shots.reduce((total,shot)=>total+shot.timing.duration,0);
+   clipRun.contentSeconds=plan.contentSeconds+routeSeconds*(plan.speed/state.speed-1);
+   clipRun.estimatedSeconds=clipRun.contentSeconds+clipRun.outroSeconds;
+  }
+ }
+ recordingPlanCache=null;creatorPlanCache=null;customPlanCache=null;uiDirty=true;
 }
 function prepareCreatorRecording(){
  if(automaticRecording())return;
  const selected=creatorRecordingLevel();state.recordingMode=creatorRecordingMode();state.recordingStartLevel=selected;
  configureAutomaticRecording();recordingPlanCache=null;customPlanCache=null;clipRun=null;captureStop=null;outro=null;
- autoPacing=D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode);
+ autoPacing=D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode,state.speed);
  uiDirty=true;
 }
 function startCreatorClipPreview(){
@@ -830,7 +848,7 @@ const creatorLevelHeading=(i,total)=>i<0?'ด่านที่บันทึ�
 function creatorAudioStatus(){return ({'Unavailable':'ไม่พร้อมใช้งาน','Tap to enable audio':'แตะเพื่อเปิดเสียง','Live audio ready':'เสียงสดพร้อมใช้งาน','Direct audio ready':'เสียงพร้อมใช้งาน'})[sound?.status()||'Unavailable']||'ไม่พร้อมใช้งาน';}
 let creatorSettings='none',studioConnected=false;
 const creatorGroup='ตั้งค่าคลิป';
-const creatorPrimaryIds=['recordingMode','level','recordingSummary','playClip','pause','audio','audioStatus','creatorSettings'];
+const creatorPrimaryIds=['recordingMode','level','speed','recordingSummary','playClip','pause','audio','audioStatus','creatorSettings'];
 const creatorDetailIds=Object.freeze({
  none:[],
  levels:['currentLevel','pack','category','difficulty','filterCount','clearFilters','previous','next','shotIdea','previewLevels'],
@@ -942,6 +960,7 @@ function creatorAdjacentLevelId(direction){
 function creatorControl(control){
  const c={...control,group:creatorGroup};
  if(c.id==='recordingMode'){c.options=creatorModeOptions;c.read=creatorRecordingMode;}
+ if(c.id==='speed'){c.label='ความเร็วการเล่น (×)';c.read=()=>creatorSpeed;c.apply=setCreatorSpeed;c.disabled=creatorSpeedLocked;}
  if(c.id==='recordingSummary')c.read=creatorRecordingSummary;
  if(c.id==='playClip')c.apply=startCreatorClipPreview;
  if(c.id==='level'){
@@ -1031,7 +1050,7 @@ function setHostedUI(enabled,options){
  if(!sidePreview){previewIndex=null;previewSolved=false;previewFrame=null;}
  document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;
 }
-function save(){return {snapshotVersion:4,creatorMode:creatorRecordingMode(),recordingMode:state.recordingMode,recordingStartLevel:state.recordingStartLevel,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingPlacement:openingRoute.placement||'legacy',openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
+function save(){return {snapshotVersion:4,creatorMode:creatorRecordingMode(),creatorSpeed,recordingMode:state.recordingMode,recordingStartLevel:state.recordingStartLevel,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingPlacement:openingRoute.placement||'legacy',openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
 function validateSnapshot(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid Light snapshot');
  let s=input;
@@ -1044,6 +1063,7 @@ function validateSnapshot(input){
  if(s.snapshotVersion!==undefined&&(!Number.isInteger(s.snapshotVersion)||s.snapshotVersion<1||s.snapshotVersion>4))throw Error('Unsupported snapshot version');
  if(s.recordingMode!==undefined&&!D.isMode(s.recordingMode))throw Error('Invalid recording mode');
  if(s.creatorMode!==undefined&&(!D.isMode(s.creatorMode)||s.creatorMode==='custom'))throw Error('Invalid creator recording mode');
+ if(s.creatorSpeed!==undefined&&(!Number.isFinite(s.creatorSpeed)||s.creatorSpeed<.25||s.creatorSpeed>4))throw Error('Invalid creator playback speed');
  if(s.recordingStartLevel!==undefined&&(!Number.isInteger(s.recordingStartLevel)||!L[s.recordingStartLevel]))throw Error('Invalid recording start level');
  if(s.shotPreset!==undefined&&!Object.hasOwn(S.presets,s.shotPreset))throw Error('Invalid shot preset');
  if(s.captionLanguage!==undefined&&!['th','en'].includes(s.captionLanguage))throw Error('Invalid caption language');
@@ -1100,11 +1120,12 @@ function restore(input){
  for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];
  state.recordingMode=s.recordingMode??'custom';state.recordingStartLevel=s.recordingStartLevel??s.level;recordingPlanCache=null;customPlanCache=null;
  creatorMode=s.creatorMode??(automaticRecording()?state.recordingMode:s.shotPreset==='predict'?'challenge':'short');creatorPlanCache=null;
+ creatorSpeed=s.creatorSpeed??DEFAULT_SPEED;if(automaticRecording())state.speed=creatorSpeed;
  state.shotPreset=s.shotPreset??'classic';state.captionLanguage='en';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=creditMode(s.outroMode??'full');previewFrame=null;
  state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=validOutroName(s.outroName)?s.outroName.trim():OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
  if(restart){syncUI();return;}
- legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic',s.openingPlacement??'legacy'):null;openingLook=openingRoute?(s.openingLook??0):0;predictionLeft=s.predictionLeft??0;autoPacing=automaticRecording()&&state.bot?D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode):null;room=s.room?.slice()||R.initial(level);
+ legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic',s.openingPlacement??'legacy'):null;openingLook=openingRoute?(s.openingLook??0):0;predictionLeft=s.predictionLeft??0;autoPacing=automaticRecording()&&state.bot?D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode,state.speed):null;room=s.room?.slice()||R.initial(level);
  hintStep=Math.min(s.hintStep||0,level.hints?.length||0);activeWalls=R.walls(level,room);
  objects=s.objects.map(({id,type,x,y,a,placed},i)=>({...level.solution[i],id,type,x,y,a,placed}));
  selected=s.selected;elapsed=Math.min(s.elapsed,elapsedLimit());playTime=s.playTime??Math.min(1e8,(s.finish?.time??elapsed)/s.speed);intro=0;complete=false;changed();recalc();
