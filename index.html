@@ -101,7 +101,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" aria-label="Creator controls" aria-hidden="true" inert>
 <div class="panel-heading"><h1>Puzzle Studio</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v4.1 · Visual Awakening · 220 puzzles</span>
+<span class="version">LIGHT · v4.1.1 · Visual Awakening · 220 puzzles</span>
 </aside>
 
 <aside id="level-preview" aria-label="LIGHT puzzle preview" lang="en" hidden>
@@ -32098,7 +32098,7 @@ for(const [packIndex,definition] of packDefinitions.entries()){
    ending:endingFor(level,category),
    durationNote:'ประมาณจากบทเคลื่อนไหวและจังหวะตัดสินใจที่ความเร็ว 1× รวมดูภาพเปิด 1.6 วินาทีและค้างท้าย 3 วินาที; เกมอาจสำเร็จก่อนบทจบ'};
   let nominalSeconds;
-  const clipSeconds=()=>{if(nominalSeconds!==undefined)return nominalSeconds;const c=root.LightChoreography,route=c?.openingFrom?.(id,{x:320,y:717},false,'concise'),seconds=(route?.duration??(c?.durationFor?c.durationFor(id):level.actions.filter(a=>a.kind!=='wait').length*3.2+.8))+finalHold+(c?.firstLookSeconds??1.6);if(c?.openingFrom)nominalSeconds=seconds;return seconds;};
+  const clipSeconds=()=>{if(nominalSeconds!==undefined)return nominalSeconds;const c=root.LightChoreography,route=c?.openingFrom?.(id,{x:320,y:717},false,'concise','upright'),seconds=(route?.duration??(c?.durationFor?c.durationFor(id):level.actions.filter(a=>a.kind!=='wait').length*3.2+.8))+finalHold+(c?.firstLookSeconds??1.6);if(c?.openingFrom)nominalSeconds=seconds;return seconds;};
   Object.defineProperties(p,{
    estimatedSeconds:{enumerable:true,get(){return Number(clipSeconds().toFixed(1));}},
    durationClass:{enumerable:true,get(){const seconds=clipSeconds();return seconds<12?'quick':seconds<20?'standard':seconds<35?'complex':'epic';}}
@@ -32720,8 +32720,78 @@ function campaignPlan(level){
 }
 // Keep the authored v4 timeline intact for old saves. Only the live creator
 // route can extend marked decision beats; authored waits are never retimed.
-const decisionHolds=new WeakMap(),FIRST_LOOK_SECONDS=1.6;
-function cinematicPlan(level,index){
+const decisionHolds=new WeakMap(),placementEnds=new WeakMap(),FIRST_LOOK_SECONDS=1.6;
+// New takes place mirrors upright before reaching for their real rotation
+// handle. Near a wall or board edge, turn at a safe staging point, then slide
+// the aligned mirror into its authored position. Never rotate in the air.
+function arcBounds(from,to,radius){
+ const lo=Math.min(from,to),hi=Math.max(from,to),angles=[lo,hi];
+ for(let k=Math.ceil(lo/(Math.PI/2));k<=Math.floor(hi/(Math.PI/2));k++)angles.push(k*Math.PI/2);
+ const xs=angles.map(a=>radius*Math.cos(a)),ys=angles.map(a=>radius*Math.sin(a));
+ return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
+}
+function turnCenterBounds(tool,from,to){
+ const hand=arcBounds(from,to,83),knob=14;
+ const shapes=optics.geom({...tool,x:0,y:0,a:0}).map(q=>{
+  const angle=Math.atan2(q.y,q.x);return arcBounds(from+angle,to+angle,Math.hypot(q.x,q.y));
+ });
+ const minX=Math.min(hand.minX-knob,...shapes.map(q=>q.minX)),maxX=Math.max(hand.maxX+knob,...shapes.map(q=>q.maxX));
+ const minY=Math.min(hand.minY-knob,...shapes.map(q=>q.minY)),maxY=Math.max(hand.maxY+knob,...shapes.map(q=>q.maxY));
+ const b=optics.B;
+ return {x0:Math.max(b.x+18,b.x-minX),x1:Math.min(b.x+b.w-18,b.x+b.w-maxX),
+  y0:Math.max(b.y+18,b.y-minY),y1:Math.min(b.y+b.h-18,b.y+b.h-maxY)};
+}
+function handleIsFree(tool,angle,level,room){
+ const [x,y]=handle(tool.x,tool.y,angle),point={x,y};
+ return !(level.controls||[]).some((c,i)=>{
+  if(!roomControls.isInteractive(c))return false;
+  // Manual hit dispatch gives controls priority over a mirror's handle.
+  if(optics.dist(point,roomControls.anchor(c,room[i],level))<30)return true;
+  if(c.kind!=='tunnel')return false;
+  const knob=optics.add(c.anchor,optics.rot(optics.V(0,-(c.width||70)*.5-12),(c.a||0)+Math.round(room[i])*Math.PI/2));
+  return optics.dist(point,knob)<19;
+ });
+}
+function nearbyWalls(walls,x0,y0,x1,y1){
+ // toolFits reserves four units around walls. This five-unit broad phase
+ // includes that margin; excluding distant obstacles cannot admit a collision.
+ return walls.filter(w=>{const b=optics.wallBounds(w);return b.x+b.w>=x0-5&&b.x<=x1+5&&b.y+b.h>=y0-5&&b.y<=y1+5;});
+}
+function clearTurn(tool,from,to,walls,degrees){
+ const radius=Math.max(...optics.geom({...tool,x:0,y:0,a:0}).map(q=>Math.hypot(q.x,q.y)));
+ walls=nearbyWalls(walls,tool.x-radius,tool.y-radius,tool.x+radius,tool.y+radius);
+ if(!walls.length)return true;
+ const intervals=Math.max(1,Math.ceil(Math.abs(to-from)/(degrees*Math.PI/180)));
+ for(let i=0;i<=intervals;i++)if(!optics.toolFits({...tool,a:from+(to-from)*i/intervals},walls))return false;
+ return true;
+}
+function clearSlide(tool,goal,walls,spacing){
+ const shape=optics.geom(tool),xs=shape.map(q=>q.x),ys=shape.map(q=>q.y),dx=goal.x-tool.x,dy=goal.y-tool.y;
+ walls=nearbyWalls(walls,Math.min(...xs)+Math.min(0,dx),Math.min(...ys)+Math.min(0,dy),Math.max(...xs)+Math.max(0,dx),Math.max(...ys)+Math.max(0,dy));
+ if(!walls.length)return true;
+ const intervals=Math.max(1,Math.ceil(Math.hypot(goal.x-tool.x,goal.y-tool.y)/spacing));
+ for(let i=0;i<=intervals;i++)if(!optics.toolFits({...tool,x:tool.x+(goal.x-tool.x)*i/intervals,y:tool.y+(goal.y-tool.y)*i/intervals},walls))return false;
+ return true;
+}
+function uprightPlacement(goal,from,level,room,walls){
+ if(Math.abs(goal.a-from)<1e-7)return goal;
+ // Exact arc extrema keep both the whole mirror and its handle on screen;
+ // translation at a fixed angle then stays inside the convex board bounds.
+ const b=turnCenterBounds(goal,from,goal.a),epsilon=1e-6;
+ const accepts=point=>point.x>=b.x0-epsilon&&point.x<=b.x1+epsilon&&point.y>=b.y0-epsilon&&point.y<=b.y1+epsilon&&
+  handleIsFree(point,from,level,room)&&clearSlide(point,goal,walls,2)&&clearTurn(point,from,goal.a,walls,1)&&
+  // A coarse angular check alone misses thin corners, notably in puzzle 144.
+  clearTurn(point,from,goal.a,walls,.1)&&clearSlide(point,goal,walls,.25);
+ const clamped={...goal,x:optics.clamp(goal.x,b.x0,b.x1),y:optics.clamp(goal.y,b.y0,b.y1)};
+ if(accepts(clamped))return clamped;
+ // Deterministic nearest-first search; cached with the current scene's plan.
+ for(let radius=4;radius<=360;radius+=4)for(let i=0;i<48;i++){
+  const angle=i*Math.PI/24,point={...goal,x:goal.x+radius*Math.cos(angle),y:goal.y+radius*Math.sin(angle)};
+  if(accepts(point))return point;
+ }
+ throw Error('No upright mirror placement for '+level.id+'/'+goal.id);
+}
+function cinematicPlan(level,index,placement='legacy'){
  const p=director.profile(level),pose=replay.initial(level),plan=[['hold',p.openingHold,level.puzzle?.opening||'ดูเส้นทางที่ยังขาด']];
  const actions=replay.actionsFor(level),words={gate:'เปิดทางเชื่อม',rail:'เลื่อนช่องทางแสง',weight:'ถ่วงประตูไว้',tunnel:'หมุนทางผ่าน',filter:'แยกสีที่ต้องการ',source:'ส่งแสงไปอีกห้อง'};
  let cursor=portrait.unproject(portrait.trayPos(0,1),index);
@@ -32781,9 +32851,32 @@ function cinematicPlan(level,index){
   }
   if(!tool.placed){
    move(trayX,658,'หยิบเครื่องมือ',i);
-   const distance=Math.hypot(goal.x-cursor.x,goal.y-cursor.y);
-   plan.push(['lift',timing('lift',{distance}),action.label||'ต่อเส้นทางแสง',tool.id,trayX,658,goal.x,goal.y,goal.a]);
-   cursor={x:goal.x,y:goal.y};
+   if(placement==='upright'&&optics.isMirror(tool.type)){
+    const angle=uprightAngle(goal.a,index),stage=uprightPlacement(goal,angle,level,pose.room,walls);
+    const distance=Math.hypot(stage.x-cursor.x,stage.y-cursor.y);
+    const pickup=['lift',timing('lift',{distance}),'Place the mirror upright',tool.id,trayX,658,stage.x,stage.y,angle];
+    let placementEnd=pickup;
+    plan.push(pickup,['hold',.16,'Release the upright mirror']);
+    cursor={x:stage.x,y:stage.y};
+    if(Math.abs(goal.a-angle)>1e-7){
+     move(...handle(stage.x,stage.y,angle),'Reach the mirror handle');
+     placementEnd=['rotate',timing('rotate',{angle:goal.a-angle}),'Turn the mirror toward the light',tool.id,stage.x,stage.y,angle,goal.a];
+     plan.push(placementEnd);
+     const [x,y]=handle(stage.x,stage.y,goal.a);cursor={x,y};
+    }
+    const slide=Math.hypot(stage.x-goal.x,stage.y-goal.y);
+    if(slide>1e-6){
+     move(stage.x,stage.y,'Reach the mirror center');
+     placementEnd=['drag',timing('drag',{distance:slide}),'Slide the aligned mirror into place',tool.id,stage.x,stage.y,goal.x,goal.y,goal.a];
+     plan.push(placementEnd);
+     cursor={x:goal.x,y:goal.y};
+    }
+    placementEnds.set(pickup,placementEnd);
+   }else{
+    const distance=Math.hypot(goal.x-cursor.x,goal.y-cursor.y);
+    plan.push(['lift',timing('lift',{distance}),action.label||'ต่อเส้นทางแสง',tool.id,trayX,658,goal.x,goal.y,goal.a]);
+    cursor={x:goal.x,y:goal.y};
+   }
   }else{
    if(moved){
     move(tool.x,tool.y,'จับกึ่งกลางเครื่องมือ');
@@ -32812,7 +32905,7 @@ function cinematicPlan(level,index){
 // never selected in a creator session; eagerly collision-checking all of them
 // delayed the first frame, especially on tablets. Plans remain deterministic
 // and are cached together with their pickup angles after their first request.
-const plans=[steps,secondSteps,...additionalPlans],planDurations=[];
+const plans=[steps,secondSteps,...additionalPlans],planDurations=[],uprightPlans=[],uprightPickupAngles=[];
 function planFor(i){
  if(plans[i])return plans[i];
  const l=levels[i];if(!l)return steps;
@@ -32849,11 +32942,13 @@ function pickupPosition(start,end,u){
  const c2={x:end.x-dx*.12,y:end.y+Math.min(130,rise*.3)};
  return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
 }
-// Optional creator opening: replace only the editorial opening hold and the
-// first reach, never the authored optical action or dependency waits.
+// Optional creator opening: replace the editorial opening hold and first reach.
+// Unmarked old saves keep their original optical actions and timeline; new
+// takes opt into upright placement. Authored dependency waits are never retimed.
 // The origin is in fixed portrait screen coordinates (the previous Next button).
-function openingFrom(level,origin,legacy=false,pacing='classic'){
- const original=stepsFor(level,legacy),scene=levels[level];
+function openingFrom(level,origin,legacy=false,pacing='classic',placement='legacy'){
+ const scene=levels[level],upright=placement==='upright'&&director?.isCinematic(scene);
+ const original=upright?(uprightPlans[level]??=cinematicPlan(scene,level,'upright')):stepsFor(level,legacy);
  if(!director?.isCinematic(scene)||original[0]?.[0]!=='hold')return null;
  if(!origin||![origin.x,origin.y].every(Number.isFinite))return null;
  const first=original.findIndex((step,i)=>i>0&&step[0]!=='hold');
@@ -32886,14 +32981,20 @@ function openingFrom(level,origin,legacy=false,pacing='classic'){
   copy[1]=Number(seconds.toFixed(4));return copy;
  });
  const duration=steps.reduce((sum,step)=>sum+step[1],0);
- return {origin:{x:origin.x,y:origin.y},target,steps,duration,firstMoveDuration:move[1],pacing:paced?pacing:'classic'};
+ const placements=[];let time=0,active=null;
+ if(upright)for(const step of steps){
+  if(placementEnds.has(step))active={id:step[3],start:time,last:placementEnds.get(step)};
+  time+=step[1];
+  if(active?.last===step){placements.push({id:active.id,start:active.start,end:time});active=null;}
+ }
+ return {origin:{x:origin.x,y:origin.y},target,steps,duration,firstMoveDuration:move[1],pacing:paced?pacing:'classic',...(upright?{placement:'upright',placements}: {})};
 }
 function sample(time,level=0,legacy=false,opening=null){const steps=opening?.steps||stepsFor(level,legacy),oldTopDrop=level===7&&legacy;
  const scene=levels[level]||levels[0],inventory=scene.solution,types=inventory.map(p=>[p.id,p.type]);
  const start=portrait.unproject(opening?.origin||portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=scene.initialSelection??null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
  const room=(scene.controls||[]).map(c=>c.initial);let roomPreview=null;
- const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]??=pickupAngles(stepsFor(level,legacy)));
+ const initialAngles=opening?.placement==='upright'?(uprightPickupAngles[level]??=pickupAngles(uprightPlans[level])):oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]??=pickupAngles(stepsFor(level,legacy)));
  const tools=Object.fromEntries(types.map(([id,type],i)=>[id,{id,type,...(inventory[i].halfLength?{halfLength:inventory[i].halfLength}:{}),x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...(oldTopDrop?undefined:scene.starts?.[id])}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}
@@ -33219,7 +33320,7 @@ function rotateSound(){if(rotationSound<=0){sfx('rotate');rotationSound=state.bo
 function setFormat(){state.format='portrait';if(canvas.width!==1080||canvas.height!==1920){canvas.width=1080;canvas.height=1920;}draw();uiDirty=true;}
 function trayPos(i){return P.toolTrayPos(i,objects);}
 function trayInventory(){return P.trayGroups(objects,pointer.down?selected:null);}
-function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=openingSeconds(!transitionFrom);predictionLeft=predictionSeconds();}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;visualFeedback.reset(level,room,[],[]);recalc();visualFeedback.reset(level,room,roomSensors,result.hits);if(state.bot&&!waiting)makePlan();draw();}
+function reset(i=state.level,ready=false,musicOffset=0,transitionFrom=null){botStep=-1;botDone=false;legacyTopDrop=false;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;outro=null;stopRetry=0;sound?.setMusicFade?.(1);sound?.stopAll();if(!transitionFrom){sound?.restartMusic(false);syncPauseAudio();sound?.restartMusic(!ready,musicOffset);}roundSound=false;lastSecond=-1;starEvents=[];opticalPaths.clear();rotationSound=0;state.level=clamp(Math.floor(Number(i)||0),0,L.length-1);level=L[state.level];room=R.initial(level);roomPreview=null;activeWalls=R.walls(level,room);roomSensors=[];activeSources=R.sources(level,room);fieldTargets=level.targets;hintStep=0;undoStack=[];waiting=ready;finish=null;receiverFeedback=LightReceivers.create(level.targets.length);receiverVisuals=receiverFeedback.read();opticalHits=level.targets.map(()=>false);sparks=[];objects=level.solution.map(p=>({...p,x:0,y:0,a:-P.angleFor(state.level),placed:false,...level.starts?.[p.id]}));selected=level.initialSelection??null;queue=[];job=null;drag=null;elapsed=0;playTime=0;intro=state.cinematic?introDuration():0;winTime=0;complete=false;prevCount=0;openingRoute=state.bot?C.openingFrom(state.level,transitionFrom||nextButtonCenter(),false,'brisk','upright'):null;const cursorStart=openingRoute?.origin||transitionFrom||V(P.W/2,1036);pointer={...P.unproject(cursorStart,state.level),down:false,visible:!!openingRoute||!!transitionFrom};if(openingRoute){intro=0;openingLook=openingSeconds(!transitionFrom);predictionLeft=predictionSeconds();}else if(transitionFrom){intro=0;if(state.bot){const to=P.project(C.sample(0,state.level).cursor,state.level);entryMotion={from:transitionFrom,to,duration:cursorDuration(transitionFrom,to),time:0};}}phase=waiting?'Ready to record':'Ready';dirty=true;uiDirty=true;visualFeedback.reset(level,room,[],[]);recalc();visualFeedback.reset(level,room,roomSensors,result.hits);if(state.bot&&!waiting)makePlan();draw();}
 function finishRound(reason){if(finish||waiting)return;finish={reason,stars:result.count,earned:result.hits.slice(),time:Math.min(elapsed,elapsedLimit()),...(reason==='solved'&&relaxedPlayback()?{relaxed:true}:{})};complete=reason==='solved';if(state.bot)botDone=true;winTime=0;phase=complete?(isCampaignFinale()?'Campaign complete':'Puzzle complete'):'Time expired';queue=[];job=null;drag=null;selected=null;pointer.down=false;pointer.visible=complete&&state.bot&&(!!finish.relaxed||state.autoNext||!!clipRun);uiDirty=true;sfx(complete?'win':'timeout');}
 function syncReceiverResult(){
  const hits=receiverFeedback.hits();receiverVisuals=receiverFeedback.read();
@@ -33247,7 +33348,10 @@ function advanceReceivers(dt,qualificationDt=dt){
   for(let j=0;j<7;j++){const a=j*O.TAU/7,v=19+(j%3)*7,velocity=P.unprojectVector(V(Math.cos(a)*v,Math.sin(a)*v-8),state.level);sparks.push({x:t.x,y:t.y,vx:velocity.x,vy:velocity.y,age:0,hex:detectorColor(i)});}
  }
  // The physical receivers decide success, not the tail of the bot animation.
- if(result.count===level.targets.length&&objects.every(p=>p.optional||p.placed)&&!roomPreview&&drag?.kind!=='rail')finishRound('solved');
+ // A safe staging position can briefly solve the light field. Keep measuring
+ // receivers, but finish the current upright placement before ending the take.
+ const placingMirror=state.bot&&openingRoute?.placements?.some(p=>elapsed>=p.start&&elapsed<p.end);
+ if(result.count===level.targets.length&&objects.every(p=>p.optional||p.placed)&&!roomPreview&&drag?.kind!=='rail'&&!placingMirror)finishRound('solved');
 }
 function changed(){dirty=true;uiDirty=true;}
 function setBot(v){if(recordPrepared)return;v=!!v;if(v===state.bot)return;clipRun=null;captureStop=null;outro=null;nextMotion=null;entryMotion=null;openingRoute=null;openingLook=0;predictionLeft=0;nextPressed=null;state.bot=v;job=null;queue=[];drag=null;pointer.down=false;if(v&&!finish&&!waiting){reset(state.level);}else if(!v){if(roomPreview)updateRoom(room);pointer.visible=false;phase=finish?phase:'Manual control';}uiDirty=true;}
@@ -33818,7 +33922,7 @@ function previewDetail(scene){
 }
 const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id,group,label,kind:'boolean',read,apply}), action=(id,group,label,apply,disabled)=>({id,group,label,kind:'action',apply,...(disabled?{disabled}:{})});
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
-function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk'),opening=route?(openingSeconds(first)+predictionSeconds()):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
+function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk','upright'),opening=route?(openingSeconds(first)+predictionSeconds()):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
 function transitionOverheadFor(scene,relaxed){const t=relaxed?RELAXED_RESULT:RESULT_TIMING,visible=state.endCard?t.delay+t.launch+Math.max(0,scene.targets.length-1)*t.stagger+t.rise+t.fall+t.flight:.85,travel=2.8*(state.speed<=.75?1.15:1)+.18;return Math.max(0,visible+travel-endingHoldFor(scene,relaxed));}
 function clipEstimate(){const ids=clipIds(),relaxed=state.bot||ids.length>1;return ids.reduce((sum,id,i)=>sum+shotSeconds(id,i===0,relaxed)+(i<ids.length-1?transitionOverheadFor(L[id],relaxed):0),0)+outroDuration(state.outroMode);}
 function clipRangeText(){const ids=clipRun?.ids||clipIds(),first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;return (first>0?(first===last?'Puzzle '+first:'Puzzle '+first+'–'+last):'Saved scene')+' · '+ids.length+' puzzles';}
@@ -33925,7 +34029,7 @@ function setHostedUI(enabled,options){
  if(!sidePreview){previewIndex=null;previewSolved=false;previewFrame=null;}
  document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;
 }
-function save(){return {snapshotVersion:4,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
+function save(){return {snapshotVersion:4,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingPlacement:openingRoute.placement||'legacy',openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
 function validateSnapshot(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid Light snapshot');
  let s=input;
@@ -33949,6 +34053,7 @@ function validateSnapshot(input){
  if(s.clipCount!==undefined&&(!Number.isInteger(s.clipCount)||s.clipCount<1||s.clipCount>campaign))throw Error('Invalid clip count');
  if(s.openingOrigin!==undefined&&(!s.openingOrigin||![s.openingOrigin.x,s.openingOrigin.y].every(Number.isFinite)||s.openingOrigin.x<0||s.openingOrigin.x>P.W||s.openingOrigin.y<0||s.openingOrigin.y>P.H))throw Error('Invalid opening cursor');
  if(s.openingPace!==undefined&&!['classic','thoughtful','concise','brisk'].includes(s.openingPace))throw Error('Invalid opening pacing');
+ if(s.openingPlacement!==undefined&&!['legacy','upright'].includes(s.openingPlacement))throw Error('Invalid mirror placement mode');
  if(s.openingLook!==undefined&&(!Number.isFinite(s.openingLook)||s.openingLook<0||s.openingLook>C.firstLookSeconds||s.openingLook>0&&(!s.bot||!s.openingOrigin||!['thoughtful','concise','brisk'].includes(s.openingPace)||s.elapsed!==0||s.finish)))throw Error('Invalid opening look');
  if(s.resultCursor!==undefined&&(!s.resultCursor||typeof s.resultCursor.visible!=='boolean'||![s.resultCursor.x,s.resultCursor.y].every(Number.isFinite)))throw Error('Invalid result cursor');
  if(s.finalHold!==undefined&&(!Number.isFinite(s.finalHold)||s.finalHold<2||s.finalHold>10))throw Error('Invalid final hold');
@@ -33992,7 +34097,7 @@ function restore(input){
  state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=validOutroName(s.outroName)?s.outroName.trim():OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
  if(restart){syncUI();return;}
- legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic'):null;openingLook=openingRoute?(s.openingLook??0):0;predictionLeft=s.predictionLeft??0;room=s.room?.slice()||R.initial(level);
+ legacyTopDrop=s.level===7&&s.bot&&s.botPlan!=='current';openingRoute=s.bot&&s.openingOrigin?C.openingFrom(state.level,s.openingOrigin,legacyTopDrop,s.openingPace||'classic',s.openingPlacement??'legacy'):null;openingLook=openingRoute?(s.openingLook??0):0;predictionLeft=s.predictionLeft??0;room=s.room?.slice()||R.initial(level);
  hintStep=Math.min(s.hintStep||0,level.hints?.length||0);activeWalls=R.walls(level,room);
  objects=s.objects.map(({id,type,x,y,a,placed},i)=>({...level.solution[i],id,type,x,y,a,placed}));
  selected=s.selected;elapsed=Math.min(s.elapsed,elapsedLimit());playTime=s.playTime??Math.min(1e8,(s.finish?.time??elapsed)/s.speed);intro=0;complete=false;changed();recalc();
@@ -34018,7 +34123,7 @@ document.addEventListener?.('visibilitychange',()=>{last=0;});
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{get controls(){return hosted?(sidePreview?hostedDockControls:hostedControls):controls;},setHostedUI},recording:{prepareRestart(){recordPrepared=true;preview?.close();beginClip();setPause(true);reset();recalc();draw();},launch(){preview?.close();if(!recordPrepared&&!clipRun&&state.clipCount>1&&state.bot)beginClip();recordPrepared=false;setPause(false);last=0;uiDirty=true;},onCaptureStart({requestStop}={}){if(typeof requestStop!=='function')return;if(clipRun?.done)return;if(!clipRun)beginClip();captureStop=requestStop;stopRetry=0;uiDirty=true;}},snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
-window.LightGame={getState:()=>({level:state.level,speed:state.speed,clipCount:state.clipCount,outroName:state.outroName,outro:outro?{...outro,duration:outroDuration(),presentation:outroPresentation()}:null,clipRun:clipRun?{ids:clipRun.ids.slice(),index:clipRun.index,done:clipRun.done}:null,nextButton:{visible:resultNextVisible(),enabled:resultNextEnabled(),alpha:resultNextAlpha(),rect:nextRect(),pressed:nextPressed!==null,moving:nextMotion?.stage==='move'},openingLook,predictionLeft,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,story:story(),visualFeedback:visualFeedback.read(),entryMoving:!!entryMotion||!!(openingRoute&&!finish&&openingLook<=0&&predictionLeft<=0&&elapsed<openingRoute.firstMoveDuration),openingRoute:openingRoute?{origin:{...openingRoute.origin},target:{...openingRoute.target},duration:openingRoute.duration,firstMoveDuration:openingRoute.firstMoveDuration,pacing:openingRoute.pacing}:null,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,stopwatchText:stopwatchText(),endCard:state.endCard,finalHold:state.finalHold,autoNext:state.autoNext,filters:{...state.filters},filteredIds:collection(),catalog:puzzleMeta(),paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
+window.LightGame={getState:()=>({level:state.level,speed:state.speed,clipCount:state.clipCount,outroName:state.outroName,outro:outro?{...outro,duration:outroDuration(),presentation:outroPresentation()}:null,clipRun:clipRun?{ids:clipRun.ids.slice(),index:clipRun.index,done:clipRun.done}:null,nextButton:{visible:resultNextVisible(),enabled:resultNextEnabled(),alpha:resultNextAlpha(),rect:nextRect(),pressed:nextPressed!==null,moving:nextMotion?.stage==='move'},openingLook,predictionLeft,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,story:story(),visualFeedback:visualFeedback.read(),entryMoving:!!entryMotion||!!(openingRoute&&!finish&&openingLook<=0&&predictionLeft<=0&&elapsed<openingRoute.firstMoveDuration),openingRoute:openingRoute?{origin:{...openingRoute.origin},target:{...openingRoute.target},duration:openingRoute.duration,firstMoveDuration:openingRoute.firstMoveDuration,pacing:openingRoute.pacing,placement:openingRoute.placement||'legacy'}:null,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,stopwatchText:stopwatchText(),endCard:state.endCard,finalHold:state.finalHold,autoNext:state.autoNext,filters:{...state.filters},filteredIds:collection(),catalog:puzzleMeta(),paused:state.paused,bot:state.bot,complete,hits:result.count,receivers:receivers.map((q,i)=>({energy:q.energy,bands:q.bands.slice(),guided:q.guided.slice(),dominant:q.dominant,purity:q.purity,hex:q.hex,minNm:q.minNm,maxNm:q.maxNm,eligible:!!q.eligible,alignment:q.alignment,nominalDistance:q.nominalDistance,coreEnergy:q.coreEnergy,bandEnergy:q.bandEnergy,bandWavelength:q.bandWavelength,centroidError:q.centroidError,focus:q.focus,thresholds:q.thresholds?{...q.thresholds}:null,...receiverVisuals[i]})),objects:objects.map(p=>({...p})),selected,phase,hosted,intro,elapsed,waiting,botStep,botDone,limit:level.limit,walls:activeWalls.map(w=>({...w})),room:room.slice(),sensors:roomSensors.map(q=>({controlIndex:q.controlIndex,sensorIndex:q.sensorIndex,lit:q.lit,energy:q.receiver.energy})),sources:activeSources.map(s=>({...s})),hintStep,undoDepth:undoStack.length,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,presentation:resultPresentation(),pointer:{...pointer},recordPrepared,rendering:lightRenderer.getDiagnostics(),canvas:[canvas.width,canvas.height],portrait:{width:P.W,height:P.H,board:{...P.board},angle:P.angleFor(state.level),layout:{...layout},tray:objects.map((_,i)=>trayPos(i)),inventory:trayInventory().map((g,i,a)=>({type:g.type,count:g.available.length,total:g.tools.length,ids:g.tools.map(p=>p.id),availableIds:g.available.map(p=>p.id),...P.trayPos(i,a.length)})),pointer:P.project(pointer,state.level)}}),audioDiagnostics:()=>sound?.debug()?.music,registration};requestAnimationFrame(frame);
 })();
 
 </script>

@@ -2,6 +2,12 @@
 
 เกมปริศนาแสงสำหรับสร้างวิดีโอแนวตั้ง **220 ปริศนา · 12 ชุดคอนเทนต์ · 18 ประเภทปริศนา · 7 บรรยากาศ**
 
+## แก้ไขใน v4.1.1 — วางกระจกตรงก่อนหมุนทุกด่าน
+
+การเล่นใหม่ทั้ง 220 ด่านใช้ลำดับ **หยิบกระจกแนวตรง → วางและปล่อย → จับด้าม → หมุน** กระจกไม่หมุนเข้ามุมคำตอบระหว่างยกจากถาดอีกต่อไป ครอบคลุมกระจกแบน กระจกโค้ง กระจกเลือกสี และตัวแยกลำแสง รวม 404 จังหวะหยิบ ใน 68 จังหวะที่ตำแหน่งเดิมหมุนไม่สะดวก บอทวางในจุดที่หมุนได้โดยไม่ชนผนังและเห็นด้ามครบ ก่อนเลื่อนไปตำแหน่งคำตอบเดิม
+
+ใช้ได้กับ Classic / Short / Predict / Relaxed และการเริ่มถ่ายใหม่ เซฟระหว่างเล่นจากรุ่นเก่ายังเดินตามไทม์ไลน์เดิมเพื่อไม่ให้ภาพกระโดด; กด **Play / replay** เพื่อเริ่มด้วยจังหวะใหม่ ข้อมูลปริศนา ลำดับด่าน และตัวตัดสินผลจากแสงจริงยังใช้ชุดเดิม อ่านรายละเอียดใน [บันทึกการแก้กระจก](docs/UPRIGHT-MIRRORS.md)
+
 ## ใหม่ใน v4.1 — พร้อมถ่ายต่อจากด่าน 7
 
 กด **“Start Level 7 · Short”** เพื่อเริ่มต่อจากหกด่านแรกด้วยคำถามเปิดช็อต สถานะกลไกที่อ่านจากแสงจริง และภาพจบที่เห็นคำตอบชัด เลือกได้ทั้ง **Short / Predict / Relaxed / Classic** โดยใช้ภาษาอังกฤษเท่านั้น
@@ -15,7 +21,7 @@
 
 ค่าเริ่มต้นยังเป็นแบบเดิมเพื่อรักษางานที่ทำไว้ การเลือกรูปแบบใหม่เริ่มช็อตที่เลือกใหม่และตั้งจังหวะสำหรับถ่ายคลิป เมื่อกลับเป็น **แบบเดิม** จะปิดคำบรรยายและฉากตอบสนอง พร้อมคงค่าความเร็วและการตั้งค่าอื่นที่ปรับไว้ อ่านขั้นตอนถ่ายคลิปและการทดสอบใน [คู่มือ Visual Awakening](docs/VISUAL-AWAKENING.th.md)
 
-**SimVerse release:** `simverse.game.json` declares the enabled HTML entry `index.html`, title `LIGHT — Visual Awakening`, and version `4.1.0`. Keep it in sync with the visible game version and verify with `node --test tests/release-integrity.test.cjs` before merging future releases.
+**SimVerse release:** `simverse.game.json` declares the enabled HTML entry `index.html`, title `LIGHT — Visual Awakening`, and version `4.1.1`. Keep it in sync with the visible game version and verify with `node --test tests/release-integrity.test.cjs` before merging future releases.
 
 **English-only release policy:** All game, Studio and captured video text must be English. See [AGENTS.md](AGENTS.md). Earlier Thai-language preview media has been removed; regenerate English previews with `LIGHT_QA_VIDEO=7,8,9 node tools/qa-awakening.cjs`.
 

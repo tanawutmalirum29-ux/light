@@ -1,0 +1,357 @@
+{
+  "preset": "short",
+  "engine": "Production controller + native Canvas",
+  "limitations": [
+    "Silent native preview; browser layout, WebAudio and real Studio capture require separate validation."
+  ],
+  "scenes": [
+    {
+      "number": 7,
+      "shots": [
+        {
+          "label": "start",
+          "file": "007-start.png",
+          "elapsed": 0,
+          "playTime": 0,
+          "hits": 0,
+          "complete": false,
+          "room": [
+            2,
+            0
+          ],
+          "sensors": [
+            {
+              "controlIndex": 1,
+              "sensorIndex": 0,
+              "lit": false,
+              "energy": 0
+            }
+          ],
+          "story": {
+            "eyebrow": "LEVEL 7",
+            "hook": "KEY DARK. GATE STILL OPEN?",
+            "question": "How can the light reach its next destination?",
+            "success": "The latch remembers. The receiver is lit."
+          }
+        },
+        {
+          "label": "turning-point",
+          "file": "007-turning-point.png",
+          "elapsed": 5.399999999999994,
+          "playTime": 5.399999999999994,
+          "hits": 0,
+          "complete": false,
+          "room": [
+            0,
+            1
+          ],
+          "sensors": [
+            {
+              "controlIndex": 1,
+              "sensorIndex": 0,
+              "lit": false,
+              "energy": 0
+            }
+          ],
+          "story": {
+            "eyebrow": "LEVEL 7",
+            "hook": "KEY DARK. GATE STILL OPEN?",
+            "question": "How can the light reach its next destination?",
+            "success": "The latch remembers. The receiver is lit."
+          }
+        },
+        {
+          "label": "solved",
+          "file": "007-solved.png",
+          "elapsed": 6.359999999999988,
+          "playTime": 6.359999999999988,
+          "hits": 1,
+          "complete": true,
+          "room": [
+            1,
+            1
+          ],
+          "sensors": [
+            {
+              "controlIndex": 1,
+              "sensorIndex": 0,
+              "lit": false,
+              "energy": 0
+            }
+          ],
+          "story": {
+            "eyebrow": "LEVEL 7",
+            "hook": "KEY DARK. GATE STILL OPEN?",
+            "question": "How can the light reach its next destination?",
+            "success": "The latch remembers. The receiver is lit."
+          }
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "shots": [
+        {
+          "label": "start",
+          "file": "008-start.png",
+          "elapsed": 0,
+          "playTime": 0,
+          "hits": 0,
+          "complete": false,
+          "room": [
+            0
+          ],
+          "sensors": [
+            {
+              "controlIndex": 0,
+              "sensorIndex": 0,
+              "lit": true,
+              "energy": 21
+            },
+            {
+              "controlIndex": 0,
+              "sensorIndex": 1,
+              "lit": false,
+              "energy": 0
+            }
+          ],
+          "story": {
+            "eyebrow": "LEVEL 8",
+            "hook": "HOW MANY EYES OPEN THIS GATE?",
+            "question": "Can you keep both eyes lit together?",
+            "success": "Both eyes are lit. The final path works."
+          }
+        },
+        {
+          "label": "turning-point",
+          "file": "008-turning-point.png",
+          "elapsed": 4.739999999999998,
+          "playTime": 4.739999999999998,
+          "hits": 0,
+          "complete": false,
+          "room": [
+            1
+          ],
+          "sensors": [
+            {
+              "controlIndex": 0,
+              "sensorIndex": 0,
+              "lit": true,
+              "energy": 10.5
+            },
+            {
+              "controlIndex": 0,
+              "sensorIndex": 1,
+              "lit": true,
+              "energy": 10.079999999999998
+            }
+          ],
+          "story": {
+            "eyebrow": "LEVEL 8",
+            "hook": "HOW MANY EYES OPEN THIS GATE?",
+            "question": "Can you keep both eyes lit together?",
+            "success": "Both eyes are lit. The final path works."
+          }
+        },
+        {
+          "label": "solved",
+          "file": "008-solved.png",
+          "elapsed": 8.699999999999983,
+          "playTime": 8.699999999999983,
+          "hits": 1,
+          "complete": true,
+          "room": [
+            1
+          ],
+          "sensors": [
+            {
+              "controlIndex": 0,
+              "sensorIndex": 0,
+              "lit": true,
+              "energy": 10.5
+            },
+            {
+              "controlIndex": 0,
+              "sensorIndex": 1,
+              "lit": true,
+              "energy": 10.079999999999998
+            }
+          ],
+          "story": {
+            "eyebrow": "LEVEL 8",
+            "hook": "HOW MANY EYES OPEN THIS GATE?",
+            "question": "Can you keep both eyes lit together?",
+            "success": "Both eyes are lit. The final path works."
+          }
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "shots": [
+        {
+          "label": "start",
+          "file": "009-start.png",
+          "elapsed": 0,
+          "playTime": 0,
+          "hits": 0,
+          "complete": false,
+          "room": [],
+          "sensors": [],
+          "story": {
+            "eyebrow": "LEVEL 9",
+            "hook": "CAN A MIRROR CHOOSE A COLOR?",
+            "question": "Which color turns, and which passes through?",
+            "success": "Green turns. Blue passes. Both arrive."
+          }
+        },
+        {
+          "label": "turning-point",
+          "file": "009-turning-point.png",
+          "elapsed": 8.099999999999978,
+          "playTime": 8.099999999999978,
+          "hits": 1,
+          "complete": false,
+          "room": [],
+          "sensors": [],
+          "story": {
+            "eyebrow": "LEVEL 9",
+            "hook": "CAN A MIRROR CHOOSE A COLOR?",
+            "question": "Which color turns, and which passes through?",
+            "success": "Green turns. Blue passes. Both arrive."
+          }
+        },
+        {
+          "label": "solved",
+          "file": "009-solved.png",
+          "elapsed": 11.94000000000001,
+          "playTime": 11.94000000000001,
+          "hits": 2,
+          "complete": true,
+          "room": [],
+          "sensors": [],
+          "story": {
+            "eyebrow": "LEVEL 9",
+            "hook": "CAN A MIRROR CHOOSE A COLOR?",
+            "question": "Which color turns, and which passes through?",
+            "success": "Green turns. Blue passes. Both arrive."
+          }
+        }
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "number": 7,
+      "file": "007-short-silent.mp4",
+      "seconds": 10.833333333333334,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "complete": true,
+      "acceptedStops": 1,
+      "audio": false
+    },
+    {
+      "number": 8,
+      "file": "008-short-silent.mp4",
+      "seconds": 13.133333333333333,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "complete": true,
+      "acceptedStops": 1,
+      "audio": false
+    },
+    {
+      "number": 9,
+      "file": "009-short-silent.mp4",
+      "seconds": 16.4,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "complete": true,
+      "acceptedStops": 1,
+      "audio": false
+    }
+  ],
+  "language": "English",
+  "raster": [
+    540,
+    960
+  ],
+  "sourceHashes": {
+    "src/choreography.js": "b11c773a9c3a350a24999dbc37603244e351d41cac4ba6d4ef41523c71cc4f60",
+    "src/game.js": "e98bcbcc85b352b1ceb98786da804329e6871cd55169d4d579cfed98c1d8c34f",
+    "src/portrait-layout.js": "aa8712a110762ac53dc2d847aaab19e9ee18358557bd3bc6bb696b312883e628",
+    "src/shot-profiles.js": "f3db710bd12659ee5ca81baa764ae97525b1d69066cb884bd1f16b2f44689d67",
+    "src/visual-feedback.js": "8fe5e9a90b6e96a46c72631da007f8d5355b8fb0202255afb6eefa00590ccd31",
+    "src/puzzle-catalog.js": "c1c954c61d3fd39c0fa276eea31475ddb5e15033958e7c03193f2520e66742c4"
+  },
+  "renderVersion": "Final upright placement with collision broadphase and placement-completion guard",
+  "metadataNotes": [
+    "All videos and screenshots were regenerated from the final runtime identified by sourceHashes.",
+    "Motion-array equality does not imply equal receiver acquisition or completion timing; actual completion is validated by the production controller."
+  ],
+  "targetedCompletionReport": "upright-report.json",
+  "runtimeSourcesUnchangedDuringRendering": true,
+  "mediaProbes": [
+    {
+      "file": "007-short-silent.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 540,
+          "height": 960,
+          "r_frame_rate": "30/1",
+          "nb_frames": "325"
+        }
+      ],
+      "format": {
+        "duration": "10.833333",
+        "size": "166061"
+      }
+    },
+    {
+      "file": "008-short-silent.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 540,
+          "height": 960,
+          "r_frame_rate": "30/1",
+          "nb_frames": "394"
+        }
+      ],
+      "format": {
+        "duration": "13.133333",
+        "size": "203618"
+      }
+    },
+    {
+      "file": "009-short-silent.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 540,
+          "height": 960,
+          "r_frame_rate": "30/1",
+          "nb_frames": "492"
+        }
+      ],
+      "format": {
+        "duration": "16.400000",
+        "size": "242856"
+      }
+    }
+  ]
+}

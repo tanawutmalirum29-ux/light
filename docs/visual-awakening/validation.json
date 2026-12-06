@@ -1,26 +1,44 @@
 {
-  "version": "4.1.0 Visual Awakening (English-only)",
+  "version": "4.1.1 Visual Awakening — Upright Mirrors (English-only)",
   "releaseManifest": "simverse.game.json",
   "releaseEntry": "index.html",
   "englishOnly": {
-    "sourcePR": 58,
-    "mergedCommit": "82b86f61548ce8101d9967a27d72873a5b57bea8",
-    "scope": "Reported by PR #58: production controller in the DOM/Canvas JavaScript harness; not a native browser or full Node test run.",
+    "scope": "English-only public presentation reverified by the final v4.1.1 Node suite and native preview captures.",
     "englishPublicTitles": 220,
-    "levelPresetSolves": {
-      "passed": 12,
-      "total": 12,
-      "levels": [
-        7,
-        8,
-        9
-      ]
+    "nativeNodeRegression": {
+      "command": "LIGHT_SCENE_HARBOR=1 node --test tests/*.test.cjs",
+      "status": "passed",
+      "tests": 4039,
+      "passed": 4039,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "seconds": 251.614894
     },
-    "canvasTextCallsWithoutThai": 33258,
-    "legacyMigration": true,
-    "nativeNodeRegression": "not run for the English-only build",
+    "nativePreviewVideos": 3,
+    "targetedPaintedTextStringsWithoutThai": 53,
+    "legacyLanguageAndBrandingMigration": true,
     "browserAudioStudio": "not verified",
-    "englishPreviewVideos": "not generated"
+    "earlierPR58Evidence": {
+      "sourcePR": 58,
+      "mergedCommit": "82b86f61548ce8101d9967a27d72873a5b57bea8",
+      "scope": "Reported by PR #58: production controller in the DOM/Canvas JavaScript harness; not a native browser or full Node test run.",
+      "englishPublicTitles": 220,
+      "levelPresetSolves": {
+        "passed": 12,
+        "total": 12,
+        "levels": [
+          7,
+          8,
+          9
+        ]
+      },
+      "canvasTextCallsWithoutThai": 33258,
+      "legacyMigration": true,
+      "nativeNodeRegression": "not run for the English-only build",
+      "browserAudioStudio": "not verified",
+      "englishPreviewVideos": "not generated"
+    }
   },
   "historicalBeforeEnglishOnly": {
     "scope": "Previous Visual Awakening build only. The localized media files were removed in PR #58. These results are not verification of the current English-only release.",
@@ -89,8 +107,115 @@
     ]
   },
   "pending": [
-    "Run full Node regression suite on the English-only build.",
-    "Generate English-only native Canvas clips for levels 7–9.",
     "Verify browser, WebAudio and live SimVerse Studio recording."
-  ]
+  ],
+  "uprightMirrors": {
+    "date": "2026-12-06",
+    "baselineCommit": "227c00d67abfbbcd6c4772650feb8d10e6751169",
+    "publicPuzzles": 220,
+    "mirrorPickups": 404,
+    "visibleHandleTurns": 402,
+    "alreadyUprightPlacements": 2,
+    "directPlacements": 336,
+    "stagedPlacements": 68,
+    "handleBoardMargin": 14,
+    "newPlacementCompletion": "Receivers remain live; a new mirror placement must release before a qualified solution ends the take.",
+    "regression": {
+      "command": "LIGHT_SCENE_HARBOR=1 node --test tests/*.test.cjs",
+      "status": "passed",
+      "tests": 4039,
+      "passed": 4039,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "seconds": 251.614894
+    },
+    "baselineRegression": {
+      "passed": 3153,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 138.354
+    },
+    "preserved": {
+      "authoredGeometry": true,
+      "authoredActions": true,
+      "solutionPoses": true,
+      "publicOrder": true,
+      "legacyStepPlans": 220,
+      "legacyPacedRoutes": 880,
+      "oldMidTakeSnapshots": true
+    },
+    "derivedCatalogDurationsUpdated": true,
+    "nativePreviews": "docs/previews/upright/",
+    "limitations": [
+      "Native Canvas previews are silent and do not verify browser layout, WebAudio, device input or a live SimVerse Studio recording."
+    ],
+    "liveController": {
+      "puzzles": 220,
+      "speeds": [
+        0.5,
+        1,
+        4
+      ],
+      "runs": 660,
+      "passed": 660,
+      "checks": [
+        "Qualified real receivers decide success.",
+        "No completion inside a fresh mirror placement window.",
+        "No missing required visible handle turn.",
+        "The eight newly affected staging cases reach their authored destinations."
+      ]
+    },
+    "snapshotChecks": {
+      "newMidMotionFixtures": 14,
+      "unmarkedLegacyMidPickupFixtures": 7,
+      "qualifiedStagingResume": true,
+      "invalidPlacementModesRejectAtomically": true
+    },
+    "nativeVideos": [
+      {
+        "number": 7,
+        "file": "007-short-silent.mp4",
+        "seconds": 10.833333333333334,
+        "fps": 30,
+        "width": 540,
+        "height": 960,
+        "complete": true,
+        "acceptedStops": 1,
+        "audio": false
+      },
+      {
+        "number": 8,
+        "file": "008-short-silent.mp4",
+        "seconds": 13.133333333333333,
+        "fps": 30,
+        "width": 540,
+        "height": 960,
+        "complete": true,
+        "acceptedStops": 1,
+        "audio": false
+      },
+      {
+        "number": 9,
+        "file": "009-short-silent.mp4",
+        "seconds": 16.4,
+        "fps": 30,
+        "width": 540,
+        "height": 960,
+        "complete": true,
+        "acceptedStops": 1,
+        "audio": false
+      }
+    ],
+    "nativeTargetedStates": 17,
+    "distinctPaintedTextStringsWithoutThai": 53,
+    "sourceHashes": {
+      "src/choreography.js": "b11c773a9c3a350a24999dbc37603244e351d41cac4ba6d4ef41523c71cc4f60",
+      "src/game.js": "e98bcbcc85b352b1ceb98786da804329e6871cd55169d4d579cfed98c1d8c34f",
+      "src/puzzle-catalog.js": "c1c954c61d3fd39c0fa276eea31475ddb5e15033958e7c03193f2520e66742c4",
+      "src/shell.html": "2fa851d128353d6c4795b5ce50cbab8750ce3076598da0cb4ddd58997f961091",
+      "simverse.game.json": "18e27140ce5284e7a6bde57ff7e9c676e3e7e14c64ee34ecd1bba85e4a8428c7",
+      "index.html": "7a730b53e6fbdb3fa1ec76c478d82f4615fa5b224709683280bd6908216e56ab"
+    }
+  }
 }

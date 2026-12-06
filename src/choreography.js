@@ -484,8 +484,78 @@ function campaignPlan(level){
 }
 // Keep the authored v4 timeline intact for old saves. Only the live creator
 // route can extend marked decision beats; authored waits are never retimed.
-const decisionHolds=new WeakMap(),FIRST_LOOK_SECONDS=1.6;
-function cinematicPlan(level,index){
+const decisionHolds=new WeakMap(),placementEnds=new WeakMap(),FIRST_LOOK_SECONDS=1.6;
+// New takes place mirrors upright before reaching for their real rotation
+// handle. Near a wall or board edge, turn at a safe staging point, then slide
+// the aligned mirror into its authored position. Never rotate in the air.
+function arcBounds(from,to,radius){
+ const lo=Math.min(from,to),hi=Math.max(from,to),angles=[lo,hi];
+ for(let k=Math.ceil(lo/(Math.PI/2));k<=Math.floor(hi/(Math.PI/2));k++)angles.push(k*Math.PI/2);
+ const xs=angles.map(a=>radius*Math.cos(a)),ys=angles.map(a=>radius*Math.sin(a));
+ return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
+}
+function turnCenterBounds(tool,from,to){
+ const hand=arcBounds(from,to,83),knob=14;
+ const shapes=optics.geom({...tool,x:0,y:0,a:0}).map(q=>{
+  const angle=Math.atan2(q.y,q.x);return arcBounds(from+angle,to+angle,Math.hypot(q.x,q.y));
+ });
+ const minX=Math.min(hand.minX-knob,...shapes.map(q=>q.minX)),maxX=Math.max(hand.maxX+knob,...shapes.map(q=>q.maxX));
+ const minY=Math.min(hand.minY-knob,...shapes.map(q=>q.minY)),maxY=Math.max(hand.maxY+knob,...shapes.map(q=>q.maxY));
+ const b=optics.B;
+ return {x0:Math.max(b.x+18,b.x-minX),x1:Math.min(b.x+b.w-18,b.x+b.w-maxX),
+  y0:Math.max(b.y+18,b.y-minY),y1:Math.min(b.y+b.h-18,b.y+b.h-maxY)};
+}
+function handleIsFree(tool,angle,level,room){
+ const [x,y]=handle(tool.x,tool.y,angle),point={x,y};
+ return !(level.controls||[]).some((c,i)=>{
+  if(!roomControls.isInteractive(c))return false;
+  // Manual hit dispatch gives controls priority over a mirror's handle.
+  if(optics.dist(point,roomControls.anchor(c,room[i],level))<30)return true;
+  if(c.kind!=='tunnel')return false;
+  const knob=optics.add(c.anchor,optics.rot(optics.V(0,-(c.width||70)*.5-12),(c.a||0)+Math.round(room[i])*Math.PI/2));
+  return optics.dist(point,knob)<19;
+ });
+}
+function nearbyWalls(walls,x0,y0,x1,y1){
+ // toolFits reserves four units around walls. This five-unit broad phase
+ // includes that margin; excluding distant obstacles cannot admit a collision.
+ return walls.filter(w=>{const b=optics.wallBounds(w);return b.x+b.w>=x0-5&&b.x<=x1+5&&b.y+b.h>=y0-5&&b.y<=y1+5;});
+}
+function clearTurn(tool,from,to,walls,degrees){
+ const radius=Math.max(...optics.geom({...tool,x:0,y:0,a:0}).map(q=>Math.hypot(q.x,q.y)));
+ walls=nearbyWalls(walls,tool.x-radius,tool.y-radius,tool.x+radius,tool.y+radius);
+ if(!walls.length)return true;
+ const intervals=Math.max(1,Math.ceil(Math.abs(to-from)/(degrees*Math.PI/180)));
+ for(let i=0;i<=intervals;i++)if(!optics.toolFits({...tool,a:from+(to-from)*i/intervals},walls))return false;
+ return true;
+}
+function clearSlide(tool,goal,walls,spacing){
+ const shape=optics.geom(tool),xs=shape.map(q=>q.x),ys=shape.map(q=>q.y),dx=goal.x-tool.x,dy=goal.y-tool.y;
+ walls=nearbyWalls(walls,Math.min(...xs)+Math.min(0,dx),Math.min(...ys)+Math.min(0,dy),Math.max(...xs)+Math.max(0,dx),Math.max(...ys)+Math.max(0,dy));
+ if(!walls.length)return true;
+ const intervals=Math.max(1,Math.ceil(Math.hypot(goal.x-tool.x,goal.y-tool.y)/spacing));
+ for(let i=0;i<=intervals;i++)if(!optics.toolFits({...tool,x:tool.x+(goal.x-tool.x)*i/intervals,y:tool.y+(goal.y-tool.y)*i/intervals},walls))return false;
+ return true;
+}
+function uprightPlacement(goal,from,level,room,walls){
+ if(Math.abs(goal.a-from)<1e-7)return goal;
+ // Exact arc extrema keep both the whole mirror and its handle on screen;
+ // translation at a fixed angle then stays inside the convex board bounds.
+ const b=turnCenterBounds(goal,from,goal.a),epsilon=1e-6;
+ const accepts=point=>point.x>=b.x0-epsilon&&point.x<=b.x1+epsilon&&point.y>=b.y0-epsilon&&point.y<=b.y1+epsilon&&
+  handleIsFree(point,from,level,room)&&clearSlide(point,goal,walls,2)&&clearTurn(point,from,goal.a,walls,1)&&
+  // A coarse angular check alone misses thin corners, notably in puzzle 144.
+  clearTurn(point,from,goal.a,walls,.1)&&clearSlide(point,goal,walls,.25);
+ const clamped={...goal,x:optics.clamp(goal.x,b.x0,b.x1),y:optics.clamp(goal.y,b.y0,b.y1)};
+ if(accepts(clamped))return clamped;
+ // Deterministic nearest-first search; cached with the current scene's plan.
+ for(let radius=4;radius<=360;radius+=4)for(let i=0;i<48;i++){
+  const angle=i*Math.PI/24,point={...goal,x:goal.x+radius*Math.cos(angle),y:goal.y+radius*Math.sin(angle)};
+  if(accepts(point))return point;
+ }
+ throw Error('No upright mirror placement for '+level.id+'/'+goal.id);
+}
+function cinematicPlan(level,index,placement='legacy'){
  const p=director.profile(level),pose=replay.initial(level),plan=[['hold',p.openingHold,level.puzzle?.opening||'ดูเส้นทางที่ยังขาด']];
  const actions=replay.actionsFor(level),words={gate:'เปิดทางเชื่อม',rail:'เลื่อนช่องทางแสง',weight:'ถ่วงประตูไว้',tunnel:'หมุนทางผ่าน',filter:'แยกสีที่ต้องการ',source:'ส่งแสงไปอีกห้อง'};
  let cursor=portrait.unproject(portrait.trayPos(0,1),index);
@@ -545,9 +615,32 @@ function cinematicPlan(level,index){
   }
   if(!tool.placed){
    move(trayX,658,'หยิบเครื่องมือ',i);
-   const distance=Math.hypot(goal.x-cursor.x,goal.y-cursor.y);
-   plan.push(['lift',timing('lift',{distance}),action.label||'ต่อเส้นทางแสง',tool.id,trayX,658,goal.x,goal.y,goal.a]);
-   cursor={x:goal.x,y:goal.y};
+   if(placement==='upright'&&optics.isMirror(tool.type)){
+    const angle=uprightAngle(goal.a,index),stage=uprightPlacement(goal,angle,level,pose.room,walls);
+    const distance=Math.hypot(stage.x-cursor.x,stage.y-cursor.y);
+    const pickup=['lift',timing('lift',{distance}),'Place the mirror upright',tool.id,trayX,658,stage.x,stage.y,angle];
+    let placementEnd=pickup;
+    plan.push(pickup,['hold',.16,'Release the upright mirror']);
+    cursor={x:stage.x,y:stage.y};
+    if(Math.abs(goal.a-angle)>1e-7){
+     move(...handle(stage.x,stage.y,angle),'Reach the mirror handle');
+     placementEnd=['rotate',timing('rotate',{angle:goal.a-angle}),'Turn the mirror toward the light',tool.id,stage.x,stage.y,angle,goal.a];
+     plan.push(placementEnd);
+     const [x,y]=handle(stage.x,stage.y,goal.a);cursor={x,y};
+    }
+    const slide=Math.hypot(stage.x-goal.x,stage.y-goal.y);
+    if(slide>1e-6){
+     move(stage.x,stage.y,'Reach the mirror center');
+     placementEnd=['drag',timing('drag',{distance:slide}),'Slide the aligned mirror into place',tool.id,stage.x,stage.y,goal.x,goal.y,goal.a];
+     plan.push(placementEnd);
+     cursor={x:goal.x,y:goal.y};
+    }
+    placementEnds.set(pickup,placementEnd);
+   }else{
+    const distance=Math.hypot(goal.x-cursor.x,goal.y-cursor.y);
+    plan.push(['lift',timing('lift',{distance}),action.label||'ต่อเส้นทางแสง',tool.id,trayX,658,goal.x,goal.y,goal.a]);
+    cursor={x:goal.x,y:goal.y};
+   }
   }else{
    if(moved){
     move(tool.x,tool.y,'จับกึ่งกลางเครื่องมือ');
@@ -576,7 +669,7 @@ function cinematicPlan(level,index){
 // never selected in a creator session; eagerly collision-checking all of them
 // delayed the first frame, especially on tablets. Plans remain deterministic
 // and are cached together with their pickup angles after their first request.
-const plans=[steps,secondSteps,...additionalPlans],planDurations=[];
+const plans=[steps,secondSteps,...additionalPlans],planDurations=[],uprightPlans=[],uprightPickupAngles=[];
 function planFor(i){
  if(plans[i])return plans[i];
  const l=levels[i];if(!l)return steps;
@@ -613,11 +706,13 @@ function pickupPosition(start,end,u){
  const c2={x:end.x-dx*.12,y:end.y+Math.min(130,rise*.3)};
  return {x:s*s*s*start.x+3*s*s*e*c1.x+3*s*e*e*c2.x+e*e*e*end.x,y:s*s*s*start.y+3*s*s*e*c1.y+3*s*e*e*c2.y+e*e*e*end.y};
 }
-// Optional creator opening: replace only the editorial opening hold and the
-// first reach, never the authored optical action or dependency waits.
+// Optional creator opening: replace the editorial opening hold and first reach.
+// Unmarked old saves keep their original optical actions and timeline; new
+// takes opt into upright placement. Authored dependency waits are never retimed.
 // The origin is in fixed portrait screen coordinates (the previous Next button).
-function openingFrom(level,origin,legacy=false,pacing='classic'){
- const original=stepsFor(level,legacy),scene=levels[level];
+function openingFrom(level,origin,legacy=false,pacing='classic',placement='legacy'){
+ const scene=levels[level],upright=placement==='upright'&&director?.isCinematic(scene);
+ const original=upright?(uprightPlans[level]??=cinematicPlan(scene,level,'upright')):stepsFor(level,legacy);
  if(!director?.isCinematic(scene)||original[0]?.[0]!=='hold')return null;
  if(!origin||![origin.x,origin.y].every(Number.isFinite))return null;
  const first=original.findIndex((step,i)=>i>0&&step[0]!=='hold');
@@ -650,14 +745,20 @@ function openingFrom(level,origin,legacy=false,pacing='classic'){
   copy[1]=Number(seconds.toFixed(4));return copy;
  });
  const duration=steps.reduce((sum,step)=>sum+step[1],0);
- return {origin:{x:origin.x,y:origin.y},target,steps,duration,firstMoveDuration:move[1],pacing:paced?pacing:'classic'};
+ const placements=[];let time=0,active=null;
+ if(upright)for(const step of steps){
+  if(placementEnds.has(step))active={id:step[3],start:time,last:placementEnds.get(step)};
+  time+=step[1];
+  if(active?.last===step){placements.push({id:active.id,start:active.start,end:time});active=null;}
+ }
+ return {origin:{x:origin.x,y:origin.y},target,steps,duration,firstMoveDuration:move[1],pacing:paced?pacing:'classic',...(upright?{placement:'upright',placements}: {})};
 }
 function sample(time,level=0,legacy=false,opening=null){const steps=opening?.steps||stepsFor(level,legacy),oldTopDrop=level===7&&legacy;
  const scene=levels[level]||levels[0],inventory=scene.solution,types=inventory.map(p=>[p.id,p.type]);
  const start=portrait.unproject(opening?.origin||portrait.trayPos(0,1),level);
  let cursor={...start,visible:true,down:false},selected=scene.initialSelection??null,index=-1,phase='Ready',kind='hold',rest=Math.max(0,time);
  const room=(scene.controls||[]).map(c=>c.initial);let roomPreview=null;
- const initialAngles=oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]??=pickupAngles(stepsFor(level,legacy)));
+ const initialAngles=opening?.placement==='upright'?(uprightPickupAngles[level]??=pickupAngles(uprightPlans[level])):oldTopDrop?legacyTopDropAngles:(firstPickupAngles[level]??=pickupAngles(stepsFor(level,legacy)));
  const tools=Object.fromEntries(types.map(([id,type],i)=>[id,{id,type,...(inventory[i].halfLength?{halfLength:inventory[i].halfLength}:{}),x:0,y:0,a:uprightAngle(initialAngles.get(id)||0,level),placed:false,...(oldTopDrop?undefined:scene.starts?.[id])}]));
  for(let i=0;i<steps.length;i++){const [k,d,label,...a]=steps[i],u=Math.min(1,rest/d),e=ease(u),done=u>=1;index=i;phase=label;kind=k;cursor.down=false;delete cursor.liftScale;
  if(k==='move'){const dest=moveDestination(a[0],a[1],i,steps,inventory,level),distance=Math.hypot(dest.x-cursor.x,dest.y-cursor.y);Object.assign(cursor,reach(cursor.x,cursor.y,dest.x,dest.y,u,(i%2?1:-1)*Math.min(22,distance*.10),distance/d>480?cruiseEase:ease));}

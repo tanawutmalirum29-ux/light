@@ -52,7 +52,7 @@ test('creator filters compose and include physically relevant secondary categori
 });
 
 test('clip duration metadata follows the actual choreography and final hold',()=>{
- for(const id of catalog.order){const l=L[id],p=catalog.forLevel(id),seconds=C.openingFrom(id,{x:320,y:717},false,'concise').duration+l.cinematic.finalHold+C.firstLookSeconds;
+ for(const id of catalog.order){const l=L[id],p=catalog.forLevel(id),seconds=C.openingFrom(id,{x:320,y:717},false,'concise','upright').duration+l.cinematic.finalHold+C.firstLookSeconds;
   assert.ok(Math.abs(p.estimatedSeconds-seconds)<.051,l.nameTh);
   assert.equal(p.durationClass,seconds<12?'quick':seconds<20?'standard':seconds<35?'complex':'epic');
   assert.ok(p.estimatedSeconds>0&&Number.isFinite(p.estimatedSeconds));
