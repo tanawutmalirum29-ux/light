@@ -4,7 +4,7 @@
  */
 (function(root){'use strict';
 const freeze=Object.freeze;
-const common={openingSeconds:1,nextOpeningSeconds:.45,finalHold:2,outroSeconds:1.2,transitionSeconds:.35,predictSeconds:0};
+const common={openingSeconds:1,nextOpeningSeconds:.45,finalHold:2,outroSeconds:4.5,transitionSeconds:.35,predictSeconds:0};
 const modes=freeze([
  freeze({...common,id:'short',single:true,targetSeconds:0,maxSeconds:90}),
  freeze({...common,id:'challenge',single:true,targetSeconds:0,maxSeconds:90,predictSeconds:2.4}),
@@ -54,7 +54,8 @@ function plan({mode='short',startLevel,order,levels,routeFor,clipCount=1}={}){
  // an unrelated current campaign when their old ordinal is not in the list.
  const available=start<0?[startLevel]:order.slice(start);
  const limit=profile.single?1:profile.id==='custom'?Math.max(1,Math.min(available.length,Number.isFinite(clipCount)?Math.floor(clipCount):1)):available.length;
- const shots=[];let estimate=profile.outroSeconds;
+ // The target and budget describe game content only; credits are appended afterward.
+ const shots=[];let estimate=0;
  for(const id of available.slice(0,limit)){
   if(!levels[id])throw Error('Recording plan refers to an unknown level');
   const first=shots.length===0,route=routeFor(id),timing=pace(route,levels[id],profile);
@@ -73,7 +74,7 @@ function plan({mode='short',startLevel,order,levels,routeFor,clipCount=1}={}){
   if(profile.targetSeconds>0&&estimate>=profile.targetSeconds)break;
  }
  const ids=freeze(shots.map(shot=>shot.id));
- return freeze({mode:profile.id,ids,shots:freeze(shots),estimatedSeconds:estimate,targetSeconds:profile.targetSeconds,maxSeconds:profile.maxSeconds,outroSeconds:profile.outroSeconds,
+ return freeze({mode:profile.id,ids,shots:freeze(shots),contentSeconds:estimate,estimatedSeconds:estimate+profile.outroSeconds,targetSeconds:profile.targetSeconds,maxSeconds:profile.maxSeconds,outroSeconds:profile.outroSeconds,
   endsAtCampaignEnd:start>=0&&ids.at(-1)===order.at(-1),overBudget:profile.maxSeconds>0&&estimate>profile.maxSeconds});
 }
 

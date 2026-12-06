@@ -13,7 +13,7 @@ test('recording choices are deterministic and immutable, with no platform revenu
  assert.equal(D.getMode('toString').id,'short');assert.equal(D.getMode(null).id,'short');
  assert.equal(D.isMode('short'),true);assert.equal(D.isMode('__proto__'),false);
  assert.ok(Object.isFrozen(D)&&Object.isFrozen(D.modes));
- for(const mode of D.modes){assert.ok(Object.isFrozen(mode));assert.equal(mode.finalHold,2);assert.equal(mode.outroSeconds,1.2);}
+ for(const mode of D.modes){assert.ok(Object.isFrozen(mode));assert.equal(mode.finalHold,2);assert.equal(mode.outroSeconds,4.5);}
  assert.equal(D.getMode('series').targetSeconds,60);assert.equal(D.getMode('episode').targetSeconds,180);
  assert.equal(D.getMode('challenge').predictSeconds,2.4);
 });
@@ -56,16 +56,17 @@ for(const mode of ['short','challenge','series','episode'])test(`${mode} plans e
   assert.equal(plan.ids[0],id,'the selected puzzle always starts the take');
   assert.equal(plan.shots[0].openingSeconds,1);
   for(const shot of plan.shots.slice(1)){assert.equal(shot.openingSeconds,.45);assert.equal(shot.transitionSeconds,.35);}
-  close(plan.estimatedSeconds,plan.shots.reduce((sum,shot)=>sum+shot.estimatedSeconds,profile.outroSeconds));
-  assert.ok(plan.estimatedSeconds>0&&plan.estimatedSeconds<profile.maxSeconds);
+  close(plan.contentSeconds,plan.shots.reduce((sum,shot)=>sum+shot.estimatedSeconds,0));
+  close(plan.estimatedSeconds,plan.contentSeconds+profile.outroSeconds);
+  assert.ok(plan.contentSeconds>0&&plan.contentSeconds<profile.maxSeconds);
   assert.equal(plan.overBudget,false);
   assert.equal(plan.endsAtCampaignEnd,plan.ids.at(-1)===order.at(-1));
   if(profile.single)assert.equal(plan.ids.length,1);
   else if(!plan.endsAtCampaignEnd){
    const nextId=order[index+plan.ids.length];
    const nextTiming=D.pace(routeFor(nextId),L[nextId],mode);
-   const withNext=plan.estimatedSeconds+profile.nextOpeningSeconds+profile.predictSeconds+nextTiming.duration+profile.finalHold+profile.transitionSeconds;
-   assert.ok(withNext>profile.maxSeconds||Math.abs(plan.estimatedSeconds-profile.targetSeconds)<=Math.abs(withNext-profile.targetSeconds)+1e-8,'choose the nearest whole-level boundary');
+   const withNext=plan.contentSeconds+profile.nextOpeningSeconds+profile.predictSeconds+nextTiming.duration+profile.finalHold+profile.transitionSeconds;
+   assert.ok(withNext>profile.maxSeconds||Math.abs(plan.contentSeconds-profile.targetSeconds)<=Math.abs(withNext-profile.targetSeconds)+1e-8,'choose the nearest whole-level boundary');
   }
   assert.equal(JSON.stringify(routeFor(id)),before);
   assert.deepEqual(make(mode,id),plan,'a repeated choice yields the same take');
@@ -76,10 +77,10 @@ test('the last puzzle stays a short natural take rather than looping or padding 
  const id=order.at(-1),short=make('short',id);
  for(const mode of ['series','episode']){
   const last=make(mode,id);assert.deepEqual(last.ids,[id]);assert.equal(last.endsAtCampaignEnd,true);
-  close(last.estimatedSeconds,short.estimatedSeconds);assert.ok(last.estimatedSeconds<25);
+  close(last.estimatedSeconds,short.estimatedSeconds);assert.ok(last.contentSeconds<25);
  }
  const easy=order.find(id=>routeFor(id).duration<4);assert.ok(easy!==undefined);
- const natural=make('short',easy);assert.ok(natural.estimatedSeconds<10,'a quick puzzle is not stretched to an arbitrary minimum');
+ const natural=make('short',easy);assert.ok(natural.contentSeconds<10,'a quick puzzle is not stretched to an arbitrary minimum');
  const challenge=make('challenge',easy);close(challenge.estimatedSeconds-natural.estimatedSeconds,2.4);
 });
 
@@ -103,4 +104,13 @@ test('an archived selected scene is recorded alone and invalid inputs fail befor
  for(const duration of [NaN,Infinity,0,-1])assert.throws(()=>D.pace({steps:[['move',duration]]},{},'short'),/Invalid recording action/);
  assert.throws(()=>D.pace({steps:[]},{},'short'),/nonempty/);
  assert.equal(D.sourceTime(null,2),2);assert.equal(D.wallTime(null,-3),0);
+});
+
+test('credit time cannot influence the nearest whole-puzzle content boundary',()=>{
+ const scene={},durations=[48,15,20];
+ const boundary=D.plan({mode:'series',startLevel:0,order:[0,1,2],levels:[scene,scene,scene],routeFor:id=>({steps:[['hold',durations[id]]],duration:durations[id]})});
+ assert.deepEqual(boundary.ids,[0,1]);close(boundary.contentSeconds,68.8);close(boundary.estimatedSeconds,73.3);
+ // First shot is 51 seconds; two shots are 68.8. Without credits the latter is closer to 60.
+ assert.ok(Math.abs(boundary.contentSeconds-60)<Math.abs(51-60));
+ assert.ok(Math.abs(boundary.estimatedSeconds-60)>Math.abs(51+4.5-60));
 });

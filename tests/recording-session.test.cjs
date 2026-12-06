@@ -96,7 +96,7 @@ test('series mode chooses a finite consecutive queue and completes it autonomous
  const plan=h.get().recordingPlan,ids=list(plan.ids),order=list(h.g.LightLevelOrder);
  assert.ok(ids.length>1,'the selected short puzzles should form a multi-level series');
  assert.deepEqual(ids,order.slice(6,6+ids.length));
- assert.ok(plan.estimatedSeconds>0&&plan.estimatedSeconds<=90,'series plan remains within its short-clip budget');
+ assert.ok(plan.contentSeconds>0&&plan.contentSeconds<=90,'series plan remains within its short-clip budget');
  assert.equal(plan.shots.length,ids.length);
  h.registration.recording.prepareRestart();
  const requests=capture(h),visited=new Set();
@@ -118,7 +118,7 @@ test('automatic modes force autonomous play and provide finite readable plans',(
   assert.ok(Number.isFinite(plan.estimatedSeconds)&&plan.estimatedSeconds>0,mode);
   assert.ok(plan.ids.length>0&&plan.shots.length===plan.ids.length,mode);
   if(mode==='short'||mode==='challenge')assert.equal(plan.ids.length,1,mode);
-  if(mode==='episode')assert.ok(plan.estimatedSeconds<=240,'episode remains within its finite recording budget');
+  if(mode==='episode')assert.ok(plan.contentSeconds<=240,'episode remains within its finite recording budget');
  }
 });
 
@@ -263,4 +263,32 @@ test('an archived snapshot can use automatic recording without losing its select
  const requests=capture(h);until(h,s=>s.outro?.stopAccepted);
  assert.equal(h.get().level,29);assert.equal(h.get().finish.reason,'solved');
  assert.equal(requests.length,1);
+});
+
+test('every automatic mode renders the fixed SimVerse credit after the content before stopping',()=>{
+ for(const mode of ['short','challenge','series','episode']){
+  const h=automatic(mode,7),context=h.canvas.getContext('2d');
+  h.set('outroName','Creator name');
+  const plan=h.get().recordingPlan;
+  assert.equal(plan.outroSeconds,4.5);
+  assert.ok(Math.abs(plan.estimatedSeconds-plan.contentSeconds-4.5)<1e-8);
+  const summary=h.controls.find(c=>c.id==='recordingSummary').read();
+  assert.ok(summary.includes('เครดิต SimVerse 4.5')&&summary.includes('เนื้อหา')&&summary.includes('รวมประมาณ'));
+  const paints=[];const original=context.fillText;
+  context.fillText=(value,...args)=>{if(value==='SimVerse'){const s=h.get();if(s.outro&&s.outro.presentation.title===1)paints.push({done:s.clipRun.done,level:s.level});}return original(value,...args);};
+  h.registration.recording.prepareRestart();const requests=capture(h);
+  until(h,s=>s.outro?.stopAccepted);
+  assert.equal(requests.length,1);assert.equal(h.get().outro.mode,'full');assert.equal(h.get().outro.credit,'SimVerse');
+  assert.equal(h.get().outro.time,4.5);assert.ok(paints.some(p=>p.done&&p.level===plan.ids.at(-1)));
+ }
+});
+
+test('a saved disabled or custom-named credit cannot omit SimVerse, and a current-scene retake replays the credit',()=>{
+ const h=custom(7,1);const saved=h.registration.snapshot.save();
+ h.registration.snapshot.restore({...saved,outroName:'Creator name',outroMode:'none'});
+ assert.equal(h.get().outroMode,'compact');assert.ok(!h.controls.find(c=>c.id==='outroMode').options.some(o=>o.value==='none'));
+ h.registration.recording.prepareRestart();const first=capture(h);until(h,s=>s.outro?.stopAccepted);
+ assert.equal(first.length,1);assert.equal(h.get().outro.credit,'SimVerse');assert.equal(h.get().outro.name,'Creator name');
+ const second=capture(h);assert.equal(h.get().outro.time,0);assert.equal(h.get().clipRun.done,false);
+ until(h,s=>s.outro?.stopAccepted);assert.equal(second.length,1);assert.equal(h.get().outro.time,1.2);assert.equal(first.length,1);
 });

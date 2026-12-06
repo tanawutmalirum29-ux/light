@@ -300,11 +300,13 @@ test('applying creator presets does not rewrite any authored physical layout or 
  for(const preset of presets){h.set('shotPreset',preset);assert.equal(signature(),before,preset);}
 });
 
-for(const [mode,duration] of [['full',4.5],['compact',1.2],['none',0]]){
+for(const [mode,duration] of [['full',4.5],['compact',1.2],['none',1.2]]){
  test(`a ${mode} ending paints its final clip state before accepting exactly one capture stop`,()=>{
   const h=create();configure(h,7,'short');h.set('outroMode',mode);
   h.registration.recording.prepareRestart();
-  const context=h.canvas.getContext('2d');let paintedComplete=false,calls=0,stopState;
+  const context=h.canvas.getContext('2d');let paintedComplete=false,calls=0,stopState,paintedCredit=false;
+  const fillText=context.fillText;
+  context.fillText=(value,...args)=>{if(value==='SimVerse'&&h.get().clipRun?.done)paintedCredit=true;return fillText(value,...args);};
   const fillRect=context.fillRect;
   context.fillRect=(...args)=>{
    if(h.get().clipRun?.done)paintedComplete=true;
@@ -325,6 +327,7 @@ for(const [mode,duration] of [['full',4.5],['compact',1.2],['none',0]]){
   assert.equal(stopState.time,duration);
   assert.equal(stopState.duration,duration);
   assert.ok(stopState.paintedComplete,'the final completed state must have reached the canvas');
+  assert.equal(ending.outro.credit,'SimVerse');assert.ok(paintedCredit,'the mandatory brand must be painted even for legacy none');
   assert.equal(calls,1);
   h.step(100);
   assert.equal(calls,1);

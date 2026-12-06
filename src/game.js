@@ -11,7 +11,7 @@ const OUTRO_COVER=.85, NEXT_REVEAL=.22;
 const validLegacyOutroName=v=>typeof v==='string'&&v.length<=40&&v.trim().length>0&&!/[\u0000-\u001f\u007f]/.test(v);
 // English-only public presentation; accept legacy snapshots without rendering non-English branding.
 const validOutroName=v=>validLegacyOutroName(v)&&/^[\x20-\x7e]+$/.test(v);
-const state={level:order[0],recordingStartLevel:order[0],recordingMode:'short',bot:true,speed:1,paused:false,autoNext:false,hud:true,showStopwatch:false,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:false,finalHold:2,clipCount:1,outroName:OUTRO_NAME,shotPreset:'short',captionLanguage:'en',captions:true,reactiveScene:true,outroMode:'compact',filters:{...filterDefaults}};
+const state={level:order[0],recordingStartLevel:order[0],recordingMode:'short',bot:true,speed:1,paused:false,autoNext:false,hud:true,showStopwatch:false,showCursor:true,showBundle:true,cinematic:true,format:'portrait',audio:true,timer:false,endCard:false,finalHold:2,clipCount:1,outroName:OUTRO_NAME,shotPreset:'short',captionLanguage:'en',captions:true,reactiveScene:true,outroMode:'full',filters:{...filterDefaults}};
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,playTime=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
 let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,predictionLeft=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
@@ -53,7 +53,9 @@ const shotProfile=()=>S.getPreset(state.shotPreset);
 const story=()=>S.forLevel(level,state.captionLanguage);
 const openingSeconds=(first=true)=>state.cinematic?(automaticRecording()?(first?1:.45):(first||state.shotPreset!=='classic')?(shotProfile().openingSeconds??C.firstLookSeconds):0):0;
 const predictionSeconds=()=>state.cinematic?(automaticRecording()?(state.recordingMode==='challenge'?2.4:0):(shotProfile().predictSeconds||0)):0;
-const outroDuration=(mode=outro?.mode??state.outroMode)=>mode==='none'?0:mode==='compact'?1.2:OUTRO_SECONDS;
+// Both credit styles always show SimVerse. Old 'none' settings migrate to compact.
+ const creditMode=mode=>mode==='full'?'full':'compact';
+ const outroDuration=(mode=outro?.mode??state.outroMode)=>creditMode(mode)==='full'?OUTRO_SECONDS:1.2;
 const levelTitle=scene=>[scene.puzzle?.titleEn,scene.nameEn,scene.name].find(v=>typeof v==='string'&&v.trim()&&!/[\u0e00-\u0e7f]/.test(v))||'Saved puzzle';
 const collection=()=>order.filter(id=>{
  const meta=puzzleMeta(L[id]);
@@ -595,7 +597,7 @@ function configureAutomaticRecording(){
  state.bot=true;state.speed=1;state.timer=false;state.autoNext=false;
  state.cinematic=true;state.endCard=false;state.finalHold=2;state.showStopwatch=false;
  state.shotPreset=state.recordingMode==='challenge'?'predict':'short';
- state.captions=true;state.reactiveScene=true;state.outroMode='compact';
+ state.captions=true;state.reactiveScene=true;state.outroMode='full';
 }
 function applyRecordingMode(id){
  if(recordPrepared||!D.modes.some(mode=>mode.id===id))return;
@@ -618,8 +620,9 @@ function recordingDetails(){
  const ids=clipIds(),relaxed=state.bot||ids.length>1;
  const shots=ids.map((id,index)=>Object.freeze({id,number:order.indexOf(id)+1,
   estimatedSeconds:shotSeconds(id,index===0,relaxed)+(index<ids.length-1?transitionOverheadFor(L[id],relaxed):0)}));
+ const contentSeconds=shots.reduce((sum,shot)=>sum+shot.estimatedSeconds,0),outroSeconds=outroDuration(state.outroMode);
  const plan=Object.freeze({mode:'custom',ids:Object.freeze(ids),shots:Object.freeze(shots),
-  estimatedSeconds:shots.reduce((sum,shot)=>sum+shot.estimatedSeconds,outroDuration(state.outroMode))});
+  contentSeconds,outroSeconds,estimatedSeconds:contentSeconds+outroSeconds});
  customPlanCache={key,plan};return plan;
 }
 function startClipPreview(){
@@ -627,13 +630,13 @@ function startClipPreview(){
  preview?.close();beginClip();state.paused=false;reset(clipRun.ids[0]);
 }
 function recordingSummary(){
- const plan=plannedRecording(),ids=clipRun?.ids||(plan?.ids??clipIds());
+ const plan=clipRun??recordingDetails(),ids=plan.ids;
  const first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;
  const range=first<1?'ด่านที่บันทึกไว้':first===last?'ด่าน '+first:'ด่าน '+first+'–'+last;
- const seconds=clipRun?.estimatedSeconds??plan?.estimatedSeconds??clipEstimate();
+ const seconds=plan.estimatedSeconds,contentSeconds=plan.contentSeconds,creditSeconds=plan.outroSeconds;
  const progress=clipRun?(clipRun.done?'จบคลิปแล้ว':outro?'กำลังปิดคลิป':'กำลังเล่นด่าน '+(clipRun.index+1)+' / '+ids.length):'พร้อมถ่าย';
  const ending=automaticRecording()||state.bot?'เล่นและหยุดเมื่อจบคำตอบอัตโนมัติ':'จัดช็อตด้วยมือและจบตามการตั้งค่า';
- return range+' · '+ids.length+' ด่าน · ประมาณ '+timeText(Math.ceil(seconds))+' · 9:16\n'+progress+' · '+ending;
+ return range+' · '+ids.length+' ด่าน · 9:16\nเนื้อหาประมาณ '+timeText(Math.ceil(contentSeconds))+' + เครดิต SimVerse '+creditSeconds+' วิ · รวมประมาณ '+timeText(Math.ceil(seconds))+'\n'+progress+' · '+ending;
 }
 function applyShotPreset(id,restart=true){
  if(recordPrepared||!Object.hasOwn(S.presets,id))return;
@@ -664,7 +667,8 @@ function beginClip({fromCurrent=false}={}){
  captureStop=null;outro=null;stopRetry=0;configureAutomaticRecording();
  const plan=plannedRecording(fromCurrent?state.level:creatorLevel()),ids=plan?plan.ids.slice():clipIds();
  if(ids.length>1){state.bot=true;state.filters={...filterDefaults};}
- clipRun={ids,index:0,done:false,mode:state.recordingMode,estimatedSeconds:plan?.estimatedSeconds??clipEstimate(),plan};
+ const details=plan??recordingDetails();
+ clipRun={ids,index:0,done:false,mode:state.recordingMode,contentSeconds:details.contentSeconds,outroSeconds:details.outroSeconds,estimatedSeconds:details.estimatedSeconds,plan};
 }
 function resultNextId(){if(clipRun)return clipRun.ids[clipRun.index+1];return nextLevelId();}
 function shouldAdvance(){return state.bot&&resultNextId()!==undefined&&(clipRun?!clipRun.done&&clipRun.index+1<clipRun.ids.length:state.autoNext);}
@@ -706,13 +710,12 @@ function advanceResult(dt){
 function advanceEntry(dt){const m=entryMotion;m.time+=dt;setScreenCursor(cursorTravel(m.from,m.to,m.time/m.duration));if(m.time>=m.duration)entryMotion=null;}
 // Branded outro belongs to the captured canvas and is played only once per finite clip.
 function beginOutro(){
- outro={time:0,name:state.outroName,mode:state.outroMode,stopAccepted:false};nextMotion=null;nextPressed=null;pointer.down=false;stopRetry=0;uiDirty=true;
+ outro={time:0,name:state.outroName,credit:OUTRO_NAME,mode:creditMode(state.outroMode),stopAccepted:false};nextMotion=null;nextPressed=null;pointer.down=false;stopRetry=0;uiDirty=true;
  if(outro.mode==='full')sfx('outro',1,.68);else pointer.visible=false;
- if(outro.mode==='none')clipRun.done=true;
 }
 function advanceOutro(dt){
  const duration=outroDuration();outro.time=Math.min(duration,outro.time+dt);
- if(outro.mode!=='none')sound?.setMusicFade?.(1-smooth(outro.mode==='full'?(outro.time-3.1)/1.3:outro.time/duration));
+ sound?.setMusicFade?.(1-smooth(outro.mode==='full'?(outro.time-3.1)/1.3:outro.time/duration));
  if(outro.time>=duration&&!clipRun.done){clipRun.done=true;uiDirty=true;}
 }
 function requestClipStopAfterDraw(dt){
@@ -724,11 +727,12 @@ function requestClipStopAfterDraw(dt){
 // One continuous transition: cover the old scene completely before revealing any logo.
 function outroPresentation(t=outro?.time??0){if((outro?.mode??state.outroMode)!=='full')return {cover:0,prism:0,input:0,internal:0,spectrum:0,title:outro?.mode==='compact'?smooth(t/.22):0};return {cover:smooth(t/OUTRO_COVER),prism:smooth((t-OUTRO_COVER)/.65),input:smooth((t-1.12)/.72),internal:smooth((t-1.72)/.42),spectrum:smooth((t-1.98)/.75),title:smooth((t-2.20)/.7)};}
 function drawOutro(){
- if(outro.mode==='none')return;
  const p=outroPresentation(),theme=palette(level),cx=P.W/2,cy=430;
  if(outro.mode==='compact'){
   ctx.save();ctx.globalAlpha*=p.title;box(94,995,452,78,16,'#091a27ed',theme.border);
-  fittedText(outro.name,cx,1024,25,410,'#f3fbff',750,'center');
+  const extra=outro.name!==outro.credit;
+  fittedText(outro.credit,cx,extra?1018:1024,27,410,'#f3fbff',750,'center');
+  if(extra)fittedText(outro.name,cx,1040,14,410,'#c6e2e8',600,'center');
   const bar=ctx.createLinearGradient(240,0,400,0);['#ff7185','#f5df8d','#8ae5b8','#7bcafa','#b79aff'].forEach((c,i)=>bar.addColorStop(i/4,c));box(240,1050,160,2.5,1.25,bar);ctx.restore();return;
  }
  if(p.cover<=0)return;
@@ -751,9 +755,10 @@ function drawOutro(){
  for(let i=0;i<18;i++){const a=i*2.39996,r=130+(i%5)*22;circle(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.74,1+(i%3)*.4,theme.accent+'66');}
  ctx.restore();
  ctx.save();ctx.globalAlpha*=p.title;
- const name=outro.name;let size=68;ctx.font='750 '+size+'px system-ui, sans-serif';while(size>20&&ctx.measureText(name).width>520){size--;ctx.font='750 '+size+'px system-ui, sans-serif';}
+ const name=outro.credit;let size=68;ctx.font='750 '+size+'px system-ui, sans-serif';while(size>20&&ctx.measureText(name).width>520){size--;ctx.font='750 '+size+'px system-ui, sans-serif';}
  ctx.shadowColor=theme.accent+'99';ctx.shadowBlur=20;txt(name,cx,635,size,'#f3fbff',750,'center');ctx.shadowBlur=0;
  const bar=ctx.createLinearGradient(cx-98,0,cx+98,0);colors.forEach((c,i)=>bar.addColorStop(i/(colors.length-1),c));box(cx-98,700,196,3,1.5,bar);
+ if(outro.name!==outro.credit)fittedText(outro.name,cx,748,24,480,'#c6e2e8',600,'center');
  ctx.restore();ctx.restore();
 }
 
@@ -780,7 +785,7 @@ const opt=(label,value)=>({label,value}), bool=(id,group,label,read,apply)=>({id
 const status=(id,group,label,read)=>({id,group,label,kind:'status',read});
 function shotSeconds(id,first=true,relaxed=relaxedPlayback()){const scene=L[id],legacy=id===state.level&&legacyTopDrop,route=C.openingFrom(id,nextButtonCenter(),legacy,'brisk','upright'),opening=route?(openingSeconds(first)+predictionSeconds()):(first&&state.cinematic?(scene.revision==='cinematic-216-1'?.24:.8)/state.speed:0);return (route?.duration??C.durationFor(id,legacy))/state.speed+opening+endingHoldFor(scene,relaxed);}
 function transitionOverheadFor(scene,relaxed){const t=relaxed?RELAXED_RESULT:RESULT_TIMING,visible=state.endCard?t.delay+t.launch+Math.max(0,scene.targets.length-1)*t.stagger+t.rise+t.fall+t.flight:.85,travel=2.8*(state.speed<=.75?1.15:1)+.18;return Math.max(0,visible+travel-endingHoldFor(scene,relaxed));}
-function clipEstimate(){const ids=clipIds(),relaxed=state.bot||ids.length>1;return ids.reduce((sum,id,i)=>sum+shotSeconds(id,i===0,relaxed)+(i<ids.length-1?transitionOverheadFor(L[id],relaxed):0),0)+outroDuration(state.outroMode);}
+function clipEstimate(){return recordingDetails().estimatedSeconds;}
 function clipRangeText(){const ids=clipRun?.ids||clipIds(),first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;return (first>0?(first===last?'ด่าน '+first:'ด่าน '+first+'–'+last):'ด่านที่บันทึกไว้')+' · '+ids.length+' ด่าน';}
 const levelHeading=(i,total)=>i<0?'Saved scene':`Puzzle ${i+1}${total?' / '+campaign:''}`;
 // Creator controls are private Thai chrome; public Canvas text stays English.
@@ -836,8 +841,8 @@ const controls=[
  {id:'clipCount',group:'วิดีโอ',label:'จำนวนด่าน (โหมดกำหนดเอง)',kind:'number',input:'keypad',min:1,max:campaign,step:1,read:()=>state.clipCount,apply:v=>{if(Number.isFinite(Number(v)))state.clipCount=clamp(Math.round(Number(v)),1,campaign);uiDirty=true;}},
  status('clipRange','วิดีโอ','ช่วงด่านที่จะถ่าย',clipRangeText),
  status('clipTotal','วิดีโอ','เวลาชุดคลิปรวมฉากปิด (ประมาณ)',()=>timeText(Math.ceil(clipEstimate()))),
- {id:'outroName',group:'วิดีโอ',label:'ชื่อท้ายคลิป / ชื่อช่อง (ภาษาอังกฤษ)',kind:'text',maxLength:40,read:()=>state.outroName,apply:v=>{if(validOutroName(v)){state.outroName=v.trim();uiDirty=true;}}},
- {id:'outroMode',group:'วิดีโอ',label:'ฉากปิดชุดคลิป',kind:'select',options:[opt('ปริซึมเต็มจอ · 4.5 วิ','full'),opt('ชื่อช่องบนภาพเฉลย · 1.2 วิ','compact'),opt('จบที่ภาพเฉลย','none')],read:()=>state.outroMode,apply:v=>{if(['full','compact','none'].includes(v)){state.outroMode=v;uiDirty=true;}}},
+ {id:'outroName',group:'วิดีโอ',label:'ชื่อเครดิตเพิ่มเติม (ภาษาอังกฤษ)',kind:'text',maxLength:40,read:()=>state.outroName,apply:v=>{if(validOutroName(v)){state.outroName=v.trim();uiDirty=true;}}},
+ {id:'outroMode',group:'วิดีโอ',label:'รูปแบบเครดิต SimVerse',kind:'select',options:[opt('ปริซึมเต็มจอ · 4.5 วิ','full'),opt('เครดิตบนภาพเฉลย · 1.2 วิ','compact')],read:()=>state.outroMode,apply:v=>{if(['full','compact','none'].includes(v)){state.outroMode=creditMode(v);uiDirty=true;}}},
  status('clipProgress','วิดีโอ','สถานะชุดคลิป',()=>clipRun?(outro?(outro.stopAccepted?'จบชุดคลิป · ส่งคำสั่งบันทึกแล้ว':clipRun.done?(captureStop?'จบฉากปิด · รอตัวบันทึก':'จบฉากปิด · หยุดบันทึกได้'):'กำลังแสดงฉากปิด'):('ด่าน '+(clipRun.index+1)+' / '+clipRun.ids.length)):'เลือกจำนวนด่านแล้วเริ่มบันทึกแบบเริ่มใหม่'),
  action('playClip','ถ่ายคลิปอัตโนมัติ','ทดลองดูคลิป',startClipPreview,()=>recordPrepared),
  {id:'finalHold',group:'วิดีโอ',label:'ค้างภาพจบก่อนช็อตถัดไป (วินาที)',kind:'number',min:2,max:10,step:.5,read:()=>state.finalHold,apply:v=>{if(Number.isFinite(Number(v)))state.finalHold=clamp(Number(v),2,10);uiDirty=true;}},
@@ -1012,7 +1017,7 @@ function restore(input){
  const {s,restart}=validateSnapshot(input);
  for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];
  state.recordingMode=s.recordingMode??'custom';state.recordingStartLevel=s.recordingStartLevel??s.level;recordingPlanCache=null;customPlanCache=null;
- state.shotPreset=s.shotPreset??'classic';state.captionLanguage='en';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=s.outroMode??'full';previewFrame=null;
+ state.shotPreset=s.shotPreset??'classic';state.captionLanguage='en';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=creditMode(s.outroMode??'full');previewFrame=null;
  state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=validOutroName(s.outroName)?s.outroName.trim():OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
  if(restart){syncUI();return;}
@@ -1057,7 +1062,9 @@ const registration={canvas,scene:{get controls(){return getSceneControls();},set
   if(!clipRun)beginClip({fromCurrent:!recordPrepared});
   // A callback belongs to this encoder only, including a current-scene capture
   // of an already finished take. Never retain the prior recorder's callback.
-  captureStop=requestStop;stopRetry=0;if(outro)outro.stopAccepted=false;uiDirty=true;
+  // A new recording starting during/after an old credit must receive its own full credit.
+   if(outro){clipRun.done=false;beginOutro();}
+   captureStop=requestStop;stopRetry=0;uiDirty=true;
  }
 },snapshot:{schema:'light-spectrum.v2',save,restore}};if(sound?.context&&sound.stream){registration.audioContext=sound.context;registration.audioStream=sound.stream;}window.SimVerse?.register(registration);
 // Read-only diagnostics for local QA, not required by Studio.
