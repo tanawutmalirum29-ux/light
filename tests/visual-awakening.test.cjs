@@ -342,12 +342,13 @@ test('compact capture stop retries a rejected request without duplicate accepted
  h.step(100);assert.equal(requests,2);
 });
 
-test('English-only output covers standalone and hosted controls, every title, Canvas and legacy branding',()=>{
+test('Thai creator controls stay separate from English-only public titles, Canvas and legacy branding',()=>{
  const h=create(),thai=/[\u0e00-\u0e7f]/,english=value=>assert.doesNotMatch(String(value),thai);
- const controls=()=>{for(const c of h.registration.scene.controls){english(c.label);english(c.group);for(const o of c.options||[])english(o.label);if(c.kind==='status')english(c.read());}};
+ const controls=()=>{for(const c of h.registration.scene.controls){assert.match(c.label,thai,c.id);assert.match(c.group,thai,c.id);for(const o of c.options||[]){assert.match(o.label,thai,c.id);if(c.id==='level')english(o.label.split(' — ').at(-1));}}english(h.registration.scene.controls.find(c=>c.id==='shotIdea').read());};
  assert.ok(!h.registration.scene.controls.some(c=>c.id==='captionLanguage'));
  controls();
  for(const id of h.g.LightCampaignOrder){english(h.g.LightLevels[id].name);for(const value of Object.values(h.g.LightShotProfiles.forLevel(h.g.LightLevels[id],'th')))english(value);}
+ h.registration.scene.setHostedUI(true);controls();
  h.registration.scene.setHostedUI(true,{sidePreview:true});controls();
  h.registration.scene.setHostedUI(false);
  configure(h,7,'short');const snap=h.registration.snapshot.save();
