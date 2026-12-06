@@ -92,27 +92,27 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 <button id="unlock-audio" type="button">Enable live audio</button>
 <audio id="live-audio" playsinline></audio>
 </main>
-<nav id="controls-bar" aria-label="Game settings">
+<nav id="controls-bar" lang="th" aria-label="ตั้งค่าเกม">
 <button id="controls-toggle" type="button" aria-controls="ui" aria-expanded="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#182b3c"/><circle cx="15" cy="17" r="3" fill="#182b3c"/></svg>
-<span>Shot controls</span>
+<span>ควบคุมเกม</span>
 </button>
 <span class="format">9:16</span>
 </nav>
-<aside id="ui" aria-label="Creator controls" aria-hidden="true" inert>
-<div class="panel-heading"><h1>Puzzle Studio</h1><button id="controls-close" type="button" aria-label="Close game controls">Close</button></div>
-<span class="version">LIGHT · v4.1.1 · Visual Awakening · 220 puzzles</span>
+<aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
+<div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
+<span class="version">LIGHT · v4.1.2 · Visual Awakening · 220 puzzles</span>
 </aside>
 
-<aside id="level-preview" aria-label="LIGHT puzzle preview" lang="en" hidden>
- <header><strong>Puzzle preview</strong><label><input id="preview-solved" type="checkbox"> Show solution</label><button id="preview-close" type="button">Close</button></header>
+<aside id="level-preview" aria-label="พรีวิวด่าน LIGHT" lang="th" hidden>
+ <header><strong>พรีวิวด่าน</strong><label><input id="preview-solved" type="checkbox"> แสดงคำตอบ</label><button id="preview-close" type="button">ปิด</button></header>
  <form id="preview-nav">
-  <button id="preview-previous" type="button" aria-label="Previous puzzle">‹</button>
-  <input id="preview-number" type="number" min="1" step="1" inputmode="numeric" aria-label="Preview puzzle number" required>
-  <button type="submit">Go</button><button id="preview-next" type="button" aria-label="Next puzzle">›</button>
+  <button id="preview-previous" type="button" aria-label="ด่านก่อนหน้า">‹</button>
+  <input id="preview-number" type="number" min="1" step="1" inputmode="numeric" aria-label="เลขด่านพรีวิว" required>
+  <button type="submit">ไป</button><button id="preview-next" type="button" aria-label="ด่านถัดไป">›</button>
  </form>
- <div class="preview-meta"><strong id="preview-heading" aria-live="polite"></strong><span id="preview-detail"></span></div>
- <div class="preview-stage"><canvas id="preview-canvas" width="540" height="960"></canvas></div>
+ <div class="preview-meta" lang="en"><strong id="preview-heading" aria-live="polite"></strong><span id="preview-detail"></span></div>
+ <div class="preview-stage"><canvas id="preview-canvas" lang="en" width="540" height="960"></canvas></div>
 </aside>
 
 <script>

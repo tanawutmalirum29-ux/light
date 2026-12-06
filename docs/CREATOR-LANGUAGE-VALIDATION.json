@@ -1,0 +1,19 @@
+{
+  "version": "4.1.2",
+  "publicCanvas": "English only",
+  "creatorControls": "Thai",
+  "validation": {
+    "method": "Production JavaScript executed in deterministic DOM/Canvas stub, not Node regression or real Studio",
+    "controlOccurrences": 180,
+    "optionOccurrences": 367,
+    "publicTitles": 220,
+    "levelPresetSolves": 12,
+    "canvasTextCalls": 12716,
+    "thaiCanvasCalls": 0,
+    "bundlePreservesAllOtherSourceBytes": true
+  },
+  "pending": [
+    "Full Node regression suite",
+    "Real SimVerse Studio, browser and native capture verification"
+  ]
+}

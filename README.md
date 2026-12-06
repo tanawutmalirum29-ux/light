@@ -10,7 +10,7 @@
 
 ## ใหม่ใน v4.1 — พร้อมถ่ายต่อจากด่าน 7
 
-กด **“Start Level 7 · Short”** เพื่อเริ่มต่อจากหกด่านแรกด้วยคำถามเปิดช็อต สถานะกลไกที่อ่านจากแสงจริง และภาพจบที่เห็นคำตอบชัด เลือกได้ทั้ง **Short / Predict / Relaxed / Classic** โดยใช้ภาษาอังกฤษเท่านั้น
+กด **“เริ่มด่าน 7 · คลิปสั้น”** เพื่อเริ่มต่อจากหกด่านแรกด้วยคำถามเปิดช็อต สถานะกลไกที่อ่านจากแสงจริง และภาพจบที่เห็นคำตอบชัด เลือกได้ทั้ง **คลิปสั้น / ให้ผู้ชมทาย / จังหวะช้า / คลาสสิก** โดยข้อความในตัวเกมและคลิปเป็นภาษาอังกฤษเท่านั้น
 
 - ด่าน 7 แสดงว่ากลอนจำการเปิดไว้ แม้กุญแจแสงจะดับแล้ว
 - ด่าน 8 แสดงจำนวนตาที่ได้รับแสงจริง เริ่มที่ **1/2** และเปิดเมื่อครบสองจุดพร้อมกัน
@@ -21,9 +21,9 @@
 
 ค่าเริ่มต้นยังเป็นแบบเดิมเพื่อรักษางานที่ทำไว้ การเลือกรูปแบบใหม่เริ่มช็อตที่เลือกใหม่และตั้งจังหวะสำหรับถ่ายคลิป เมื่อกลับเป็น **แบบเดิม** จะปิดคำบรรยายและฉากตอบสนอง พร้อมคงค่าความเร็วและการตั้งค่าอื่นที่ปรับไว้ อ่านขั้นตอนถ่ายคลิปและการทดสอบใน [คู่มือ Visual Awakening](docs/VISUAL-AWAKENING.th.md)
 
-**SimVerse release:** `simverse.game.json` declares the enabled HTML entry `index.html`, title `LIGHT — Visual Awakening`, and version `4.1.1`. Keep it in sync with the visible game version and verify with `node --test tests/release-integrity.test.cjs` before merging future releases.
+**SimVerse release:** `simverse.game.json` declares the enabled HTML entry `index.html`, title `LIGHT — Visual Awakening`, and version `4.1.2`. Keep it in sync with the visible game version and verify with `node --test tests/release-integrity.test.cjs` before merging future releases.
 
-**English-only release policy:** All game, Studio and captured video text must be English. See [AGENTS.md](AGENTS.md). Earlier Thai-language preview media has been removed; regenerate English previews with `LIGHT_QA_VIDEO=7,8,9 node tools/qa-awakening.cjs`.
+**Language policy:** Public gameplay and captured video are English-only. Private Game Control and SimVerse Studio creator controls are Thai. See [AGENTS.md](AGENTS.md). Earlier Thai-language preview media has been removed; regenerate English previews with `LIGHT_QA_VIDEO=7,8,9 node tools/qa-awakening.cjs`.
 
 <details>
 <summary>การปรับปรุงจังหวะในรุ่น 4.0</summary>
