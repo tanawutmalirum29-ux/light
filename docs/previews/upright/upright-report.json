@@ -1,0 +1,709 @@
+{
+  "engine": "Production controller and native Canvas",
+  "raster": [
+    540,
+    960
+  ],
+  "logicalCanvas": [
+    1080,
+    1920
+  ],
+  "language": "English",
+  "languageCheck": "Every Canvas fillText call in the targeted captures was checked for Thai characters; none were painted.",
+  "limitations": [
+    "Native output does not validate browser layout, WebAudio, hardware input or actual Studio capture."
+  ],
+  "sourceHashes": {
+    "src/choreography.js": "b11c773a9c3a350a24999dbc37603244e351d41cac4ba6d4ef41523c71cc4f60",
+    "src/game.js": "e98bcbcc85b352b1ceb98786da804329e6871cd55169d4d579cfed98c1d8c34f",
+    "src/portrait-layout.js": "aa8712a110762ac53dc2d847aaab19e9ee18358557bd3bc6bb696b312883e628",
+    "src/shot-profiles.js": "f3db710bd12659ee5ca81baa764ae97525b1d69066cb884bd1f16b2f44689d67",
+    "src/visual-feedback.js": "8fe5e9a90b6e96a46c72631da007f8d5355b8fb0202255afb6eefa00590ccd31",
+    "src/puzzle-catalog.js": "c1c954c61d3fd39c0fa276eea31475ddb5e15033958e7c03193f2520e66742c4"
+  },
+  "scenes": [
+    {
+      "number": 7,
+      "internalId": 438,
+      "title": "Save the Light Before Moving",
+      "toolId": "split",
+      "staging": false,
+      "stage": {
+        "x": 275,
+        "y": 340
+      },
+      "goal": {
+        "x": 275,
+        "y": 340,
+        "a": -0.7853981633974483
+      },
+      "stageDistance": 0,
+      "shots": [
+        {
+          "label": "held-upright",
+          "file": "007-held-upright.png",
+          "elapsed": 0.9333333333333351,
+          "playTime": 0.9333333333333351,
+          "screenAngleDegrees": 0,
+          "tool": {
+            "id": "split",
+            "type": "beamSplitter",
+            "x": 146.30047999482838,
+            "y": 344.1913341131973,
+            "a": 1.5707963267948966,
+            "placed": false
+          },
+          "cursor": {
+            "x": 146.30047999482838,
+            "y": 344.1913341131973,
+            "down": true
+          },
+          "room": [
+            2,
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "placed-upright",
+          "file": "007-placed-upright.png",
+          "elapsed": 1.516666666666666,
+          "playTime": 1.516666666666666,
+          "screenAngleDegrees": 0,
+          "tool": {
+            "id": "split",
+            "type": "beamSplitter",
+            "x": 275,
+            "y": 340,
+            "a": 1.5707963267948966,
+            "placed": true
+          },
+          "cursor": {
+            "x": 275,
+            "y": 340,
+            "down": false
+          },
+          "room": [
+            2,
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "handle-turn",
+          "file": "007-handle-turn.png",
+          "elapsed": 2.7499999999999947,
+          "playTime": 2.7499999999999947,
+          "screenAngleDegrees": -73.04331898740678,
+          "tool": {
+            "id": "split",
+            "type": "beamSplitter",
+            "x": 275,
+            "y": 340,
+            "a": 0.2959499138801578,
+            "placed": true
+          },
+          "cursor": {
+            "x": 354.3916192277736,
+            "y": 364.20683367134586,
+            "down": true
+          },
+          "room": [
+            2,
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        }
+      ],
+      "completion": {
+        "elapsed": 6.400000000000012,
+        "hits": 1,
+        "expectedHits": 1,
+        "placementActive": false,
+        "mirrorPoseErrors": [
+          {
+            "id": "split",
+            "distance": 0,
+            "angle": 0
+          }
+        ]
+      }
+    },
+    {
+      "number": 8,
+      "internalId": 439,
+      "title": "The Two-Eyed Gate",
+      "toolId": "route-1",
+      "staging": false,
+      "stage": {
+        "x": 415,
+        "y": 480
+      },
+      "goal": {
+        "x": 415,
+        "y": 480,
+        "a": 0.9817477042468106
+      },
+      "stageDistance": 0,
+      "shots": [
+        {
+          "label": "held-upright",
+          "file": "008-held-upright.png",
+          "elapsed": 6.733333333333051,
+          "playTime": 6.733333333333051,
+          "screenAngleDegrees": 0,
+          "tool": {
+            "id": "route-1",
+            "type": "mirror",
+            "x": 209.87116438744522,
+            "y": 449.3931413257572,
+            "a": 1.5707963267948966,
+            "placed": false
+          },
+          "cursor": {
+            "x": 209.87116438744522,
+            "y": 449.3931413257572,
+            "down": true
+          },
+          "room": [
+            1
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "placed-upright",
+          "file": "008-placed-upright.png",
+          "elapsed": 7.449999999999677,
+          "playTime": 7.449999999999677,
+          "screenAngleDegrees": 0,
+          "tool": {
+            "id": "route-1",
+            "type": "mirror",
+            "x": 415,
+            "y": 480,
+            "a": 1.5707963267948966,
+            "placed": true
+          },
+          "cursor": {
+            "x": 415,
+            "y": 480,
+            "down": false
+          },
+          "room": [
+            1
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "handle-turn",
+          "file": "008-handle-turn.png",
+          "elapsed": 8.299999999999711,
+          "playTime": 8.299999999999711,
+          "screenAngleDegrees": -19.117135821875994,
+          "tool": {
+            "id": "route-1",
+            "type": "mirror",
+            "x": 415,
+            "y": 480,
+            "a": 1.2371393631522083,
+            "placed": true
+          },
+          "cursor": {
+            "x": 442.1825411982992,
+            "y": 558.4226335569188,
+            "down": true
+          },
+          "room": [
+            1
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        }
+      ],
+      "completion": {
+        "elapsed": 8.716666666666399,
+        "hits": 1,
+        "expectedHits": 1,
+        "placementActive": false,
+        "mirrorPoseErrors": [
+          {
+            "id": "fixed-split",
+            "distance": 0,
+            "angle": 0
+          },
+          {
+            "id": "second-eye",
+            "distance": 0,
+            "angle": 0
+          },
+          {
+            "id": "route-1",
+            "distance": 0,
+            "angle": 0
+          }
+        ]
+      }
+    },
+    {
+      "number": 9,
+      "internalId": 440,
+      "title": "Turn or Pass Through",
+      "toolId": "coating",
+      "staging": false,
+      "stage": {
+        "x": 355,
+        "y": 380
+      },
+      "goal": {
+        "x": 355,
+        "y": 380,
+        "a": 0.7853981633974483
+      },
+      "stageDistance": 0,
+      "shots": [
+        {
+          "label": "held-upright",
+          "file": "009-held-upright.png",
+          "elapsed": 6.0000000000004,
+          "playTime": 6.0000000000004,
+          "screenAngleDegrees": 0,
+          "tool": {
+            "id": "coating",
+            "type": "greenDichroic",
+            "x": 185.1446549701907,
+            "y": 392.93909864265817,
+            "a": 1.5707963267948966,
+            "placed": false
+          },
+          "cursor": {
+            "x": 185.1446549701907,
+            "y": 392.93909864265817,
+            "down": true
+          },
+          "room": [],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "placed-upright",
+          "file": "009-placed-upright.png",
+          "elapsed": 6.6666666666670995,
+          "playTime": 6.6666666666670995,
+          "screenAngleDegrees": 0,
+          "tool": {
+            "id": "coating",
+            "type": "greenDichroic",
+            "x": 355,
+            "y": 380,
+            "a": 1.5707963267948966,
+            "placed": true
+          },
+          "cursor": {
+            "x": 355,
+            "y": 380,
+            "down": false
+          },
+          "room": [],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "handle-turn",
+          "file": "009-handle-turn.png",
+          "elapsed": 7.550000000000477,
+          "playTime": 7.550000000000477,
+          "screenAngleDegrees": -24.87627686894928,
+          "tool": {
+            "id": "coating",
+            "type": "greenDichroic",
+            "x": 355,
+            "y": 380,
+            "a": 1.1366233897940257,
+            "placed": true
+          },
+          "cursor": {
+            "x": 389.91479814926197,
+            "y": 455.2991159987705,
+            "down": true
+          },
+          "room": [],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        }
+      ],
+      "completion": {
+        "elapsed": 11.98333333333403,
+        "hits": 2,
+        "expectedHits": 2,
+        "placementActive": false,
+        "mirrorPoseErrors": [
+          {
+            "id": "mounted-elbow",
+            "distance": 0,
+            "angle": 0
+          },
+          {
+            "id": "coating",
+            "distance": 0,
+            "angle": 0
+          },
+          {
+            "id": "route-1",
+            "distance": 0,
+            "angle": 0
+          }
+        ]
+      }
+    },
+    {
+      "number": 144,
+      "internalId": 572,
+      "title": "Parking Bay",
+      "toolId": "m2",
+      "staging": true,
+      "stage": {
+        "x": 203.6340876246867,
+        "y": 363.8006098660572
+      },
+      "goal": {
+        "x": 335,
+        "y": 399,
+        "a": -1.0498389387740106
+      },
+      "stageDistance": 136,
+      "shots": [
+        {
+          "label": "held-upright",
+          "file": "144-held-upright.png",
+          "elapsed": 0.8666666666667215,
+          "playTime": 0.8666666666667215,
+          "screenAngleDegrees": 1.2722218725854067e-14,
+          "tool": {
+            "id": "m2",
+            "type": "mirror",
+            "x": 104.70426525107791,
+            "y": 357.8864613296626,
+            "a": 1.5707963267948968,
+            "placed": false
+          },
+          "cursor": {
+            "x": 104.70426525107791,
+            "y": 357.8864613296626,
+            "down": true
+          },
+          "room": [
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "placed-upright",
+          "file": "144-placed-upright.png",
+          "elapsed": 1.3999999999999757,
+          "playTime": 1.3999999999999757,
+          "screenAngleDegrees": 1.2722218725854067e-14,
+          "tool": {
+            "id": "m2",
+            "type": "mirror",
+            "x": 203.6340876246867,
+            "y": 363.8006098660572,
+            "a": 1.5707963267948968,
+            "placed": true
+          },
+          "cursor": {
+            "x": 203.6340876246867,
+            "y": 363.8006098660572,
+            "down": false
+          },
+          "room": [
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "handle-turn",
+          "file": "144-handle-turn.png",
+          "elapsed": 2.666666666666461,
+          "playTime": 2.666666666666461,
+          "screenAngleDegrees": -83.05863062901292,
+          "tool": {
+            "id": "m2",
+            "type": "mirror",
+            "x": 203.6340876246867,
+            "y": 363.8006098660572,
+            "a": 0.1211497501208123,
+            "placed": true
+          },
+          "cursor": {
+            "x": 286.02572589033866,
+            "y": 373.8314594762328,
+            "down": true
+          },
+          "room": [
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "aligned-placement",
+          "file": "144-aligned-placement.png",
+          "elapsed": 4.616666666666178,
+          "playTime": 4.616666666666178,
+          "screenAngleDegrees": -150.15134036024406,
+          "tool": {
+            "id": "m2",
+            "type": "mirror",
+            "x": 335,
+            "y": 399,
+            "a": -1.0498389387740106,
+            "placed": true
+          },
+          "cursor": {
+            "x": 335,
+            "y": 399,
+            "down": false
+          },
+          "room": [
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        }
+      ],
+      "completion": {
+        "elapsed": 10.1999999999986,
+        "hits": 1,
+        "expectedHits": 1,
+        "placementActive": false,
+        "mirrorPoseErrors": [
+          {
+            "id": "m2",
+            "distance": 0,
+            "angle": 0
+          },
+          {
+            "id": "m1",
+            "distance": 0,
+            "angle": 5.551115123125783e-17
+          }
+        ]
+      }
+    },
+    {
+      "number": 57,
+      "internalId": 486,
+      "title": "Open Above, Finish Below",
+      "toolId": "aim",
+      "staging": true,
+      "stage": {
+        "x": 442.17310878027087,
+        "y": 302.18440237676214
+      },
+      "goal": {
+        "x": 420,
+        "y": 293,
+        "a": 0.34503749302325926
+      },
+      "stageDistance": 23.99999999999998,
+      "shots": [
+        {
+          "label": "held-upright",
+          "file": "057-held-upright.png",
+          "elapsed": 3.0999999999995547,
+          "playTime": 3.0999999999995547,
+          "screenAngleDegrees": 1.2722218725854067e-14,
+          "tool": {
+            "id": "aim",
+            "type": "mirror",
+            "x": 231.12546999192114,
+            "y": 322.35788135244314,
+            "a": 1.5707963267948968,
+            "placed": false
+          },
+          "cursor": {
+            "x": 231.12546999192114,
+            "y": 322.35788135244314,
+            "down": true
+          },
+          "room": [
+            0,
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "placed-upright",
+          "file": "057-placed-upright.png",
+          "elapsed": 3.8166666666661233,
+          "playTime": 3.8166666666661233,
+          "screenAngleDegrees": 2.5444437451708134e-14,
+          "tool": {
+            "id": "aim",
+            "type": "mirror",
+            "x": 442.17310878027087,
+            "y": 302.18440237676214,
+            "a": 1.570796326794897,
+            "placed": true
+          },
+          "cursor": {
+            "x": 442.17310878027087,
+            "y": 302.18440237676214,
+            "down": false
+          },
+          "room": [
+            0,
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "handle-turn",
+          "file": "057-handle-turn.png",
+          "elapsed": 4.983333333332604,
+          "playTime": 4.983333333332604,
+          "screenAngleDegrees": -63.53371662022855,
+          "tool": {
+            "id": "aim",
+            "type": "mirror",
+            "x": 442.17310878027087,
+            "y": 302.18440237676214,
+            "a": 0.4619237857428644,
+            "placed": true
+          },
+          "cursor": {
+            "x": 516.4744414281936,
+            "y": 339.1751034615311,
+            "down": true
+          },
+          "room": [
+            0,
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        },
+        {
+          "label": "aligned-placement",
+          "file": "057-aligned-placement.png",
+          "elapsed": 6.533333333332351,
+          "playTime": 6.533333333332351,
+          "screenAngleDegrees": -114.98208688859347,
+          "tool": {
+            "id": "aim",
+            "type": "mirror",
+            "x": 420,
+            "y": 293,
+            "a": -0.43601967022526145,
+            "placed": true
+          },
+          "cursor": {
+            "x": 420,
+            "y": 293,
+            "down": false
+          },
+          "room": [
+            1,
+            0
+          ],
+          "hits": 0,
+          "complete": false,
+          "openingPlacement": "upright"
+        }
+      ],
+      "completion": {
+        "elapsed": 9.299999999998565,
+        "hits": 1,
+        "expectedHits": 1,
+        "placementActive": false,
+        "mirrorPoseErrors": [
+          {
+            "id": "aim",
+            "distance": 0,
+            "angle": 0
+          }
+        ]
+      }
+    }
+  ],
+  "drawnTexts": [
+    "0 / 1",
+    "0 / 2",
+    "0 / 3",
+    "001 / 220",
+    "007 / 220",
+    "008 / 220",
+    "009 / 220",
+    "057 / 220",
+    "1",
+    "1 / 2",
+    "1 STILL TO LIGHT",
+    "144 / 220",
+    "2",
+    "2 / 2",
+    "2 STILL TO LIGHT",
+    "3",
+    "3 STILL TO LIGHT",
+    "A",
+    "B",
+    "BLUE",
+    "Beam",
+    "CAN A MIRROR CHOOSE A COLOR?",
+    "DOES THAT ROUTE REALLY WORK?",
+    "Dichroic",
+    "EYE 1 G",
+    "EYE 2 G",
+    "EYES LIT 1/2",
+    "EYES LIT 2/2",
+    "Flat",
+    "GATE CLOSED · RECEIVERS 0/1",
+    "GATE OPEN · RECEIVERS 0/1",
+    "GREEN",
+    "Green",
+    "HOW MANY EYES OPEN THIS GATE?",
+    "KEY DARK. GATE STILL OPEN?",
+    "KEY G",
+    "LATCH AWAITS LIGHT",
+    "LATCHES OPEN 1/1",
+    "LOCKED",
+    "Mirror",
+    "Prism",
+    "RECEIVERS 0/1",
+    "RECEIVERS 0/2",
+    "RECEIVERS 0/3",
+    "RED",
+    "STORED",
+    "Splitter",
+    "VIOLET",
+    "WHAT ELSE CAN THIS PIECE DO?",
+    "WHERE DOES EACH COLOR GO?",
+    "×0",
+    "×1",
+    "×2"
+  ]
+}

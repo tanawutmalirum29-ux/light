@@ -303,7 +303,7 @@ for(const [packIndex,definition] of packDefinitions.entries()){
    ending:endingFor(level,category),
    durationNote:'ประมาณจากบทเคลื่อนไหวและจังหวะตัดสินใจที่ความเร็ว 1× รวมดูภาพเปิด 1.6 วินาทีและค้างท้าย 3 วินาที; เกมอาจสำเร็จก่อนบทจบ'};
   let nominalSeconds;
-  const clipSeconds=()=>{if(nominalSeconds!==undefined)return nominalSeconds;const c=root.LightChoreography,route=c?.openingFrom?.(id,{x:320,y:717},false,'concise'),seconds=(route?.duration??(c?.durationFor?c.durationFor(id):level.actions.filter(a=>a.kind!=='wait').length*3.2+.8))+finalHold+(c?.firstLookSeconds??1.6);if(c?.openingFrom)nominalSeconds=seconds;return seconds;};
+  const clipSeconds=()=>{if(nominalSeconds!==undefined)return nominalSeconds;const c=root.LightChoreography,route=c?.openingFrom?.(id,{x:320,y:717},false,'concise','upright'),seconds=(route?.duration??(c?.durationFor?c.durationFor(id):level.actions.filter(a=>a.kind!=='wait').length*3.2+.8))+finalHold+(c?.firstLookSeconds??1.6);if(c?.openingFrom)nominalSeconds=seconds;return seconds;};
   Object.defineProperties(p,{
    estimatedSeconds:{enumerable:true,get(){return Number(clipSeconds().toFixed(1));}},
    durationClass:{enumerable:true,get(){const seconds=clipSeconds();return seconds<12?'quick':seconds<20?'standard':seconds<35?'complex':'epic';}}
