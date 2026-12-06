@@ -15,6 +15,8 @@
 
 ค่าเริ่มต้นยังเป็นแบบเดิมเพื่อรักษางานที่ทำไว้ การเลือกรูปแบบใหม่เริ่มช็อตที่เลือกใหม่และตั้งจังหวะสำหรับถ่ายคลิป เมื่อกลับเป็น **แบบเดิม** จะปิดคำบรรยายและฉากตอบสนอง พร้อมคงค่าความเร็วและการตั้งค่าอื่นที่ปรับไว้ อ่านขั้นตอนถ่ายคลิปและการทดสอบใน [คู่มือ Visual Awakening](docs/VISUAL-AWAKENING.th.md)
 
+**SimVerse release:** `simverse.game.json` declares the enabled HTML entry `index.html`, title `LIGHT — Visual Awakening`, and version `4.1.0`. Keep it in sync with the visible game version and verify with `node --test tests/release-integrity.test.cjs` before merging future releases.
+
 **English-only release policy:** All game, Studio and captured video text must be English. See [AGENTS.md](AGENTS.md). Earlier Thai-language preview media has been removed; regenerate English previews with `LIGHT_QA_VIDEO=7,8,9 node tools/qa-awakening.cjs`.
 
 <details>
