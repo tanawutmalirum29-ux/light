@@ -1,0 +1,41 @@
+{
+  "kind": "Native Canvas regression evidence",
+  "publicPuzzle": 7,
+  "stableId": 438,
+  "baseCommit": "e1f89a8f7c9a57e9e2443d1c7b5a7e8965fee836",
+  "fixedPainterSha256": "9650f62989efd640d3019e19b70d34c395492c35d2c459c9742e8759299114be",
+  "renderPixels": [
+    360,
+    640
+  ],
+  "samples": [
+    {
+      "creditSeconds": 1,
+      "fullFrameChangedPixels": 9042,
+      "maximumChannelDifference": 41,
+      "titleRegionPixelsChangedByMoreThan5": 6148
+    },
+    {
+      "creditSeconds": 2.4,
+      "fullFrameChangedPixels": 9042,
+      "maximumChannelDifference": 39,
+      "titleRegionPixelsChangedByMoreThan5": 6148
+    },
+    {
+      "creditSeconds": 4.5,
+      "fullFrameChangedPixels": 0,
+      "maximumChannelDifference": 0,
+      "titleRegionPixelsChangedByMoreThan5": 0
+    }
+  ],
+  "findings": [
+    "The old painter emits title shadows at zero title opacity.",
+    "The fixed painter issues no hidden title draw and fades shadow alpha with the title.",
+    "The complete 4.5-second credit is pixel-identical in these native renders."
+  ],
+  "limitations": [
+    "Native @napi-rs/canvas with the production game painter and deterministic controller clock.",
+    "This does not verify Safari rendering, actual SimVerse Studio encoding, captured audio, or a physical iPad.",
+    "All images were generated from project code. No uploaded user screenshots or recordings are included."
+  ]
+}

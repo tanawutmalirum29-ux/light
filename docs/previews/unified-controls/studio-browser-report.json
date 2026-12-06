@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-06",
+  "version": "4.2.2",
+  "environment": "Cloud Chrome, SimVerse Studio v0.20.1",
+  "finalControlsBuildSha256": "690f26d00f8eafc15e9ba4bb4347ef567c72e87e532a98dc50ce4b410efa681a",
+  "recordingCandidateBuildSha256": "53a2f688bd66b1b0ef31d589b25b5228bae79eb88b3fcd573932e0ec24ba8c37",
+  "controlsVerified": [
+    "Actual large Studio Game Control displays a single group with all primary controls retained when appearance settings open.",
+    "Four automatic modes are shown; no legacy custom/count/timing controls are exposed.",
+    "Switching to the in-game menu retains the selected clip mode and shared preferences.",
+    "Selecting public puzzle 220 in the native menu retains a synchronized numeric 220 control in the old Studio inspector.",
+    "Switching back to hosted Game Control retains the starting puzzle and mode."
+  ],
+  "recording": {
+    "publicPuzzle": 7,
+    "mode": "short",
+    "startedThrough": "Actual Studio record dialog, restart, unlimited duration, 240p",
+    "manuallyStopped": false,
+    "returnedToClipLibraryAutomatically": true,
+    "finalFrameVisuallyVerified": "Full SimVerse title, complete seven-color prism spectrum, and underline",
+    "audioPresent": true,
+    "audioNonSilent": true,
+    "audioAuditioned": false,
+    "mediaProbe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "opus",
+          "codec_type": "audio",
+          "duration": "124.327062"
+        },
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 240,
+          "height": 426,
+          "duration": "123.790533"
+        }
+      ],
+      "format": {
+        "duration": "124.327063"
+      }
+    }
+  },
+  "limitations": [
+    "The recording candidate precedes the final in-game/Studio numeric-selector and mode-label adjustments; the gameplay and credit painter are identical.",
+    "The cloud recording ran at approximately 1.8 captured video frames per second and lasted 124 seconds. This validates lifecycle and final branding, not real-time pacing or device performance.",
+    "No physical iPad or Safari encoding test was performed.",
+    "This does not establish why an earlier user recording ended before its animation finished."
+  ]
+}

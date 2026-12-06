@@ -295,7 +295,7 @@ test('fine controls and keyboard preserve small angular and positional adjustmen
   before=mirror();h.key('e',{target:{tagName:'INPUT'}});
   assert.deepEqual(mirror(),before,'typing in fine numeric fields does not rotate the scene');
   h.set('toola',123.025);h.advance(.01);
-  assert.equal(Number(h.context.document.querySelector('#ctrl-toola').value),123.025,'the numeric field preserves the three-decimal angular step');
+  assert.ok(Math.abs(controls.find(c=>c.id==='toola').read()-123.025)<1e-9,'legacy fine adjustment retains its three-decimal angular step without rebuilding old creator controls');
 });
 
 test('rotation drag is relative to the pickup angle, continuous across the wrap, and supports Shift precision', () => {

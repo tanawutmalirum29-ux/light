@@ -9,8 +9,19 @@ const order=Array.from(g.LightCampaignOrder);
 const control=id=>h.controls.find(c=>c.id===id);
 const clearFilters=()=>{for(const id of ['pack','category','difficulty','durationClass'])set(id,'all');};
 function select(id,{bot=true,speed=1}={}){
+ // These compatibility/optics fixtures deliberately use the old star timeline.
+ // An earlier SDK restart now selects the automatic creator format, so restore
+ // the complete classic fixture instead of inheriting its two-second board end.
+ set('recordingMode','custom');set('shotPreset','classic');set('endCard',true);
+ set('finalHold',5);set('stopwatch',true);set('clipCount',1);set('outroMode','full');
  set('autoNext',false);set('timer',false);set('cinematic',false);set('speed',speed);
  set('bot',bot);set('level',String(id));set('start');step();
+}
+// Explicitly queue an old-style take through the compatibility command.
+// Studio's current-scene launch can capture it; prepareRestart intentionally
+// promotes a fresh recording to the creator's automatic format instead.
+function queueLegacyTake(){
+ assert.equal(get().recordingMode,'custom');set('playClip');set('pause',true);
 }
 function solve(id,{speed=1}={}){
  select(id,{speed});
@@ -196,10 +207,10 @@ test('relaxed creator preset, optical board hold, slow stars and safe next-shot 
  for(let i=0;i<180&&get().level===order[0];i++)step();
  assert.equal(get().level,order[1]);set('autoNext',false);set('finalHold',5);
 });
-test('recorded clip plays exactly two sequential puzzles and the pointer clicks and travels continuously',()=>{
+test('an explicit legacy take captures exactly two sequential puzzles with continuous pointer travel',()=>{
  clearFilters();select(order[0],{speed:.5});
  set('clipCount',2);set('autoNext',true);set('finalHold',5);
- registration.recording.prepareRestart();assert.equal(get().clipRun.ids.length,2);assert.equal(get().clipRun.index,0);
+ queueLegacyTake();assert.equal(get().clipRun.ids.length,2);assert.equal(get().clipRun.index,0);
  const prepared=get().elapsed;step(30);assert.equal(get().elapsed,prepared);
  registration.recording.launch();
  let previous=null,sawPress=false,sawEntry=false,sawSecond=false,maxJump=0;
@@ -303,7 +314,7 @@ test('first look is stationary, pause-safe, and excluded from the stopwatch; nex
  assert.throws(()=>registration.snapshot.restore({...saved,openingLook:10}));
  assert.throws(()=>registration.snapshot.restore({...saved,openingPace:'invalid'}));
  set('pause',false);step(150,16);assert.ok(get().elapsed>0&&get().playTime>0);assert.equal(get().openingLook,0);
- set('clipCount',2);set('finalHold',5);registration.recording.prepareRestart();registration.recording.launch();
+ set('clipCount',2);set('finalHold',5);queueLegacyTake();registration.recording.launch();
  let sawMotion=false,prior=get();
  for(let i=0;i<8000&&get().level===order[0];i++){
   step(1,16);const now=get();
@@ -314,12 +325,12 @@ test('first look is stationary, pause-safe, and excluded from the stopwatch; nex
  assert.ok(sawMotion&&get().level===order[1]);set('cinematic',false);set('clipCount',1);set('start');
 });
 test('a two-puzzle take has no tray-center waypoint and resumes opening snapshots at the same pointer',()=>{
- clearFilters();select(order[1],{speed:.5});set('clipCount',2);set('endCard',true);registration.recording.prepareRestart();registration.recording.launch();
+ clearFilters();select(order[1],{speed:.5});set('clipCount',2);set('endCard',true);queueLegacyTake();registration.recording.launch();
  const origin=get().openingRoute.origin;assert.equal(origin.x,320);assert.equal(origin.y,717);step(10,16);
  const before=get(),saved=registration.snapshot.save();registration.snapshot.restore(saved);const restored=get();
  assert.ok(Math.hypot(restored.portrait.pointer.x-before.portrait.pointer.x,restored.portrait.pointer.y-before.portrait.pointer.y)<1e-6);
  assert.throws(()=>registration.snapshot.restore({...saved,openingOrigin:{x:-1,y:717}}));set('pause',false);
- set('level',String(order[1]));set('clipCount',2);registration.recording.prepareRestart();registration.recording.launch();
+ set('level',String(order[1]));set('clipCount',2);queueLegacyTake();registration.recording.launch();
  let previous=get(),transition=false,firstDown=false;
  for(let i=0;i<6000&&!firstDown;i++){step(1,16);const s=get();
   if(s.level!==previous.level){transition=true;assert.equal(s.intro,0);assert.ok(Math.hypot(s.portrait.pointer.x-previous.portrait.pointer.x,s.portrait.pointer.y-previous.portrait.pointer.y)<1e-6);assert.equal(s.elapsed,0);assert.ok(s.openingRoute);}
@@ -332,7 +343,7 @@ test('every solved result has Next including one-puzzle takes, the last take puz
  for(const endCard of [true,false]){
   for(const [start,count] of [[0,1],[0,2],[218,3],[219,1]]){
    clearFilters();select(order[start],{speed:4});set('endCard',endCard);set('clipCount',count);set('autoNext',true);set('finalHold',2);
-   registration.recording.prepareRestart();registration.recording.launch();
+   queueLegacyTake();registration.recording.launch();
    let stops=0,finalVisible=false,intermediatePressed=false;const last=order[Math.min(order.length-1,start+count-1)];
    registration.recording.onCaptureStart({requestStop(){stops++;return true;}});
    for(let i=0;i<5000&&!get().outro?.stopAccepted;i++){
@@ -363,7 +374,7 @@ test('standalone solved result can navigate manually but the campaign finale can
 });
 test('outro cover is continuous and completes before the prism, rays or title appear',()=>{
  clearFilters();select(order[0],{speed:4});set('endCard',true);set('clipCount',1);set('finalHold',2);
- registration.recording.prepareRestart();registration.recording.launch();
+ queueLegacyTake();registration.recording.launch();
  const last={cover:0,prism:0,input:0,internal:0,spectrum:0,title:0};let covered=false,seen=false;
  for(let i=0;i<5000&&!get().clipRun.done;i++){
   step(1,16);const s=get();if(!s.outro)continue;seen=true;
@@ -380,7 +391,7 @@ test('branded outro renders before exactly one accepted capture stop, and retrie
  clearFilters();select(order[0],{speed:4});set('clipCount',1);set('outroName','Creator test');set('finalHold',2);
  const saved=registration.snapshot.save();assert.equal(saved.outroName,'Creator test');
  assert.throws(()=>registration.snapshot.restore({...saved,outroName:'x'.repeat(41)}));
- registration.recording.prepareRestart();registration.recording.launch();
+ queueLegacyTake();registration.recording.launch();
  let calls=0;registration.recording.onCaptureStart({requestStop(){calls++;assert.equal(get().clipRun.done,true);assert.equal(get().outro.time,get().outro.duration);return calls>1;}});
  let seen=false;for(let i=0;i<3000&&!get().outro?.stopAccepted;i++){step();const s=get();if(s.outro){seen=true;assert.equal(s.outro.name,'Creator test');assert.equal(s.nextButton.visible,s.outro.presentation.cover<1);assert.equal(s.nextButton.enabled,false);if(s.outro.time<s.outro.duration)assert.equal(calls,0);}}
  assert.ok(seen&&get().outro.stopAccepted);assert.equal(calls,2);step(300);assert.equal(calls,2);
@@ -429,7 +440,7 @@ test('hosted creator number selection reaches every puzzle without 20-option tru
 test('each inserted puzzle participates in a finite three-puzzle recording and the existing finale remains last',()=>{
  for(const ordinal of [24,55,124,219]){
   clearFilters();select(order[ordinal-2],{speed:4});set('finalHold',2);set('clipCount',3);
-  registration.recording.prepareRestart();registration.recording.launch();
+  queueLegacyTake();registration.recording.launch();
   let stops=0;registration.recording.onCaptureStart({requestStop(){stops++;return true;}});
   const ids=[];let prior=get();
   for(let frame=0;frame<3000&&!get().outro?.stopAccepted;frame++){
