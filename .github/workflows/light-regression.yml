@@ -1,0 +1,24 @@
+name: LIGHT regression
+on:
+  pull_request:
+  push:
+    branches: [main, 'fix/**']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify generated entry point
+        run: |
+          node build.mjs
+          git diff --exit-code -- index.html
+      - name: Full regression
+        env:
+          LIGHT_SCENE_HARBOR: '1'
+        run: node --test tests/*.test.cjs
