@@ -27,6 +27,12 @@ function physical(state){
  return copy({level:state.level,objects:state.objects,room:state.room,sensors:state.sensors,
   hits:state.hits,elapsed:state.elapsed,playTime:state.playTime,finish:state.finish});
 }
+function prepareLegacyTake(h){
+ // New creator recordings always choose an automatic format. Resume an
+ // explicit internal custom take here to verify archived credit modes.
+ h.set('playClip');h.set('pause',true);
+ assert.equal(h.get().recordingMode,'custom');
+}
 
 test('the custom compatibility fixture preserves the classic presentation and each preset applies its intended settings',()=>{
  const h=create(),initial=h.get();
@@ -303,7 +309,7 @@ test('applying creator presets does not rewrite any authored physical layout or 
 for(const [mode,duration] of [['full',4.5],['compact',1.2],['none',1.2]]){
  test(`a ${mode} ending paints its final clip state before accepting exactly one capture stop`,()=>{
   const h=create();configure(h,7,'short');h.set('outroMode',mode);
-  h.registration.recording.prepareRestart();
+  prepareLegacyTake(h);
   const context=h.canvas.getContext('2d');let paintedComplete=false,calls=0,stopState,paintedCredit=false;
   const fillText=context.fillText;
   context.fillText=(value,...args)=>{if(value==='SimVerse'&&h.get().clipRun?.done)paintedCredit=true;return fillText(value,...args);};
@@ -337,10 +343,11 @@ for(const [mode,duration] of [['full',4.5],['compact',1.2],['none',1.2]]){
 
 test('compact capture stop retries a rejected request without duplicate accepted stops',()=>{
  const h=create();configure(h,8,'short');h.set('outroMode','compact');
- h.registration.recording.prepareRestart();let requests=0;
+ prepareLegacyTake(h);let requests=0;
  h.registration.recording.onCaptureStart({requestStop(){requests++;return requests>1;}});
  h.registration.recording.launch();
  until(h,s=>s.outro?.stopAccepted);
+ assert.equal(h.get().outro.mode,'compact');assert.equal(h.get().outro.time,1.2);
  assert.equal(requests,2);
  h.step(100);assert.equal(requests,2);
 });

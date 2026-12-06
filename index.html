@@ -26,6 +26,7 @@ body.controls-open #ui{visibility:visible;transform:translateY(0)}
 .panel-note{flex-basis:100%;margin:0;padding:0 1px 4px;font-size:13px;line-height:1.6;color:#b2cbd8}
 #ui [hidden]{display:none!important}
 .control.full-width{grid-column:1/-1}
+.control.settings-control{margin-top:4px;padding-top:12px;border-top:1px solid #3b566a}
 #ctrl-recordingSummary{padding:11px 12px;border:1px solid #315866;border-radius:10px;background:#0a1a29;line-height:1.65;white-space:pre-line;color:#c2efe7}
 #ctrl-playClip{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb;text-align:center}
 #ui section{border:1px solid #2a4057;border-radius:14px;padding:12px;flex:1 1 250px;min-width:0;background:#101e30}
@@ -38,8 +39,6 @@ body.controls-open #ui{visibility:visible;transform:translateY(0)}
 output{font-size:14px;color:#a5e0f1;min-height:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .control select,.control input,.control button{width:100%;min-height:44px;max-width:100%;padding:9px;color:#eaf6ff;border:1px solid #3d5871;border-radius:9px;background:#1a2e42;accent-color:#8bd6ec}
 .control button{cursor:pointer;text-align:left;font-weight:550}
-#ctrl-startAfterSix{grid-column:1/-1;background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
-#ctrl-start{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
 #ctrl-next{border-color:#6b8ba7}
 button:disabled,input:disabled,select:disabled{opacity:.4;cursor:default}
 .control input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;flex:none}
@@ -106,8 +105,8 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
 <div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
-<span class="version">LIGHT · v4.2.1 · 220 ด่าน</span>
-<p class="panel-note">เลือกด่านและโหมด ทดลองดูคลิปได้ที่นี่<br>กดเริ่มถ่ายใน SimVerse Studio เพื่อบันทึกวิดีโอ</p>
+<span class="version">LIGHT · v4.2.2 · 220 ด่าน</span>
+<p class="panel-note">เลือกด่านและรูปแบบคลิป ระบบจัดจังหวะและจบคลิปให้<br>กดบันทึกวิดีโอใน SimVerse Studio เมื่อพร้อมถ่าย</p>
 </aside>
 
 <aside id="level-preview" aria-label="พรีวิวด่าน LIGHT" lang="th" hidden>
@@ -137,7 +136,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
  // Delegated listeners run after each generated control's own action handler.
  // Only explicit playback/navigation reveal the game. Keep selectors open
  // so creators can choose both their starting level and mode in one visit.
- panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next','ctrl-previous','ctrl-startAfterSix','ctrl-playClip'].includes(button.id))resumePlay();});
+ panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-next','ctrl-previous','ctrl-playClip'].includes(button.id))resumePlay();});
  window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open&&document.getElementById('level-preview').hidden){event.preventDefault();setOpen(false);}});
  if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener(update);
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -33321,7 +33320,7 @@ const state={level:order[0],recordingStartLevel:order[0],recordingMode:'short',b
 const legacyFormats=new Set(['portrait','landscape','square','fullhd']);
 let botStep=-1,botDone=false,waiting=false,finish=null,sparks=[],level,objects=[],selected=null,result,spectralRays=[],receivers=[],dirty=true,hosted=false,elapsed=0,playTime=0,intro=0,winTime=0,complete=false,phase='Ready',pointer={x:480,y:670,down:false,visible:false},queue=[],job=null,drag=null,clock=0,last=0,layout={s:1,x:0,y:0},sound=null,roundSound=false,lastSecond=-1,starEvents=[],opticalPaths=new Set(),rotationSound=0,prevCount=0,recordPrepared=false,uiDirty=true;
 let clipRun=null,nextMotion=null,entryMotion=null,openingRoute=null,openingLook=0,predictionLeft=0,nextPressed=null,outro=null,captureStop=null,stopRetry=0;
-let autoPacing=null,recordingPlanCache=null,customPlanCache=null;
+let autoPacing=null,recordingPlanCache=null,customPlanCache=null,creatorPlanCache=null,creatorMode='short';
 const lightRenderer=LightRenderer.create(document,W,H);
 const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
 const visualFeedback=LightVisualFeedback.create({reducedMotion});
@@ -33903,11 +33902,12 @@ function configureAutomaticRecording(){
  state.bot=true;state.speed=1;state.timer=false;state.autoNext=false;
  state.cinematic=true;state.endCard=false;state.finalHold=2;state.showStopwatch=false;
  state.shotPreset=state.recordingMode==='challenge'?'predict':'short';
- state.captions=true;state.reactiveScene=true;state.outroMode='full';
+ state.outroMode='full';
 }
 function applyRecordingMode(id){
  if(recordPrepared||!D.modes.some(mode=>mode.id===id))return;
  const selected=creatorLevel();state.recordingMode=id;state.recordingStartLevel=selected;
+ if(id!=='custom')creatorMode=id;
  configureAutomaticRecording();recordingPlanCache=null;previewFrame=null;
  state.filters={...filterDefaults};startExperiment();uiDirty=true;
 }
@@ -33935,13 +33935,43 @@ function startClipPreview(){
  if(recordPrepared)return;
  preview?.close();beginClip();state.paused=false;reset(clipRun.ids[0]);
 }
+// Preserve restored scene geometry while keeping the creator's next recording
+// independent of obsolete manual speed and level-count settings.
+function creatorRecordingMode(){return automaticRecording()?state.recordingMode:creatorMode;}
+function creatorRecordingLevel(){return creatorLevel();}
+function creatorRecordingPlan(){
+ if(automaticRecording())return plannedRecording();
+ const mode=creatorRecordingMode(),start=creatorRecordingLevel(),key=mode+':'+start;
+ if(creatorPlanCache?.key===key)return creatorPlanCache.plan;
+ const plan=D.plan({mode,startLevel:start,order,levels:L,
+  routeFor:id=>C.openingFrom(id,V(P.W/2,1028),false,'brisk','upright')||{steps:C.stepsFor(id),duration:C.durationFor(id)}});
+ creatorPlanCache={key,plan};return plan;
+}
+function prepareCreatorRecording(){
+ if(automaticRecording())return;
+ const selected=creatorRecordingLevel();state.recordingMode=creatorRecordingMode();state.recordingStartLevel=selected;
+ configureAutomaticRecording();recordingPlanCache=null;customPlanCache=null;clipRun=null;captureStop=null;outro=null;
+ autoPacing=D.pace(openingRoute||{steps:C.stepsFor(state.level,legacyTopDrop)},level,state.recordingMode);
+ uiDirty=true;
+}
+function startCreatorClipPreview(){
+ if(recordPrepared)return;
+ prepareCreatorRecording();startClipPreview();
+}
+function creatorRecordingSummary(){
+ const plan=automaticRecording()&&clipRun?clipRun:creatorRecordingPlan();
+ return formatRecordingSummary(plan,automaticRecording()&&!!clipRun,true);
+}
 function recordingSummary(){
- const plan=clipRun??recordingDetails(),ids=plan.ids;
+ return formatRecordingSummary(clipRun??recordingDetails(),!!clipRun,automaticRecording()||state.bot);
+}
+function formatRecordingSummary(plan,showProgress,automatic){
+ const ids=plan.ids;
  const first=order.indexOf(ids[0])+1,last=order.indexOf(ids.at(-1))+1;
  const range=first<1?'ด่านที่บันทึกไว้':first===last?'ด่าน '+first:'ด่าน '+first+'–'+last;
  const seconds=plan.estimatedSeconds,contentSeconds=plan.contentSeconds,creditSeconds=plan.outroSeconds;
- const progress=clipRun?(clipRun.done?'จบคลิปแล้ว':outro?'กำลังปิดคลิป':'กำลังเล่นด่าน '+(clipRun.index+1)+' / '+ids.length):'พร้อมถ่าย';
- const ending=automaticRecording()||state.bot?'เล่นและหยุดเมื่อจบคำตอบอัตโนมัติ':'จัดช็อตด้วยมือและจบตามการตั้งค่า';
+ const progress=showProgress?(clipRun.done?'จบคลิปแล้ว':outro?'กำลังปิดคลิป':'กำลังเล่นด่าน '+(clipRun.index+1)+' / '+ids.length):'พร้อมถ่าย';
+ const ending=automatic?'เล่นและจบคลิปอัตโนมัติหลังเครดิต':'จัดช็อตด้วยมือและจบตามการตั้งค่า';
  return range+' · '+ids.length+' ด่าน · 9:16\nเนื้อหาประมาณ '+timeText(Math.ceil(contentSeconds))+' + เครดิต SimVerse '+creditSeconds+' วิ · รวมประมาณ '+timeText(Math.ceil(seconds))+'\n'+progress+' · '+ending;
 }
 function applyShotPreset(id,restart=true){
@@ -34035,6 +34065,7 @@ function outroPresentation(t=outro?.time??0){if((outro?.mode??state.outroMode)!=
 function drawOutro(){
  const p=outroPresentation(),theme=palette(level),cx=P.W/2,cy=430;
  if(outro.mode==='compact'){
+  if(p.title<=0)return;
   ctx.save();ctx.globalAlpha*=p.title;box(94,995,452,78,16,'#091a27ed',theme.border);
   const extra=outro.name!==outro.credit;
   fittedText(outro.credit,cx,extra?1018:1024,27,410,'#f3fbff',750,'center');
@@ -34060,12 +34091,17 @@ function drawOutro(){
  if(spread>0){ctx.save();ctx.globalAlpha*=spread;for(let i=0;i<colors.length;i++){const x=cx+34+(endX-cx-34)*spread,y=cy+3+(i-3)*23*spread;ctx.shadowColor=colors[i];ctx.shadowBlur=13;line(V(cx+34,cy+3),V(x,y),colors[i]+'55',8);ctx.shadowBlur=0;line(V(cx+34,cy+3),V(x,y),colors[i],2.2);}ctx.restore();}
  for(let i=0;i<18;i++){const a=i*2.39996,r=130+(i%5)*22;circle(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.74,1+(i%3)*.4,theme.accent+'66');}
  ctx.restore();
+ // Some Canvas engines still rasterize text shadows at globalAlpha=0.
+ // Do not issue any title paint before its reveal; fade the shadow itself too.
+ if(p.title>0){
  ctx.save();ctx.globalAlpha*=p.title;
  const name=outro.credit;let size=68;ctx.font='750 '+size+'px system-ui, sans-serif';while(size>20&&ctx.measureText(name).width>520){size--;ctx.font='750 '+size+'px system-ui, sans-serif';}
- ctx.shadowColor=theme.accent+'99';ctx.shadowBlur=20;txt(name,cx,635,size,'#f3fbff',750,'center');ctx.shadowBlur=0;
+ ctx.shadowColor=theme.accent+Math.round(153*p.title).toString(16).padStart(2,'0');ctx.shadowBlur=20;txt(name,cx,635,size,'#f3fbff',750,'center');ctx.shadowBlur=0;
  const bar=ctx.createLinearGradient(cx-98,0,cx+98,0);colors.forEach((c,i)=>bar.addColorStop(i/(colors.length-1),c));box(cx-98,700,196,3,1.5,bar);
  if(outro.name!==outro.credit)fittedText(outro.name,cx,748,24,480,'#c6e2e8',600,'center');
- ctx.restore();ctx.restore();
+ ctx.restore();
+ }
+ ctx.restore();
 }
 
 function nextLevel(){const next=nextLevelId();if(next!==undefined&&!recordPrepared)chooseLevel(next);}
@@ -34079,7 +34115,7 @@ const filterValues={
 function changeFilter(key,value){
  if(recordPrepared||!filterValues[key]?.().includes(value))return;
  state.filters[key]=value;const ids=collection();
- if(ids.length&&!ids.includes(state.level))chooseLevel(ids[0]);
+ if(ids.length&&!ids.includes(creatorRecordingLevel()))chooseLevel(ids[0]);
  uiDirty=true;
 }
 function clearFilters(){if(recordPrepared)return;state.filters={...filterDefaults};uiDirty=true;}
@@ -34097,24 +34133,33 @@ const levelHeading=(i,total)=>i<0?'Saved scene':`Puzzle ${i+1}${total?' / '+camp
 // Creator controls are private Thai chrome; public Canvas text stays English.
 const creatorLevelHeading=(i,total)=>i<0?'ด่านที่บันทึกไว้':`ด่าน ${i+1}${total?' / '+campaign:''}`;
 function creatorAudioStatus(){return ({'Unavailable':'ไม่พร้อมใช้งาน','Tap to enable audio':'แตะเพื่อเปิดเสียง','Live audio ready':'เสียงสดพร้อมใช้งาน','Direct audio ready':'เสียงพร้อมใช้งาน'})[sound?.status()||'Unavailable']||'ไม่พร้อมใช้งาน';}
-let advancedControls=false;
-const creatorPrimaryIds=['recordingMode','level','recordingSummary','playClip','pause','audio','audioStatus','advancedControls'];
-// Keep old control IDs available to saved Studio projects and test adapters,
-// while the creator panel presents one action for each current task.
-const creatorRetiredIds=new Set(['startAfterSix','start','restart','shotPresetDescription','shotDuration','twoShotDuration','clipRange','clipTotal','progress','stars','endingMode','format']);
+let creatorSettings='none',studioConnected=false;
+const creatorGroup='ตั้งค่าคลิป';
+const creatorPrimaryIds=['recordingMode','level','recordingSummary','playClip','pause','audio','audioStatus','creatorSettings'];
+const creatorDetailIds=Object.freeze({
+ none:[],
+ levels:['currentLevel','pack','category','difficulty','filterCount','clearFilters','previous','next','shotIdea','previewLevels'],
+ appearance:['captions','hud','cursor','bundle','reactiveScene','outroName'],
+ sound:['volume','musicVolume']
+});
+// Studio shows only the active group. Keep mode, starting puzzle and the clip
+// plan in the same group as every optional setting, instead of exporting the
+// old categories and making the main workflow disappear when one is opened.
+// Legacy command descriptors stay addressable; they are never creator UI.
 const creatorElements=new Map(),creatorSections=[];
 const currentLevel=status('currentLevel','เลือกปริศนา','ปริศนาที่เลือก',()=>`${creatorLevelHeading(order.indexOf(creatorLevel()),true)} — ${levelTitle(L[creatorLevel()])}`);
 const filterControl=(id,key,label,options)=>({id,group:'ค้นหาช็อต',label,kind:'select',options:[opt('ทั้งหมด','all'),...options],read:()=>state.filters[key],apply:v=>changeFilter(key,v),disabled:()=>recordPrepared,lockDuringRecording:true});
 const controls=[
  {id:'recordingMode',group:'ถ่ายคลิปอัตโนมัติ',label:'โหมดคลิป',kind:'select',options:[opt('คลิปสั้น · TikTok / Shorts','short'),opt('ทายก่อนเฉลย · TikTok / Shorts','challenge'),opt('รวมหลายด่าน · TikTok / Shorts','series'),opt('ชุดต่อเนื่อง · ประมาณ 3 นาที','episode'),opt('กำหนดเอง','custom')],read:()=>state.recordingMode,apply:applyRecordingMode},
  status('recordingSummary','ถ่ายคลิปอัตโนมัติ','แผนคลิป',recordingSummary),
- bool('advancedControls','ถ่ายคลิปอัตโนมัติ','ตัวเลือกเพิ่มเติม',()=>advancedControls,v=>{advancedControls=!!v;uiDirty=true;}),
+ {id:'creatorSettings',group:creatorGroup,label:'ตั้งค่าเพิ่มเติม',kind:'select',options:[opt('ปิด · ใช้ค่าอัตโนมัติ','none'),opt('ค้นหาและดูพรีวิวด่าน','levels'),opt('ปรับภาพและชื่อเครดิต','appearance'),opt('ปรับระดับเสียง','sound')],read:()=>creatorSettings,apply:v=>{if(Object.hasOwn(creatorDetailIds,v)){creatorSettings=v;uiDirty=true;}}},
+ bool('advancedControls','ถ่ายคลิปอัตโนมัติ','ตัวเลือกเพิ่มเติม',()=>creatorSettings!=='none',v=>{creatorSettings=v?'levels':'none';uiDirty=true;}),
  action('startAfterSix','เริ่มถ่ายต่อ','เริ่มด่าน 7 · คลิปสั้น',startAfterSix),
  {id:'shotPreset',group:'เริ่มถ่ายต่อ',label:'ลักษณะภาพ (โหมดกำหนดเอง)',kind:'select',options:S.presetList.map(p=>opt(({classic:'คลาสสิก',short:'คลิปสั้น',predict:'ให้ผู้ชมทาย',relaxed:'จังหวะช้า'})[p.id],p.id)),read:()=>state.shotPreset,apply:applyShotPreset},
  status('shotPresetDescription','เริ่มถ่ายต่อ','จังหวะของคลิป',()=>({classic:'ใช้ความเร็วและการตั้งค่าเดิม',short:'เปิดด้วยคำถาม แสดงสถานะจริง และค้างภาพเฉลยสั้น ๆ',predict:'ให้เวลาผู้ชมทายก่อนเริ่มขยับอุปกรณ์',relaxed:'แสดงการขยับอย่างช้า ๆ และจบด้วยดาว'})[state.shotPreset]),
  bool('captions','เริ่มถ่ายต่อ','คำถามเปิดช็อต / สถานะกลไก',()=>state.captions,v=>{state.captions=!!v;previewFrame=null;uiDirty=true;}),
  bool('reactiveScene','เริ่มถ่ายต่อ','สัญญาณเซนเซอร์ / ฉากตอบสนอง',()=>state.reactiveScene,v=>{state.reactiveScene=!!v;visualFeedback.reset(level,room,roomSensors,result.hits);previewFrame=null;uiDirty=true;}),
- {id:'level',group:'ถ่ายคลิปอัตโนมัติ',label:`ด่านเริ่มต้น (1–${campaign})`,kind:'select',get options(){return (advancedControls?collection():order).map(id=>opt(creatorLevelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(creatorLevel()),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
+ {id:'level',group:'ถ่ายคลิปอัตโนมัติ',label:`ด่านเริ่มต้น (1–${campaign})`,kind:'select',get options(){return (creatorSettings==='levels'?collection():order).map(id=>opt(creatorLevelHeading(order.indexOf(id),false)+' — '+levelTitle(L[id]),String(id)));},dynamicOptions:true,read:()=>String(creatorLevel()),apply:chooseLevel,disabled:()=>recordPrepared,lockDuringRecording:true},
  currentLevel,
  action('previous','เลือกปริศนา','ปริศนาก่อนหน้า',previousLevel,()=>adjacentLevelId(-1)===undefined||recordPrepared),
  action('next','เลือกปริศนา','ปริศนาถัดไป',nextLevel,()=>nextLevelId()===undefined||recordPrepared),
@@ -34194,14 +34239,47 @@ const studioPreviewControls=[
  {id:'previewFrame',group:'พรีวิวด่าน',label:'ภาพพรีวิวด่าน',kind:'preview',read:()=>previewFrame,lockDuringRecording:true}
 ];
 const hostedDockControls=[...hostedControls.filter(c=>c.id!=='previewLevels'),...studioPreviewControls];
-function getSceneControls(){
- const source=hosted?(sidePreview?hostedDockControls:hostedControls):controls;
- const ids=creatorPrimaryIds.map(id=>hosted&&id==='level'?'levelNumber':id);
- const primary=ids.map(id=>source.find(c=>c.id===id)).filter(Boolean);
- return advancedControls?[...primary,...source.filter(c=>!ids.includes(c.id)&&!creatorRetiredIds.has(c.id))]:primary;
+const creatorModeOptions=[opt('คลิปสั้น','short'),opt('ทายก่อนเฉลย','challenge'),opt('รวมปริศนา · ราว 1 นาที','series'),opt('ชุดปริศนา · ราว 3 นาที','episode')];
+function creatorAdjacentLevelId(direction){
+ const ids=collection(),position=ids.indexOf(creatorRecordingLevel());
+ return position<0?ids[0]:ids[position+direction];
 }
+function creatorControl(control){
+ const c={...control,group:creatorGroup};
+ if(c.id==='recordingMode'){c.options=creatorModeOptions;c.read=creatorRecordingMode;}
+ if(c.id==='recordingSummary')c.read=creatorRecordingSummary;
+ if(c.id==='playClip')c.apply=startCreatorClipPreview;
+ if(c.id==='level'){
+  c.read=()=>String(creatorRecordingLevel());
+  Object.defineProperty(c,'options',{get:()=>control.options});
+ }
+ if(c.id==='levelNumber')c.read=()=>Math.max(1,order.indexOf(creatorRecordingLevel())+1);
+ if(c.id==='currentLevel')c.read=()=>`${creatorLevelHeading(order.indexOf(creatorRecordingLevel()),true)} — ${levelTitle(L[creatorRecordingLevel()])}`;
+ if(c.id==='shotIdea')c.read=()=>S.forLevel(L[creatorRecordingLevel()]).question;
+ if(c.id==='previous'||c.id==='next'){
+  const direction=c.id==='previous'?-1:1;
+  c.disabled=()=>recordPrepared||creatorAdjacentLevelId(direction)===undefined;
+  c.apply=()=>{const id=creatorAdjacentLevelId(direction);if(!recordPrepared&&id!==undefined)chooseLevel(id);};
+ }
+ if(c.id==='previewStart')c.apply=()=>studioPreview(order.indexOf(creatorRecordingLevel())+1);
+ if(c.id==='previewNumber')c.read=()=>previewIndex??order.indexOf(creatorRecordingLevel())+1;
+ if(c.id==='previewSolved')c.apply=value=>studioPreview(previewIndex??order.indexOf(creatorRecordingLevel())+1,value);
+ return c;
+}
+function creatorControlsFor(source,ids){return ids.map(id=>source.find(c=>c.id===id)).filter(Boolean).map(creatorControl);}
+function getSceneControls(){
+ // Studio still normalizes descriptors while its in-game menu is selected.
+ // Keep its numeric adapter after that switch; the native menu retains its
+ // full 220-option selector independently of the SDK's 20-option limit.
+ const source=studioConnected?(sidePreview?hostedDockControls:hostedControls):controls;
+ const ids=creatorPrimaryIds.map(id=>studioConnected&&id==='level'?'levelNumber':id);
+ ids.push(...creatorDetailIds[creatorSettings]);
+ if(creatorSettings==='levels'&&sidePreview)ids.push(...studioPreviewControls.map(c=>c.id));
+ return creatorControlsFor(source,ids);
+}
+const creatorUIControls=creatorControlsFor(controls,[...new Set([...creatorPrimaryIds,...Object.values(creatorDetailIds).flat()])]);
 function buildUI(){
- const ordered=[...creatorPrimaryIds.map(id=>controls.find(c=>c.id===id)),...controls.filter(c=>!creatorPrimaryIds.includes(c.id))].filter(Boolean);
+ const ordered=creatorUIControls;
  for(const group of [...new Set(ordered.map(c=>c.group))]){
   const section=document.createElement('section'),h=document.createElement('h2'),grid=document.createElement('div');
   h.textContent=group;section.append(h);grid.className='control-grid';section.append(grid);
@@ -34209,7 +34287,8 @@ function buildUI(){
   for(const c of ordered.filter(c=>c.group===group)){
    const wrap=document.createElement('label'),label=document.createElement('span');
    wrap.className='control '+c.kind+(creatorPrimaryIds.includes(c.id)?' primary-control':'');
-   if(['recordingMode','level','playClip','advancedControls'].includes(c.id))wrap.className+=' full-width';
+   if(['recordingMode','level','playClip','creatorSettings'].includes(c.id))wrap.className+=' full-width';
+   if(c.id==='creatorSettings')wrap.className+=' settings-control';
    label.textContent=c.label;wrap.append(label);
    let el;
    if(c.kind==='action'){
@@ -34232,9 +34311,9 @@ function buildUI(){
  }
 }
 function syncUI(){
- const visible=new Set(getSceneControls().map(c=>c.id));
+ const visible=new Set(getSceneControls().map(c=>c.id==='levelNumber'?'level':c.id));
  for(const {section,ids} of creatorSections)section.hidden=!ids.some(id=>visible.has(id));
- for(const c of controls){
+ for(const c of creatorUIControls){
   const entry=creatorElements.get(c.id);if(!entry)continue;
   const {el:e,wrap}=entry;wrap.hidden=!visible.has(c.id);
   if(!visible.has(c.id))continue;
@@ -34252,11 +34331,12 @@ function syncUI(){
  }
 }
 function setHostedUI(enabled,options){
+ studioConnected=true;
  hosted=enabled===true;sidePreview=hosted&&options?.sidePreview===true;preview?.close();
  if(!sidePreview){previewIndex=null;previewSolved=false;previewFrame=null;}
  document.body.classList.toggle('studio-hosted',hosted);uiDirty=true;
 }
-function save(){return {snapshotVersion:4,recordingMode:state.recordingMode,recordingStartLevel:state.recordingStartLevel,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingPlacement:openingRoute.placement||'legacy',openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
+function save(){return {snapshotVersion:4,creatorMode:creatorRecordingMode(),recordingMode:state.recordingMode,recordingStartLevel:state.recordingStartLevel,shotPreset:state.shotPreset,captionLanguage:state.captionLanguage,captions:state.captions,reactiveScene:state.reactiveScene,outroMode:state.outroMode,predictionLeft,level:state.level,hintStep,timerEnabled:state.timer,showStopwatch:state.showStopwatch,playTime,endCard:state.endCard,finalHold:state.finalHold,clipCount:state.clipCount,outroName:state.outroName,filters:{...state.filters},...(finish?{resultCursor:{...P.project(pointer,state.level),visible:pointer.visible}}:{}),...(level.revision?{sceneRevision:level.revision,room:room.slice()}:{}),botPlan:legacyTopDrop?'legacy':'current',...(openingRoute?{openingOrigin:{...openingRoute.origin},openingPace:openingRoute.pacing,openingPlacement:openingRoute.placement||'legacy',openingLook}: {}),bot:state.bot,speed:state.speed,autoNext:state.autoNext,hud:state.hud,showCursor:state.showCursor,showBundle:state.showBundle,cinematic:state.cinematic,format:state.format,audio:state.audio,musicOffset:sound?.musicPosition()??0,elapsed,waiting,finish:finish?{...finish,earned:finish.earned.slice()}:null,winTime,objects:objects.map(p=>({...p})),selected,receiverFeedback:receiverFeedback.save()};}
 function validateSnapshot(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid Light snapshot');
  let s=input;
@@ -34268,6 +34348,7 @@ function validateSnapshot(input){
  if(s.sceneRevision!==undefined&&s.sceneRevision!==target.revision)throw Error('Unsupported scene revision');
  if(s.snapshotVersion!==undefined&&(!Number.isInteger(s.snapshotVersion)||s.snapshotVersion<1||s.snapshotVersion>4))throw Error('Unsupported snapshot version');
  if(s.recordingMode!==undefined&&!D.isMode(s.recordingMode))throw Error('Invalid recording mode');
+ if(s.creatorMode!==undefined&&(!D.isMode(s.creatorMode)||s.creatorMode==='custom'))throw Error('Invalid creator recording mode');
  if(s.recordingStartLevel!==undefined&&(!Number.isInteger(s.recordingStartLevel)||!L[s.recordingStartLevel]))throw Error('Invalid recording start level');
  if(s.shotPreset!==undefined&&!Object.hasOwn(S.presets,s.shotPreset))throw Error('Invalid shot preset');
  if(s.captionLanguage!==undefined&&!['th','en'].includes(s.captionLanguage))throw Error('Invalid caption language');
@@ -34323,6 +34404,7 @@ function restore(input){
  const {s,restart}=validateSnapshot(input);
  for(const k of ['bot','speed','autoNext','hud','showCursor','showBundle','cinematic','audio'])state[k]=s[k];
  state.recordingMode=s.recordingMode??'custom';state.recordingStartLevel=s.recordingStartLevel??s.level;recordingPlanCache=null;customPlanCache=null;
+ creatorMode=s.creatorMode??(automaticRecording()?state.recordingMode:s.shotPreset==='predict'?'challenge':'short');creatorPlanCache=null;
  state.shotPreset=s.shotPreset??'classic';state.captionLanguage='en';state.captions=s.captions??false;state.reactiveScene=s.reactiveScene??false;state.outroMode=creditMode(s.outroMode??'full');previewFrame=null;
  state.timer=s.timerEnabled??((s.snapshotVersion??1)<4);state.showStopwatch=s.showStopwatch??true;state.endCard=s.endCard??true;state.finalHold=s.finalHold??3;state.clipCount=s.clipCount??1;state.outroName=validOutroName(s.outroName)?s.outroName.trim():OUTRO_NAME;clipRun=null;captureStop=null;outro=null;state.filters={...(s.filters||filterDefaults)};
  preview?.close();recordPrepared=false;setPause(true);sound?.setEnabled(state.audio);setFormat(s.format);reset(s.level,!!s.waiting,s.musicOffset);
@@ -34346,13 +34428,14 @@ function restore(input){
 }
 const previewDialog=$('#level-preview');
 if(previewDialog&&typeof previewDialog.querySelector==='function')preview=LightLevelPreview.create(previewDialog,{
- levels:L,order,campaign,detail:previewDetail,current:()=>state.level,paint:paintLevelPreview,
+ levels:L,order,campaign,detail:previewDetail,current:creatorRecordingLevel,paint:paintLevelPreview,
  onVisibility:()=>{last=0;syncPauseAudio();}
 });
 document.addEventListener?.('visibilitychange',()=>{last=0;});
 initAudio();buildUI();reset();setFormat(state.format);syncUI();
 const registration={canvas,scene:{get controls(){return getSceneControls();},setHostedUI},recording:{
  prepareRestart(){
+  prepareCreatorRecording();
   recordPrepared=true;preview?.close();beginClip();setPause(true);
   reset(clipRun.ids[0]);recalc();draw();
  },
@@ -34360,12 +34443,12 @@ const registration={canvas,scene:{get controls(){return getSceneControls();},set
   preview?.close();
   // Studio's current-scene capture resumes existing optics and elapsed time.
   // Restart mode has already built and frozen its new take in prepareRestart.
-  if(!recordPrepared&&!clipRun&&(automaticRecording()||state.clipCount>1&&state.bot))beginClip({fromCurrent:true});
+  if(!recordPrepared&&!clipRun){prepareCreatorRecording();beginClip({fromCurrent:true});}
   recordPrepared=false;setPause(false);last=0;uiDirty=true;
  },
  onCaptureStart({requestStop}={}){
   if(typeof requestStop!=='function')return;
-  if(!clipRun)beginClip({fromCurrent:!recordPrepared});
+  if(!clipRun){prepareCreatorRecording();beginClip({fromCurrent:!recordPrepared});}
   // A callback belongs to this encoder only, including a current-scene capture
   // of an already finished take. Never retain the prior recorder's callback.
   // A new recording starting during/after an old credit must receive its own full credit.

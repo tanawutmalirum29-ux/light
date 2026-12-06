@@ -10,3 +10,8 @@
 - Preserve released levels 1–6, authored puzzle geometry, stable IDs, bot routes, and compatibility with old snapshots. Presentation must reflect real solver/receiver state.
 - Edit source files, rebuild standalone `index.html` using `node build.mjs`, and run `LIGHT_SCENE_HARBOR=1 node --test tests/*.test.cjs`. Verify all 220 title/selector/status strings, English-only Canvas and Thai standalone/hosted creator controls, legacy restore, and clips 7–9. Do not claim browser/audio/Studio capture testing unless actually performed.
 - Every release must update `simverse.game.json` (English title, semantic version and `index.html` entry point) to match `src/shell.html`. Run `node --test tests/release-integrity.test.cjs`; never merge a release with a stale manifest or standalone build.
+
+## One creator workflow
+
+- Standalone and hosted Studio Game Control must use the same curated presentation descriptors. Keep automatic clip mode and starting puzzle visible in the same group as every optional setting. Never restore the old full control categories through an advanced toggle.
+- Expose clip formats rather than a level-count or manual timing workflow. Keep legacy commands only for snapshot/API compatibility; a new creator take uses the selected automatic format. Preserve restored geometry and elapsed state until the creator starts/resumes a take.

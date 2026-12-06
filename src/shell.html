@@ -26,6 +26,7 @@ body.controls-open #ui{visibility:visible;transform:translateY(0)}
 .panel-note{flex-basis:100%;margin:0;padding:0 1px 4px;font-size:13px;line-height:1.6;color:#b2cbd8}
 #ui [hidden]{display:none!important}
 .control.full-width{grid-column:1/-1}
+.control.settings-control{margin-top:4px;padding-top:12px;border-top:1px solid #3b566a}
 #ctrl-recordingSummary{padding:11px 12px;border:1px solid #315866;border-radius:10px;background:#0a1a29;line-height:1.65;white-space:pre-line;color:#c2efe7}
 #ctrl-playClip{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb;text-align:center}
 #ui section{border:1px solid #2a4057;border-radius:14px;padding:12px;flex:1 1 250px;min-width:0;background:#101e30}
@@ -38,8 +39,6 @@ body.controls-open #ui{visibility:visible;transform:translateY(0)}
 output{font-size:14px;color:#a5e0f1;min-height:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .control select,.control input,.control button{width:100%;min-height:44px;max-width:100%;padding:9px;color:#eaf6ff;border:1px solid #3d5871;border-radius:9px;background:#1a2e42;accent-color:#8bd6ec}
 .control button{cursor:pointer;text-align:left;font-weight:550}
-#ctrl-startAfterSix{grid-column:1/-1;background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
-#ctrl-start{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb}
 #ctrl-next{border-color:#6b8ba7}
 button:disabled,input:disabled,select:disabled{opacity:.4;cursor:default}
 .control input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;flex:none}
@@ -106,8 +105,8 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
 <div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
-<span class="version">LIGHT · v4.2.1 · 220 ด่าน</span>
-<p class="panel-note">เลือกด่านและโหมด ทดลองดูคลิปได้ที่นี่<br>กดเริ่มถ่ายใน SimVerse Studio เพื่อบันทึกวิดีโอ</p>
+<span class="version">LIGHT · v4.2.2 · 220 ด่าน</span>
+<p class="panel-note">เลือกด่านและรูปแบบคลิป ระบบจัดจังหวะและจบคลิปให้<br>กดบันทึกวิดีโอใน SimVerse Studio เมื่อพร้อมถ่าย</p>
 </aside>
 
 <aside id="level-preview" aria-label="พรีวิวด่าน LIGHT" lang="th" hidden>
@@ -137,7 +136,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
  // Delegated listeners run after each generated control's own action handler.
  // Only explicit playback/navigation reveal the game. Keep selectors open
  // so creators can choose both their starting level and mode in one visit.
- panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next','ctrl-previous','ctrl-startAfterSix','ctrl-playClip'].includes(button.id))resumePlay();});
+ panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-next','ctrl-previous','ctrl-playClip'].includes(button.id))resumePlay();});
  window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open&&document.getElementById('level-preview').hidden){event.preventDefault();setOpen(false);}});
  if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener(update);
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});

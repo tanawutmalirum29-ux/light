@@ -32,6 +32,19 @@ for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','rec
 function set(id,value){const control=window.LightGame.controls.find(item=>item.id===id);assert.equal(typeof control?.apply,'function','Missing actionable control '+id);control.apply(value);}
 const get=()=>window.LightGame.getState();
 function step(count=1){for(let i=0;i<count;i++){const callbacks=raf;raf=[];now+=60;callbacks.forEach(fn=>fn(now));}}
+function finishAutomaticRecording(){
+  assert.equal(get().recordingMode,'short');assert.equal(get().speed,1);
+  for(let frame=0;frame<4000&&!get().complete;frame++)step();
+  assert.ok(get().complete,'the automatic recording must solve its actual optical scene');
+  assert.equal(get().finish.reason,'solved');
+  assert.ok(get().receivers.every(receiver=>receiver.eligible&&receiver.qualifiesNow&&receiver.status==='locked'));
+}
+// Manual optics and archived star-animation checks retain their explicit
+// compatibility fixture after the recording hooks select an automatic take.
+function classicFixture(){
+  set('recordingMode','custom');set('shotPreset','classic');
+  set('endCard',true);set('finalHold',5);set('cinematic',false);set('speed',4);
+}
 function screenPoint(point) {
   const fit=g.LightPortrait.fit(canvas.width,canvas.height), rect=canvas.getBoundingClientRect();
   return {clientX:rect.left+(fit.x+point.x*fit.s)*rect.width/canvas.width,clientY:rect.top+(fit.y+point.y*fit.s)*rect.height/canvas.height,pointerId:1,preventDefault:noop};
@@ -121,14 +134,15 @@ for(const legacyFormat of ['landscape','square','fullhd','portrait']) {
 assert.throws(()=>reg.snapshot.restore({...firstSnapshot,format:'unknown-format'}),/snapshot/i);
 set('cinematic',true);reg.recording.prepareRestart();const frozenIntro=get().intro;
 labels.length=0;step(100);assert.equal(get().intro,frozenIntro);noBranding();
-reg.recording.launch();step(300);assert.ok(get().complete);portrait();
+reg.recording.launch();finishAutomaticRecording();portrait();
+classicFixture();
 set('cinematic',false);set('bot',false);set('timer',true);set('start');step(340);
 assert.equal(get().finish.reason,'timeout');assert.equal(get().finish.stars,0);set('timer',false);
 console.log('Hosted UI, legacy snapshot migration, frozen recording intro and timeout: PASS');
 
 function manualSolve(index) {
   const level=g.LightLevels[index], O=g.LightOptics;
-  set('bot',false);set('level',String(index));set('start');step();
+  classicFixture();set('bot',false);set('level',String(index));set('start');step();
   for(const c of level.controls||[]){
     if(c.kind==='gate'){
       pointer('pointerdown',c.anchor.x,c.anchor.y);pointer('pointerup',c.anchor.x,c.anchor.y);
@@ -233,6 +247,7 @@ set('bot',true);set('start');step(Math.ceil((get().openingRoute?.duration??g.Lig
 const subset=process.env.LIGHT_SCENE_HARBOR ? legacyCampaign.slice(0,36) : [...Array.from({length:215},(_,i)=>i+1),...legacyCampaign.slice(0,36)];
 for(const index of subset) {
   const level=g.LightLevels[index], duration=g.LightChoreography.durationFor(index);
+  classicFixture();
   set('bot',true);set('level',String(index));set('start');step(Math.ceil(duration/.24)+6);
   assert.ok(get().complete,'Level '+(index+1)+' bot did not solve');assert.equal(get().hits,level.targets.length);assert.ok(get().elapsed<level.limit);
   const saved=reg.snapshot.save(), tools=JSON.stringify(get().objects), result=JSON.stringify(get().finish);
@@ -241,12 +256,12 @@ for(const index of subset) {
   reg.snapshot.restore(saved);assert.ok(get().paused&&get().complete);assert.equal(get().level,index);
   reg.recording.prepareRestart();const prepared=JSON.stringify(get().objects);step(5);
   assert.equal(JSON.stringify(get().objects),prepared);assert.equal(get().elapsed,0);
-  reg.recording.launch();step(Math.ceil(duration/.24)+6);assert.ok(get().complete);portrait();
+  reg.recording.launch();finishAutomaticRecording();portrait();
   manualSolve(index);
   console.log('Level '+(index+1)+' portrait bot, manual, snapshot and recording: PASS');
 }
 
-set('bot',true);set('level',String(g.LightLevelOrder.at(-1)));set('start');step(Math.ceil((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightLevelOrder.at(-1)))/.24)+7);
+classicFixture();set('bot',true);set('level',String(g.LightLevelOrder.at(-1)));set('start');step(Math.ceil((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightLevelOrder.at(-1)))/.24)+7);
 assert.ok(get().complete);
 assert.equal(window.LightGame.controls.find(control=>control.id==='next').disabled(),true);
 set('next');assert.equal(get().level,g.LightLevelOrder.at(-1));
