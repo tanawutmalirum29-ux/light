@@ -1,0 +1,197 @@
+{
+  "engine": "Production controller and native Canvas",
+  "sourceHashes": {
+    "src/game.js": "2ea50f34b14fba9958ad4e485741c81e9c3c902c7846e9695f1632d52d8232fd",
+    "src/recording-director.js": "e0d573ea13a7fd3d0c4056a2bb3fbb26003c41d4f029d34f731c0b115af23c88",
+    "src/choreography.js": "b11c773a9c3a350a24999dbc37603244e351d41cac4ba6d4ef41523c71cc4f60",
+    "src/shot-profiles.js": "f3db710bd12659ee5ca81baa764ae97525b1d69066cb884bd1f16b2f44689d67",
+    "src/puzzle-catalog.js": "c1c954c61d3fd39c0fa276eea31475ddb5e15033958e7c03193f2520e66742c4"
+  },
+  "videos": [
+    {
+      "number": 7,
+      "mode": "short",
+      "file": "007-auto-short-silent.mp4",
+      "opening": "007-auto-short-opening.png",
+      "solved": "007-auto-short-solved.png",
+      "estimatedSeconds": 11.54117774468085,
+      "actualSeconds": 10.333333333333334,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "acceptedStops": 1,
+      "audio": false,
+      "captures": [
+        {
+          "label": "opening",
+          "file": "007-auto-short-opening.png",
+          "seconds": 0,
+          "sourceSeconds": 0,
+          "hits": 0
+        },
+        {
+          "label": "turning point",
+          "file": "007-auto-short-turning-point.png",
+          "seconds": 6.1,
+          "sourceSeconds": 5.381013531914897,
+          "hits": 0
+        },
+        {
+          "label": "solved",
+          "file": "007-auto-short-solved.png",
+          "seconds": 7.1,
+          "sourceSeconds": 6.381013531914894,
+          "hits": 1
+        }
+      ],
+      "paintedTexts": [
+        "0 / 1",
+        "007 / 220",
+        "1",
+        "1 / 1",
+        "2",
+        "3",
+        "A",
+        "Beam",
+        "KEY DARK · LATCH STILL OPEN",
+        "KEY DARK. GATE STILL OPEN?",
+        "KEY G",
+        "LATCH AWAITS LIGHT",
+        "LATCHES OPEN 1/1",
+        "LOCKED",
+        "RECEIVERS 0/1",
+        "RECEIVERS 1/1",
+        "STORED",
+        "SimVerse",
+        "Splitter",
+        "The latch remembers. The receiver is lit.",
+        "×0",
+        "×1"
+      ]
+    },
+    {
+      "number": 8,
+      "mode": "short",
+      "file": "008-auto-short-silent.mp4",
+      "opening": "008-auto-short-opening.png",
+      "solved": "008-auto-short-solved.png",
+      "estimatedSeconds": 13.525774102155845,
+      "actualSeconds": 12.2,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "acceptedStops": 1,
+      "audio": false,
+      "captures": [
+        {
+          "label": "opening",
+          "file": "008-auto-short-opening.png",
+          "seconds": 0,
+          "sourceSeconds": 0,
+          "hits": 0
+        },
+        {
+          "label": "turning point",
+          "file": "008-auto-short-turning-point.png",
+          "seconds": 5.333333333333333,
+          "sourceSeconds": 4.723668558415121,
+          "hits": 0
+        },
+        {
+          "label": "solved",
+          "file": "008-auto-short-solved.png",
+          "seconds": 8.966666666666667,
+          "sourceSeconds": 8.721885891748475,
+          "hits": 1
+        }
+      ],
+      "paintedTexts": [
+        "0 / 1",
+        "008 / 220",
+        "1 / 1",
+        "1 / 2",
+        "2 / 2",
+        "Beam",
+        "Both eyes are lit. The final path works.",
+        "EYE 1 G",
+        "EYE 2 G",
+        "EYES LIT 1/2",
+        "EYES LIT 2/2",
+        "Flat",
+        "GATE CLOSED · RECEIVERS 0/1",
+        "GATE OPEN · RECEIVERS 0/1",
+        "HOW MANY EYES OPEN THIS GATE?",
+        "Mirror",
+        "RECEIVERS 1/1",
+        "SimVerse",
+        "Splitter",
+        "×0",
+        "×1"
+      ]
+    },
+    {
+      "number": 9,
+      "mode": "short",
+      "file": "009-auto-short-silent.mp4",
+      "opening": "009-auto-short-opening.png",
+      "solved": "009-auto-short-solved.png",
+      "estimatedSeconds": 16.754004102155847,
+      "actualSeconds": 15.333333333333334,
+      "fps": 30,
+      "width": 540,
+      "height": 960,
+      "acceptedStops": 1,
+      "audio": false,
+      "captures": [
+        {
+          "label": "opening",
+          "file": "009-auto-short-opening.png",
+          "seconds": 0,
+          "sourceSeconds": 0,
+          "hits": 0
+        },
+        {
+          "label": "turning point",
+          "file": "009-auto-short-turning-point.png",
+          "seconds": 8.5,
+          "sourceSeconds": 8.093432432432445,
+          "hits": 1
+        },
+        {
+          "label": "solved",
+          "file": "009-auto-short-solved.png",
+          "seconds": 12.1,
+          "sourceSeconds": 11.987637225081794,
+          "hits": 2
+        }
+      ],
+      "paintedTexts": [
+        "0 / 2",
+        "009 / 220",
+        "1 / 2",
+        "2 / 2",
+        "2 STILL TO LIGHT",
+        "BLUE",
+        "CAN A MIRROR CHOOSE A COLOR?",
+        "Dichroic",
+        "Flat",
+        "GREEN",
+        "GREEN ARRIVES · BLUE STILL MISSING",
+        "Green",
+        "Green turns. Blue passes. Both arrive.",
+        "Mirror",
+        "RECEIVERS 0/2",
+        "RECEIVERS 1/2",
+        "RECEIVERS 2/2",
+        "SimVerse",
+        "×0",
+        "×1",
+        "×2"
+      ]
+    }
+  ],
+  "limitations": [
+    "Silent native previews do not validate browser layout, actual Studio capture or audio."
+  ],
+  "contactSheet": "auto-recording-frames.jpg"
+}

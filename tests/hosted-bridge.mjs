@@ -34,13 +34,18 @@ try{
  await page.evaluate(()=>send('host-ui',{enabled:true}));
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostedUI));
  const latest=()=>page.evaluate(()=>messages.filter(x=>x.type==='scene'&&x.hostedUI).at(-1).controls);
- let cs=await latest();assert.ok(!cs.some(x=>x.id==='level'));
+ let cs=await latest();assert.equal(cs.length,8,'host receives the same compact creator panel');assert.ok(!cs.some(x=>x.id==='level'));
+ assert.equal(cs.find(c=>c.id==='advancedControls').value,false);
+ await page.evaluate(()=>send('scene-command',{requestId:'expand-controls',id:'advancedControls',value:true}));
+ await page.waitForFunction(()=>messages.some(x=>x.requestId==='expand-controls'&&x.ok));
+ await page.waitForFunction(()=>messages.filter(x=>x.type==='scene'&&x.hostedUI).at(-1)?.controls.some(c=>c.id==='currentLevel'));
+ cs=await latest();
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
  assert.equal(cs.find(x=>x.id==='levelNumber').input,'keypad');
  assert.ok(!cs.some(x=>x.id==='goToLevel'));
- assert.equal(cs.find(x=>x.id==='levelNumber').label,`Puzzle number (1–220)`);
+ assert.equal(cs.find(x=>x.id==='levelNumber').label,`ด่านเริ่มต้น (1–220)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
- assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Puzzle 1 / ${campaign} — `));
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`ด่าน 1 / ${campaign} — `));
  assert.ok(!cs.some(c=>['chapter','lessonFocus','lessonNumber','hint','area'].includes(c.id)));
  assert.ok(cs.find(c=>c.id==='shotIdea').value.length>0);
  const command=async (type,payload,result,ok=true)=>{
@@ -49,10 +54,11 @@ try{
   const reply=await page.evaluate(id=>messages.find(x=>x.requestId===id),payload.requestId);
   assert.equal(reply.type,result);assert.equal(reply.ok,ok,reply.message);return reply;
  };
+ await command('scene-command',{requestId:'custom-controls',id:'recordingMode',value:'custom'},'scene-result');
  let jumpSequence=0;
  const jump=async n=>{
   await command('scene-command',{requestId:'number'+n+'-'+(++jumpSequence),id:'levelNumber',value:n},'scene-result');
-  const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Puzzle ${n} / ${campaign} — `));
+  const cs=await latest();assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`ด่าน ${n} / ${campaign} — `));
  };
  const snap=async (action,requestId,json)=>command('snapshot-command',{schema:'light-spectrum.v2',action,requestId,json},'snapshot-result');
  const gameFrame=page.frameLocator('iframe');
@@ -118,12 +124,12 @@ try{
   return save;
  });
  await snap('restore','restore-legacy',JSON.stringify(legacy));
- assert.ok((await latest()).find(c=>c.id==='currentLevel').value.startsWith('Saved scene — '));
+ assert.ok((await latest()).find(c=>c.id==='currentLevel').value.startsWith('ด่านที่บันทึกไว้ — '));
  assert.equal(JSON.parse((await snap('save','saved-legacy')).json).level,29);
  await command('scene-command',{requestId:'next-from-legacy',id:'next',value:null},'scene-result');
  assert.equal(JSON.parse((await snap('save','first-modern')).json).level,order[0]);
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
- assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`Puzzle 21 / ${campaign} — `));
+ assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`ด่าน 21 / ${campaign} — `));
  console.log('Actual SimVerse bridge: all 220 puzzles are directly selectable; current and legacy snapshots restore; lesson and Archive controls are absent.');
 } finally {await browser?.close();server.close();}
