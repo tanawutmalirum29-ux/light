@@ -28,7 +28,7 @@ function physical(state){
   hits:state.hits,elapsed:state.elapsed,playTime:state.playTime,finish:state.finish});
 }
 
-test('creator defaults preserve the classic presentation and each preset applies its intended settings',()=>{
+test('the custom compatibility fixture preserves the classic presentation and each preset applies its intended settings',()=>{
  const h=create(),initial=h.get();
  assert.equal(initial.shotPreset,'classic');
  assert.equal(initial.captionLanguage,'en');
@@ -54,7 +54,7 @@ test('creator defaults preserve the classic presentation and each preset applies
 });
 
 test('startAfterSix selects public puzzle 7, clears collection filters and starts the short preset',()=>{
- const h=create(),pack=h.registration.scene.controls.find(c=>c.id==='pack').options.find(o=>o.value!=='all');
+ const h=create(),pack=h.controls.find(c=>c.id==='pack').options.find(o=>o.value!=='all');
  h.set('pack',pack.value);
  h.set('level',String(h.g.LightCampaignOrder[41]));
  h.set('pause',true);
@@ -242,7 +242,7 @@ test('changing a shot preset invalidates a hosted preview even when its puzzle n
   return element;
  };
  h.registration.scene.setHostedUI(true,{sidePreview:true});
- const frame=()=>h.registration.scene.controls.find(control=>control.id==='previewFrame').read();
+ const frame=()=>h.controls.find(control=>control.id==='previewFrame').read();
  h.set('previewNumber',7);
  const old=frame();assert.ok(old?.image);assert.equal(encodedFrames,1);
  h.set('previewNumber',7);
@@ -344,7 +344,7 @@ test('compact capture stop retries a rejected request without duplicate accepted
 
 test('Thai creator controls stay separate from English-only public titles, Canvas and legacy branding',()=>{
  const h=create(),thai=/[\u0e00-\u0e7f]/,english=value=>assert.doesNotMatch(String(value),thai);
- const controls=()=>{for(const c of h.registration.scene.controls){assert.match(c.label,thai,c.id);assert.match(c.group,thai,c.id);for(const o of c.options||[]){assert.match(o.label,thai,c.id);if(c.id==='level')english(o.label.split(' — ').at(-1));}}english(h.registration.scene.controls.find(c=>c.id==='shotIdea').read());};
+ const controls=()=>{for(const c of h.registration.scene.controls){assert.match(c.label,thai,c.id);assert.match(c.group,thai,c.id);for(const o of c.options||[]){assert.match(o.label,thai,c.id);if(c.id==='level')english(o.label.split(' — ').at(-1));}}english(h.controls.find(c=>c.id==='shotIdea').read());};
  assert.ok(!h.registration.scene.controls.some(c=>c.id==='captionLanguage'));
  controls();
  for(const id of h.g.LightCampaignOrder){english(h.g.LightLevels[id].name);for(const value of Object.values(h.g.LightShotProfiles.forLevel(h.g.LightLevels[id],'th')))english(value);}

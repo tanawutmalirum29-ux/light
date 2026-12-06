@@ -23,6 +23,11 @@ body.controls-open #ui{visibility:visible;transform:translateY(0)}
 .panel-heading h1{margin:0;font-size:18px;font-weight:700}
 #controls-close{min-height:42px;padding:8px 15px;border:1px solid #3d5a73;border-radius:10px;background:#1a2d40;color:#deeffb;cursor:pointer;font-size:14px}
 .version{flex-basis:100%;color:#829aaf;font-size:12px;padding:0 1px 2px}
+.panel-note{flex-basis:100%;margin:0;padding:0 1px 4px;font-size:13px;line-height:1.6;color:#b2cbd8}
+#ui [hidden]{display:none!important}
+.control.full-width{grid-column:1/-1}
+#ctrl-recordingSummary{padding:11px 12px;border:1px solid #315866;border-radius:10px;background:#0a1a29;line-height:1.65;white-space:pre-line;color:#c2efe7}
+#ctrl-playClip{background:linear-gradient(135deg,#226a7d,#285f52);border-color:#73c9be;font-weight:750;color:#effffb;text-align:center}
 #ui section{border:1px solid #2a4057;border-radius:14px;padding:12px;flex:1 1 250px;min-width:0;background:#101e30}
 #ui section:first-of-type{border-color:#507a91;background:#112537}
 #ui h2{margin:0 0 11px;font-size:14px;font-weight:700;color:#add0e5}
@@ -101,7 +106,8 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
 <div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
-<span class="version">LIGHT · v4.1.2 · Visual Awakening · 220 puzzles</span>
+<span class="version">LIGHT · v4.2.0 · 220 ด่าน</span>
+<p class="panel-note">เลือกด่านและโหมด ทดลองดูคลิปได้ที่นี่<br>กดเริ่มถ่ายใน SimVerse Studio เพื่อบันทึกวิดีโอ</p>
 </aside>
 
 <aside id="level-preview" aria-label="พรีวิวด่าน LIGHT" lang="th" hidden>
@@ -129,9 +135,9 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
  function resumePlay(){if(!open||wide.matches)return;open=false;update();canvas.focus({preventScroll:true});}
  toggle.addEventListener('click',()=>setOpen(!open));close.addEventListener('click',()=>setOpen(false));
  // Delegated listeners run after each generated control's own action handler.
- // Replay/navigation reveal the game; tuning controls keep the drawer open.
+ // Only explicit playback/navigation reveal the game. Keep selectors open
+ // so creators can choose both their starting level and mode in one visit.
  panel.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button&&!button.disabled&&['ctrl-start','ctrl-restart','ctrl-next','ctrl-previous','ctrl-startAfterSix','ctrl-playClip'].includes(button.id))resumePlay();});
- panel.addEventListener('change',event=>{if(['ctrl-level','ctrl-shotPreset'].includes(event.target.id)&&!event.target.disabled)resumePlay();});
  window.addEventListener('keydown',event=>{if(event.key==='Escape'&&open&&document.getElementById('level-preview').hidden){event.preventDefault();setOpen(false);}});
  if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener(update);
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});

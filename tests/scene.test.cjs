@@ -26,10 +26,10 @@ const document={querySelector(selector){return selector==='#game'?canvas:selecto
 const window={addEventListener:(name,handler)=>{windowHandlers[name]=handler;},SimVerse:{register(value){reg=value;}}};
 const g={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>raf.push(fn),console};
 vm.createContext(g);
-for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','game.js']) {
+for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','recording-director.js','game.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),g,{filename});
 }
-function set(id,value){const control=reg.scene.controls.find(item=>item.id===id);assert.equal(typeof control?.apply,'function','Missing actionable control '+id);control.apply(value);}
+function set(id,value){const control=window.LightGame.controls.find(item=>item.id===id);assert.equal(typeof control?.apply,'function','Missing actionable control '+id);control.apply(value);}
 const get=()=>window.LightGame.getState();
 function step(count=1){for(let i=0;i<count;i++){const callbacks=raf;raf=[];now+=60;callbacks.forEach(fn=>fn(now));}}
 function screenPoint(point) {
@@ -45,18 +45,22 @@ const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(g
 
 assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,652);assert.equal(g.LightCampaignLength,220);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
-assert.ok(reg.scene.controls.some(control=>control.id==='autoNext'));assert.equal(get().autoNext,false);
+assert.equal(reg.scene.controls.length,8,'default creator panel is compact');
+assert.equal(get().recordingMode,'short');
+assert.ok(!reg.scene.controls.some(control=>control.id==='autoNext'));assert.equal(get().autoNext,false);
+set('advancedControls',true);set('recordingMode','custom');set('shotPreset','classic');
+set('endCard',true);set('finalHold',5);set('stopwatch',true);set('outroMode','full');set('captions',false);set('reactiveScene',false);
 assert.ok(!reg.scene.controls.some(control=>['hint','lessonFocus','lessonNumber','chapter','area'].includes(control.id)));
 assert.equal(get().timerEnabled,false);
-const format=reg.scene.controls.find(control=>control.id==='format');
+const format=window.LightGame.controls.find(control=>control.id==='format');
 assert.equal(format.kind,'status');assert.match(format.read(),/1080.*1920/);
 assert.ok(!reg.scene.controls.some(control=>control.options?.some(option=>['landscape','square','fullhd'].includes(option.value))));
-const levelsControl=reg.scene.controls.find(control=>control.id==='level');
+const levelsControl=window.LightGame.controls.find(control=>control.id==='level');
 const firstCampaign=g.LightLevelOrder[0],firstLegacy=216,legacyCampaign=Array.from({length:216},(_,i)=>216+i);
 assert.equal(get().level,firstCampaign);
 assert.equal(levelsControl.options[0].value,String(firstCampaign));
-assert.equal(levelsControl.label,`เลือกด่าน (220)`);assert.equal(levelsControl.options.length,220);
-assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`ด่าน 1 / ${g.LightCampaignLength} — ${g.LightLevels[firstCampaign].name}`);
+assert.equal(levelsControl.label,`ด่านเริ่มต้น (1–220)`);assert.equal(levelsControl.options.length,220);
+assert.equal(window.LightGame.controls.find(c=>c.id==='currentLevel').read(),`ด่าน 1 / ${g.LightCampaignLength} — ${g.LightLevels[firstCampaign].name}`);
 assert.match(JSON.stringify(levelsControl.options[0]),/ด่าน 1/);
 assert.equal(get().complete,false);
 // Retain the old direct-rotation pointer fixture without exposing it in the v4 catalog.
@@ -211,7 +215,7 @@ const settled=JSON.stringify(get().objects);step(40);assert.equal(JSON.stringify
 set('level','0');set('speed',4);set('start');let frames=0;while(!get().finish&&frames++<300)step();assert.ok(get().finish);
 let presentation=get().presentation;
 assert.equal(presentation.slots,false);assert.equal(presentation.landed,0);assert.ok(!presentation.launched.some(Boolean));
-assert.match(reg.scene.controls.find(c=>c.id==='stars').read(),/^5 \/ 5/);assert.equal(presentation.kind,'stars');assert.equal(presentation.boardVisible,false);
+assert.match(window.LightGame.controls.find(c=>c.id==='stars').read(),/^5 \/ 5/);assert.equal(presentation.kind,'stars');assert.equal(presentation.boardVisible,false);
 step();assert.ok(get().presentation.panelAlpha>0);assert.ok(!get().presentation.launched.some(Boolean));
 labels.length=0;step(3);assert.ok(get().presentation.slots);
 assert.ok(labels.includes('5 / 5'),'the classic star panel shows earned receivers');
@@ -244,7 +248,7 @@ for(const index of subset) {
 
 set('bot',true);set('level',String(g.LightLevelOrder.at(-1)));set('start');step(Math.ceil((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightLevelOrder.at(-1)))/.24)+7);
 assert.ok(get().complete);
-assert.equal(reg.scene.controls.find(control=>control.id==='next').disabled(),true);
+assert.equal(window.LightGame.controls.find(control=>control.id==='next').disabled(),true);
 set('next');assert.equal(get().level,g.LightLevelOrder.at(-1));
 console.log('Last puzzle stops instead of entering a legacy storage slot: PASS');
 
@@ -264,10 +268,10 @@ const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value
 assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
 assert.ok(!host().some(c=>c.id==='chapter'||c.id==='lessonFocus'));assert.ok(host().find(c=>c.id==='shotIdea').value.length>0);
 assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
-assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').label,`เลขด่าน (1–220)`);
+assert.equal(window.LightGame.controls.find(c=>c.id==='levelNumber').label,`ด่านเริ่มต้น (1–220)`);
 assert.equal(host().filter(c=>c.id==='currentLevel').length,1);
 assert.equal(host().find(c=>c.id==='levelNumber').value,21);
-assert.equal(reg.scene.controls.find(c=>c.id==='levelNumber').input,'keypad');
+assert.equal(window.LightGame.controls.find(c=>c.id==='levelNumber').input,'keypad');
 assert.ok(!host().some(c=>c.id==='goToLevel'));
 set('levelNumber',22);assert.equal(get().level,order[21],'one number command selects the level');
 assert.equal(host().find(c=>c.id==='currentLevel').value,`ด่าน 22 / ${g.LightCampaignLength} — ${g.LightLevels[order[21]].name}`);
@@ -277,6 +281,6 @@ assert.equal(host().find(c=>c.id==='currentLevel').value,`ด่าน 21 / ${g.
 set('levelNumber',order.length+1);assert.equal(host().find(c=>c.id==='levelNumber').value,21);
 set('levelNumber',order.length);assert.equal(get().level,order.at(-1));
 assert.equal(host().find(c=>c.id==='currentLevel').value,`ด่าน 220 / 220 — ${g.LightLevels[order.at(-1)].name}`);
-reg.scene.setHostedUI(false);assert.equal(reg.scene.controls.find(c=>c.id==='level').options.length,order.length);
-assert.equal(reg.scene.controls.find(c=>c.id==='currentLevel').read(),`ด่าน 220 / 220 — ${g.LightLevels[order.at(-1)].name}`);
+reg.scene.setHostedUI(false);assert.equal(window.LightGame.controls.find(c=>c.id==='level').options.length,order.length);
+assert.equal(window.LightGame.controls.find(c=>c.id==='currentLevel').read(),`ด่าน 220 / 220 — ${g.LightLevels[order.at(-1)].name}`);
 console.log('Hosted level jump handles bridge limit and restores a stage above 20: PASS');

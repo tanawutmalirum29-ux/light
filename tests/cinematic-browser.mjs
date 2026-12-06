@@ -33,9 +33,12 @@ try{
  });
  await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'load'});
  await page.waitForFunction(()=>window.LightGame);
+ assert.equal(await page.evaluate(()=>LightGame.registration.scene.controls.length),8,'creator panel starts compact');
  await page.evaluate(()=>{
-  window.__set=(id,value)=>LightGame.registration.scene.controls.find(c=>c.id===id).apply(value);
-  __set('audio',false);__set('cinematic',false);__set('autoNext',false);__set('timer',false);__set('speed',1);
+  window.__set=(id,value)=>LightGame.controls.find(c=>c.id===id).apply(value);
+  __set('audio',false);__set('advancedControls',true);__set('recordingMode','custom');__set('shotPreset','classic');
+  __set('endCard',true);__set('finalHold',5);__set('stopwatch',true);__set('outroMode','full');
+  __set('cinematic',false);__set('autoNext',false);__set('timer',false);__set('speed',1);__advance();
  });
  const entry=await page.evaluate(()=>({order:Array.from(LightLevelOrder),state:LightGame.getState(),controls:LightGame.registration.scene.controls.map(c=>c.id)}));
  assert.equal(entry.order.length,220);assert.equal(entry.state.level,entry.order[0]);

@@ -1,4 +1,4 @@
-// Chromium test with the real SimVerse v9 frame bridge and native video/audio encoding.
+// Chromium test with the real SimVerse frame bridge and native video/audio encoding.
 // LIGHT_FRAME_BRIDGE must refer to SimVerse src/runtime/frame-bridge.js.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -34,7 +34,7 @@ try{
  const diag=()=>body.evaluate(()=>LightGame.audioDiagnostics());
  await frame.locator('#game').click({position:{x:180,y:320}});
  await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.LightGame.audioDiagnostics().playing);
- const ctl=(id,value)=>body.evaluate((_,[id,value])=>LightGame.registration.scene.controls.find(c=>c.id===id).apply(value),[id,value]);
+ const ctl=(id,value)=>body.evaluate((_,[id,value])=>LightGame.controls.find(c=>c.id===id).apply(value),[id,value]);
  await body.evaluate(()=>{
   const {audioContext:c,audioStream:s}=LightGame.registration;
   const input=c.createMediaStreamSource(s),meter=c.createAnalyser();meter.fftSize=1024;input.connect(meter);

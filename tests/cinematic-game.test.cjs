@@ -6,7 +6,7 @@ const {create}=require('./game-harness.cjs');
 // The harness substitutes only the DOM, clock and Canvas surface.
 const h=create(),{g,get,set,step,registration}=h;
 const order=Array.from(g.LightCampaignOrder);
-const control=id=>registration.scene.controls.find(c=>c.id===id);
+const control=id=>h.controls.find(c=>c.id===id);
 const clearFilters=()=>{for(const id of ['pack','category','difficulty','durationClass'])set(id,'all');};
 function select(id,{bot=true,speed=1}={}){
  set('autoNext',false);set('timer',false);set('cinematic',false);set('speed',speed);
@@ -21,7 +21,7 @@ function solve(id,{speed=1}={}){
  return state;
 }
 
-test('real stopwatch is visible by default, independent of simulation speed and freezes on pause and solve',()=>{
+test('the classic stopwatch is visible and independent of simulation speed and freezes on pause and solve',()=>{
  assert.equal(get().showStopwatch,true);
  select(order[0],{bot:false,speed:.5});const start=get();
  step(20,50);const slow=get();assert.ok(Math.abs(slow.playTime-start.playTime-1)<1e-8);

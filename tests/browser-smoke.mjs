@@ -39,7 +39,7 @@ try {
  });
  await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'load'});
  await page.waitForFunction(()=>window.LightGame);
- await page.evaluate(()=>{window.__set=(id,value)=>LightGame.registration.scene.controls.find(control=>control.id===id).apply(value);__set('audio',false);__set('cinematic',false);__set('timer',false);__set('autoNext',false);__set('speed',4);});
+ await page.evaluate(()=>{window.__set=(id,value)=>LightGame.controls.find(control=>control.id===id).apply(value);__set('audio',false);__set('advancedControls',true);__set('recordingMode','custom');__set('shotPreset','classic');__set('endCard',true);__set('finalHold',5);__set('stopwatch',true);__set('outroMode','full');__set('cinematic',false);__set('timer',false);__set('autoNext',false);__set('speed',4);__advance();});
  const order=await page.evaluate(()=>Array.from(LightLevelOrder));
  const entry=await page.evaluate(()=>({id:LightGame.getState().level,first:document.querySelector('#ctrl-level').options[0].value}));
  assert.deepEqual(entry,{id:order[0],first:String(order[0])});
@@ -66,7 +66,7 @@ try {
   assert.ok(early.finish.time-early.stableAt>=.18&&early.finish.time-early.stableAt<=.36);
   assert.ok(early.finish.time<=early.total&&!early.pointerVisible);
   assert.ok(early.panel>0&&!early.stars);
-  assert.equal(early.kind,'stars');assert.match(early.title,/Puzzle 1 \/ 220/);assert.ok(early.idea.length>0);
+  assert.equal(early.kind,'stars');assert.match(early.title,/ด่าน 1 \/ 220/);assert.ok(early.idea.length>0);
   assert.equal(await page.locator('#ctrl-lessonFocus').count(),0);assert.equal(await page.locator('#ctrl-hint').count(),0);
   await page.evaluate(()=>{__advance(4);});
   await page.locator('#game').screenshot({path:path.join(out,'first-result-portrait.png')});

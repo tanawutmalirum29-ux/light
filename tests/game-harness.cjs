@@ -1,8 +1,8 @@
 // Run the production game/controller without a browser. The optional native
 // Canvas mode also renders production light fields, hardware and text to PNG.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','level-preview.js','game.js'];
-function create({render=false,renderScale=1}={}){
+const files=['optics.js','portrait-layout.js','light-renderer.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','music.js','action-audio.js','level-preview.js','recording-director.js','game.js'];
+function create({render=false,renderScale=1,defaults=false}={}){
  if(!Number.isFinite(renderScale)||renderScale<=0||renderScale>1)throw Error('Invalid QA render scale');
  const noop=()=>{},ids={},keys={},classes=new Set();let native=null,frames=[],clock=0,registration,mainCreated=false,mainSurface=null;
  if(render){
@@ -61,12 +61,20 @@ function create({render=false,renderScale=1}={}){
   if(!render&&file==='light-renderer.js')g.LightRenderer={create:()=>({setField:noop,draw:noop,getDiagnostics:()=>({})})};
  }
  const get=()=>window.LightGame.getState();
- function set(id,value){const control=registration.scene.controls.find(c=>c.id===id);if(!control?.apply)throw Error('Missing control '+id);control.apply(value);}
+ function set(id,value){const control=window.LightGame.controls.find(c=>c.id===id);if(!control?.apply)throw Error('Missing control '+id);control.apply(value);}
  function step(count=1,milliseconds=60){for(let i=0;i<count;i++){const pending=frames;frames=[];clock+=milliseconds;for(const callback of pending)callback(clock);}}
  function screenPointer(kind,p){const fit=g.LightPortrait.fit(canvas.width,canvas.height),rect=canvas.getBoundingClientRect();canvas.listeners[kind]({clientX:rect.left+(fit.x+p.x*fit.s)*rect.width/canvas.width,clientY:rect.top+(fit.y+p.y*fit.s)*rect.height/canvas.height,pointerId:1,preventDefault:noop});}
  const pointer=(kind,p)=>screenPointer(kind,g.LightPortrait.project(p,get().level));
  const tap=p=>{pointer('pointerdown',p);pointer('pointerup',p);step();};
- set('audio',false);set('cinematic',false);set('speed',4);set('bot',false);
- return {g,get,set,step,pointer,screenPointer,tap,canvas,renderCanvas:mainSurface||canvas,registration,keys,native};
+ set('audio',false);
+ // Optics and legacy-shot regressions keep their explicit classic fixture.
+ // New creator/capture tests opt into the production defaults with defaults:true.
+ if(!defaults){
+  set('advancedControls',true);set('recordingMode','custom');set('shotPreset','classic');
+  set('speed',.5);set('endCard',true);set('finalHold',5);set('stopwatch',true);
+  set('outroMode','full');set('captions',false);set('reactiveScene',false);
+  set('cinematic',false);set('speed',4);set('bot',false);
+ }
+ return {g,get,set,get controls(){return window.LightGame.controls;},step,pointer,screenPointer,tap,canvas,renderCanvas:mainSurface||canvas,registration,keys,native};
 }
 module.exports={create};

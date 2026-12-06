@@ -124,18 +124,19 @@ function scene() {
   let pending=[],now=0;
   const context={window,document,innerWidth:1366,innerHeight:900,requestAnimationFrame:fn=>pending.push(fn),console};
   vm.createContext(context);
-  for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js']) {
+  for(const filename of ['optics.js','portrait-layout.js','light-renderer.js','room-controls.js','harbor-levels.js','campaign-curriculum.js','campaign-focus.js','campaign-systems.js','levels.js','cinematic-puzzles.js','puzzle-catalog.js','campaign-replay.js','cinematic-director.js','choreography.js','receiver-feedback.js','shot-profiles.js','visual-feedback.js','recording-director.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',filename),'utf8'),context,{filename});
   }
   context.createLightAudio=()=>({setPaused:noop,setEnabled:noop,stopAll:noop,enable:noop,needsGesture:()=>false,status:()=> 'Test',getVolume:()=>.78,setVolume:noop,restartMusic:noop,musicPosition:()=>0,getMusicVolume:()=>.56,setMusicVolume:noop,play:(name,...args)=>cues.push({name,args})});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8'),context,{filename:'game.js'});
   const registration=window.LightGame.registration;
   const get=()=>window.LightGame.getState();
-  const set=(id,value)=>registration.scene.controls.find(control=>control.id===id).apply(value);
+  const set=(id,value)=>window.LightGame.controls.find(control=>control.id===id).apply(value);
   function advance(seconds) {
     const frames=Math.ceil(seconds/.01-1e-9);
     for(let i=0;i<frames;i++) {const callbacks=pending;pending=[];now+=10;for(const callback of callbacks)callback(now);}
   }
+  set('advancedControls',true);set('recordingMode','custom');set('shotPreset','classic');set('endCard',true);set('finalHold',5);set('stopwatch',true);set('outroMode','full');set('captions',false);set('reactiveScene',false);
   set('level','0');set('speed',1);set('cinematic',false);set('bot',false);set('start');advance(.01);
   function loadObjects(objects, selected='m') {
     set('start');
@@ -151,7 +152,7 @@ function scene() {
   const key=(value,extra={})=>windowHandlers.keydown({key:value,target:canvas,preventDefault:noop,...extra});
   const screenPoint=point=>context.LightPortrait.project(point,get().level);
   const setRawAngle=angle=>set('toola',context.LightOptics.angleDiff(0,angle+context.LightPortrait.angleFor(get().level))*180/Math.PI);
-  return {context,canvas,registration,get,set,advance,loadObjects,cues,pointer,key,screenPoint,setRawAngle};
+  return {context,canvas,registration,get controls(){return window.LightGame.controls;},get,set,advance,loadObjects,cues,pointer,key,screenPoint,setRawAngle};
 }
 
 let cachedCases;
@@ -273,7 +274,7 @@ test('reset clears receiver feedback and partial snapshots retain only earned ac
 test('fine controls and keyboard preserve small angular and positional adjustments', () => {
   const h=scene(),cases=opticalCases(),mirror=()=>h.get().objects.find(p=>p.id==='m');
   h.loadObjects(cases.qualifying.objects);
-  const controls=h.registration.scene.controls;
+  const controls=h.controls;
   assert.equal(controls.find(c=>c.id==='toola').step,.025);
   assert.equal(controls.find(c=>c.id==='toolx').step,.1);
   assert.equal(controls.find(c=>c.id==='tooly').step,.1);
