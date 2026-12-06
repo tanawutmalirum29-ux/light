@@ -263,7 +263,7 @@ test('a fresh creator capture of a legacy snapshot uses the displayed automatic 
  assert.ok(summary.startsWith('ด่าน 7 · 1 ด่าน'));
  assert.ok(summary.includes('เครดิต SimVerse 4.5'));
  h.registration.recording.prepareRestart();
- assert.equal(h.get().recordingMode,'short');assert.equal(h.get().speed,1);
+ assert.equal(h.get().recordingMode,'short');assert.equal(h.get().speed,.75);
  assert.equal(h.registration.snapshot.save().finalHold,2);
  assert.deepEqual(list(h.get().clipRun.ids),[h.g.LightLevelOrder[6]]);
  assert.equal(planText(h),summary,'the actual take must match the plan shown before Record');
@@ -280,7 +280,7 @@ test('current-scene legacy capture adopts the visible mode without moving object
  assert.equal(creatorControl(h,'recordingMode').read(),'short');
  const requests=capture(h);
  assert.equal(sceneState(h),before);
- assert.equal(h.get().recordingMode,'short');assert.equal(h.get().speed,1);
+ assert.equal(h.get().recordingMode,'short');assert.equal(h.get().speed,.75);
  assert.equal(h.get().clipRun.ids.length,1);
  until(h,s=>s.outro?.stopAccepted);
  assert.equal(h.get().finish.reason,'solved');
@@ -299,7 +299,7 @@ test('the chosen automatic format survives a legacy scene snapshot and prepares 
   assert.equal(creatorControl(h,'recordingMode').read(),mode);
   const summary=planText(h);
   h.registration.recording.prepareRestart();
-  assert.equal(h.get().recordingMode,mode);assert.equal(h.get().speed,1);
+  assert.equal(h.get().recordingMode,mode);assert.equal(h.get().speed,.75);
   assert.equal(h.get().recordingPlan.mode,mode);
   assert.equal(planText(h),summary,mode+' preparation must match the displayed plan');
  }

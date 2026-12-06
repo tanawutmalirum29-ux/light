@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {create}=require('./game-harness.cjs');
-const primary=['recordingMode','level','recordingSummary','playClip','pause','audio','audioStatus','creatorSettings'];
-const retired=['advancedControls','start','restart','startAfterSix','shotPreset','speed','clipCount','finalHold','outroMode','relaxedPace','autoNext','cinematic','endCard','timer','bot','shotDuration','twoShotDuration','clipTotal','clipRange','clipProgress','endingMode','toolx','tooly','toola'];
+const primary=['recordingMode','level','speed','recordingSummary','playClip','pause','audio','audioStatus','creatorSettings'];
+const retired=['advancedControls','start','restart','startAfterSix','shotPreset','clipCount','finalHold','outroMode','relaxedPace','autoNext','cinematic','endCard','timer','bot','shotDuration','twoShotDuration','clipTotal','clipRange','clipProgress','endingMode','toolx','tooly','toola'];
 const settings=['none','levels','appearance','sound'];
 const thai=/[\u0e00-\u0e7f]/;
 const visible=h=>h.registration.scene.controls;
@@ -80,7 +80,7 @@ test('hosted numeric selection reaches all 220 puzzles with the mode selector al
  assert.equal(number.read(),220);
  apply(h,'creatorSettings','levels');assertUnified(h,true);
  for(const id of ['previewStart','previewNumber','previewSolved','previewFrame'])assert.equal(ids(h).filter(value=>value===id).length,1,id);
- apply(h,'creatorSettings','none');assert.equal(visible(h).length,8);
+ apply(h,'creatorSettings','none');assert.equal(visible(h).length,primary.length);
  h.registration.scene.setHostedUI(false);h.step();assertUnified(h,true);
  assert.equal(visible(h).find(c=>c.id==='levelNumber').max,220);
  assert.equal(h.controls.find(c=>c.id==='level').options.length,220);
@@ -143,7 +143,7 @@ test('preparing capture locks every visible setting, including the unified previ
  const h=create({defaults:true});apply(h,'creatorSettings','appearance');apply(h,'recordingMode','series');
  h.registration.recording.prepareRestart();
  const before=JSON.stringify(h.registration.snapshot.save()),shown=ids(h);
- for(const [id,value] of [['recordingMode','episode'],['creatorSettings','none'],['level',String(h.g.LightCampaignOrder[20])],['outroName','New channel'],['playClip',undefined]])apply(h,id,value);
+ for(const [id,value] of [['recordingMode','episode'],['creatorSettings','none'],['level',String(h.g.LightCampaignOrder[20])],['outroName','New channel'],['speed',2],['playClip',undefined]])apply(h,id,value);
  assert.deepEqual(ids(h),shown);assert.equal(JSON.stringify(h.registration.snapshot.save()),before);
  for(const c of visible(h).filter(c=>c.apply)){assert.equal(c.lockDuringRecording,true,c.id);assert.equal(c.disabled(),true,c.id);}
  h.registration.recording.launch();
@@ -164,7 +164,7 @@ test('legacy custom snapshots keep their scene but expose a valid automatic reco
    const summary=visible(h).find(c=>c.id==='recordingSummary').read();
    assert.doesNotMatch(summary,/undefined|NaN|เลือกจำนวนด่าน/);assert.match(summary,/เครดิต SimVerse 4\.5 วิ/);
   }
-  apply(h,'playClip');assert.equal(h.get().recordingMode,'short');assert.equal(h.get().speed,1);
+  apply(h,'playClip');assert.equal(h.get().recordingMode,'short');assert.equal(h.get().speed,.75);
   assert.equal(h.get().clipRun.ids.length,1,'the old seventeen-level setting cannot silently control the new clip');
   assert.equal(h.get().clipRun.ids[0],order[6]);assertUnified(h,hosted);
  }
@@ -183,5 +183,31 @@ test('every mode stays selected across optional sections and reports complete ac
    const summary=visible(h).find(c=>c.id==='recordingSummary').read();
    assert.doesNotMatch(summary,/undefined|NaN/);assert.match(summary,/เครดิต SimVerse 4\.5 วิ/);
   }
+ }
+});
+
+test('playback speed is visible, defaults to 0.75x and retimes the automatic preview in both creator surfaces',()=>{
+ for(const hosted of [false,true]){
+  const h=create({defaults:true}),order=Array.from(h.g.LightCampaignOrder);
+  if(hosted)h.registration.scene.setHostedUI(true,{sidePreview:true});
+  assert.equal(h.get().speed,.75);assert.equal(visible(h).find(c=>c.id==='speed').read(),.75);
+  apply(h,hosted?'levelNumber':'level',hosted?7:String(order[6]));
+  const original=h.get().autoPacing.duration,slow=h.get().recordingPlan.contentSeconds;
+  const native=h.g.document.querySelector('#ctrl-speed');
+  if(hosted)apply(h,'speed',1.5);else{native.value='1.5';native.onchange();}
+  assert.equal(h.get().speed,1.5);assert.equal(h.get().recordingMode,'short');
+  assert.ok(Math.abs(h.get().autoPacing.duration*2-original)<1e-8);
+  assert.ok(h.get().recordingPlan.contentSeconds<slow);
+  assert.equal(h.get().recordingPlan.outroSeconds,4.5);
+  apply(h,'recordingMode','series');assert.equal(h.get().speed,1.5);
+  apply(h,'playClip');h.step(40);
+  const before=h.get(),queue=Array.from(before.clipRun.ids),saved=h.registration.snapshot.save();
+  apply(h,'speed',.75);
+  assert.equal(h.get().elapsed,before.elapsed);assert.equal(JSON.stringify(h.get().objects),JSON.stringify(before.objects));
+  assert.deepEqual(Array.from(h.get().clipRun.ids),queue);
+  assert.equal(h.get().recordingMode,'series');
+  h.registration.snapshot.restore(saved);assert.equal(h.get().speed,1.5);
+  assert.equal(visible(h).find(c=>c.id==='speed').read(),1.5);
+  h.registration.recording.prepareRestart();apply(h,'speed',2);assert.equal(h.get().speed,1.5);
  }
 });
