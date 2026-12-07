@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 227 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 228 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -250,5 +250,26 @@ test('Power cues identify a centered correct-color route without mislabeling str
   const status=S.textForState({scene,hits:partial.hits,receiverCue:timing.read(expected)});
   assert.equal(status.kind,'power');
   if(id===615)assert.equal(status.detail,'SECOND RECEIVER LIT · RECEIVERS 1/2');
+ }
+});
+
+test('live-door cues report stored keys and the separate relay doors',()=>{
+ const cases=[
+  [635,1,'KEY STORED · LIVE GATE CLOSED',false],
+  [636,0,'LIVE GATE OPEN · KEY STILL NEEDED',true],
+  [636,1,'KEY STORED · LIVE GATE OPEN',true],
+  [637,-1,'LIVE GATE OPEN · KEY STILL NEEDED',true],
+  [637,0,'KEY STORED · LIVE GATE CLOSED',false],
+  [637,2,'KEY DARK · LIVE GATE OPEN',true],
+  [659,-1,'BOTH GATES CLOSED',false],
+  [659,0,'GATE 1 OPEN · GATE 2 CLOSED',false],
+  [659,1,'BOTH GATES OPEN · WHITE STILL DARK',true]
+ ];
+ for(const [id,action,expected,gate] of cases){
+  const scene=L[id];let observed,without;
+  const final=X.replay(scene,{onStep(p,_,i){if(i===action){observed=caption(scene,p);without=caption(scene,p,{sensors:[]});}}});
+  assert.equal(observed.text,expected);assert.equal(observed.gateOpen,gate);assert.equal(observed.targetLit,0);
+  assert.notEqual(without.text,expected);
+  assert.equal(caption(scene,final,{complete:true}).kind,'success');
  }
 });

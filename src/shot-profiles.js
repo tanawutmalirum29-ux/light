@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 228:copy({hook:'CAN ONE GATE OPEN THE NEXT?',question:'Can the first gate pass the light needed by the second, then let white through both?',success:'The first gate feeds the second. White reaches the receiver.'}),
+ 196:copy({hook:'WHAT DOES THE LATCH REMEMBER?',question:'Can you save the key first, then open the live gate?',success:'The key stays stored and the live gate passes light.'}),
+ 197:copy({hook:'AN OPEN GATE IS ONLY THE FIRST STEP',question:'Can you open the passage and still store the key for the final route?',success:'The passage is open and the latch remembers its key.'}),
+ 198:copy({hook:'CAN THE KEY STAY STORED WHILE THE GATE REOPENS?',question:'Can you reopen the live gate without losing the key you saved?',success:'The key stays stored and the live gate is open.'}),
  227:copy({hook:'WHY IS ONE RED BEAM NOT ENOUGH?',question:'Can you find a screen position that lets both beams reach the same receiver?',success:'Both beams pass through the windows and power the receiver together.'}),
  133:copy({hook:'ONE ROUTE REACHES. IS IT ENOUGH?',question:'Can both green paths feed the same receiver?',success:'Both paths power the green receiver together.'}),
  134:copy({hook:'CAN TWO RED ROUTES POWER ONE RECEIVER?',question:'Can you bring both red routes back to the same receiver?',success:'The two routes power the red receiver together.'}),
@@ -184,15 +188,34 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
    :remembered.length===1?label(remembered[0])+' KEY DARK · BOTH GATES OPEN':targets;
   return result(remembered.length?'memory':'gate',headline,detail,{gateOpen:unlocked.length===2});
  }
+ const duals=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='dual'&&c.sensors?.length);
+ const observed=(i,j)=>list.some(s=>s?.controlIndex===i&&s.sensorIndex===j&&typeof s.lit==='boolean');
+ if((source===196||source===197||source===198)&&latches.length===1&&duals.length===1){
+  const key=latches[0].index,live=duals[0].index;
+  if(observed(key,0)&&duals[0].c.sensors.every((_,j)=>observed(live,j))){
+   const gateOpen=room?.[live]===1,stored=room?.[key]===1;
+   if(stored){
+    const dark=!sensorLit(key,0);
+    return result(dark?'memory':'gate',(dark?'KEY DARK':'KEY STORED')+' · LIVE GATE '+(gateOpen?'OPEN':'CLOSED'),
+     dark?'LATCH STILL OPEN · '+targets:targets,{gateOpen});
+   }
+   if(gateOpen)return result('gate','LIVE GATE OPEN · KEY STILL NEEDED',targets,{gateOpen:true});
+  }
+ }
  if(remembered.length){
   const text=latches.length===1?'KEY DARK · LATCH STILL OPEN':'KEYS DARK · '+remembered.length+' LATCHES REMEMBER';
   return result('memory',text,targets,{lit:unlocked.length,total:latches.length,gateOpen:true});
  }
- const duals=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='dual'&&c.sensors?.length);
  if(duals.length){
   const total=duals.reduce((sum,{c})=>sum+c.sensors.length,0),lit=duals.reduce((sum,{c,index})=>sum+c.sensors.filter((_,i)=>sensorLit(index,i)).length,0),open=duals.filter(({index})=>room?.[index]===1).length;
   const gateOpen=open===duals.length;
   const gate=duals.length===1?(gateOpen?'GATE OPEN':'GATE CLOSED'):'GATES OPEN '+open+'/'+duals.length;
+  if(source===228&&duals.length===2&&duals.every(({c,index})=>c.sensors.every((_,j)=>observed(index,j)))){
+   const first=room?.[duals[0].index]===1,second=room?.[duals[1].index]===1;
+   const relayNote=gateOpen?(targetLit?'BOTH GATES OPEN':'BOTH GATES OPEN · WHITE STILL DARK'):
+    first?'GATE 1 OPEN · GATE 2 CLOSED':'BOTH GATES CLOSED';
+   if(!second||first)return result(open?'gate':'sensors',relayNote,'EYES LIT '+lit+'/'+total+' · '+targets,{lit,total,gateOpen});
+  }
   if(source===226&&duals.length===1){
    const i=duals[0].index;
    const red=list.find(s=>s.controlIndex===i&&s.sensorIndex===0)?.receiver;

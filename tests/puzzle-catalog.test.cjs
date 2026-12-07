@@ -12,13 +12,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 227 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,659);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 228 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,660);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,657,655,658,650,654,656,651]);
- assert.equal(globalThis.LightCampaignLength,227);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,227);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,227);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,657,655,658,650,654,659,656,651]);
+ assert.equal(globalThis.LightCampaignLength,228);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,228);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,228);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -86,8 +86,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the eleven additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,226],[58,657,222,33],[92,655,129,146],[99,658,37,52],[129,650,157,171],[138,654,115,20],[161,656,103,86],[226,651,215,216]];
+test('the twelve additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,226],[58,657,222,33],[92,655,129,146],[99,658,37,52],[129,650,157,171],[138,654,115,20],[155,659,107,82],[162,656,103,86],[227,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -96,7 +96,7 @@ test('the eleven additions sit between their intended neighboring puzzles and pr
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,227);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,228);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();
@@ -235,4 +235,18 @@ test('Power Through Twin Windows needs the middle stop and the sum of two weak r
  }
  room.actions.forEach((_,i)=>assert.equal(
   X.replay({...room,actions:room.actions.filter((_,j)=>i!==j)}).result.bundle.count,0,'omit action '+i));
+});
+
+test('The Two Gate Relay uses the first door to feed the second and closes on signal loss',()=>{
+ const room=L[659],states=[];
+ X.replay(room,{onStep(p){states.push([p.room.slice(),p.result.bundle.count]);}});
+ assert.deepEqual(states,[[[0,0],0],[[1,0],0],[[1,1],0],[[1,1],1]]);
+ room.solution.forEach(tool=>assert.equal(X.replay(room,{omitTool:tool.id}).result.bundle.count,0));
+ const alternate=[room.actions[1],room.actions[2],room.actions[0]],ordered=[];
+ X.replay({...room,actions:alternate},{onStep(p){ordered.push(p.room.slice());}});
+ assert.deepEqual(ordered,[[0,0],[0,0],[0,0],[1,1]]);
+ for(const [tool,doors] of [[room.solution[0],[0,0]],[room.solution[1],[1,0]]]){
+  const p=X.replay({...room,actions:[...room.actions,{kind:'optic',id:tool.id,placed:false}]});
+  assert.deepEqual(p.room,doors);assert.equal(p.result.bundle.count,0);
+ }
 });

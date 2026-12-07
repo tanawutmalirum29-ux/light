@@ -2056,5 +2056,280 @@ module.exports = [
     "cinematicTurningPoints": [
       0
     ]
+  },
+  {
+    "name": "The Two Gate Relay",
+    "source": {
+      "x": 110,
+      "y": 165,
+      "a": 0,
+      "bandpass": 470,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 220,
+        "y": 293,
+        "a": -1.5707963267948966,
+        "bandpass": 650,
+        "power": 1
+      },
+      {
+        "x": 110,
+        "y": 335,
+        "a": 0,
+        "bandpass": 530,
+        "power": 1
+      },
+      {
+        "x": 430,
+        "y": 520,
+        "a": 0,
+        "bandpass": 410,
+        "power": 1
+      },
+      {
+        "x": 110,
+        "y": 460,
+        "a": 0,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "first-upper",
+        "x": 360,
+        "y": 80,
+        "w": 18,
+        "h": 220
+      },
+      {
+        "id": "first-lower",
+        "x": 360,
+        "y": 485,
+        "w": 18,
+        "h": 135
+      },
+      {
+        "id": "second-upper",
+        "x": 615,
+        "y": 80,
+        "w": 18,
+        "h": 340
+      },
+      {
+        "id": "second-lower",
+        "x": 615,
+        "y": 500,
+        "w": 18,
+        "h": 120
+      }
+    ],
+    "controls": [
+      {
+        "id": "first-gate",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "blue-eye",
+            "x": 270,
+            "y": 165,
+            "i": 3,
+            "r": 16,
+            "precision": {
+              "purity": 0.86,
+              "minEnergy": 2,
+              "minBandEnergy": 1
+            }
+          },
+          {
+            "id": "red-eye",
+            "x": 304,
+            "y": 225,
+            "i": 0,
+            "r": 16,
+            "precision": {
+              "purity": 0.86,
+              "minEnergy": 2,
+              "minBandEnergy": 1
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "first-door",
+            "x": 360,
+            "y": 300,
+            "w": 18,
+            "h": 185
+          },
+          "center": {
+            "x": 369,
+            "y": 392.5
+          }
+        },
+        "label": "GATE 1"
+      },
+      {
+        "id": "second-gate",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "violet-eye",
+            "x": 552,
+            "y": 520,
+            "i": 4,
+            "r": 16,
+            "precision": {
+              "purity": 0.86,
+              "minEnergy": 2,
+              "minBandEnergy": 1
+            }
+          },
+          {
+            "id": "green-eye",
+            "x": 480,
+            "y": 417,
+            "i": 2,
+            "r": 16,
+            "precision": {
+              "purity": 0.86,
+              "minEnergy": 2,
+              "minBandEnergy": 1
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "second-door",
+            "x": 615,
+            "y": 420,
+            "w": 18,
+            "h": 80
+          },
+          "center": {
+            "x": 624,
+            "y": 460
+          }
+        },
+        "label": "GATE 2"
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-key-turn",
+        "type": "mirror",
+        "x": 220,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "green-key-turn",
+        "type": "mirror",
+        "x": 480,
+        "y": 335,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "white-output-turn",
+        "type": "mirror",
+        "x": 760,
+        "y": 460,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "white-receiver",
+        "x": 760,
+        "y": 365,
+        "i": 2,
+        "mode": "broadband",
+        "minBands": 4,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 16,
+          "minEnergy": 2,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-key-turn",
+        "x": 220,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "green-key-turn",
+        "x": 480,
+        "y": 335,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "white-output-turn",
+        "x": 760,
+        "y": 460,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 228,
+    "puzzleSourceNumber": 228,
+    "nameTh": "ส่งต่อประตูแสงสองชั้น",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "first-gate",
+      "second-gate"
+    ],
+    "designChanges": [
+      "authored-two-live-gates-in-series",
+      "gate-one-transmits-key-for-gate-two",
+      "independent-white-service-beam"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "first-gate"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "second-gate"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
   }
 ];

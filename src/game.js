@@ -304,7 +304,7 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
   }else if(c.kind==='latch'||c.kind==='dual'){
    const w=c.door?.wall||c.door||c.wall,b=O.wallBounds(w),door=c.door?.center||V(b.x+b.w/2,b.y+b.h/2),own=sensors.filter(q=>q.controlIndex===i);
    if(!front){
-    doorFrame(c.door||c.wall,tint,state.reactiveScene?'':label+(c.kind==='latch'?' · KEY':' · AND'),index);
+    doorFrame(c.door||c.wall,tint,c.kind==='dual'&&c.label?c.label:state.reactiveScene?'':label+(c.kind==='latch'?' · KEY':' · AND'),index);
     for(const entry of own)roomWire(entry.target,door,tint);
    }else{
     const opened=!!positions[i];circle(door.x,door.y,6,opened?'#a3e9b4':'#b58b6d','#112932',1.5);
