@@ -220,10 +220,14 @@ test('each creator preset and a prepared recording select the upright route',()=
  assert.deepEqual(physical(get()),first);
 });
 
+// Use the published room identities so inserting a puzzle cannot swap the
+// intended mirror pickup fixture for a different room.
+const snapshotMirrorFixtures = [432, 438, 440, 501, 557, 631, 642];
+
 test('new snapshots resume pickup and handle-turn poses without changing the timeline',()=>{
  let checked=0;
- for(const number of [1,7,9,72,129,203,214])for(const kind of ['lift','rotate']){
-  const id=order[number-1];select(id,1);
+ for(const id of snapshotMirrorFixtures)for(const kind of ['lift','rotate']){
+  const number=order.indexOf(id)+1;select(id,1);
   const route=currentRoute(),beat=beats(route).find(b=>b.step[0]===kind&&O.isMirror(g.LightLevels[id].solution.find(p=>p.id===b.step[3])?.type));
   assert.ok(beat,`${number} has a mirror ${kind} fixture`);
   const target=beat.start+beat.step[1]*.45;
@@ -244,8 +248,8 @@ test('new snapshots resume pickup and handle-turn poses without changing the tim
 });
 
 test('unmarked older snapshots retain their exact legacy pickup and resave the legacy placement mode',()=>{
- for(const number of [1,7,9,72,129,203,214]){
-  const id=order[number-1];select(id,1);
+ for(const id of snapshotMirrorFixtures){
+  const number=order.indexOf(id)+1;select(id,1);
   const saved=registration.snapshot.save(),route=C.openingFrom(id,saved.openingOrigin,false,saved.openingPace);
   const beat=beats(route).find(b=>b.step[0]==='lift'&&O.isMirror(g.LightLevels[id].solution.find(p=>p.id===b.step[3])?.type));
   assert.ok(beat);
