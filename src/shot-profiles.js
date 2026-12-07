@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 232:copy({hook:'THREE COLORS. ONE WHITE BEAM.',question:'Can you pick off red, green, and blue without interrupting the colors that are still traveling?',success:'Each coating sends its own color to a separate receiver.'}),
+ 34:copy({hook:'RED REACHES. CAN VIOLET FOLLOW?',question:'Can red and violet reach separate receivers without interrupting the finished path?',success:'Red and violet reach their own receivers.'}),
+ 25:copy({hook:'NOT EVERY GLOW COUNTS AS RED',question:'Can you send the red branch to the receiver instead of the shorter wavelengths?',success:'The reflected red branch reaches the receiver.'}),
+ 132:copy({hook:'CAN YOU KEEP ONE BRANCH WHITE?',question:'Can the split beam feed red and green while leaving a white branch intact?',success:'Red and green reach their own receivers, and the white branch stays intact.'}),
  231:copy({hook:'ONE LAMP. THREE JOBS.',question:'Can one lamp open two locks, then light the far receiver after both keys go dark?',success:'Both locks remember the light. The lamp reaches the far receiver.'}),
  204:copy({hook:'CAN THE BACKUP KEEP THE WATCH?',question:'Can the backup feed one receiver while you send green to the other?',success:'Both watch receivers have green light.'}),
  205:copy({hook:'CAN GREEN SERVE TWO ROUTES?',question:'Can green join the red signal on the bridge and still reach its own remote receiver?',success:'The bridge has a red-green mix and the remote receiver has green.'}),
@@ -119,10 +123,17 @@ function powerHint(t,q,color){
 function mixHint(scene,measurements,visuals){
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
- if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159&&source!==193)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159&&source!==193&&source!==25)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
  if(powerColors[source]){
   const note=powerHint(t,q,powerColors[source]);
   return source===230&&note?'GREEN ARRIVES · MORE POWER NEEDED':note;
+ }
+ if(source===25){
+  const blue=q.bands?.[3]??0,violet=q.bands?.[4]??0,red=q.bands?.[0]??0;
+  if(q.energy>=3&&q.focus>=.3&&red<.15*q.energy&&blue+violet>=.8*q.energy){
+   return blue>=.25*q.energy&&violet>=.25*q.energy?'BLUE AND VIOLET STRAY LIGHT':(blue>=violet?'BLUE STRAY LIGHT':'VIOLET STRAY LIGHT');
+  }
+  return '';
  }
  if(source===193){
   const limits=q.thresholds,green=q.guided?.[2]??0;
@@ -312,6 +323,15 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);
   if(flags[1]===true&&flags[0]!==true)return result('color','BLUE ARRIVES · GREEN STILL MISSING',targets);
  }
+ if(source===34&&flags?.length===2&&targetLit===1)
+  return result('color',flags[1]?'RED LIT · VIOLET STILL DARK':'VIOLET LIT · RED STILL DARK',targets);
+ if(source===132&&flags?.length===3&&targetLit===2&&!flags[0])
+  return result('color','RED + GREEN LIT · WHITE STILL DARK',targets);
+ if(source===232&&flags?.length===3&&targetLit>0&&targetLit<3){
+  const names=['RED','GREEN','BLUE'],lit=names.filter((_,i)=>flags[i]),dark=names.filter((_,i)=>!flags[i]);
+  return result('color',lit.join(' + ')+' LIT',dark.join(' + ')+' STILL DARK · '+targets);
+ }
+ if(source===25&&receiverCue)return result('color',receiverCue,'RED STILL MISSING · '+targets);
  if(source===204&&flags?.length===2&&targetLit===1)
   return result('progress',flags[0]?'BACKUP LIT · FAR RECEIVER DARK':'FAR RECEIVER LIT · BACKUP DARK',targets);
  if(source===205&&flags?.length===2&&targetLit===1&&!receiverCue)

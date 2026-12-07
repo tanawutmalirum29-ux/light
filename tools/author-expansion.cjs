@@ -2993,4 +2993,190 @@ module.exports = [
       3
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 232,
+    "puzzleSourceNumber": 232,
+    "name": "The Three Color Forks",
+    "nameTh": "สามทางแยกสามสี",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 100,
+      "y": 330,
+      "a": 0,
+      "power": 1
+    },
+    "walls": [
+      {
+        "id": "west-upper-ledge",
+        "x": 205,
+        "y": 220,
+        "w": 80,
+        "h": 17
+      },
+      {
+        "id": "central-upper-ledge",
+        "x": 335,
+        "y": 220,
+        "w": 350,
+        "h": 17
+      },
+      {
+        "id": "east-upper-ledge",
+        "x": 735,
+        "y": 220,
+        "w": 94,
+        "h": 17
+      },
+      {
+        "id": "west-lower-ledge",
+        "x": 215,
+        "y": 424,
+        "w": 270,
+        "h": 17
+      },
+      {
+        "id": "east-lower-ledge",
+        "x": 535,
+        "y": 424,
+        "w": 245,
+        "h": 17
+      },
+      {
+        "id": "unwanted-colors-stop",
+        "x": 831,
+        "y": 287,
+        "w": 17,
+        "h": 88
+      }
+    ],
+    "fixed": [],
+    "controls": [],
+    "solution": [
+      {
+        "id": "red-pickoff",
+        "type": "redDichroic",
+        "x": 310,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "green-pickoff",
+        "type": "greenDichroic",
+        "x": 510,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "blue-pickoff",
+        "type": "blueDichroic",
+        "x": 710,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "red-upper",
+        "x": 310,
+        "y": 147,
+        "i": 0,
+        "r": 19,
+        "minFilters": 1,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 1
+        }
+      },
+      {
+        "id": "green-lower",
+        "x": 510,
+        "y": 503,
+        "i": 2,
+        "r": 19,
+        "minFilters": 1,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 1
+        }
+      },
+      {
+        "id": "blue-upper",
+        "x": 710,
+        "y": 155,
+        "i": 3,
+        "r": 19,
+        "minFilters": 1,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-pickoff",
+        "x": 310,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "green-pickoff",
+        "x": 510,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-pickoff",
+        "x": 710,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "one-white-trunk-with-three-selective-reflections",
+      "unselected-wavelengths-end-at-a-beam-stop"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

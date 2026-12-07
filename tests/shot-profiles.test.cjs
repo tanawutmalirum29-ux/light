@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 231 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 232 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -377,4 +377,32 @@ test('one lamp separates a live eye door from the weight-operated door',()=>{
  assert.equal(states[0].text,'EYE DOOR OPEN · PLATE DOOR CLOSED');
  assert.equal(states[1].text,'EYE DOOR OPEN · PLATE DOOR OPEN');
  assert.equal(states[0].gateOpen,false);assert.equal(states[1].gateOpen,true);
+});
+
+test('three color forks pick off independent bands from one white trunk',()=>{
+ const l=L[663],states=[];assert.equal(l.puzzle.category,'spectrum');
+ X.replay(l,{onStep(p){states.push([p.result.bundle.hits,caption(l,p)]);}});
+ assert.deepEqual(states.map(x=>x[0]),[[false,false,false],[true,false,false],[true,true,false],[true,true,true]]);
+ assert.equal(states[1][1].text,'RED LIT');
+ assert.match(states[1][1].detail,/GREEN \+ BLUE STILL DARK/);
+ assert.match(states[2][1].detail,/BLUE STILL DARK/);
+ l.solution.forEach((p,i)=>assert.deepEqual(X.replay(l,{omitTool:p.id}).result.bundle.hits,[0,1,2].map(j=>i!==j)));
+});
+
+test('send red upstairs distinguishes the completed color from the color still missing',()=>{
+ const l=sourceAt(34),states=[];
+ X.replay(l,{onStep(p){states.push(caption(l,p).text);}});
+ assert.equal(states[2],'RED LIT · VIOLET STILL DARK');
+});
+
+test('missing spectrum describes real blue and violet spill without counting it as red',()=>{
+ const l=sourceAt(25),cues=[];
+ X.replay(l,{onStep(p){cues.push(S.mixHint(l,p.result.bundle.receivers));}});
+ assert.deepEqual(cues,['BLUE AND VIOLET STRAY LIGHT','VIOLET STRAY LIGHT','VIOLET STRAY LIGHT','']);
+});
+
+test('white around the corner distinguishes the last white branch from two completed colors',()=>{
+ const l=sourceAt(132),states=[];
+ X.replay(l,{onStep(p){states.push(caption(l,p).text);}});
+ assert.equal(states[2],'RED + GREEN LIT · WHITE STILL DARK');
 });
