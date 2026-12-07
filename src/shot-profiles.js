@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 222:copy({hook:'TWO COLORS. ONE LIVE LOCK.',question:'Can you keep both color eyes lit while the white beam takes a different route?',success:'Both eyes stay lit. White light reaches the receiver.'}),
+ 156:copy({hook:'TWO SHAFTS. WHICH COLOR GOES WHERE?',question:'Which filter setting feeds each shaft?',success:'Both shafts carry the right color.'}),
+ 159:copy({hook:'ONE TURN. CAN BOTH BRANCHES SURVIVE?',question:'Can each shaft carry only its own color?',success:'Red and green reach separate receivers.'}),
+ 168:copy({hook:'WHERE SHOULD THE LEFTOVER BLUE GO?',question:'Can you balance the mix and still feed the blue receiver?',success:'The mix balances and the spare blue reaches its own receiver.'}),
  221:copy({hook:'CAN THE GATE REMEMBER LIGHT?',question:'Can you open the gate and send the lower beam through?',success:'The key goes dark. The gate stays open.'}),
  160:copy({hook:'ONE COLOR ARRIVES. WHERE IS THE OTHER?',question:'Can you bring both colors to the same receiver?',success:'Red and green reach the receiver together.'}),
  167:copy({hook:'HOW MUCH BLUE BELONGS IN THE MIX?',question:'Can you send both colors without drowning out green?',success:'Green and blue reach the required balance.'}),
@@ -63,11 +67,18 @@ function forLevel(scene){
  return freeze({eyebrow,...content});
 }
 
-// These rooms depend on a mixture, not just contact or a colored glow.
-const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE']});
+// These rooms diagnose real color signals, never incidental contact or glow.
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE']});
 function mixHint(scene,measurements,visuals){
- const names=mixColors[sourceFor(scene)],t=scene?.targets?.[0],q=measurements?.[0],v=visuals?.[0];
- if(!names||scene.targets.length!==1||t.mode!=='mixed'||!q?.mixedCore||!q.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ const source=sourceFor(scene),names=mixColors[source],index=source===159?1:0;
+ const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+ if((!names&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if(source===156||source===159){
+  const red=source===159,wrong=red?0:2,share=(q.bands?.[wrong]??0)/q.energy;
+  if(q.coreEnergy<(q.thresholds?.minEnergy??2)||q.focus<.55||share<(red?.4:.65))return '';
+  return red?'RED LEAKS INTO GREEN SHAFT':'GREEN HITS THE RED RECEIVER';
+ }
+ if(t.mode!=='mixed'||!q.mixedCore)return '';
  const [a,b]=q.mixedCore,thresholds=t.components.map(c=>c.minEnergy);
  if(a+b<Math.min(...thresholds)||a+b<q.coreEnergy*t.componentPurity)return '';
  const missing=[a,b].map((energy,i)=>energy<thresholds[i]);

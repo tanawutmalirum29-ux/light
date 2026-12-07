@@ -870,5 +870,214 @@ module.exports = [
       {kind:'optic',id:'turn-down',x:660,y:340,a:-Math.PI/4,placed:true},
       {kind:'optic',id:'turn-out',x:660,y:530,a:-Math.PI/4,placed:true}
     ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 222,
+    "puzzleSourceNumber": 222,
+    "name": "Two Colors Open the Door",
+    "nameTh": "สองสีเปิดประตู",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 205,
+      "y": 115,
+      "a": 1.5707963267948966,
+      "power": 1
+    },
+    "walls": [
+      {
+        "id": "divider",
+        "x": 305,
+        "y": 355,
+        "w": 16,
+        "h": 57
+      },
+      {
+        "id": "spectral-bank",
+        "x": 395,
+        "y": 445,
+        "w": 190,
+        "h": 18
+      },
+      {
+        "id": "lower-divider",
+        "x": 390,
+        "y": 594,
+        "w": 185,
+        "h": 16
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "shade",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 205,
+            "y": 455
+          },
+          {
+            "x": 335,
+            "y": 455
+          }
+        ],
+        "size": {
+          "w": 78,
+          "h": 20
+        }
+      },
+      {
+        "id": "spectrum-lock",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "x": 735.443519758547,
+            "y": 122,
+            "i": 0,
+            "r": 13,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 10,
+              "purity": 0.52,
+              "nominalWindow": 14,
+              "centroidTolerance": 12,
+              "minEnergy": 2,
+              "minBandEnergy": 1.3
+            }
+          },
+          {
+            "x": 676.5092816541264,
+            "y": 122,
+            "i": 4,
+            "r": 13,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 10,
+              "purity": 0.52,
+              "nominalWindow": 14,
+              "centroidTolerance": 12,
+              "minEnergy": 2,
+              "minBandEnergy": 1.3
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "white-door",
+            "x": 175,
+            "y": 490,
+            "w": 60,
+            "h": 14
+          },
+          "center": {
+            "x": 205,
+            "y": 497
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "fork",
+        "type": "beamSplitter",
+        "x": 205,
+        "y": 320,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "glass",
+        "type": "prism",
+        "x": 500,
+        "y": 320,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "id": "white-turn",
+        "type": "mirror",
+        "x": 205,
+        "y": 550,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 38
+      }
+    ],
+    "targets": [
+      {
+        "x": 475,
+        "y": 550,
+        "i": 2,
+        "r": 23,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 17.5,
+          "minEnergy": 8,
+          "minBandEnergy": 1.3
+        },
+        "mode": "broadband",
+        "minBands": 4
+      }
+    ],
+    "requiredTypes": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "shade",
+      "spectrum-lock"
+    ],
+    "designChanges": [
+      "curated-physical-puzzle",
+      "live-two-color-gate-and-white-turn"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "spectrum-lock"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "fork",
+        "x": 205,
+        "y": 320,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "glass",
+        "x": 500,
+        "y": 320,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "shade",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "white-turn",
+        "x": 205,
+        "y": 550,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ]
   }
 ];

@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 221 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 222 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -138,4 +138,22 @@ test('Color Paradox diagnoses sustained physical mix errors without replacing a 
  const scene=L[catalog.order.find(id=>L[id].puzzle.sourceNumber===170)];
  let contamination;X.replay(scene,{onStep(pose,_,index){if(index===1)contamination=pose.result.bundle.receivers;}});
  assert.equal(S.mixHint(scene,contamination,[{status:'weak'}]),'','do not misdiagnose extra light as a ratio or missing component');
+});
+
+test('three revised rooms distinguish crossed colors, leakage, and an unbalanced two-receiver mix',()=>{
+ const cases=[
+  [156,0,'GREEN HITS THE RED RECEIVER'],
+  [159,1,'RED LEAKS INTO GREEN SHAFT'],
+  [168,-1,'MORE RED NEEDED'],
+  [168,1,'MIX LEANS TOO BLUE']
+ ];
+ for(const [source,action,message] of cases){
+  const scene=L[catalog.order.find(id=>L[id].puzzle.sourceNumber===source)];
+  const poses=new Map();
+  const end=X.replay(scene,{onStep(p,_,i){poses.set(i,p.result.bundle.receivers);}}).result;
+  const weak=[{status:'weak'},{status:'weak'}];
+  assert.equal(S.mixHint(scene,poses.get(action),weak),message);
+  assert.equal(S.mixHint(scene,end.bundle.receivers,weak),'');
+  assert.equal(S.textForState({scene,receiverCue:message,hits:[false,false]}).text,message);
+ }
 });

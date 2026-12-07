@@ -12,13 +12,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 221 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,653);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 222 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,654);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,650,651]);
- assert.equal(globalThis.LightCampaignLength,221);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,221);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,221);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,650,651]);
+ assert.equal(globalThis.LightCampaignLength,222);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,222);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,222);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -86,8 +86,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the five additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,33],[125,650,157,171],[220,651,215,216]];
+test('the six additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,33],[126,650,157,171],[221,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -96,7 +96,7 @@ test('the five additions sit between their intended neighboring puzzles and pres
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,221);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,222);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();
@@ -131,6 +131,26 @@ test('The Gate Remembers has four necessary actions and an independently measure
  assert.equal(room.name,'The Gate Remembers');
  X.replay(room,{onStep(pose){trace.push([pose.room[0],pose.room[1],pose.result.sensors[0].lit,pose.result.bundle.count]);}});
  assert.deepEqual(trace,[[0,0,false,0],[1,1,true,0],[0,1,false,0],[0,1,false,0],[0,1,false,1]]);
+ room.actions.forEach((_,i)=>{
+  const actions=room.actions.filter((_,j)=>i!==j);
+  assert.equal(X.replay({...room,actions}).result.bundle.count,0,'cannot omit action '+i);
+ });
+});
+
+test('Two Colors Open the Door needs each live color eye and an independent white beam path',()=>{
+ const room=L[653],trace=[];
+ assert.equal(room.displayNumber,57);
+ assert.equal(room.name,'Two Colors Open the Door');
+ X.replay(room,{onStep(p){
+  trace.push([p.room[0],p.room[1],...p.result.sensors.map(s=>s.lit),p.result.bundle.count]);
+ }});
+ assert.deepEqual(trace,[[0,0,false,false,0],[0,0,false,false,0],[0,1,true,true,0],[1,1,true,true,0],[1,1,true,true,1]]);
+ for(const i of [0,1]){
+  const altered=structuredClone(room);
+  altered.controls[1].sensors[i].precision.minEnergy=1e12;
+  const final=X.replay(altered).result;
+  assert.equal(final.state[1],0);assert.equal(final.bundle.count,0);
+ }
  room.actions.forEach((_,i)=>{
   const actions=room.actions.filter((_,j)=>i!==j);
   assert.equal(X.replay({...room,actions}).result.bundle.count,0,'cannot omit action '+i);
