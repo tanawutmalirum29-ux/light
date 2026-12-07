@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 234 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 235 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -461,4 +461,58 @@ test('twin halls names the physical route that still needs light',()=>{
  X.replay(l,{onStep(p){cues.push(caption(l,p).text);}});
  assert.equal(cues[2],'UPPER HALL LIT · LOWER HALL DARK');
  assert.equal(S.textForState({scene:l,hits:[false,true]}).text,'LOWER HALL LIT · UPPER HALL DARK');
+});
+
+test('the two-sided red junction needs both lamps before the white shutter can finish the room',()=>{
+ const scene=sourceAt(235),stages=[];
+ X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+ assert.equal(stages[2].text,'RED EYE 2 STILL DARK');
+ assert.equal(stages[3].text,'BOTH EYES LIT · SHUTTER CLOSED');
+ assert.equal(stages[3].targetLit,0);
+ const done=X.replay(scene);
+ assert.deepEqual(done.result.bundle.hits,[true]);
+ for(const side of [0,1]){
+  const dark=structuredClone(scene);
+  // Remove the appropriate emitter from tracing, rather than masking the sensor.
+  if(side===0)dark.source=dark.extraSources.shift();else dark.extraSources.shift();
+  const one=X.replay(dark);
+  assert.deepEqual(one.result.sensors.map(s=>s.lit),side===0?[false,true]:[true,false]);
+  assert.equal(one.room[1],0);
+  assert.deepEqual(one.result.bundle.hits,[false]);
+ }
+ assert.equal(caption(scene,done,{complete:true}).kind,'success');
+});
+
+test('red key room distinguishes the stored latch from the still-incomplete color mix',()=>{
+ const scene=sourceAt(175),stages=[];
+ X.replay(scene,{onStep(p){
+  const cue=S.mixHint(scene,p.result.bundle.receivers);
+  stages.push(caption(scene,p,{receiverCue:cue}));
+ }});
+ assert.equal(stages[0].text,'MORE RED NEEDED');
+ assert.equal(stages[0].gateOpen,false);
+ assert.equal(stages[2].text,'MORE RED NEEDED');
+ assert.equal(stages[2].detail,'RED KEY STORED');
+ assert.equal(stages[2].gateOpen,true);
+ assert.equal(stages.at(-1).targetLit,1);
+ assert.notEqual(stages.at(-1).text,'MORE RED NEEDED');
+});
+
+test('the two-tunnel room identifies the dark receiver in portrait without treating 1/2 as a position',()=>{
+ const scene=sourceAt(99),P=require('../src/portrait-layout.js'),stages=[];
+ assert.ok(P.project(scene.targets[0],scene.puzzle.levelId).y<P.project(scene.targets[1],scene.puzzle.levelId).y);
+ X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+ assert.ok(stages.some(s=>s.text==='UPPER RECEIVER LIT · LOWER DARK'));
+ assert.equal(S.textForState({scene,hits:[false,true]}).text,'LOWER RECEIVER LIT · UPPER DARK');
+ assert.equal(S.textForState({scene,hits:1}).text,'RECEIVERS 1/2');
+});
+
+test('the crossing room distinguishes the stored key from the alignment of the exit tunnel',()=>{
+ const scene=sourceAt(103),stages=[];
+ X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+ assert.equal(stages[0].text,'RECEIVER ROUTE ALIGNED · DOOR LOCKED');
+ assert.equal(stages[1].text,'KEY STORED · RECEIVER ROUTE BLOCKED');
+ assert.equal(stages[3].text,'RECEIVER ROUTE OPEN · AIM THE BEAM');
+ assert.equal(stages[3].detail,'KEY DARK · LATCH STILL OPEN');
+ assert.equal(stages.at(-1).targetLit,1);
 });

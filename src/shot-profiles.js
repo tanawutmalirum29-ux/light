@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 235:copy({hook:'CAN ONE MIRROR CATCH RED FROM BOTH SIDES?',question:'Can the two white beams feed both red eyes while a third beam reaches the far receiver?',success:'Red holds both eyes open. A separate white beam reaches the receiver.'}),
+ 175:copy({hook:'CAN RED OPEN THE ROUTE AND JOIN THE MIX?',question:'Can the red beam open the latch first and then join green at the receiver?',success:'The latch remembers the key. Red and green reach the same receiver.'}),
+ 99:copy({hook:'WHICH TUNNEL STILL BLOCKS THE LIGHT?',question:'Can both green beams pass their own tunnels at the same time?',success:'Both tunnels pass green to their receivers.'}),
+ 103:copy({hook:'THE SAME TUNNEL OPENS TWO ROUTES',question:'Can the tunnel send light to the key first, then pass light toward the receiver?',success:'The door stays open after the key goes dark, and the second beam reaches the receiver.'}),
  234:copy({hook:'CAN YOU FOCUS THE SAME LIGHT TWICE?',question:'Can both beams fit through the narrow slot and meet again at the far receiver?',success:'The first lens fits the beams through the slot. The second brings them back together.'}),
  37:copy({hook:'ONE GREEN PATH IS NOT ENOUGH',question:'Can the second path feed the receiver without losing the first?',success:'Both paths add enough green light at the receiver.'}),
  47:copy({hook:'CAN THREE STREAMS FEED ONE RECEIVER?',question:'Can you bring enough of the green streams together at the receiver?',success:'The green streams meet and provide enough power.'}),
@@ -116,7 +120,7 @@ function forLevel(scene){
 }
 
 // These rooms diagnose real color signals, never incidental contact or glow.
-const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE'],195:['RED','GREEN'],205:['RED','GREEN']});
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE'],195:['RED','GREEN'],205:['RED','GREEN'],175:['RED','GREEN']});
 const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED',230:'GREEN',202:'YELLOW',37:'GREEN',47:'GREEN'});
 function powerHint(t,q,color,includeWeakBand=false){
  const limits=q.thresholds,band=q.bands?.[t.i],guided=q.guided?.[t.i];
@@ -211,6 +215,18 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===175&&(receiverCue||unlocked.length)&&targetLit===0){
+  const status=unlocked.length?(remembered.length?'KEY DARK · LATCH STILL OPEN':'RED KEY STORED'):'LATCH AWAITS RED';
+  return result(remembered.length?'memory':unlocked.length?'gate':'color',receiverCue||status,
+   receiverCue?status:targets,{gateOpen:unlocked.length===1});
+ }
+ if(source===103&&latches.length===1&&!targetLit&&list.some(s=>s?.controlIndex===1&&s.sensorIndex===0&&typeof s.lit==='boolean')){
+  const stored=room[1]===1,exitAligned=room[0]===1,on=sensorLit(1,0);
+  return result(stored?on?'gate':'memory':'ready',
+   stored?(exitAligned?'RECEIVER ROUTE OPEN · AIM THE BEAM':'KEY STORED · RECEIVER ROUTE BLOCKED'):
+    exitAligned?'RECEIVER ROUTE ALIGNED · DOOR LOCKED':'KEY ROUTE ALIGNED · KEY STILL DARK',
+   stored?(on?'REDIRECT LIGHT TO THE RECEIVER':'KEY DARK · LATCH STILL OPEN'):targets,{gateOpen:stored});
+ }
  if(source===225&&room[1]===1&&!remembered.length&&targetLit<2){
   return result('gate',flags?.[1]?'BLUE ARRIVES · RED STILL DARK':'RED KEY LIT · BLUE DOOR OPEN',targets,{gateOpen:true});
  }
@@ -282,6 +298,10 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const total=duals.reduce((sum,{c})=>sum+c.sensors.length,0),lit=duals.reduce((sum,{c,index})=>sum+c.sensors.filter((_,i)=>sensorLit(index,i)).length,0),open=duals.filter(({index})=>room?.[index]===1).length;
   const gateOpen=open===duals.length;
   const gate=duals.length===1?(gateOpen?'GATE OPEN':'GATE CLOSED'):'GATES OPEN '+open+'/'+duals.length;
+  if(source===235&&duals.length===1&&duals[0].c.sensors.every((_,j)=>observed(duals[0].index,j))){
+   if(gateOpen&&!targetLit)return result('gate',room[0]===0?'BOTH EYES LIT · SHUTTER CLOSED':'BOTH EYES LIT · WHITE STILL DARK',targets,{lit,total,gateOpen});
+   if(lit===1)return result('sensors',sensorLit(duals[0].index,0)?'RED EYE 2 STILL DARK':'RED EYE 1 STILL DARK',gate+' · '+targets,{lit,total,gateOpen});
+  }
   if(source===206&&duals.length===1&&duals[0].c.sensors.every((_,j)=>observed(duals[0].index,j))){
    const wi=controls.findIndex(c=>c.id==='weight'),plate=controls[wi],pressed=plate&&room?.[wi]===plate.plateStop;
    if(plate)return result(gateOpen?'gate':'sensors',
@@ -341,6 +361,8 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  }
  if(source===234&&room?.length===1&&targetLit===0)
   return result('ready',room[0]===1?'WINDOW CENTERED · FAR RECEIVER DARK':'WINDOW OFFSET · FAR RECEIVER DARK',targets);
+ if(source===99&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'UPPER RECEIVER LIT · LOWER DARK':'LOWER RECEIVER LIT · UPPER DARK',targets);
  if(source===54&&flags?.length===2&&targetLit===1)
   return result('progress',flags[0]?'UPPER HALL LIT · LOWER HALL DARK':'LOWER HALL LIT · UPPER HALL DARK',targets);
  if(source===127&&flags?.length===3&&targetLit>0&&targetLit<3){

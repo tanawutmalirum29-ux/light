@@ -3550,4 +3550,250 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 235,
+    "puzzleSourceNumber": 235,
+    "name": "Red From Both Sides",
+    "nameTh": "แดงจากสองทิศ",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 108,
+      "y": 294,
+      "a": 0
+    },
+    "extraSources": [
+      {
+        "x": 760,
+        "y": 294,
+        "a": 3.141592653589793
+      },
+      {
+        "x": 102,
+        "y": 384,
+        "a": 0
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-west-shelf",
+        "x": 125,
+        "y": 207,
+        "w": 232,
+        "h": 16
+      },
+      {
+        "id": "upper-east-shelf",
+        "x": 500,
+        "y": 207,
+        "w": 305,
+        "h": 16
+      },
+      {
+        "id": "lower-west-shelf",
+        "x": 105,
+        "y": 423,
+        "w": 237,
+        "h": 16
+      },
+      {
+        "id": "lower-east-shelf",
+        "x": 500,
+        "y": 423,
+        "w": 309,
+        "h": 16
+      },
+      {
+        "id": "west-color-dump",
+        "x": 82,
+        "y": 257,
+        "w": 14,
+        "h": 76
+      },
+      {
+        "id": "east-color-dump",
+        "x": 783,
+        "y": 257,
+        "w": 14,
+        "h": 76
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "white-shutter",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 280,
+            "y": 384
+          },
+          {
+            "x": 280,
+            "y": 346
+          }
+        ],
+        "size": {
+          "w": 24,
+          "h": 52
+        },
+        "label": "SHUTTER"
+      },
+      {
+        "id": "red-eyes",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "red-eye-a",
+            "x": 187,
+            "y": 133,
+            "i": 0,
+            "r": 17,
+            "minReflections": 2,
+            "minFilters": 1,
+            "precision": {
+              "coreRadius": 13,
+              "purity": 0.9,
+              "minEnergy": 2,
+              "minBandEnergy": 1
+            }
+          },
+          {
+            "id": "red-eye-b",
+            "x": 668,
+            "y": 467,
+            "i": 0,
+            "r": 17,
+            "minReflections": 2,
+            "minFilters": 1,
+            "precision": {
+              "coreRadius": 13,
+              "purity": 0.9,
+              "minEnergy": 2,
+              "minBandEnergy": 1
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "white-door",
+            "x": 600,
+            "y": 347,
+            "w": 18,
+            "h": 76
+          },
+          "center": {
+            "x": 609,
+            "y": 384
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-junction",
+        "type": "redDichroic",
+        "x": 425,
+        "y": 294,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "top-turn",
+        "type": "mirror",
+        "x": 425,
+        "y": 133,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "bottom-turn",
+        "type": "mirror",
+        "x": 425,
+        "y": 467,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "far-white",
+        "mode": "broadband",
+        "minBands": 4,
+        "i": 2,
+        "x": 756,
+        "y": 384,
+        "r": 20,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15,
+          "minEnergy": 3,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-junction",
+        "x": 425,
+        "y": 294,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "top-turn",
+        "x": 425,
+        "y": 133,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "bottom-turn",
+        "x": 425,
+        "y": 467,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "white-shutter",
+        "value": 1
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "white-shutter",
+      "red-eyes"
+    ],
+    "designChanges": [
+      "opposite-white-incidence-shares-one-selective-junction",
+      "both-red-eyes-stay-lit-while-independent-white-shutter-reopens"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 2,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-eyes"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      2
+    ]
+  }
 ];
