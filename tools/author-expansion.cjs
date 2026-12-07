@@ -1079,5 +1079,208 @@ module.exports = [
         "placed": true
       }
     ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 223,
+    "puzzleSourceNumber": 223,
+    "name": "One Plate, Two Doors",
+    "nameTh": "แผ่นกดเดียวเปิดสองประตู",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 110,
+      "y": 225,
+      "a": 0,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 110,
+        "y": 455,
+        "a": 0,
+        "bandpass": 470,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "wall-cap",
+        "x": 420,
+        "y": 80,
+        "w": 18,
+        "h": 105
+      },
+      {
+        "id": "wall-spine",
+        "x": 420,
+        "y": 265,
+        "w": 18,
+        "h": 150
+      },
+      {
+        "id": "wall-base",
+        "x": 420,
+        "y": 495,
+        "w": 18,
+        "h": 125
+      },
+      {
+        "id": "floor-separator",
+        "x": 446,
+        "y": 326,
+        "w": 370,
+        "h": 16
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "shared-plate",
+        "kind": "weight",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 205,
+            "y": 535
+          },
+          {
+            "x": 315,
+            "y": 535
+          }
+        ],
+        "plates": [
+          {
+            "stop": 1,
+            "door": {
+              "wall": {
+                "id": "red-door",
+                "x": 420,
+                "y": 185,
+                "w": 18,
+                "h": 80
+              },
+              "center": {
+                "x": 429,
+                "y": 225
+              }
+            }
+          },
+          {
+            "stop": 1,
+            "door": {
+              "wall": {
+                "id": "blue-door",
+                "x": 420,
+                "y": 415,
+                "w": 18,
+                "h": 80
+              },
+              "center": {
+                "x": 429,
+                "y": 455
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-up",
+        "type": "mirror",
+        "x": 620,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 42
+      },
+      {
+        "id": "blue-down",
+        "type": "mirror",
+        "x": 710,
+        "y": 455,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 42
+      }
+    ],
+    "targets": [
+      {
+        "x": 620,
+        "y": 112,
+        "i": 0,
+        "r": 22,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 17.6,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "x": 710,
+        "y": 576,
+        "i": 3,
+        "r": 22,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 17.6,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "shared-plate"
+    ],
+    "designChanges": [
+      "curated-physical-puzzle",
+      "one-weight-powers-two-independent-doors"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "shared-plate",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "red-up",
+        "x": 620,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-down",
+        "x": 710,
+        "y": 455,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ]
   }
 ];

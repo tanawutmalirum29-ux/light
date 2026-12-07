@@ -12,13 +12,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 222 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,654);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 223 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,655);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,650,651]);
- assert.equal(globalThis.LightCampaignLength,222);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,222);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,222);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,650,654,651]);
+ assert.equal(globalThis.LightCampaignLength,223);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,223);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,223);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -86,8 +86,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the six additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,33],[126,650,157,171],[221,651,215,216]];
+test('the seven additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,33],[126,650,157,171],[135,654,115,20],[222,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -96,7 +96,7 @@ test('the six additions sit between their intended neighboring puzzles and prese
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,222);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,223);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();
@@ -155,4 +155,19 @@ test('Two Colors Open the Door needs each live color eye and an independent whit
   const actions=room.actions.filter((_,j)=>i!==j);
   assert.equal(X.replay({...room,actions}).result.bundle.count,0,'cannot omit action '+i);
  });
+});
+
+test('One Plate, Two Doors needs one shared plate and both separately routed colors',()=>{
+ const room=L[654],trace=[];
+ assert.equal(room.displayNumber,135);
+ assert.equal(room.name,'One Plate, Two Doors');
+ X.replay(room,{onStep(p){trace.push([p.room[0],p.result.bundle.hits,
+  p.result.walls.filter(w=>['red-door','blue-door'].includes(w.id)).length]);}});
+ assert.deepEqual(trace,[[0,[false,false],2],[1,[false,false],0],[1,[true,false],0],[1,[true,true],0]]);
+ room.actions.forEach((_,i)=>{
+  const actions=room.actions.filter((_,j)=>i!==j);
+  assert.ok(X.replay({...room,actions}).result.bundle.count<2,'cannot omit action '+i);
+ });
+ const released=X.replay({...room,actions:[...room.actions,{kind:'control',id:'shared-plate',value:0}]}).result;
+ assert.equal(released.bundle.count,0);assert.equal(released.walls.filter(w=>['red-door','blue-door'].includes(w.id)).length,2);
 });

@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 222 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 223 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -155,5 +155,23 @@ test('three revised rooms distinguish crossed colors, leakage, and an unbalanced
   assert.equal(S.mixHint(scene,poses.get(action),weak),message);
   assert.equal(S.mixHint(scene,end.bundle.receivers,weak),'');
   assert.equal(S.textForState({scene,receiverCue:message,hits:[false,false]}).text,message);
+ }
+});
+
+test('latch cues distinguish stored keys from illuminated receivers in three authored rooms',()=>{
+ const cases=[
+  [102,0,'RED KEY STORED · VIOLET STILL DARK','RECEIVERS 0/1'],
+  [102,2,'RED KEY STORED · VIOLET STILL DARK','RED KEY DARK · DOOR STILL OPEN'],
+  [107,2,'BOTH FLOORS STILL DARK','KEY DARK · GATE STILL OPEN'],
+  [107,3,'UPPER FLOOR LIT · LOWER FLOOR DARK','KEY DARK · GATE STILL OPEN'],
+  [108,0,'LOWER KEY STORED','UPPER KEY STILL NEEDED · RECEIVERS 0/2'],
+  [108,5,'BOTH OBSERVATORY KEYS STORED','BOTH KEYS DARK · GATES STILL OPEN']
+ ];
+ for(const [source,action,text,detail] of cases){
+  const scene=L[catalog.order.find(id=>L[id].puzzle.sourceNumber===source)];
+  let state;
+  const final=X.replay(scene,{onStep(p,_,i){if(i===action)state=caption(scene,p);}});
+  assert.equal(state.text,text);assert.equal(state.detail,detail);
+  assert.equal(caption(scene,final,{complete:true}).kind,'success');
  }
 });

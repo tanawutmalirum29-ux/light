@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 223:copy({hook:'CAN ONE PLATE OPEN BOTH FLOORS?',question:'Can you hold both doors open and route each color to its own receiver?',success:'One plate holds both doors open. Both receivers are lit.'}),
+ 102:copy({hook:'RED OPENS THE WAY. WHERE DOES VIOLET GO?',question:'Can you store the red key and finish the violet route?',success:'The red key stays stored and violet reaches the receiver.'}),
+ 107:copy({hook:'CAN ONE OPEN KEY SERVE TWO FLOORS?',question:'Can you keep the gate open and light both floor receivers?',success:'The gate stayed open. Both floors are lit.'}),
+ 108:copy({hook:'TWO KEYS TO RESTORE THE OBSERVATORY',question:'Can you store both keys and light the two receivers?',success:'Both keys stay stored and the observatory has light again.'}),
  222:copy({hook:'TWO COLORS. ONE LIVE LOCK.',question:'Can you keep both color eyes lit while the white beam takes a different route?',success:'Both eyes stay lit. White light reaches the receiver.'}),
  156:copy({hook:'TWO SHAFTS. WHICH COLOR GOES WHERE?',question:'Which filter setting feeds each shaft?',success:'Both shafts carry the right color.'}),
  159:copy({hook:'ONE TURN. CAN BOTH BRANCHES SURVIVE?',question:'Can each shaft carry only its own color?',success:'Red and green reach separate receivers.'}),
@@ -117,6 +121,28 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const sensorLit=(index,sensorIndex)=>list.some(s=>s?.controlIndex===index&&s.sensorIndex===sensorIndex&&s.lit===true);
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
+ const source=sourceFor(scene);
+ if(source===223&&room[0]===1){
+  return result('gate','BOTH DOORS OPEN',targets,{gateOpen:true});
+ }
+ if(source===102&&unlocked.some(({c})=>c.id==='red-store')&&!targetLit){
+  return result(remembered.length?'memory':'gate','RED KEY STORED · VIOLET STILL DARK',
+   remembered.length?'RED KEY DARK · DOOR STILL OPEN':targets,{gateOpen:true});
+ }
+ if(source===107&&unlocked.some(({c})=>c.id==='upper-key')&&targetLit<2){
+  const headline=flags?.[0]?'UPPER FLOOR LIT · LOWER FLOOR DARK':flags?.[1]?'LOWER FLOOR LIT · UPPER FLOOR DARK':'BOTH FLOORS STILL DARK';
+  return result(remembered.length?'memory':'gate',headline,
+   remembered.length?'KEY DARK · GATE STILL OPEN':'KEY LIT · GATE OPEN',{gateOpen:true});
+ }
+ if(source===108&&unlocked.length&&targetLit<2){
+  const label=({c})=>c.id==='upper-store'?'UPPER':'LOWER';
+  const headline=unlocked.length===2?'BOTH OBSERVATORY KEYS STORED':label(unlocked[0])+' KEY STORED';
+  const detail=unlocked.length===1
+   ?(label(unlocked[0])==='UPPER'?'LOWER':'UPPER')+' KEY STILL NEEDED · '+targets
+   :remembered.length===2?'BOTH KEYS DARK · GATES STILL OPEN'
+   :remembered.length===1?label(remembered[0])+' KEY DARK · BOTH GATES OPEN':targets;
+  return result(remembered.length?'memory':'gate',headline,detail,{gateOpen:unlocked.length===2});
+ }
  if(remembered.length){
   const text=latches.length===1?'KEY DARK · LATCH STILL OPEN':'KEYS DARK · '+remembered.length+' LATCHES REMEMBER';
   return result('memory',text,targets,{lit:unlocked.length,total:latches.length,gateOpen:true});
@@ -132,7 +158,7 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const text=unlocked.length?'LATCHES OPEN '+unlocked.length+'/'+latches.length:'LATCH AWAITS LIGHT';
   return result(unlocked.length?'gate':'ready',text,targets,{lit:unlocked.length,total:latches.length,gateOpen:unlocked.length===latches.length});
  }
- if(sourceFor(scene)===149&&flags){
+ if(source===149&&flags){
   if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);
   if(flags[1]===true&&flags[0]!==true)return result('color','BLUE ARRIVES · GREEN STILL MISSING',targets);
  }
