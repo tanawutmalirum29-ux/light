@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 230 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 231 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -342,4 +342,39 @@ test('the beacon reports red missing only while green really reaches the mix',()
  const l=sourceAt(195),cues=[];
  X.replay(l,{onStep(p){cues.push(S.mixHint(l,p.result.bundle.receivers));}});
  assert.deepEqual(cues,['','MORE RED NEEDED','MORE RED NEEDED','']);
+});
+
+test('three-way lamp stores two distinct keys before both go dark for the final route',()=>{
+ const l=L[662],states=[];
+ const solved=X.replay(l,{onStep(p){states.push({room:p.room.slice(),eyes:p.result.sensors.map(s=>s.lit),text:caption(l,p).text});}});
+ assert.deepEqual(states.map(x=>x.room),[[0,0,0],[1,0,0],[1,1,0],[2,1,0],[2,1,1],[0,1,1],[0,1,1]]);
+ assert.deepEqual(states[5].eyes,[false,false]);assert.equal(states[5].text,'BOTH KEYS DARK · LOCKS STAY OPEN');
+ assert.equal(states[3].text,'KEY A STORED · KEY B STILL NEEDED');
+ assert.equal(caption(l,solved,{complete:true}).kind,'success');
+ for(const id of l.solution.map(t=>t.id))assert.equal(X.replay(l,{omitTool:id}).result.bundle.count,0);
+ const [turnA,placeA,turnB,placeB,turnExit,placeExit]=l.actions;
+ assert.equal(X.replay({...l,actions:[placeA,placeB,turnA,turnB,turnExit,placeExit]}).result.bundle.count,1,'placing tools first is a valid alternate');
+ assert.equal(X.replay({...l,actions:l.actions.filter(a=>a!==turnExit)}).result.bundle.count,0);
+});
+
+test('changing the watch identifies the backed-up receiver, not merely a count',()=>{
+ const l=sourceAt(204),states=[];
+ X.replay(l,{onStep(p){states.push(caption(l,p).text);}});
+ assert.equal(states[2],'BACKUP LIT · FAR RECEIVER DARK');
+ assert.equal(states[0],'RECEIVERS 0/2');
+});
+
+test('borrow light explains the bridge mix separately from the far green receiver',()=>{
+ const l=sourceAt(205),states=[];
+ X.replay(l,{onStep(p){states.push([S.mixHint(l,p.result.bundle.receivers),caption(l,p).text]);}});
+ assert.equal(states[0][0],'MORE GREEN NEEDED');
+ assert.deepEqual(states[2],['','BRIDGE MIX LIT · FAR GREEN DARK']);
+});
+
+test('one lamp separates a live eye door from the weight-operated door',()=>{
+ const l=sourceAt(206),states=[];
+ X.replay(l,{onStep(p){states.push(caption(l,p));}});
+ assert.equal(states[0].text,'EYE DOOR OPEN · PLATE DOOR CLOSED');
+ assert.equal(states[1].text,'EYE DOOR OPEN · PLATE DOOR OPEN');
+ assert.equal(states[0].gateOpen,false);assert.equal(states[1].gateOpen,true);
 });

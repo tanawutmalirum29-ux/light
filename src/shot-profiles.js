@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 231:copy({hook:'ONE LAMP. THREE JOBS.',question:'Can one lamp open two locks, then light the far receiver after both keys go dark?',success:'Both locks remember the light. The lamp reaches the far receiver.'}),
+ 204:copy({hook:'CAN THE BACKUP KEEP THE WATCH?',question:'Can the backup feed one receiver while you send green to the other?',success:'Both watch receivers have green light.'}),
+ 205:copy({hook:'CAN GREEN SERVE TWO ROUTES?',question:'Can green join the red signal on the bridge and still reach its own remote receiver?',success:'The bridge has a red-green mix and the remote receiver has green.'}),
+ 206:copy({hook:'TWO DOORS. WHAT HOLDS EACH OPEN?',question:'Can you keep both eyes lit and leave the weight on its plate while you reroute the lamp?',success:'Both doors remain open and green reaches the receiver.'}),
  230:copy({hook:'TWO ROUTES. ONE RECEIVER.',question:'Can the two branches of one beam reach the same core after taking different paths?',success:'Both branches reach the core. Together they have enough power.'}),
  193:copy({hook:'GREEN IS THERE. IS IT CLEAN?',question:'Can you clear the stray colors from the green receiver and still feed the red one?',success:'The receivers get clean green and red on separate routes.'}),
  194:copy({hook:'KEEP GREEN WHILE YOU SEND RED AROUND',question:'Can red take the long route without losing the green receiver?',success:'Red reaches the far receiver. The green route still works.'}),
@@ -100,7 +104,7 @@ function forLevel(scene){
 }
 
 // These rooms diagnose real color signals, never incidental contact or glow.
-const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE'],195:['RED','GREEN']});
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE'],195:['RED','GREEN'],205:['RED','GREEN']});
 const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED',230:'GREEN'});
 function powerHint(t,q,color){
  const limits=q.thresholds,band=q.bands?.[t.i],guided=q.guided?.[t.i];
@@ -113,7 +117,7 @@ function powerHint(t,q,color){
  return color+' SIGNAL TOO WEAK';
 }
 function mixHint(scene,measurements,visuals){
- const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193?1:0;
+ const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
  if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159&&source!==193)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
  if(powerColors[source]){
@@ -214,6 +218,15 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  }
  const duals=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='dual'&&c.sensors?.length);
  const observed=(i,j)=>list.some(s=>s?.controlIndex===i&&s.sensorIndex===j&&typeof s.lit==='boolean');
+ if(source===231&&latches.length===2&&latches.every(({index})=>observed(index,0))){
+  if(unlocked.length===2)return result(remembered.length===2?'memory':'gate',
+   remembered.length===2?'BOTH KEYS DARK · LOCKS STAY OPEN':'BOTH KEYS STORED',targets,{gateOpen:true});
+  if(unlocked.length===1){
+   const label=unlocked[0].c.id==='north-key'?'A':'B',missing=label==='A'?'B':'A';
+   return result(remembered.length?'memory':'gate','KEY '+label+' STORED · KEY '+missing+' STILL NEEDED',targets,{gateOpen:false});
+  }
+  return result('ready','TWO KEYS STILL NEEDED',targets,{gateOpen:false});
+ }
  if(source===229&&latches.length===1&&observed(latches[0].index,0)){
   const key=latches[0].index,parked=room?.[0]===0;
   if(room?.[key]===1){
@@ -242,6 +255,12 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const total=duals.reduce((sum,{c})=>sum+c.sensors.length,0),lit=duals.reduce((sum,{c,index})=>sum+c.sensors.filter((_,i)=>sensorLit(index,i)).length,0),open=duals.filter(({index})=>room?.[index]===1).length;
   const gateOpen=open===duals.length;
   const gate=duals.length===1?(gateOpen?'GATE OPEN':'GATE CLOSED'):'GATES OPEN '+open+'/'+duals.length;
+  if(source===206&&duals.length===1&&duals[0].c.sensors.every((_,j)=>observed(duals[0].index,j))){
+   const wi=controls.findIndex(c=>c.id==='weight'),plate=controls[wi],pressed=plate&&room?.[wi]===plate.plateStop;
+   if(plate)return result(gateOpen?'gate':'sensors',
+    (gateOpen?'EYE DOOR OPEN':'EYE DOOR CLOSED')+' · '+(pressed?'PLATE DOOR OPEN':'PLATE DOOR CLOSED'),
+    'EYES LIT '+lit+'/'+total+' · '+targets,{lit,total,gateOpen:gateOpen&&pressed});
+  }
   if(source===228&&duals.length===2&&duals.every(({c,index})=>c.sensors.every((_,j)=>observed(index,j)))){
    const first=room?.[duals[0].index]===1,second=room?.[duals[1].index]===1;
    const relayNote=gateOpen?(targetLit?'BOTH GATES OPEN':'BOTH GATES OPEN · WHITE STILL DARK'):
@@ -293,6 +312,10 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);
   if(flags[1]===true&&flags[0]!==true)return result('color','BLUE ARRIVES · GREEN STILL MISSING',targets);
  }
+ if(source===204&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'BACKUP LIT · FAR RECEIVER DARK':'FAR RECEIVER LIT · BACKUP DARK',targets);
+ if(source===205&&flags?.length===2&&targetLit===1&&!receiverCue)
+  return result('color',flags[1]?'BRIDGE MIX LIT · FAR GREEN DARK':'FAR GREEN LIT · BRIDGE MIX DARK',targets);
  if((source===193||source===194)&&flags?.length===2&&targetLit===1&&!receiverCue){
   return result('color',flags[0]?'RED LIT · GREEN STILL DARK':'GREEN LIT · RED STILL DARK',targets);
  }

@@ -2726,4 +2726,271 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 231,
+    "puzzleSourceNumber": 231,
+    "name": "The Three-Way Lamp",
+    "nameTh": "โคมไฟสามทิศ",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 275,
+      "y": 315,
+      "a": 0,
+      "bandpass": 530
+    },
+    "walls": [
+      {
+        "id": "north-first-jamb",
+        "x": 570,
+        "y": 85,
+        "w": 17,
+        "h": 180
+      },
+      {
+        "id": "south-first-jamb",
+        "x": 570,
+        "y": 365,
+        "w": 17,
+        "h": 240
+      },
+      {
+        "id": "north-second-jamb",
+        "x": 657,
+        "y": 102,
+        "w": 17,
+        "h": 163
+      },
+      {
+        "id": "south-second-jamb",
+        "x": 657,
+        "y": 365,
+        "w": 17,
+        "h": 220
+      },
+      {
+        "id": "inside-upper-baffle",
+        "x": 345,
+        "y": 211,
+        "w": 170,
+        "h": 15
+      },
+      {
+        "id": "inside-lower-baffle",
+        "x": 345,
+        "y": 388,
+        "w": 170,
+        "h": 15
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "turntable",
+        "kind": "source",
+        "initial": 0,
+        "answer": 0,
+        "sourceIndex": 0,
+        "angles": [
+          0,
+          -1.5707963267948966,
+          1.5707963267948966
+        ],
+        "anchor": {
+          "x": 195,
+          "y": 315
+        },
+        "label": "LAMP"
+      },
+      {
+        "id": "north-key",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "doorLabel": "LOCK A",
+        "sensor": {
+          "id": "north-key-sensor",
+          "x": 490,
+          "y": 140,
+          "i": 2,
+          "r": 17,
+          "minReflections": 1,
+          "precision": {
+            "purity": 0.9,
+            "minEnergy": 2,
+            "minBandEnergy": 1
+          },
+          "label": "KEY A"
+        },
+        "door": {
+          "wall": {
+            "id": "north-key-door",
+            "x": 570,
+            "y": 265,
+            "w": 17,
+            "h": 100
+          },
+          "center": {
+            "x": 578.5,
+            "y": 315
+          }
+        }
+      },
+      {
+        "id": "south-key",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "doorLabel": "LOCK B",
+        "sensor": {
+          "id": "south-key-sensor",
+          "x": 490,
+          "y": 485,
+          "i": 2,
+          "r": 17,
+          "minReflections": 1,
+          "precision": {
+            "purity": 0.9,
+            "minEnergy": 2,
+            "minBandEnergy": 1
+          },
+          "label": "KEY B"
+        },
+        "door": {
+          "wall": {
+            "id": "south-key-door",
+            "x": 657,
+            "y": 265,
+            "w": 17,
+            "h": 100
+          },
+          "center": {
+            "x": 665.5,
+            "y": 315
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "north-mirror",
+        "type": "mirror",
+        "x": 275,
+        "y": 140,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "south-mirror",
+        "type": "mirror",
+        "x": 275,
+        "y": 485,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "exit-mirror",
+        "type": "mirror",
+        "x": 770,
+        "y": 315,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "service-eye",
+        "x": 770,
+        "y": 481,
+        "i": 2,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.9,
+          "minEnergy": 2,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "turntable",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "north-mirror",
+        "x": 275,
+        "y": 140,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "turntable",
+        "value": 2
+      },
+      {
+        "kind": "optic",
+        "id": "south-mirror",
+        "x": 275,
+        "y": 485,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "turntable",
+        "value": 0
+      },
+      {
+        "kind": "optic",
+        "id": "exit-mirror",
+        "x": 770,
+        "y": 315,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "turntable",
+      "north-key",
+      "south-key"
+    ],
+    "designChanges": [
+      "single-emitter-three-distinct-duties",
+      "two-stored-keys-keep-two-serial-doors-open"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "north-key"
+        ]
+      },
+      {
+        "actionIndex": 3,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "south-key"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      3
+    ]
+  }
 ];

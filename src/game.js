@@ -304,7 +304,7 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
   }else if(c.kind==='latch'||c.kind==='dual'){
    const w=c.door?.wall||c.door||c.wall,b=O.wallBounds(w),door=c.door?.center||V(b.x+b.w/2,b.y+b.h/2),own=sensors.filter(q=>q.controlIndex===i);
    if(!front){
-    doorFrame(c.door||c.wall,tint,c.kind==='dual'&&c.label?c.label:state.reactiveScene?'':label+(c.kind==='latch'?' · KEY':' · AND'),index);
+    doorFrame(c.door||c.wall,tint,c.doorLabel||(c.kind==='dual'&&c.label?c.label:state.reactiveScene?'':label+(c.kind==='latch'?' · KEY':' · AND')),index);
     for(const entry of own)roomWire(entry.target,door,tint);
    }else{
     const opened=!!positions[i];circle(door.x,door.y,6,opened?'#a3e9b4':'#b58b6d','#112932',1.5);
@@ -317,7 +317,7 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
      if(c.kind==='latch'){
       circle(t.x-3,t.y-2,5,null,on?'#fff':color,1.7);line(V(t.x+1,t.y+2),V(t.x+8,t.y+9),on?'#fff':color,2);line(V(t.x+5,t.y+6),V(t.x+8,t.y+3),color,2);
      }else{circle(t.x,t.y,5,on?'#effff8':'#374d5d');}
-     const name=(c.kind==='latch'?'KEY':'EYE '+(entry.sensorIndex+1))+(band===null?'':' '+colors[band].name[0]);
+     const name=t.label||((c.kind==='latch'?'KEY':'EYE '+(entry.sensorIndex+1))+(band===null?'':' '+colors[band].name[0]));
      roomText(name,O.add(t,O.rot(V(0,-t.r-13),-P.angleFor(index))),index,9,color);
      if(band!==null)colorGlyph(O.add(t,O.rot(V(t.r+12,0),-P.angleFor(index))),band,index,5,color);
      const power=q?.thresholds?.minEnergy||1.2,strength=q?.whiteCore?.reduce((sum,p)=>sum+p,0)??q?.guided?.[band]??0;
