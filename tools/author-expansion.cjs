@@ -3179,4 +3179,212 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 233,
+    "puzzleSourceNumber": 233,
+    "name": "The Tunnel Changes Jobs",
+    "nameTh": "อุโมงค์สลับหน้าที่",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 100,
+      "y": 340,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 438,
+        "y": 105,
+        "a": 1.5707963267948966,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "west-blue-baffle",
+        "x": 269,
+        "y": 216,
+        "w": 116,
+        "h": 17
+      },
+      {
+        "id": "east-blue-baffle",
+        "x": 495,
+        "y": 216,
+        "w": 100,
+        "h": 17
+      },
+      {
+        "id": "upper-exit-jamb",
+        "x": 598,
+        "y": 391,
+        "w": 17,
+        "h": 77
+      },
+      {
+        "id": "lower-exit-jamb",
+        "x": 598,
+        "y": 565,
+        "w": 17,
+        "h": 54
+      },
+      {
+        "id": "red-stop",
+        "x": 752,
+        "y": 302,
+        "w": 17,
+        "h": 75
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "exchange-tunnel",
+        "kind": "tunnel",
+        "anchor": {
+          "x": 438,
+          "y": 340
+        },
+        "initial": 0,
+        "answer": 0,
+        "length": 144,
+        "width": 96,
+        "aperture": 34,
+        "a": 1.5707963267948966
+      },
+      {
+        "id": "red-key",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "doorLabel": "EXIT",
+        "sensor": {
+          "id": "red-tunnel-key",
+          "label": "RED KEY",
+          "x": 665,
+          "y": 186,
+          "i": 0,
+          "r": 19,
+          "minReflections": 1,
+          "precision": {
+            "purity": 0.9,
+            "minEnergy": 2,
+            "minBandEnergy": 1
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "blue-exit-door",
+            "x": 598,
+            "y": 468,
+            "w": 17,
+            "h": 97
+          },
+          "center": {
+            "x": 606.5,
+            "y": 516.5
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-key-turn",
+        "type": "mirror",
+        "x": 665,
+        "y": 340,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "blue-exit-turn",
+        "type": "mirror",
+        "x": 438,
+        "y": 515,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "blue-exit-receiver",
+        "x": 774,
+        "y": 515,
+        "i": 3,
+        "r": 21,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.9,
+          "minEnergy": 2,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "exchange-tunnel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "red-key-turn",
+        "x": 665,
+        "y": 340,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "exchange-tunnel",
+        "value": 0
+      },
+      {
+        "kind": "optic",
+        "id": "blue-exit-turn",
+        "x": 438,
+        "y": 515,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "exchange-tunnel",
+      "red-key"
+    ],
+    "designChanges": [
+      "one-tunnel-two-perpendicular-jobs",
+      "separate-red-latch-and-blue-output"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-key"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": [
+          "exchange-tunnel"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      2
+    ]
+  }
 ];

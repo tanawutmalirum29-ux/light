@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 232 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 233 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -405,4 +405,38 @@ test('white around the corner distinguishes the last white branch from two compl
  const l=sourceAt(132),states=[];
  X.replay(l,{onStep(p){states.push(caption(l,p).text);}});
  assert.equal(states[2],'RED + GREEN LIT · WHITE STILL DARK');
+});
+
+test('the exchange tunnel must turn twice and stores its red key without live light',()=>{
+ const l=L[664],states=[];
+ const solved=X.replay(l,{onStep(p){states.push([p.room.slice(),p.result.sensors[0].lit,caption(l,p).text]);}});
+ assert.deepEqual(states.map(x=>x.slice(0,2)),[[[0,0],false],[[1,0],false],[[1,1],true],[[0,1],false],[[0,1],false]]);
+ assert.equal(states[2][2],'RED KEY STORED · BLUE ROUTE BLOCKED');
+ assert.equal(states[3][2],'RED KEY DARK · DOOR STILL OPEN');
+ assert.equal(caption(l,solved,{complete:true}).kind,'success');
+ for(let i=0;i<l.actions.length;i++)assert.equal(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,0);
+});
+
+test('long slot window names missing receivers independently of the plate door',()=>{
+ const l=sourceAt(127),states=[];
+ X.replay(l,{onStep(p){states.push(caption(l,p));}});
+ assert.equal(states[0].text,'FAR + LOWER RIGHT STILL DARK');
+ assert.match(states[0].detail,/PLATE DOOR CLOSED/);
+ assert.match(states[1].detail,/PLATE DOOR OPEN/);
+ assert.equal(states[2].text,'LOWER RIGHT STILL DARK');
+});
+
+test('crane shadow identifies a centered yellow beam that falls below both power thresholds',()=>{
+ const l=sourceAt(202),states=[];
+ X.replay(l,{onStep(p){const receiverCue=S.mixHint(l,p.result.bundle.receivers);states.push([receiverCue,caption(l,p,{receiverCue})]);}});
+ assert.equal(states[0][0],'YELLOW SIGNAL TOO WEAK');
+ assert.match(states[0][1].detail,/GREEN RECEIVER LIT/);
+ assert.equal(states[1][0],'');
+});
+
+test('opening in the fan points to the middle without claiming the side paths failed',()=>{
+ const l=sourceAt(96),states=[];
+ X.replay(l,{onStep(p){states.push(caption(l,p));}});
+ assert.equal(states[2].text,'SIDE PATHS LIT · CENTER STILL DARK');
+ assert.match(states[2].detail,/CHECK THE CENTER TUNNEL/);
 });
