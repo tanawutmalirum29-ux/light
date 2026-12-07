@@ -3387,4 +3387,167 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 234,
+    "puzzleSourceNumber": 234,
+    "name": "Focus Twice",
+    "nameTh": "รวมแสงสองครั้ง",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 103,
+      "y": 275,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 103,
+        "y": 325,
+        "a": 0,
+        "bandpass": 650
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-screen-frame",
+        "x": 351,
+        "y": 84,
+        "w": 13,
+        "h": 123
+      },
+      {
+        "id": "lower-screen-frame",
+        "x": 351,
+        "y": 421,
+        "w": 13,
+        "h": 170
+      },
+      {
+        "id": "exit-upper-baffle",
+        "x": 658,
+        "y": 160,
+        "w": 16,
+        "h": 90
+      },
+      {
+        "id": "exit-lower-baffle",
+        "x": 658,
+        "y": 350,
+        "w": 16,
+        "h": 147
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "focus-window",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 365,
+            "y": 347
+          },
+          {
+            "x": 365,
+            "y": 300
+          }
+        ],
+        "size": {
+          "w": 28,
+          "h": 170
+        },
+        "holes": [
+          {
+            "x": -14,
+            "y": -8,
+            "w": 28,
+            "h": 16
+          }
+        ],
+        "label": "WINDOW"
+      }
+    ],
+    "solution": [
+      {
+        "id": "first-focus",
+        "type": "convexLens",
+        "x": 240,
+        "y": 300,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "id": "second-focus",
+        "type": "convexLens",
+        "x": 535,
+        "y": 300,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "far-focus",
+        "x": 780,
+        "y": 300,
+        "i": 0,
+        "minReflections": 0,
+        "r": 18,
+        "precision": {
+          "coreRadius": 9,
+          "purity": 0.88,
+          "minEnergy": 25,
+          "minBandEnergy": 20
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "focus-window",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "first-focus",
+        "x": 240,
+        "y": 300,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "second-focus",
+        "x": 535,
+        "y": 300,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "focus-window"
+    ],
+    "designChanges": [
+      "first-focus-through-a-single-adjustable-aperture",
+      "reconverge-the-diverging-bundle-at-a-distant-receiver"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
+    ]
+  }
 ];

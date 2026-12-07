@@ -5,7 +5,7 @@
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
 const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
-if(!levels||!authored||authored.length!==233)throw Error('The cinematic collection requires exactly 233 authored puzzles');
+if(!levels||!authored||authored.length!==234)throw Error('The cinematic collection requires exactly 234 authored puzzles');
 const families=Object.freeze([
  ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
  ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
@@ -32,7 +32,7 @@ const packDefinitions=[
  ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,232,130,218,222,226,33]],
  ['locks','ห้องหลังกลอน','Locked Chambers','dock',[61,73,64,56,75,66,17,102,60,74,71,76,55,65,77,57,59,63]],
  ['crossfire','แสงสวนทาง','Crossfire','beamworks',[126,148,121,153,81,145,128,152,122,189,147,125,150,129,224,146,124,151,80]],
- ['energy','แกนรวมแสง','Energy Core','focus',[49,37,227,52,41,47,44,50,38,54,42,46,39,53,40,48,43,51,230,45]],
+ ['energy','แกนรวมแสง','Energy Core','focus',[49,37,227,52,41,47,44,50,234,38,54,42,46,39,53,40,48,43,51,230,45]],
  ['color','สีที่ขัดแย้ง','Color Paradox','studio',[163,156,169,160,154,167,159,162,170,155,168,161,157,219,171,165,158,166,164]],
  ['machinery','เครื่องจักรบนหอ','Moving Machinery','observatory',[95,13,115,223,20,229,92,127,202,22,96,24,91,98,233,19,117,21,188,23,100]],
  ['chain','ปฏิกิริยาลูกโซ่','Chain Reaction','dock',[107,228,82,175,99,85,172,103,225,86,176,87,106,93,177,104,84,174,105,97]],
@@ -44,7 +44,7 @@ const sourceOrder=packDefinitions.flatMap(p=>p[4]);
 if(sourceOrder.length!==authored.length||new Set(sourceOrder).size!==authored.length||sourceOrder.some(n=>n<1||n>authored.length))throw Error('Every physical puzzle must appear once in the collection');
 // Keep the first 216 v4 storage IDs in their original display order. New rooms
 // receive appended IDs; display ordinals and pack ranges are independent of storage.
-const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233];
+const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234];
 const groups={
  diagnosis:[201,202,203,207,209],
  mega:[72,108,144,180,200,215,216,220],
@@ -65,7 +65,7 @@ function categoryFor(l){
  const n=l.puzzleSourceNumber;
  for(const [category,entries] of Object.entries(groups))if(entries.includes(n))return category;
  if(n===218||n===232||n>=25&&n<=36)return 'spectrum';
- if(n>=37&&n<=54)return 'focus';
+ if(n===234||n>=37&&n<=54)return 'focus';
  if(n>=73&&n<=108)return 'spread';
  return 'maze';
 }
@@ -318,7 +318,7 @@ function forLevel(id){return metadata.get(Number(id))||null;}
 function filter(query={}){
  return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
 }
-const api=Object.freeze({version:'cinematic-233-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+const api=Object.freeze({version:'cinematic-234-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
 root.LightPuzzleCatalog=api;root.LightCampaignLength=frozenOrder.length;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
 // The creator chooses a collection, not a lesson or an unlock state.
 root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));

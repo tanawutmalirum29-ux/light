@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 233 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 234 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -439,4 +439,26 @@ test('opening in the fan points to the middle without claiming the side paths fa
  X.replay(l,{onStep(p){states.push(caption(l,p));}});
  assert.equal(states[2].text,'SIDE PATHS LIT · CENTER STILL DARK');
  assert.match(states[2].detail,/CHECK THE CENTER TUNNEL/);
+});
+
+test('focus twice sends both bundles through the slot before converging on the far core',()=>{
+ const l=L[665],rows=[];
+ X.replay(l,{onStep(p){rows.push([p.result.bundle.count,p.result.bundle.samples.filter(ray=>ray.segments.some(s=>s.b.x>379)).length,caption(l,p).text]);}});
+ assert.deepEqual(rows.map(r=>r[0]),[0,0,0,1]);assert.deepEqual(rows.slice(0,2).map(r=>r[1]),[0,0]);
+ assert.ok(rows[2][1]>0);assert.equal(rows[1][2],'WINDOW CENTERED · FAR RECEIVER DARK');
+ for(let i=0;i<l.actions.length;i++)assert.equal(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,0);
+});
+
+for(const [id,label] of [[37,'sunken signal'],[47,'three streams']])test(label+' distinguishes low green power from a blocked route',()=>{
+ const l=sourceAt(id),cues=[];
+ X.replay(l,{onStep(p){cues.push(S.mixHint(l,p.result.bundle.receivers));}});
+ assert.equal(cues[0],'');assert.equal(cues[2],'GREEN SIGNAL TOO WEAK');assert.equal(cues.at(-1),'');
+});
+
+test('twin halls names the physical route that still needs light',()=>{
+ const l=sourceAt(54),cues=[],P=require('../src/portrait-layout.js');
+ assert.ok(P.project(l.targets[0],l.puzzle.levelId).y<P.project(l.targets[1],l.puzzle.levelId).y);
+ X.replay(l,{onStep(p){cues.push(caption(l,p).text);}});
+ assert.equal(cues[2],'UPPER HALL LIT · LOWER HALL DARK');
+ assert.equal(S.textForState({scene:l,hits:[false,true]}).text,'LOWER HALL LIT · UPPER HALL DARK');
 });
