@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 220 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 221 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -117,4 +117,25 @@ test('level 15 completion describes matched spectra without assuming an RGB colo
   assert.equal(text.kind,'success');
   assert.doesNotMatch(text.text,/cyan|yellow|white|ฟ้า|เหลือง|ขาว/i);
  }
+});
+
+test('Color Paradox diagnoses sustained physical mix errors without replacing a valid lock',()=>{
+ const X=require('../src/campaign-replay.js');
+ for(const [source,action,expected] of [[160,1,'MORE RED NEEDED'],[167,0,'MORE BLUE NEEDED'],[167,1,'MIX LEANS TOO BLUE'],[170,0,'MORE GREEN NEEDED']]){
+  const scene=L[catalog.order.find(id=>L[id].puzzle.sourceNumber===source)];
+  const trace=[];const solved=X.replay(scene,{onStep(pose,_,index){trace[index]=pose.result.bundle.receivers;}});
+  assert.equal(solved.result.bundle.count,1);
+  const weak=[{status:'weak',qualifiesNow:false}];
+  const candidate=S.mixHint(scene,trace[action],weak);assert.equal(candidate,expected);
+  assert.equal(S.mixHint(scene,solved.result.bundle.receivers,[{status:'acquiring',qualifiesNow:true}]),'');
+  const clock=S.createMixCue();clock.advance(candidate,.06);
+  for(let i=0;i<5;i++)clock.advance(candidate,.06);
+  assert.equal(clock.read(candidate),'');clock.advance(candidate,.06);
+  assert.equal(S.textForState({scene,receiverCue:clock.read(candidate),hits:[false]}).text,expected);
+  assert.equal(clock.read(''),'','corrected path immediately suppresses the old cue');
+  assert.equal(S.textForState({scene,receiverCue:'',hits:[true],complete:true}).kind,'success');
+ }
+ const scene=L[catalog.order.find(id=>L[id].puzzle.sourceNumber===170)];
+ let contamination;X.replay(scene,{onStep(pose,_,index){if(index===1)contamination=pose.result.bundle.receivers;}});
+ assert.equal(S.mixHint(scene,contamination,[{status:'weak'}]),'','do not misdiagnose extra light as a ratio or missing component');
 });

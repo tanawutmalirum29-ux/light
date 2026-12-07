@@ -71,7 +71,7 @@ function assertReveal(trace,channel='SimVerse'){
  }
 }
 
-for(const number of [7,8,9,220])test(`puzzle ${number}: no credit text or glow is painted before its reveal`,()=>{
+for(const number of [7,8,9,221])test(`puzzle ${number}: no credit text or glow is painted before its reveal`,()=>{
  const h=create({defaults:true}),channel=number===9?'BeamLab':'SimVerse';
  h.set('level',String(h.g.LightLevelOrder[number-1]));h.set('outroName',channel);
  const trace=observeCredit(h,channel);

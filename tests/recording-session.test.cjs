@@ -220,9 +220,9 @@ test('a temporarily rejected capture stop retries after drawing and is accepted 
  h.step(80);assert.equal(requests.length,2);
 });
 
-test('queues near the final puzzle clamp at level 220 without wrapping',()=>{
- const h=automatic('series',219),order=list(h.g.LightLevelOrder);
- assert.deepEqual(list(h.get().recordingPlan.ids),order.slice(218));
+test('queues near the final puzzle clamp at level 221 without wrapping',()=>{
+ const h=automatic('series',220),order=list(h.g.LightLevelOrder);
+ assert.deepEqual(list(h.get().recordingPlan.ids),order.slice(-2));
  h.registration.recording.prepareRestart();
  const requests=capture(h);until(h,s=>s.outro?.stopAccepted);
  assert.equal(h.get().level,order.at(-1));
@@ -231,7 +231,7 @@ test('queues near the final puzzle clamp at level 220 without wrapping',()=>{
  h.step(80);assert.equal(h.get().level,order.at(-1));
  h.set('level',String(order.at(-1)));
  assert.deepEqual(list(h.get().recordingPlan.ids),[order.at(-1)]);
- h.set('recordingMode','custom');h.set('clipCount',220);
+ h.set('recordingMode','custom');h.set('clipCount',221);
  h.registration.recording.prepareRestart();
  assert.deepEqual(list(h.get().clipRun.ids),[order.at(-1)]);
 });

@@ -837,5 +837,38 @@ module.exports = [
         "value": 3
       }
     ]
+  },
+  {
+    revision: 'cinematic-216-1', displayNumber: 221, puzzleSourceNumber: 221,
+    name: 'The Gate Remembers', nameTh: 'ประตูที่จำแสง', limit: 600, training: false,
+    source: {x:110,y:180,a:0,bandpass:530,power:1},
+    extraSources: [{x:110,y:340,a:0,bandpass:530,power:1}],
+    walls: [
+      {id:'divider-top',x:470,y:230,w:18,h:69},
+      {id:'divider-bottom',x:470,y:381,w:18,h:239},
+      {id:'floor-baffle',x:527,y:434,w:91,h:16}
+    ],
+    fixed: [],
+    controls: [
+      {id:'transfer-shade',kind:'rail',initial:0,answer:0,stops:[{x:310,y:180},{x:310,y:340}],size:{w:18,h:78}},
+      {id:'remember-key',kind:'latch',initial:0,answer:1,
+       sensor:{x:470,y:180,i:2,r:17,precision:{coreRadius:13.6,minEnergy:2,minBandEnergy:1.3}},
+       door:{wall:{id:'remember-door',x:470,y:299,w:18,h:82},center:{x:479,y:340}}}
+    ],
+    solution: [
+      {id:'turn-down',type:'mirror',x:660,y:340,a:-Math.PI/4,placed:true,halfLength:42},
+      {id:'turn-out',type:'mirror',x:660,y:530,a:-Math.PI/4,placed:true,halfLength:42}
+    ],
+    targets: [{x:822,y:530,i:2,r:22,minReflections:2,precision:{coreRadius:17.6,minEnergy:2,minBandEnergy:1.3}}],
+    requiredTypes: [], requiredFixedIds: [], requiredControlIds: ['transfer-shade','remember-key'],
+    designChanges: ['curated-physical-puzzle','rail-latch-handoff-bridge'],
+    physicalBeats: [{actionIndex:0,kind:'gate-open',receivers:0,controls:['remember-key']}],
+    cinematicTurningPoints: [0],
+    actions: [
+      {kind:'control',id:'transfer-shade',value:1},
+      {kind:'control',id:'transfer-shade',value:0},
+      {kind:'optic',id:'turn-down',x:660,y:340,a:-Math.PI/4,placed:true},
+      {kind:'optic',id:'turn-out',x:660,y:530,a:-Math.PI/4,placed:true}
+    ]
   }
 ];

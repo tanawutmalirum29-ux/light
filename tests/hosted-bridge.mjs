@@ -29,8 +29,8 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostAvailable));
  const order=await page.frameLocator('iframe').locator('body').evaluate(()=>Array.from(LightLevelOrder));
- assert.equal(order.length,220);
- const campaign=220;
+ assert.equal(order.length,221);
+ const campaign=221;
  await page.evaluate(()=>send('host-ui',{enabled:true}));
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostedUI));
  const latest=()=>page.evaluate(()=>messages.filter(x=>x.type==='scene'&&x.hostedUI).at(-1).controls);
@@ -43,7 +43,7 @@ try{
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
  assert.equal(cs.find(x=>x.id==='levelNumber').input,'keypad');
  assert.ok(!cs.some(x=>x.id==='goToLevel'));
- assert.equal(cs.find(x=>x.id==='levelNumber').label,`ด่านเริ่มต้น (1–220)`);
+ assert.equal(cs.find(x=>x.id==='levelNumber').label,`ด่านเริ่มต้น (1–221)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`ด่าน 1 / ${campaign} — `));
  assert.ok(!cs.some(c=>['chapter','lessonFocus','lessonNumber','hint','area'].includes(c.id)));
@@ -91,7 +91,7 @@ try{
  const saved=await snap('save','save21');assert.equal(JSON.parse(saved.json).level,order[20]);
  await jump(22);
  assert.equal(JSON.parse((await snap('save','save22')).json).level,order[21]);
- for(const number of [18,19,24,37,38,55,56,57,74,75,92,93,110,111,124,129,130,147,148,165,166,183,184,201,202,219,220]){
+ for(const number of [18,19,24,37,38,55,56,57,74,75,92,93,110,111,124,129,130,147,148,165,166,183,184,201,202,219,221]){
   await jump(number);
   const meta=await gameFrame.locator('body').evaluate(()=>LightGame.getState().catalog);
   assert.equal(meta.displayNumber,number);
@@ -109,11 +109,11 @@ try{
  assert.equal((await latest()).find(c=>c.id==='next').disabled,false);
  await command('scene-command',{requestId:'next200',id:'next',value:null},'scene-result');
  assert.equal(JSON.parse((await snap('save','after200')).json).level,order[200]);
- await jump(220);
- await snap('restore','solved220',JSON.stringify(await solvedSnapshot()));
+ await jump(221);
+ await snap('restore','solved221',JSON.stringify(await solvedSnapshot()));
  assert.equal((await latest()).find(c=>c.id==='next').disabled,true);
- await command('scene-command',{requestId:'next220',id:'next',value:null},'scene-result',false);
- assert.equal(JSON.parse((await snap('save','still220')).json).level,order.at(-1));
+ await command('scene-command',{requestId:'next221',id:'next',value:null},'scene-result',false);
+ assert.equal(JSON.parse((await snap('save','still221')).json).level,order.at(-1));
  // Legacy scenes remain restorable for old Studio projects, but have no
  // selectable Archive section in the creator's v4 collection.
  const legacy=await gameFrame.locator('body').evaluate(()=>{
@@ -131,5 +131,5 @@ try{
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`ด่าน 21 / ${campaign} — `));
- console.log('Actual SimVerse bridge: all 220 puzzles are directly selectable; current and legacy snapshots restore; lesson and Archive controls are absent.');
+ console.log('Actual SimVerse bridge: all 221 puzzles are directly selectable; current and legacy snapshots restore; lesson and Archive controls are absent.');
 } finally {await browser?.close();server.close();}

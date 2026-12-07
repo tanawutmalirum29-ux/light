@@ -35,7 +35,7 @@ test('production creator panel has one shared recording workflow and four automa
  assert.deepEqual(Array.from(visible(h).filter(c=>c.kind==='action'),c=>c.id),['playClip']);
  assert.deepEqual(renderedControls(h.g.document.querySelector('#ui')),primary);
  const level=visible(h).find(c=>c.id==='level');
- assert.equal(level.options.length,220);
+ assert.equal(level.options.length,221);
  assert.deepEqual(Array.from(level.options,o=>Number(o.value)),Array.from(h.g.LightCampaignOrder));
  assert.equal(visible(h).find(c=>c.id==='creatorSettings').read(),'none');
  assert.deepEqual(Array.from(visible(h).find(c=>c.id==='recordingMode').options,o=>o.label),['คลิปสั้น','ทายก่อนเฉลย','รวมปริศนา · ราว 1 นาที','ชุดปริศนา · ราว 3 นาที']);
@@ -67,23 +67,23 @@ test('every optional section retains mode and start in both real creator surface
  }
 });
 
-test('hosted numeric selection reaches all 220 puzzles with the mode selector always present',()=>{
+test('hosted numeric selection reaches all 221 puzzles with the mode selector always present',()=>{
  const h=create({defaults:true});h.registration.scene.setHostedUI(true,{sidePreview:true});
  const number=visible(h).find(c=>c.id==='levelNumber');
- assert.equal(number.input,'keypad');assert.equal(number.min,1);assert.equal(number.max,220);
+ assert.equal(number.input,'keypad');assert.equal(number.min,1);assert.equal(number.max,221);
  const order=Array.from(h.g.LightCampaignOrder);
  for(let index=0;index<order.length;index++){
   number.apply(index+1);
   assert.equal(h.get().level,order[index]);assert.equal(number.read(),index+1);
  }
- for(const invalid of [0,221,7.5,NaN])number.apply(invalid);
- assert.equal(number.read(),220);
+ for(const invalid of [0,222,7.5,NaN])number.apply(invalid);
+ assert.equal(number.read(),221);
  apply(h,'creatorSettings','levels');assertUnified(h,true);
  for(const id of ['previewStart','previewNumber','previewSolved','previewFrame'])assert.equal(ids(h).filter(value=>value===id).length,1,id);
  apply(h,'creatorSettings','none');assert.equal(visible(h).length,primary.length);
  h.registration.scene.setHostedUI(false);h.step();assertUnified(h,true);
- assert.equal(visible(h).find(c=>c.id==='levelNumber').max,220);
- assert.equal(h.controls.find(c=>c.id==='level').options.length,220);
+ assert.equal(visible(h).find(c=>c.id==='levelNumber').max,221);
+ assert.equal(h.controls.find(c=>c.id==='level').options.length,221);
  assert.deepEqual(renderedControls(h.g.document.querySelector('#ui')),primary);
 });
 
@@ -98,7 +98,7 @@ test('Studio in-game menu keeps a valid numeric bridge and a complete native sel
   const nativeLevel=h.g.document.querySelector('#ctrl-level');assert.equal(nativeLevel.tagName,'SELECT');
   assert.deepEqual(Array.from(new Set(nativeLevel.children.map(o=>Number(o.value)))),order,'all native options remain selectable');
   const number=visible(h).find(c=>c.id==='levelNumber');
-  assert.equal(number.input,'keypad');assert.equal(number.max,220);
+  assert.equal(number.input,'keypad');assert.equal(number.max,221);
   for(let index=0;index<order.length;index++){
    number.apply(index+1);assert.equal(h.get().level,order[index]);assert.equal(number.read(),index+1);
   }
@@ -134,7 +134,7 @@ test('starting selectors keep the selected first puzzle while a multi-puzzle pre
  assert.equal(h.get().level,order[7],'the preview reaches the second puzzle');
  assert.equal(visible(h).find(c=>c.id==='level').read(),String(order[6]));
  apply(h,'creatorSettings','levels');assertUnified(h);
- assert.ok(visible(h).find(c=>c.id==='currentLevel').read().startsWith('ด่าน 7 / 220'));
+ assert.ok(visible(h).find(c=>c.id==='currentLevel').read().startsWith('ด่าน 7 / 221'));
  h.registration.scene.setHostedUI(true);
  assert.equal(visible(h).find(c=>c.id==='levelNumber').read(),7);assertUnified(h,true);
 });

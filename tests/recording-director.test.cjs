@@ -18,7 +18,7 @@ test('recording choices are deterministic and immutable, with no platform revenu
  assert.equal(D.getMode('challenge').predictSeconds,2.4);
 });
 
-test('all 220 routes keep optical actions and dependency holds while retiming empty reaches',()=>{
+test('all 221 routes keep optical actions and dependency holds while retiming empty reaches',()=>{
  const authored=JSON.stringify(order.map(id=>L[id]));let shortened=0;
  for(const id of order){
   const route=routeFor(id),before=JSON.stringify(route),timing=D.pace(route,L[id],'short');
@@ -43,7 +43,7 @@ test('all 220 routes keep optical actions and dependency holds while retiming em
   assert.equal(JSON.stringify(route),before,'authored route, poses and placement guards remain unchanged');
   const custom=D.pace(route,L[id],'custom');close(custom.duration,route.duration,'custom keeps the old playback clock');
  }
- assert.ok(shortened>220,'automatic clips shorten empty cursor travel across the campaign');
+ assert.ok(shortened>221,'automatic clips shorten empty cursor travel across the campaign');
  assert.equal(JSON.stringify(order.map(id=>L[id])),authored,'recording cannot edit authored level data');
 });
 
@@ -86,7 +86,7 @@ test('the last puzzle stays a short natural take rather than looping or padding 
 
 test('custom counts clamp at the campaign end without changing its selected start',()=>{
  assert.deepEqual(make('custom',order[6],{clipCount:3}).ids,order.slice(6,9));
- assert.deepEqual(make('custom',order.at(-2),{clipCount:220}).ids,order.slice(-2));
+ assert.deepEqual(make('custom',order.at(-2),{clipCount:221}).ids,order.slice(-2));
  for(const count of [NaN,Infinity,-5,0])assert.deepEqual(make('custom',order[6],{clipCount:count}).ids,[order[6]]);
 });
 

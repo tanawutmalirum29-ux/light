@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 221:copy({hook:'CAN THE GATE REMEMBER LIGHT?',question:'Can you open the gate and send the lower beam through?',success:'The key goes dark. The gate stays open.'}),
+ 160:copy({hook:'ONE COLOR ARRIVES. WHERE IS THE OTHER?',question:'Can you bring both colors to the same receiver?',success:'Red and green reach the receiver together.'}),
+ 167:copy({hook:'HOW MUCH BLUE BELONGS IN THE MIX?',question:'Can you send both colors without drowning out green?',success:'Green and blue reach the required balance.'}),
+ 170:copy({hook:'WHAT SHOULD THE SIDE FILTER LET THROUGH?',question:'Can the side branch supply the missing color?',success:'The side branch completes the green and blue mix.'}),
  118:copy({hook:'KEY DARK. GATE STILL OPEN?',question:'How can the light reach its next destination?',success:'The latch remembers. The receiver is lit.'}),
  187:copy({hook:'HOW MANY EYES OPEN THIS GATE?',question:'Can you keep both eyes lit together?',success:'Both eyes are lit. The final path works.'}),
  149:copy({hook:'CAN A MIRROR CHOOSE A COLOR?',question:'Which color turns, and which passes through?',success:'Green turns. Blue passes. Both arrive.'}),
@@ -59,6 +63,28 @@ function forLevel(scene){
  return freeze({eyebrow,...content});
 }
 
+// These rooms depend on a mixture, not just contact or a colored glow.
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE']});
+function mixHint(scene,measurements,visuals){
+ const names=mixColors[sourceFor(scene)],t=scene?.targets?.[0],q=measurements?.[0],v=visuals?.[0];
+ if(!names||scene.targets.length!==1||t.mode!=='mixed'||!q?.mixedCore||!q.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ const [a,b]=q.mixedCore,thresholds=t.components.map(c=>c.minEnergy);
+ if(a+b<Math.min(...thresholds)||a+b<q.coreEnergy*t.componentPurity)return '';
+ const missing=[a,b].map((energy,i)=>energy<thresholds[i]);
+ if(missing[0]!==missing[1])return 'MORE '+names[missing[0]?0:1]+' NEEDED';
+ if(missing[0])return '';
+ const r=q.mixRatio;
+ if(Number.isFinite(r)&&(r<t.ratio[0]||r>t.ratio[1]))return 'MIX LEANS TOO '+names[r<t.ratio[0]?1:0];
+ return '';
+}
+function createMixCue(){
+ let current='',age=0;
+ return {
+  advance(value,dt){if(value!==current){current=value;age=0;}else age+=dt;},
+  read(value){return value===current&&age>=.35?current:'';}
+ };
+}
+
 /* `hits` may be the game's boolean result.hits array or its numeric count.
  * Array hits (or explicit targetHits) permit per-color captions. A lingering
  * glow or raw sensor energy must never be treated as a live optical hit.
@@ -66,7 +92,7 @@ function forLevel(scene){
  * progress always describe final receivers. A success caption additionally
  * requires complete=true, since lit receivers alone do not finish every room.
  */
-function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,complete=false}={}){
+function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,receiverCue,complete=false}={}){
  const targetTotal=scene?.targets?.length||0;
  const directFlags=Array.isArray(targetHits)?targetHits:Array.isArray(hits)?hits:null;
  const receiverFlags=Array.isArray(receivers)&&receivers.length&&receivers.every(q=>typeof q?.status==='string'&&typeof q.qualifiesNow==='boolean')?receivers.map(q=>q.status==='locked'&&q.qualifiesNow===true):null;
@@ -99,9 +125,10 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,com
   if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);
   if(flags[1]===true&&flags[0]!==true)return result('color','BLUE ARRIVES · GREEN STILL MISSING',targets);
  }
+ if(receiverCue&&targetLit<targetTotal)return result('color',receiverCue,targets);
  if(!targetTotal)return result('ready','CONNECT THE LIGHT');
  return result(targetLit?'progress':'ready',targets,targetLit<targetTotal?(targetTotal-targetLit)+' STILL TO LIGHT':'LIGHT REACHES EVERY RECEIVER');
 }
-const api=freeze({presets,presetList,getPreset,forLevel,textForState});
+const api=freeze({presets,presetList,getPreset,forLevel,textForState,mixHint,createMixCue});
 root.LightShotProfiles=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
