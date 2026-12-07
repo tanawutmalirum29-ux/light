@@ -2332,4 +2332,212 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 229,
+    "puzzleSourceNumber": 229,
+    "name": "The Shutter Swap",
+    "nameTh": "สลับม่านส่งแสง",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 100,
+      "y": 280,
+      "a": 0,
+      "bandpass": 530
+    },
+    "walls": [
+      {
+        "id": "divider-top",
+        "x": 620,
+        "y": 80,
+        "w": 18,
+        "h": 155
+      },
+      {
+        "id": "divider-bottom",
+        "x": 620,
+        "y": 325,
+        "w": 18,
+        "h": 285
+      },
+      {
+        "id": "key-baffle",
+        "x": 255,
+        "y": 185,
+        "w": 60,
+        "h": 14
+      },
+      {
+        "id": "output-baffle",
+        "x": 665,
+        "y": 360,
+        "w": 65,
+        "h": 14
+      },
+      {
+        "id": "output-rim",
+        "x": 795,
+        "y": 360,
+        "w": 55,
+        "h": 14
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "swap-shade",
+        "kind": "rail",
+        "stops": [
+          {
+            "x": 340,
+            "y": 215
+          },
+          {
+            "x": 505,
+            "y": 280
+          }
+        ],
+        "size": {
+          "w": 48,
+          "h": 38
+        },
+        "initial": 0,
+        "answer": 0,
+        "label": "SHUTTER"
+      },
+      {
+        "id": "green-store",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "green-key",
+          "x": 340,
+          "y": 142,
+          "i": 2,
+          "r": 18,
+          "minSplits": 1,
+          "precision": {
+            "purity": 0.86,
+            "minEnergy": 2,
+            "minBandEnergy": 1
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "output-door",
+            "x": 620,
+            "y": 235,
+            "w": 18,
+            "h": 90
+          },
+          "center": {
+            "x": 629,
+            "y": 280
+          }
+        },
+        "label": "MEMORY GATE"
+      }
+    ],
+    "solution": [
+      {
+        "id": "split-key",
+        "type": "beamSplitter",
+        "x": 340,
+        "y": 280,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "turn-output",
+        "type": "mirror",
+        "x": 760,
+        "y": 280,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "green-output",
+        "x": 760,
+        "y": 465,
+        "i": 2,
+        "r": 20,
+        "minSplits": 1,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.88,
+          "minEnergy": 2,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "swap-shade",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "split-key",
+        "x": 340,
+        "y": 280,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "swap-shade",
+        "value": 0
+      },
+      {
+        "kind": "optic",
+        "id": "turn-output",
+        "x": 760,
+        "y": 280,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "swap-shade",
+      "green-store"
+    ],
+    "designChanges": [
+      "one-split-beam-charges-and-feeds",
+      "diagonal-shutter-switches-key-and-output",
+      "latch-retains-key-after-light-is-redirected"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "green-store"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": [
+          "swap-shade"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      2
+    ]
+  }
 ];

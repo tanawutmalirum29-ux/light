@@ -92,7 +92,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </head>
 <body>
 <main id="stage">
-<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 228 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
+<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 229 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
 <button id="unlock-audio" type="button">Enable live audio</button>
 <audio id="live-audio" playsinline></audio>
 </main>
@@ -105,7 +105,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
 <div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
-<span class="version">LIGHT · v4.2.11 · 228 ด่าน</span>
+<span class="version">LIGHT · v4.2.12 · 229 ด่าน</span>
 <p class="panel-note">เลือกด่านและรูปแบบคลิป ระบบจัดจังหวะและจบคลิปให้<br>กดบันทึกวิดีโอใน SimVerse Studio เมื่อพร้อมถ่าย</p>
 </aside>
 
@@ -680,6 +680,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 229:copy({hook:'CAN ONE BEAM DO TWO JOBS?',question:'Can the shutter trade a lit key for a clear path to the receiver?',success:'The key goes dark, but the gate stays open and green reaches the receiver.'}),
+ 169:copy({hook:'WHICH COLOR DOES NOT BELONG?',question:'Can red and green reach the same receiver without blue?',success:'Red and green meet without blue.'}),
+ 162:copy({hook:'CAN RED AND BLUE MEET AT THE CORE?',question:'Can both red and blue reach the same receiver?',success:'Red and blue reach the core together.'}),
+ 155:copy({hook:'SAME PATH. WHICH COLOR GETS THROUGH?',question:'Can you get a clean blue signal from the two beams sharing this window?',success:'Only blue gets through to the receiver.'}),
  228:copy({hook:'CAN ONE GATE OPEN THE NEXT?',question:'Can the first gate pass the light needed by the second, then let white through both?',success:'The first gate feeds the second. White reaches the receiver.'}),
  196:copy({hook:'WHAT DOES THE LATCH REMEMBER?',question:'Can you save the key first, then open the live gate?',success:'The key stays stored and the live gate passes light.'}),
  197:copy({hook:'AN OPEN GATE IS ONLY THE FIRST STEP',question:'Can you open the passage and still store the key for the final route?',success:'The passage is open and the latch remembers its key.'}),
@@ -755,7 +759,7 @@ function forLevel(scene){
 }
 
 // These rooms diagnose real color signals, never incidental contact or glow.
-const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE']});
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE']});
 const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED'});
 function powerHint(t,q,color){
  const limits=q.thresholds,band=q.bands?.[t.i],guided=q.guided?.[t.i];
@@ -770,12 +774,17 @@ function powerHint(t,q,color){
 function mixHint(scene,measurements,visuals){
  const source=sourceFor(scene),names=mixColors[source],index=source===159?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
- if((!names&&!powerColors[source]&&source!==154&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
  if(powerColors[source])return powerHint(t,q,powerColors[source]);
  if(source===154){
   const green=q.bands?.[2]??0,blue=q.bands?.[3]??0;
   if(q.coreEnergy<(q.thresholds?.minEnergy??2)||q.focus<.55||blue<.22*q.energy)return '';
   return green>=.3*q.energy?'BLUE MIXED INTO GREEN':'BLUE HITS THE GREEN RECEIVER';
+ }
+ if(source===155){
+  const red=q.guided?.[0]??0,blue=q.guided?.[3]??0;
+  if(q.focus<.55||red<(q.thresholds?.minEnergy??2)||red<.28*q.energy)return '';
+  return blue>=(q.thresholds?.minBandEnergy??1)?'RED MIXED INTO BLUE':'RED HITS THE BLUE RECEIVER';
  }
  if(source===156||source===159){
   const red=source===159,wrong=red?0:2,share=(q.bands?.[wrong]??0)/q.energy;
@@ -788,6 +797,8 @@ function mixHint(scene,measurements,visuals){
   q.mixRatio>=t.ratio[0]&&q.mixRatio<=t.ratio[1]&&(q.bands?.[2]??0)>=.2*q.energy){
   return 'GREEN POLLUTES THE RED-BLUE MIX';
  }
+ if(source===169&&a>=thresholds[0]&&b>=thresholds[1]&&a+b<q.coreEnergy*t.componentPurity&&
+  (q.guided?.[3]??0)>=.2*q.energy)return 'BLUE MIXED INTO RED + GREEN';
  if(a+b<Math.min(...thresholds)||a+b<q.coreEnergy*t.componentPurity)return '';
  const missing=[a,b].map((energy,i)=>energy<thresholds[i]);
  if(missing[0]!==missing[1])return 'MORE '+names[missing[0]?0:1]+' NEEDED';
@@ -853,6 +864,14 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  }
  const duals=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='dual'&&c.sensors?.length);
  const observed=(i,j)=>list.some(s=>s?.controlIndex===i&&s.sensorIndex===j&&typeof s.lit==='boolean');
+ if(source===229&&latches.length===1&&observed(latches[0].index,0)){
+  const key=latches[0].index,parked=room?.[0]===0;
+  if(room?.[key]===1){
+   if(!parked)return result('gate','KEY STORED · OUTPUT PATH BLOCKED',targets,{gateOpen:true});
+   if(!sensorLit(key,0))return result('memory','KEY DARK · GATE STILL OPEN',targetLit?targets:'OUTPUT PATH CLEAR · '+targets,{gateOpen:true});
+  }else if(parked)return result('ready','KEY PATH BLOCKED',targets,{gateOpen:false});
+  else return result('ready','KEY PATH CLEAR · KEY STILL DARK',targets,{gateOpen:false});
+ }
  if((source===196||source===197||source===198)&&latches.length===1&&duals.length===1){
   const key=latches[0].index,live=duals[0].index;
   if(observed(key,0)&&duals[0].c.sensors.every((_,j)=>observed(live,j))){
@@ -31970,7 +31989,8 @@ const rooms=[
  {"revision":"cinematic-216-1","displayNumber":225,"name":"Turn the Shared Tunnel","nameTh":"อุโมงค์ร่วมของสองลำแสง","source":{"x":365,"y":126,"a":1.5707963267948966,"bandpass":650,"power":1},"extraSources":[{"x":505,"y":126,"a":1.5707963267948966,"bandpass":470,"power":1}],"solution":[{"id":"red-return","type":"mirror","x":365,"y":480,"a":0.9756513519536307,"placed":true},{"id":"blue-return","type":"mirror","x":505,"y":480,"a":-0.7853981633974483,"placed":true}],"targets":[{"x":165,"y":400,"i":0,"r":20,"minReflections":1,"precision":{"coreRadius":15,"minEnergy":5,"minBandEnergy":1.2,"centroidTolerance":12}},{"x":770,"y":480,"i":3,"r":20,"minReflections":1,"precision":{"coreRadius":15,"minEnergy":5,"minBandEnergy":1.2,"centroidTolerance":12}}],"walls":[{"id":"upper-west-wall","x":90,"y":278,"w":245,"h":18},{"id":"upper-east-wall","x":535,"y":278,"w":285,"h":18},{"id":"divider","x":437,"y":400,"w":14,"h":155}],"requiredTypes":[],"limit":600,"actions":[{"kind":"control","id":"shared-tunnel","value":1},{"kind":"optic","id":"red-return","x":365,"y":480,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"blue-return","x":505,"y":480,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"red-return","x":365,"y":480,"a":0.9756513519536307,"placed":true}],"area":8,"fixed":[],"controls":[{"id":"shared-tunnel","kind":"tunnel","initial":0,"answer":1,"anchor":{"x":435,"y":292},"length":184,"width":200,"aperture":174,"a":0},{"id":"red-key","kind":"latch","initial":0,"answer":1,"sensor":{"x":190,"y":480,"i":0,"r":20,"minReflections":1,"precision":{"coreRadius":15,"minEnergy":5,"minBandEnergy":1.2,"centroidTolerance":12}},"door":{"wall":{"id":"blue-door","x":640,"y":453,"w":16,"h":54}}}],"requiredControlIds":["shared-tunnel","red-key"],"requiredFixedIds":[],"puzzleSourceNumber":225,"training":false,"designChanges":["authored-two-color-shared-tunnel","stored-key-on-reflection-before-retargeting"],"physicalBeats":[{"actionIndex":1,"kind":"gate-open","receivers":0,"controls":["red-key"]},{"actionIndex":2,"kind":"receiver-lit","receivers":1,"controls":[]}],"cinematicTurningPoints":[1,2]},
  {"revision":"cinematic-216-1","displayNumber":226,"puzzleSourceNumber":226,"name":"Clean the Red Signal","nameTh":"กรองสัญญาณแดง","limit":600,"training":false,"source":{"x":255,"y":121,"a":1.5707963267948966,"power":1},"walls":[{"id":"bank-edge","x":372,"y":431,"w":260,"h":15},{"id":"low-ceiling","x":335,"y":535,"w":408,"h":17},{"id":"gate-jamb","x":305,"y":441,"w":17,"h":25}],"fixed":[],"controls":[{"id":"color-wheel","kind":"filter","anchor":{"x":635,"y":194},"window":{"id":"wheel-window","x":627,"y":170,"w":16,"h":48},"initial":2,"answer":1},{"id":"spectrum-lock","kind":"dual","initial":0,"answer":1,"sensors":[{"x":680.443519758547,"y":152,"i":0,"r":13,"minReflections":1,"precision":{"coreRadius":10,"purity":0.52,"nominalWindow":14,"centroidTolerance":12,"minEnergy":2,"minBandEnergy":1.3}},{"x":621.5092816541264,"y":152,"i":4,"r":13,"minReflections":1,"precision":{"coreRadius":10,"purity":0.52,"nominalWindow":14,"centroidTolerance":12,"minEnergy":2,"minBandEnergy":1.3}}],"door":{"wall":{"id":"service-door","x":225,"y":435,"w":60,"h":14},"center":{"x":255,"y":442}}}],"solution":[{"id":"fork","type":"beamSplitter","x":255,"y":350,"a":-0.7853981633974483,"placed":true},{"id":"glass","type":"prism","x":445,"y":350,"a":0,"placed":true},{"id":"white-elbow","type":"mirror","x":255,"y":490,"a":-0.7853981633974483,"placed":true,"halfLength":36},{"id":"white-drop","type":"mirror","x":790,"y":490,"a":-0.7853981633974483,"placed":true,"halfLength":36}],"targets":[{"x":790,"y":591,"i":2,"r":23,"minReflections":2,"precision":{"coreRadius":17.5,"minEnergy":8,"minBandEnergy":1.3},"mode":"broadband","minBands":4}],"requiredTypes":[],"requiredFixedIds":[],"requiredControlIds":["color-wheel","spectrum-lock"],"designChanges":["authored-live-purity-wheel","green-stray-light-on-red-eye","double-turn-white-service-route"],"physicalBeats":[{"actionIndex":2,"kind":"gate-open","receivers":0,"controls":["spectrum-lock"]}],"cinematicTurningPoints":[2],"actions":[{"kind":"optic","id":"fork","x":255,"y":350,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"glass","x":445,"y":350,"a":0,"placed":true},{"kind":"control","id":"color-wheel","value":1},{"kind":"optic","id":"white-elbow","x":255,"y":490,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"white-drop","x":790,"y":490,"a":-0.7853981633974483,"placed":true}],"extraSources":[{"x":555,"y":269,"a":-0.750585484,"bandpass":530,"power":2}]},
  {"revision":"cinematic-216-1","displayNumber":227,"puzzleSourceNumber":227,"name":"Power Through Twin Windows","nameTh":"สองช่องแสงหนึ่งสัญญาณ","limit":600,"training":false,"source":{"x":245,"y":118,"a":1.5707963267948966,"bandpass":650,"power":0.55},"extraSources":[{"x":675,"y":118,"a":1.5707963267948966,"bandpass":650,"power":0.55}],"walls":[{"id":"upper-divider","x":320,"y":102,"w":280,"h":142},{"id":"lower-divider","x":320,"y":297,"w":280,"h":135}],"fixed":[],"solution":[{"id":"left-return","type":"mirror","x":245,"y":522,"a":-0.7853981633974483,"placed":true,"halfLength":40},{"id":"right-return","type":"mirror","x":675,"y":522,"a":0.7853981633974483,"placed":true,"halfLength":40}],"targets":[{"x":460,"y":522,"i":0,"r":22,"minReflections":1,"precision":{"coreRadius":16,"minEnergy":16,"minBandEnergy":1.3,"purity":0.86,"centroidTolerance":12}}],"controls":[{"id":"three-stop-screen","kind":"rail","initial":2,"answer":1,"stops":[{"x":410,"y":275},{"x":460,"y":275},{"x":555,"y":275}],"size":{"w":660,"h":22},"holes":[{"x":-320,"y":-11,"w":20,"h":22},{"x":-225,"y":-11,"w":20,"h":22},{"x":205,"y":-11,"w":20,"h":22}]}],"actions":[{"kind":"optic","id":"left-return","x":245,"y":522,"a":-0.7853981633974483,"placed":true},{"kind":"control","id":"three-stop-screen","value":1},{"kind":"optic","id":"right-return","x":675,"y":522,"a":0.7853981633974483,"placed":true}],"requiredTypes":[],"requiredControlIds":["three-stop-screen"],"requiredFixedIds":[],"designChanges":["authored-shared-two-window-screen","combine-two-underpowered-red-beams"],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]}],"cinematicTurningPoints":[0]},
- {"name":"The Two Gate Relay","source":{"x":110,"y":165,"a":0,"bandpass":470,"power":1},"extraSources":[{"x":220,"y":293,"a":-1.5707963267948966,"bandpass":650,"power":1},{"x":110,"y":335,"a":0,"bandpass":530,"power":1},{"x":430,"y":520,"a":0,"bandpass":410,"power":1},{"x":110,"y":460,"a":0,"power":1}],"walls":[{"id":"first-upper","x":360,"y":80,"w":18,"h":220},{"id":"first-lower","x":360,"y":485,"w":18,"h":135},{"id":"second-upper","x":615,"y":80,"w":18,"h":340},{"id":"second-lower","x":615,"y":500,"w":18,"h":120}],"controls":[{"id":"first-gate","kind":"dual","initial":0,"answer":1,"sensors":[{"id":"blue-eye","x":270,"y":165,"i":3,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}},{"id":"red-eye","x":304,"y":225,"i":0,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}}],"door":{"wall":{"id":"first-door","x":360,"y":300,"w":18,"h":185},"center":{"x":369,"y":392.5}},"label":"GATE 1"},{"id":"second-gate","kind":"dual","initial":0,"answer":1,"sensors":[{"id":"violet-eye","x":552,"y":520,"i":4,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}},{"id":"green-eye","x":480,"y":417,"i":2,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}}],"door":{"wall":{"id":"second-door","x":615,"y":420,"w":18,"h":80},"center":{"x":624,"y":460}},"label":"GATE 2"}],"solution":[{"id":"red-key-turn","type":"mirror","x":220,"y":225,"a":0.7853981633974483,"placed":true,"halfLength":34},{"id":"green-key-turn","type":"mirror","x":480,"y":335,"a":-0.7853981633974483,"placed":true,"halfLength":34},{"id":"white-output-turn","type":"mirror","x":760,"y":460,"a":0.7853981633974483,"placed":true,"halfLength":34}],"requiredTypes":[],"targets":[{"id":"white-receiver","x":760,"y":365,"i":2,"mode":"broadband","minBands":4,"r":20,"minReflections":1,"precision":{"coreRadius":16,"minEnergy":2,"minBandEnergy":1}}],"actions":[{"kind":"optic","id":"red-key-turn","x":220,"y":225,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"green-key-turn","x":480,"y":335,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"white-output-turn","x":760,"y":460,"a":0.7853981633974483,"placed":true}],"revision":"cinematic-216-1","displayNumber":228,"puzzleSourceNumber":228,"nameTh":"ส่งต่อประตูแสงสองชั้น","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"requiredControlIds":["first-gate","second-gate"],"designChanges":["authored-two-live-gates-in-series","gate-one-transmits-key-for-gate-two","independent-white-service-beam"],"physicalBeats":[{"actionIndex":0,"kind":"gate-open","receivers":0,"controls":["first-gate"]},{"actionIndex":1,"kind":"gate-open","receivers":0,"controls":["second-gate"]}],"cinematicTurningPoints":[0,1]}
+ {"name":"The Two Gate Relay","source":{"x":110,"y":165,"a":0,"bandpass":470,"power":1},"extraSources":[{"x":220,"y":293,"a":-1.5707963267948966,"bandpass":650,"power":1},{"x":110,"y":335,"a":0,"bandpass":530,"power":1},{"x":430,"y":520,"a":0,"bandpass":410,"power":1},{"x":110,"y":460,"a":0,"power":1}],"walls":[{"id":"first-upper","x":360,"y":80,"w":18,"h":220},{"id":"first-lower","x":360,"y":485,"w":18,"h":135},{"id":"second-upper","x":615,"y":80,"w":18,"h":340},{"id":"second-lower","x":615,"y":500,"w":18,"h":120}],"controls":[{"id":"first-gate","kind":"dual","initial":0,"answer":1,"sensors":[{"id":"blue-eye","x":270,"y":165,"i":3,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}},{"id":"red-eye","x":304,"y":225,"i":0,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}}],"door":{"wall":{"id":"first-door","x":360,"y":300,"w":18,"h":185},"center":{"x":369,"y":392.5}},"label":"GATE 1"},{"id":"second-gate","kind":"dual","initial":0,"answer":1,"sensors":[{"id":"violet-eye","x":552,"y":520,"i":4,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}},{"id":"green-eye","x":480,"y":417,"i":2,"r":16,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}}],"door":{"wall":{"id":"second-door","x":615,"y":420,"w":18,"h":80},"center":{"x":624,"y":460}},"label":"GATE 2"}],"solution":[{"id":"red-key-turn","type":"mirror","x":220,"y":225,"a":0.7853981633974483,"placed":true,"halfLength":34},{"id":"green-key-turn","type":"mirror","x":480,"y":335,"a":-0.7853981633974483,"placed":true,"halfLength":34},{"id":"white-output-turn","type":"mirror","x":760,"y":460,"a":0.7853981633974483,"placed":true,"halfLength":34}],"requiredTypes":[],"targets":[{"id":"white-receiver","x":760,"y":365,"i":2,"mode":"broadband","minBands":4,"r":20,"minReflections":1,"precision":{"coreRadius":16,"minEnergy":2,"minBandEnergy":1}}],"actions":[{"kind":"optic","id":"red-key-turn","x":220,"y":225,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"green-key-turn","x":480,"y":335,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"white-output-turn","x":760,"y":460,"a":0.7853981633974483,"placed":true}],"revision":"cinematic-216-1","displayNumber":228,"puzzleSourceNumber":228,"nameTh":"ส่งต่อประตูแสงสองชั้น","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"requiredControlIds":["first-gate","second-gate"],"designChanges":["authored-two-live-gates-in-series","gate-one-transmits-key-for-gate-two","independent-white-service-beam"],"physicalBeats":[{"actionIndex":0,"kind":"gate-open","receivers":0,"controls":["first-gate"]},{"actionIndex":1,"kind":"gate-open","receivers":0,"controls":["second-gate"]}],"cinematicTurningPoints":[0,1]},
+ {"revision":"cinematic-216-1","displayNumber":229,"puzzleSourceNumber":229,"name":"The Shutter Swap","nameTh":"สลับม่านส่งแสง","limit":600,"training":false,"source":{"x":100,"y":280,"a":0,"bandpass":530},"walls":[{"id":"divider-top","x":620,"y":80,"w":18,"h":155},{"id":"divider-bottom","x":620,"y":325,"w":18,"h":285},{"id":"key-baffle","x":255,"y":185,"w":60,"h":14},{"id":"output-baffle","x":665,"y":360,"w":65,"h":14},{"id":"output-rim","x":795,"y":360,"w":55,"h":14}],"fixed":[],"controls":[{"id":"swap-shade","kind":"rail","stops":[{"x":340,"y":215},{"x":505,"y":280}],"size":{"w":48,"h":38},"initial":0,"answer":0,"label":"SHUTTER"},{"id":"green-store","kind":"latch","initial":0,"answer":1,"sensor":{"id":"green-key","x":340,"y":142,"i":2,"r":18,"minSplits":1,"precision":{"purity":0.86,"minEnergy":2,"minBandEnergy":1}},"door":{"wall":{"id":"output-door","x":620,"y":235,"w":18,"h":90},"center":{"x":629,"y":280}},"label":"MEMORY GATE"}],"solution":[{"id":"split-key","type":"beamSplitter","x":340,"y":280,"a":0.7853981633974483,"placed":true,"halfLength":34},{"id":"turn-output","type":"mirror","x":760,"y":280,"a":-0.7853981633974483,"placed":true,"halfLength":34}],"requiredTypes":[],"targets":[{"id":"green-output","x":760,"y":465,"i":2,"r":20,"minSplits":1,"minReflections":1,"precision":{"coreRadius":16,"purity":0.88,"minEnergy":2,"minBandEnergy":1}}],"actions":[{"kind":"control","id":"swap-shade","value":1},{"kind":"optic","id":"split-key","x":340,"y":280,"a":0.7853981633974483,"placed":true},{"kind":"control","id":"swap-shade","value":0},{"kind":"optic","id":"turn-output","x":760,"y":280,"a":-0.7853981633974483,"placed":true}],"requiredFixedIds":[],"requiredControlIds":["swap-shade","green-store"],"designChanges":["one-split-beam-charges-and-feeds","diagonal-shutter-switches-key-and-output","latch-retains-key-after-light-is-redirected"],"physicalBeats":[{"actionIndex":1,"kind":"gate-open","receivers":0,"controls":["green-store"]},{"actionIndex":2,"kind":"route-extended","receivers":0,"controls":["swap-shade"]}],"cinematicTurningPoints":[1,2]}
 ];
 root.LightCinematicPuzzles=rooms;if(typeof module!=='undefined')module.exports=rooms;
 })(globalThis);
@@ -31982,7 +32002,7 @@ root.LightCinematicPuzzles=rooms;if(typeof module!=='undefined')module.exports=r
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
 const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
-if(!levels||!authored||authored.length!==228)throw Error('The cinematic collection requires exactly 228 authored puzzles');
+if(!levels||!authored||authored.length!==229)throw Error('The cinematic collection requires exactly 229 authored puzzles');
 const families=Object.freeze([
  ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
  ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
@@ -32011,7 +32031,7 @@ const packDefinitions=[
  ['crossfire','แสงสวนทาง','Crossfire','beamworks',[126,148,121,153,81,145,128,152,122,189,147,125,150,129,224,146,124,151,80]],
  ['energy','แกนรวมแสง','Energy Core','focus',[49,37,227,52,41,47,44,50,38,54,42,46,39,53,40,48,43,51,45]],
  ['color','สีที่ขัดแย้ง','Color Paradox','studio',[163,156,169,160,154,167,159,162,170,155,168,161,157,219,171,165,158,166,164]],
- ['machinery','เครื่องจักรบนหอ','Moving Machinery','observatory',[95,13,115,223,20,92,127,202,22,96,24,91,98,19,117,21,188,23,100]],
+ ['machinery','เครื่องจักรบนหอ','Moving Machinery','observatory',[95,13,115,223,20,229,92,127,202,22,96,24,91,98,19,117,21,188,23,100]],
  ['chain','ปฏิกิริยาลูกโซ่','Chain Reaction','dock',[107,228,82,175,99,85,172,103,225,86,176,87,106,93,177,104,84,174,105,97]],
  ['repair','ระบบที่ขาดหาย','Broken System','lighthouse',[201,109,203,190,112,88,90,193,139,178,194,89,191,134,207,195,208,120]],
  ['routes','ทางรอดของแสง','Impossible Routes','beamworks',[142,110,181,135,119,137,114,183,140,133,116,184,138,111,141,182,113,136]],
@@ -32021,12 +32041,12 @@ const sourceOrder=packDefinitions.flatMap(p=>p[4]);
 if(sourceOrder.length!==authored.length||new Set(sourceOrder).size!==authored.length||sourceOrder.some(n=>n<1||n>authored.length))throw Error('Every physical puzzle must appear once in the collection');
 // Keep the first 216 v4 storage IDs in their original display order. New rooms
 // receive appended IDs; display ordinals and pack ranges are independent of storage.
-const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228];
+const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229];
 const groups={
  diagnosis:[201,202,203,207,209],
  mega:[72,108,144,180,200,215,216,220],
  timing:[189,192,204,205,206,214],
- chain:[228,225,102,106,107,196,197,198,199],
+ chain:[229,228,225,102,106,107,196,197,198,199],
  reuse:[55,56,61,62,63,65,69,104,118,119,120,138,142,175,176,177,210,213],
  locks:[223,17,22,23,57,58,59,60,100,101,103,105,137,211,212],
  keys:[221,64,66,67,68,70,71,143,183,184,185,186],
@@ -32295,7 +32315,7 @@ function forLevel(id){return metadata.get(Number(id))||null;}
 function filter(query={}){
  return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
 }
-const api=Object.freeze({version:'cinematic-228-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+const api=Object.freeze({version:'cinematic-229-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
 root.LightPuzzleCatalog=api;root.LightCampaignLength=frozenOrder.length;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
 // The creator chooses a collection, not a lesson or an unlock state.
 root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));

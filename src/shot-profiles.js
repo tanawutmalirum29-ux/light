@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 229:copy({hook:'CAN ONE BEAM DO TWO JOBS?',question:'Can the shutter trade a lit key for a clear path to the receiver?',success:'The key goes dark, but the gate stays open and green reaches the receiver.'}),
+ 169:copy({hook:'WHICH COLOR DOES NOT BELONG?',question:'Can red and green reach the same receiver without blue?',success:'Red and green meet without blue.'}),
+ 162:copy({hook:'CAN RED AND BLUE MEET AT THE CORE?',question:'Can both red and blue reach the same receiver?',success:'Red and blue reach the core together.'}),
+ 155:copy({hook:'SAME PATH. WHICH COLOR GETS THROUGH?',question:'Can you get a clean blue signal from the two beams sharing this window?',success:'Only blue gets through to the receiver.'}),
  228:copy({hook:'CAN ONE GATE OPEN THE NEXT?',question:'Can the first gate pass the light needed by the second, then let white through both?',success:'The first gate feeds the second. White reaches the receiver.'}),
  196:copy({hook:'WHAT DOES THE LATCH REMEMBER?',question:'Can you save the key first, then open the live gate?',success:'The key stays stored and the live gate passes light.'}),
  197:copy({hook:'AN OPEN GATE IS ONLY THE FIRST STEP',question:'Can you open the passage and still store the key for the final route?',success:'The passage is open and the latch remembers its key.'}),
@@ -92,7 +96,7 @@ function forLevel(scene){
 }
 
 // These rooms diagnose real color signals, never incidental contact or glow.
-const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE']});
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE']});
 const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED'});
 function powerHint(t,q,color){
  const limits=q.thresholds,band=q.bands?.[t.i],guided=q.guided?.[t.i];
@@ -107,12 +111,17 @@ function powerHint(t,q,color){
 function mixHint(scene,measurements,visuals){
  const source=sourceFor(scene),names=mixColors[source],index=source===159?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
- if((!names&&!powerColors[source]&&source!==154&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
  if(powerColors[source])return powerHint(t,q,powerColors[source]);
  if(source===154){
   const green=q.bands?.[2]??0,blue=q.bands?.[3]??0;
   if(q.coreEnergy<(q.thresholds?.minEnergy??2)||q.focus<.55||blue<.22*q.energy)return '';
   return green>=.3*q.energy?'BLUE MIXED INTO GREEN':'BLUE HITS THE GREEN RECEIVER';
+ }
+ if(source===155){
+  const red=q.guided?.[0]??0,blue=q.guided?.[3]??0;
+  if(q.focus<.55||red<(q.thresholds?.minEnergy??2)||red<.28*q.energy)return '';
+  return blue>=(q.thresholds?.minBandEnergy??1)?'RED MIXED INTO BLUE':'RED HITS THE BLUE RECEIVER';
  }
  if(source===156||source===159){
   const red=source===159,wrong=red?0:2,share=(q.bands?.[wrong]??0)/q.energy;
@@ -125,6 +134,8 @@ function mixHint(scene,measurements,visuals){
   q.mixRatio>=t.ratio[0]&&q.mixRatio<=t.ratio[1]&&(q.bands?.[2]??0)>=.2*q.energy){
   return 'GREEN POLLUTES THE RED-BLUE MIX';
  }
+ if(source===169&&a>=thresholds[0]&&b>=thresholds[1]&&a+b<q.coreEnergy*t.componentPurity&&
+  (q.guided?.[3]??0)>=.2*q.energy)return 'BLUE MIXED INTO RED + GREEN';
  if(a+b<Math.min(...thresholds)||a+b<q.coreEnergy*t.componentPurity)return '';
  const missing=[a,b].map((energy,i)=>energy<thresholds[i]);
  if(missing[0]!==missing[1])return 'MORE '+names[missing[0]?0:1]+' NEEDED';
@@ -190,6 +201,14 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  }
  const duals=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='dual'&&c.sensors?.length);
  const observed=(i,j)=>list.some(s=>s?.controlIndex===i&&s.sensorIndex===j&&typeof s.lit==='boolean');
+ if(source===229&&latches.length===1&&observed(latches[0].index,0)){
+  const key=latches[0].index,parked=room?.[0]===0;
+  if(room?.[key]===1){
+   if(!parked)return result('gate','KEY STORED · OUTPUT PATH BLOCKED',targets,{gateOpen:true});
+   if(!sensorLit(key,0))return result('memory','KEY DARK · GATE STILL OPEN',targetLit?targets:'OUTPUT PATH CLEAR · '+targets,{gateOpen:true});
+  }else if(parked)return result('ready','KEY PATH BLOCKED',targets,{gateOpen:false});
+  else return result('ready','KEY PATH CLEAR · KEY STILL DARK',targets,{gateOpen:false});
+ }
  if((source===196||source===197||source===198)&&latches.length===1&&duals.length===1){
   const key=latches[0].index,live=duals[0].index;
   if(observed(key,0)&&duals[0].c.sensors.every((_,j)=>observed(live,j))){

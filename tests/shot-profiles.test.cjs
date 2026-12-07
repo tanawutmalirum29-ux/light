@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 228 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 229 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -271,5 +271,42 @@ test('live-door cues report stored keys and the separate relay doors',()=>{
   assert.equal(observed.text,expected);assert.equal(observed.gateOpen,gate);assert.equal(observed.targetLit,0);
   assert.notEqual(without.text,expected);
   assert.equal(caption(scene,final,{complete:true}).kind,'success');
+ }
+});
+
+test('shutter swap requires both detents and distinguishes a live key from its stored latch',()=>{
+ const l=L[660],states=[];
+ const final=X.replay(l,{onStep(p){states.push({room:p.room.slice(),cue:caption(l,p).text,hits:p.result.bundle.count});}});
+ assert.deepEqual(states.map(s=>s.room),[[0,0],[1,0],[1,1],[0,1],[0,1]]);
+ assert.deepEqual(states.slice(0,4).map(s=>s.cue),[
+  'KEY PATH BLOCKED','KEY PATH CLEAR · KEY STILL DARK','KEY STORED · OUTPUT PATH BLOCKED','KEY DARK · GATE STILL OPEN'
+ ]);
+ assert.equal(final.result.bundle.count,1);
+ for(const step of [0,2])assert.equal(X.replay({...l,actions:l.actions.filter((_,i)=>i!==step)}).result.bundle.count,0);
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+});
+
+test('separate the blue diagnoses contamination only at the guided red-green core',()=>{
+ const l=sceneAt(118),dirty=X.replay(l,{omitTool:'remove-blue'}),clean=X.replay(l);
+ const q=dirty.result.bundle.receivers[0];
+ assert.equal(S.mixHint(l,[q]),'BLUE MIXED INTO RED + GREEN');
+ assert.equal(S.mixHint(l,[{...q,guided:[0,0,0,0,0]}]),'');
+ assert.equal(S.mixHint(l,clean.result.bundle.receivers),'');
+});
+
+test('crossing before the core names missing blue, but not while both routes are dark or locked',()=>{
+ const l=sceneAt(123),states=[];
+ X.replay(l,{onStep(p){states.push(p.result.bundle.receivers);}});
+ assert.deepEqual(states.map(q=>S.mixHint(l,q)),['','','MORE BLUE NEEDED','']);
+ assert.equal(S.mixHint(l,states[2],[{status:'locked'}]),'');
+});
+
+test('window by the well distinguishes red-only from red mixed into blue and clears on success',()=>{
+ const l=sceneAt(125),expected=['RED MIXED INTO BLUE','RED HITS THE BLUE RECEIVER','',''];
+ for(let value=0;value<4;value++){
+  const trial={...l,actions:l.actions.map(a=>a.kind==='control'?{...a,value}:a)};
+  const pose=X.replay(trial);
+  assert.equal(S.mixHint(l,pose.result.bundle.receivers),expected[value]);
+  assert.equal(pose.result.bundle.count,value===3?1:0);
  }
 });
