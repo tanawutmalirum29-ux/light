@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 227:copy({hook:'WHY IS ONE RED BEAM NOT ENOUGH?',question:'Can you find a screen position that lets both beams reach the same receiver?',success:'Both beams pass through the windows and power the receiver together.'}),
+ 133:copy({hook:'ONE ROUTE REACHES. IS IT ENOUGH?',question:'Can both green paths feed the same receiver?',success:'Both paths power the green receiver together.'}),
+ 134:copy({hook:'CAN TWO RED ROUTES POWER ONE RECEIVER?',question:'Can you bring both red routes back to the same receiver?',success:'The two routes power the red receiver together.'}),
+ 135:copy({hook:'CAN YOU SHARE THE GREEN WITHOUT LOSING POWER?',question:'Can you feed the second receiver without starving the first?',success:'Both green receivers have enough power.'}),
  226:copy({hook:'CAN BOTH EYES RECOGNIZE THEIR COLORS?',question:'Can you clean the red key while violet stays lit, then send white light to the far receiver?',success:'Both eyes hold the door open and white reaches the receiver.'}),
  154:copy({hook:'IS THE GREEN SIGNAL CLEAN?',question:'Can green reach the receiver without the blue traveling with it?',success:'Only green reaches the receiver.'}),
  166:copy({hook:'HOW MUCH RED IS TOO MUCH?',question:'Can you match the red to the green already at the receiver?',success:'Red and green arrive in balance.'}),
@@ -85,10 +89,22 @@ function forLevel(scene){
 
 // These rooms diagnose real color signals, never incidental contact or glow.
 const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE']});
+const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED'});
+function powerHint(t,q,color){
+ const limits=q.thresholds,band=q.bands?.[t.i],guided=q.guided?.[t.i];
+ // A narrow, correctly centered and guided signal that misses only the
+ // total power threshold is different from stray light or a bad shortcut.
+ if(!limits||t.mode||q.focus<.75||q.purity<limits.purity||
+  !Number.isFinite(q.centroidError)||q.centroidError>limits.centroidTolerance||
+  !Number.isFinite(q.nominalDistance)||q.nominalDistance>limits.coreRadius||
+  !(q.bandEnergy>=limits.minBandEnergy&&band>0&&guided>=.9*band&&guided<limits.minEnergy))return '';
+ return color+' SIGNAL TOO WEAK';
+}
 function mixHint(scene,measurements,visuals){
  const source=sourceFor(scene),names=mixColors[source],index=source===159?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
- if((!names&&source!==154&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if((!names&&!powerColors[source]&&source!==154&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if(powerColors[source])return powerHint(t,q,powerColors[source]);
  if(source===154){
   const green=q.bands?.[2]??0,blue=q.bands?.[3]??0;
   if(q.coreEnergy<(q.thresholds?.minEnergy??2)||q.focus<.55||blue<.22*q.energy)return '';
@@ -222,7 +238,13 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);
   if(flags[1]===true&&flags[0]!==true)return result('color','BLUE ARRIVES · GREEN STILL MISSING',targets);
  }
- if(receiverCue&&targetLit<targetTotal)return result('color',receiverCue,targets);
+ if(receiverCue&&targetLit<targetTotal){
+  if(powerColors[source]&&receiverCue===powerColors[source]+' SIGNAL TOO WEAK'){
+   const detail=source===135&&flags?.[1]?'SECOND RECEIVER LIT · '+targets:targets;
+   return result('power',receiverCue,detail);
+  }
+  return result('color',receiverCue,targets);
+ }
  if(!targetTotal)return result('ready','CONNECT THE LIGHT');
  return result(targetLit?'progress':'ready',targets,targetLit<targetTotal?(targetTotal-targetLit)+' STILL TO LIGHT':'LIGHT REACHES EVERY RECEIVER');
 }

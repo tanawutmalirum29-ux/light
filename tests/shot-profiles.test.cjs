@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 226 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 227 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -229,5 +229,26 @@ test('Color diagnostics distinguish blue leakage, a third color, and excess red'
   assert.equal(S.mixHint(scene,measurements,[]),expected);
   assert.equal(S.mixHint(scene,measurements,[{status:'locked'}]),'');
   assert.equal(S.mixHint(scene,final.result.bundle.receivers,[]),'');
+ }
+});
+
+test('Power cues identify a centered correct-color route without mislabeling stray light',()=>{
+ for(const [id,action,color] of [[607,1,'RED'],[615,1,'GREEN'],[621,0,'GREEN'],[658,0,'RED']]){
+  const scene=L[id],expected=color+' SIGNAL TOO WEAK';let partial;
+  const final=X.replay(scene,{onStep(p,_,i){if(i===action)partial=p.result.bundle;}});
+  const q=partial.receivers[0],band=scene.targets[0].i;
+  assert.ok(q.contact&&!q.eligible);
+  assert.equal(S.mixHint(scene,partial.receivers,[]),expected);
+  for(const changed of [{nominalDistance:Infinity},{purity:0},{centroidError:30},{focus:.4},{guided:q.guided.map((v,i)=>i===band?v*.1:v)}]){
+   assert.equal(S.mixHint(scene,[{...q,...changed}],[]),'');
+  }
+  const timing=S.createMixCue();
+  timing.advance(expected,.06);assert.equal(timing.read(expected),'');
+  timing.advance(expected,.36);assert.equal(timing.read(expected),expected);
+  assert.equal(S.mixHint(scene,partial.receivers,[{qualifiesNow:true}]),'');
+  assert.equal(S.mixHint(scene,final.result.bundle.receivers,[]),'');
+  const status=S.textForState({scene,hits:partial.hits,receiverCue:timing.read(expected)});
+  assert.equal(status.kind,'power');
+  if(id===615)assert.equal(status.detail,'SECOND RECEIVER LIT · RECEIVERS 1/2');
  }
 });

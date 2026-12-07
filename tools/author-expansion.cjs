@@ -1889,5 +1889,172 @@ module.exports = [
         "power": 2
       }
     ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 227,
+    "puzzleSourceNumber": 227,
+    "name": "Power Through Twin Windows",
+    "nameTh": "สองช่องแสงหนึ่งสัญญาณ",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 245,
+      "y": 118,
+      "a": 1.5707963267948966,
+      "bandpass": 650,
+      "power": 0.55
+    },
+    "extraSources": [
+      {
+        "x": 675,
+        "y": 118,
+        "a": 1.5707963267948966,
+        "bandpass": 650,
+        "power": 0.55
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-divider",
+        "x": 320,
+        "y": 102,
+        "w": 280,
+        "h": 142
+      },
+      {
+        "id": "lower-divider",
+        "x": 320,
+        "y": 297,
+        "w": 280,
+        "h": 135
+      }
+    ],
+    "fixed": [],
+    "solution": [
+      {
+        "id": "left-return",
+        "type": "mirror",
+        "x": 245,
+        "y": 522,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 40
+      },
+      {
+        "id": "right-return",
+        "type": "mirror",
+        "x": 675,
+        "y": 522,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 40
+      }
+    ],
+    "targets": [
+      {
+        "x": 460,
+        "y": 522,
+        "i": 0,
+        "r": 22,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 16,
+          "minEnergy": 16,
+          "minBandEnergy": 1.3,
+          "purity": 0.86,
+          "centroidTolerance": 12
+        }
+      }
+    ],
+    "controls": [
+      {
+        "id": "three-stop-screen",
+        "kind": "rail",
+        "initial": 2,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 410,
+            "y": 275
+          },
+          {
+            "x": 460,
+            "y": 275
+          },
+          {
+            "x": 555,
+            "y": 275
+          }
+        ],
+        "size": {
+          "w": 660,
+          "h": 22
+        },
+        "holes": [
+          {
+            "x": -320,
+            "y": -11,
+            "w": 20,
+            "h": 22
+          },
+          {
+            "x": -225,
+            "y": -11,
+            "w": 20,
+            "h": 22
+          },
+          {
+            "x": 205,
+            "y": -11,
+            "w": 20,
+            "h": 22
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "left-return",
+        "x": 245,
+        "y": 522,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "three-stop-screen",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "right-return",
+        "x": 675,
+        "y": 522,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "three-stop-screen"
+    ],
+    "requiredFixedIds": [],
+    "designChanges": [
+      "authored-shared-two-window-screen",
+      "combine-two-underpowered-red-beams"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0
+    ]
   }
 ];
