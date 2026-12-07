@@ -3,6 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const L=require('../src/levels.js'),catalog=require('../src/puzzle-catalog.js'),X=require('../src/campaign-replay.js'),R=require('../src/room-controls.js');
 const S=require('../src/shot-profiles.js');
 const sceneAt=display=>L[catalog.order[display-1]];
+const sourceAt=source=>L[catalog.order.find(id=>L[id].puzzle.sourceNumber===source)];
 const caption=(scene,pose,extra={})=>S.textForState({scene,room:pose.room,sensors:pose.result.sensors,hits:pose.result.bundle.hits,language:'en',...extra});
 
 test('classic is opt-in presentation only; explicit presets are immutable and respect existing setting ranges',()=>{
@@ -25,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 229 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 230 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -287,7 +288,7 @@ test('shutter swap requires both detents and distinguishes a live key from its s
 });
 
 test('separate the blue diagnoses contamination only at the guided red-green core',()=>{
- const l=sceneAt(118),dirty=X.replay(l,{omitTool:'remove-blue'}),clean=X.replay(l);
+ const l=sourceAt(169),dirty=X.replay(l,{omitTool:'remove-blue'}),clean=X.replay(l);
  const q=dirty.result.bundle.receivers[0];
  assert.equal(S.mixHint(l,[q]),'BLUE MIXED INTO RED + GREEN');
  assert.equal(S.mixHint(l,[{...q,guided:[0,0,0,0,0]}]),'');
@@ -295,18 +296,50 @@ test('separate the blue diagnoses contamination only at the guided red-green cor
 });
 
 test('crossing before the core names missing blue, but not while both routes are dark or locked',()=>{
- const l=sceneAt(123),states=[];
+ const l=sourceAt(162),states=[];
  X.replay(l,{onStep(p){states.push(p.result.bundle.receivers);}});
  assert.deepEqual(states.map(q=>S.mixHint(l,q)),['','','MORE BLUE NEEDED','']);
  assert.equal(S.mixHint(l,states[2],[{status:'locked'}]),'');
 });
 
 test('window by the well distinguishes red-only from red mixed into blue and clears on success',()=>{
- const l=sceneAt(125),expected=['RED MIXED INTO BLUE','RED HITS THE BLUE RECEIVER','',''];
+ const l=sourceAt(155),expected=['RED MIXED INTO BLUE','RED HITS THE BLUE RECEIVER','',''];
  for(let value=0;value<4;value++){
   const trial={...l,actions:l.actions.map(a=>a.kind==='control'?{...a,value}:a)};
   const pose=X.replay(trial);
   assert.equal(S.mixHint(l,pose.result.bundle.receivers),expected[value]);
   assert.equal(pose.result.bundle.count,value===3?1:0);
  }
+});
+
+test('where the branches meet requires both returns to supply enough green power',()=>{
+ const l=L[661],states=[];
+ const final=X.replay(l,{onStep(p){const q=p.result.bundle.receivers[0];states.push([q.guided[2],S.mixHint(l,[q])]);}});
+ const minimum=l.targets[0].precision.minEnergy;
+ assert.ok(states[3][0]>0&&states[3][0]<minimum);
+ assert.equal(states[3][1],'GREEN ARRIVES · MORE POWER NEEDED');
+ assert.ok(states[5][0]>=minimum);assert.equal(states[5][1],'');
+ assert.equal(final.result.bundle.count,1);
+ for(const optic of l.solution)assert.equal(X.replay(l,{omitTool:optic.id}).result.bundle.count,0);
+});
+
+test('buoy diagnoses a focused guided green signal contaminated by extra colors',()=>{
+ const l=sourceAt(193),cues=[];
+ X.replay(l,{onStep(p){cues.push(S.mixHint(l,p.result.bundle.receivers));}});
+ assert.deepEqual(cues,['','GREEN ARRIVES WITH EXTRA COLORS','','']);
+});
+
+test('overtaking lane reports the actual surviving receiver, even after green is switched away',()=>{
+ const l=sourceAt(194),p=X.initial(l);X.resolve(l,p);
+ assert.equal(caption(l,p).text,'GREEN LIT · RED STILL DARK');
+ const solved=X.replay(l),changed=R.resolve(l,[3],solved.tools);
+ assert.deepEqual(changed.bundle.hits,[true,false]);
+ assert.equal(caption(l,{room:changed.state,result:changed}).text,'RED LIT · GREEN STILL DARK');
+ assert.equal(caption(l,solved,{complete:true}).kind,'success');
+});
+
+test('the beacon reports red missing only while green really reaches the mix',()=>{
+ const l=sourceAt(195),cues=[];
+ X.replay(l,{onStep(p){cues.push(S.mixHint(l,p.result.bundle.receivers));}});
+ assert.deepEqual(cues,['','MORE RED NEEDED','MORE RED NEEDED','']);
 });

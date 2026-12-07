@@ -2540,4 +2540,190 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 230,
+    "puzzleSourceNumber": 230,
+    "name": "Where the Branches Meet",
+    "nameTh": "ปลายทางที่แสงกลับมาพบกัน",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 95,
+      "y": 260,
+      "a": 0,
+      "bandpass": 530
+    },
+    "walls": [
+      {
+        "id": "separating-beam",
+        "x": 360,
+        "y": 182,
+        "w": 280,
+        "h": 27
+      },
+      {
+        "id": "vertical-spine",
+        "x": 543,
+        "y": 240,
+        "w": 21,
+        "h": 146
+      },
+      {
+        "id": "receiver-flank",
+        "x": 712,
+        "y": 350,
+        "w": 75,
+        "h": 17
+      },
+      {
+        "id": "low-guard",
+        "x": 465,
+        "y": 480,
+        "w": 255,
+        "h": 20
+      },
+      {
+        "id": "north-slot",
+        "x": 590,
+        "y": 87,
+        "w": 17,
+        "h": 33
+      },
+      {
+        "id": "south-slot",
+        "x": 590,
+        "y": 161,
+        "w": 17,
+        "h": 22
+      }
+    ],
+    "fixed": [],
+    "controls": [],
+    "solution": [
+      {
+        "id": "fork",
+        "type": "beamSplitter",
+        "x": 300,
+        "y": 260,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 33
+      },
+      {
+        "id": "upper-elbow",
+        "type": "mirror",
+        "x": 300,
+        "y": 140,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 33
+      },
+      {
+        "id": "roof-drop",
+        "type": "mirror",
+        "x": 690,
+        "y": 140,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 33
+      },
+      {
+        "id": "lower-drop",
+        "type": "mirror",
+        "x": 480,
+        "y": 260,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 33
+      },
+      {
+        "id": "lower-elbow",
+        "type": "mirror",
+        "x": 480,
+        "y": 425,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 33
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "shared-green-core",
+        "x": 690,
+        "y": 425,
+        "i": 2,
+        "r": 22,
+        "minSplits": 1,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.9,
+          "minEnergy": 14,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "fork",
+        "x": 300,
+        "y": 260,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "upper-elbow",
+        "x": 300,
+        "y": 140,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "roof-drop",
+        "x": 690,
+        "y": 140,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "lower-drop",
+        "x": 480,
+        "y": 260,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "lower-elbow",
+        "x": 480,
+        "y": 425,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "single-emitter-with-two-return-routes",
+      "each-branch-alone-below-receiver-threshold"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 2,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      2
+    ]
+  }
 ];
