@@ -12,13 +12,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 225 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,657);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 226 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,658);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,655,650,654,656,651]);
- assert.equal(globalThis.LightCampaignLength,225);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,225);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,225);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,657,655,650,654,656,651]);
+ assert.equal(globalThis.LightCampaignLength,226);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,226);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,226);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -86,8 +86,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the nine additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,33],[91,655,129,146],[127,650,157,171],[136,654,115,20],[159,656,103,86],[224,651,215,216]];
+test('the ten additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,226],[58,657,222,33],[92,655,129,146],[128,650,157,171],[137,654,115,20],[160,656,103,86],[225,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -96,7 +96,7 @@ test('the nine additions sit between their intended neighboring puzzles and pres
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,225);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,226);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();
@@ -159,7 +159,7 @@ test('Two Colors Open the Door needs each live color eye and an independent whit
 
 test('One Plate, Two Doors needs one shared plate and both separately routed colors',()=>{
  const room=L[654],trace=[];
- assert.equal(room.displayNumber,136);
+ assert.equal(room.displayNumber,137);
  assert.equal(room.name,'One Plate, Two Doors');
  X.replay(room,{onStep(p){trace.push([p.room[0],p.result.bundle.hits,
   p.result.walls.filter(w=>['red-door','blue-door'].includes(w.id)).length]);}});
@@ -174,7 +174,7 @@ test('One Plate, Two Doors needs one shared plate and both separately routed col
 
 test('The Staggered Skylights requires a diagonal branch through misaligned slots',()=>{
  const room=L[655],old=L[517],trace=[];
- assert.equal(room.name,'The Staggered Skylights');assert.equal(room.displayNumber,91);
+ assert.equal(room.name,'The Staggered Skylights');assert.equal(room.displayNumber,92);
  X.replay(room,{onStep(p){trace.push(p.result.bundle.hits);}});
  assert.deepEqual(trace,[[false,true,false],[false,true,false],[false,true,true],[true,true,true]]);
  assert.deepEqual(X.replay({...room,actions:old.actions}).result.bundle.hits,[false,true,true]);
@@ -202,4 +202,23 @@ test('Turn the Shared Tunnel uses a remembered red key to keep the blue route li
  assert.deepEqual(X.replay(blind).result.bundle.hits,[true,false]);
  const shut=X.replay({...room,actions:[...room.actions,{kind:'control',id:'shared-tunnel',value:0}]}).result;
  assert.deepEqual(shut.bundle.hits,[false,false]);assert.equal(shut.state[1],1);
+});
+
+test('Clean the Red Signal rejects green leakage and all other wheel settings',()=>{
+ const room=L[657],states=[];
+ X.replay(room,{onStep(p){states.push([p.room.slice(),p.result.sensors.map(s=>s.lit),p.result.bundle.count]);}});
+ assert.deepEqual(states,[
+  [[2,0],[false,false],0],[[2,0],[false,false],0],[[2,0],[false,true],0],
+  [[1,1],[true,true],0],[[1,1],[true,true],0],[[1,1],[true,true],1]
+ ]);
+ for(const value of [0,2,3]){
+  const actions=room.actions.map(a=>a.kind==='control'?{...a,value}:a);
+  const r=X.replay({...room,actions}).result;
+  assert.deepEqual(r.sensors.map(s=>s.lit),[false,true]);assert.equal(r.bundle.count,0);
+  if(value===0)assert.ok(r.sensors[0].receiver.purity<room.controls[1].sensors[0].precision.purity);
+ }
+ room.actions.forEach((_,i)=>assert.equal(
+  X.replay({...room,actions:room.actions.filter((_,j)=>i!==j)}).result.bundle.count,0,'omit action '+i));
+ const changed=X.replay({...room,actions:[...room.actions,{kind:'control',id:'color-wheel',value:2}]}).result;
+ assert.equal(changed.state[1],0);assert.deepEqual(changed.sensors.map(s=>s.lit),[false,true]);assert.equal(changed.bundle.count,0);
 });

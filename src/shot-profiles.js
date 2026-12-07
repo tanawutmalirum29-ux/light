@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 226:copy({hook:'CAN BOTH EYES RECOGNIZE THEIR COLORS?',question:'Can you clean the red key while violet stays lit, then send white light to the far receiver?',success:'Both eyes hold the door open and white reaches the receiver.'}),
+ 154:copy({hook:'IS THE GREEN SIGNAL CLEAN?',question:'Can green reach the receiver without the blue traveling with it?',success:'Only green reaches the receiver.'}),
+ 166:copy({hook:'HOW MUCH RED IS TOO MUCH?',question:'Can you match the red to the green already at the receiver?',success:'Red and green arrive in balance.'}),
+ 171:copy({hook:'WHERE SHOULD THE EXTRA GREEN GO?',question:'Can you keep the red-blue mix clean while feeding the green receiver?',success:'Red and blue mix while green gets its own route.'}),
  225:copy({hook:'TWO BEAMS. ONE TURNING TUNNEL.',question:'Can both beams share the tunnel and keep the blue door open?',success:'Both beams pass the tunnel. The red key goes dark but the blue door stays open.'}),
  188:copy({hook:'WHICH EYE STILL NEEDS LIGHT?',question:'Can the north and south paths light both eyes and leave a route for the receiver?',success:'Both eyes stay lit and the receiver has light.'}),
  191:copy({hook:'CAN THREE ROUTES SHARE ONE SOURCE?',question:'Can you keep both eyes lit and still feed the receiver?',success:'Both eyes and the receiver share the light.'}),
@@ -80,11 +84,16 @@ function forLevel(scene){
 }
 
 // These rooms diagnose real color signals, never incidental contact or glow.
-const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE']});
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE']});
 function mixHint(scene,measurements,visuals){
  const source=sourceFor(scene),names=mixColors[source],index=source===159?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
- if((!names&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if((!names&&source!==154&&source!==156&&source!==159)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if(source===154){
+  const green=q.bands?.[2]??0,blue=q.bands?.[3]??0;
+  if(q.coreEnergy<(q.thresholds?.minEnergy??2)||q.focus<.55||blue<.22*q.energy)return '';
+  return green>=.3*q.energy?'BLUE MIXED INTO GREEN':'BLUE HITS THE GREEN RECEIVER';
+ }
  if(source===156||source===159){
   const red=source===159,wrong=red?0:2,share=(q.bands?.[wrong]??0)/q.energy;
   if(q.coreEnergy<(q.thresholds?.minEnergy??2)||q.focus<.55||share<(red?.4:.65))return '';
@@ -92,11 +101,16 @@ function mixHint(scene,measurements,visuals){
  }
  if(t.mode!=='mixed'||!q.mixedCore)return '';
  const [a,b]=q.mixedCore,thresholds=t.components.map(c=>c.minEnergy);
+ if(source===171&&a>=thresholds[0]&&b>=thresholds[1]&&a+b<q.coreEnergy*t.componentPurity&&
+  q.mixRatio>=t.ratio[0]&&q.mixRatio<=t.ratio[1]&&(q.bands?.[2]??0)>=.2*q.energy){
+  return 'GREEN POLLUTES THE RED-BLUE MIX';
+ }
  if(a+b<Math.min(...thresholds)||a+b<q.coreEnergy*t.componentPurity)return '';
  const missing=[a,b].map((energy,i)=>energy<thresholds[i]);
  if(missing[0]!==missing[1])return 'MORE '+names[missing[0]?0:1]+' NEEDED';
  if(missing[0])return '';
  const r=q.mixRatio;
+ if(source===166&&r>t.ratio[1])return 'RED TOO STRONG · KEEP GREEN';
  if(Number.isFinite(r)&&(r<t.ratio[0]||r>t.ratio[1]))return 'MIX LEANS TOO '+names[r<t.ratio[0]?1:0];
  return '';
 }
@@ -163,6 +177,14 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const total=duals.reduce((sum,{c})=>sum+c.sensors.length,0),lit=duals.reduce((sum,{c,index})=>sum+c.sensors.filter((_,i)=>sensorLit(index,i)).length,0),open=duals.filter(({index})=>room?.[index]===1).length;
   const gateOpen=open===duals.length;
   const gate=duals.length===1?(gateOpen?'GATE OPEN':'GATE CLOSED'):'GATES OPEN '+open+'/'+duals.length;
+  if(source===226&&duals.length===1){
+   const i=duals[0].index;
+   const red=list.find(s=>s.controlIndex===i&&s.sensorIndex===0)?.receiver;
+   if(sensorLit(i,1)&&!sensorLit(i,0)&&red?.contact&&red.energy>2&&(red.bands?.[2]??0)>.25*red.energy){
+    return result('sensors','VIOLET LIT · GREEN IN THE RED KEY',gate+' · '+targets,{lit,total,gateOpen});
+   }
+   if(gateOpen&&!targetLit)return result('gate','BOTH EYES LIT · WHITE STILL DARK',targets,{lit,total,gateOpen});
+  }
   // These boards display the same eye numbers, even if a player finds
   // a route that lights the opposite eye first. Never infer it from 1/2.
   if((source===188||source===191||source===199)&&duals.length===1&&total===2){

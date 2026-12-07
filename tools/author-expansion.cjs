@@ -1656,5 +1656,238 @@ module.exports = [
       1,
       2
     ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 226,
+    "puzzleSourceNumber": 226,
+    "name": "Clean the Red Signal",
+    "nameTh": "กรองสัญญาณแดง",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 255,
+      "y": 121,
+      "a": 1.5707963267948966,
+      "power": 1
+    },
+    "walls": [
+      {
+        "id": "bank-edge",
+        "x": 372,
+        "y": 431,
+        "w": 260,
+        "h": 15
+      },
+      {
+        "id": "low-ceiling",
+        "x": 335,
+        "y": 535,
+        "w": 408,
+        "h": 17
+      },
+      {
+        "id": "gate-jamb",
+        "x": 305,
+        "y": 441,
+        "w": 17,
+        "h": 25
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "color-wheel",
+        "kind": "filter",
+        "anchor": {
+          "x": 635,
+          "y": 194
+        },
+        "window": {
+          "id": "wheel-window",
+          "x": 627,
+          "y": 170,
+          "w": 16,
+          "h": 48
+        },
+        "initial": 2,
+        "answer": 1
+      },
+      {
+        "id": "spectrum-lock",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "x": 680.443519758547,
+            "y": 152,
+            "i": 0,
+            "r": 13,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 10,
+              "purity": 0.52,
+              "nominalWindow": 14,
+              "centroidTolerance": 12,
+              "minEnergy": 2,
+              "minBandEnergy": 1.3
+            }
+          },
+          {
+            "x": 621.5092816541264,
+            "y": 152,
+            "i": 4,
+            "r": 13,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 10,
+              "purity": 0.52,
+              "nominalWindow": 14,
+              "centroidTolerance": 12,
+              "minEnergy": 2,
+              "minBandEnergy": 1.3
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "service-door",
+            "x": 225,
+            "y": 435,
+            "w": 60,
+            "h": 14
+          },
+          "center": {
+            "x": 255,
+            "y": 442
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "fork",
+        "type": "beamSplitter",
+        "x": 255,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "glass",
+        "type": "prism",
+        "x": 445,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "id": "white-elbow",
+        "type": "mirror",
+        "x": 255,
+        "y": 490,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 36
+      },
+      {
+        "id": "white-drop",
+        "type": "mirror",
+        "x": 790,
+        "y": 490,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 36
+      }
+    ],
+    "targets": [
+      {
+        "x": 790,
+        "y": 591,
+        "i": 2,
+        "r": 23,
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 17.5,
+          "minEnergy": 8,
+          "minBandEnergy": 1.3
+        },
+        "mode": "broadband",
+        "minBands": 4
+      }
+    ],
+    "requiredTypes": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "color-wheel",
+      "spectrum-lock"
+    ],
+    "designChanges": [
+      "authored-live-purity-wheel",
+      "green-stray-light-on-red-eye",
+      "double-turn-white-service-route"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 2,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "spectrum-lock"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      2
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "fork",
+        "x": 255,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "glass",
+        "x": 445,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "color-wheel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "white-elbow",
+        "x": 255,
+        "y": 490,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "white-drop",
+        "x": 790,
+        "y": 490,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "extraSources": [
+      {
+        "x": 555,
+        "y": 269,
+        "a": -0.750585484,
+        "bandpass": 530,
+        "power": 2
+      }
+    ]
   }
 ];

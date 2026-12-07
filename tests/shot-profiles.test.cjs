@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 225 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 226 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -213,4 +213,21 @@ test('numbered gate cues distinguish specific dark eyes from an open door and a 
  const scene=L[638],pose=X.replay(scene);
  assert.equal(S.textForState({scene,room:pose.room,sensors:pose.result.sensors,hits:[false]}).kind,'memory');
  assert.equal(caption(scene,pose,{complete:true}).kind,'success');
+});
+
+test('Color diagnostics distinguish blue leakage, a third color, and excess red',()=>{
+ const sceneFor=n=>L[catalog.order.find(id=>L[id].puzzle.sourceNumber===n)];
+ const green=sceneFor(154);
+ for(const [value,expected] of [[0,'BLUE MIXED INTO GREEN'],[1,''],[2,''],[3,'BLUE HITS THE GREEN RECEIVER']]){
+  const actions=green.actions.map(a=>a.kind==='control'?{...a,value}:a);
+  assert.equal(S.mixHint(green,X.replay({...green,actions}).result.bundle.receivers,[]),expected);
+ }
+ const cases=[[166,-1,'MORE RED NEEDED'],[166,1,'RED TOO STRONG · KEEP GREEN'],[171,1,'GREEN POLLUTES THE RED-BLUE MIX']];
+ for(const [source,index,expected] of cases){
+  const scene=sceneFor(source);let measurements;
+  const final=X.replay(scene,{onStep(p,_,i){if(i===index)measurements=p.result.bundle.receivers;}});
+  assert.equal(S.mixHint(scene,measurements,[]),expected);
+  assert.equal(S.mixHint(scene,measurements,[{status:'locked'}]),'');
+  assert.equal(S.mixHint(scene,final.result.bundle.receivers,[]),'');
+ }
 });
