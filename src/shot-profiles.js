@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 225:copy({hook:'TWO BEAMS. ONE TURNING TUNNEL.',question:'Can both beams share the tunnel and keep the blue door open?',success:'Both beams pass the tunnel. The red key goes dark but the blue door stays open.'}),
+ 188:copy({hook:'WHICH EYE STILL NEEDS LIGHT?',question:'Can the north and south paths light both eyes and leave a route for the receiver?',success:'Both eyes stay lit and the receiver has light.'}),
+ 191:copy({hook:'CAN THREE ROUTES SHARE ONE SOURCE?',question:'Can you keep both eyes lit and still feed the receiver?',success:'Both eyes and the receiver share the light.'}),
+ 199:copy({hook:'TWO EYES AND A KEY THAT REMEMBERS',question:'Can you join both eyes and save the key before changing the source again?',success:'The key stays stored and both eyes stay lit.'}),
  224:copy({hook:'WILL THE BEAM CLEAR BOTH SLOTS?',question:'Can one branch pass both staggered openings without losing either of the other receivers?',success:'The diagonal beam clears both slots. All three receivers are lit.'}),
  128:copy({hook:'TWO GREEN PATHS. ONE NARROW SLOT.',question:'Can you keep both side paths fed and focus through the slot?',success:'The central beam focuses through the slot while both side paths stay lit.'}),
  129:copy({hook:'WHERE DOES THE LAST BLUE BRANCH GO?',question:'Can the blue beam reach the far receiver without cutting the lower branches?',success:'All three blue receivers are lit.'}),
@@ -126,6 +130,9 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===225&&room[1]===1&&!remembered.length&&targetLit<2){
+  return result('gate',flags?.[1]?'BLUE ARRIVES · RED STILL DARK':'RED KEY LIT · BLUE DOOR OPEN',targets,{gateOpen:true});
+ }
  if(source===223&&room[0]===1){
   return result('gate','BOTH DOORS OPEN',targets,{gateOpen:true});
  }
@@ -156,6 +163,18 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const total=duals.reduce((sum,{c})=>sum+c.sensors.length,0),lit=duals.reduce((sum,{c,index})=>sum+c.sensors.filter((_,i)=>sensorLit(index,i)).length,0),open=duals.filter(({index})=>room?.[index]===1).length;
   const gateOpen=open===duals.length;
   const gate=duals.length===1?(gateOpen?'GATE OPEN':'GATE CLOSED'):'GATES OPEN '+open+'/'+duals.length;
+  // These boards display the same eye numbers, even if a player finds
+  // a route that lights the opposite eye first. Never infer it from 1/2.
+  if((source===188||source===191||source===199)&&duals.length===1&&total===2){
+   const {index}=duals[0];
+   if(lit===1){
+    const missing=sensorLit(index,0)?2:1;
+    return result('sensors','EYE '+missing+' STILL DARK',gate+' · '+targets,{lit,total,gateOpen});
+   }
+   if(gateOpen&&targetLit===0){
+    return result('gate','GATE OPEN · RECEIVER STILL DARK','EYES LIT 2/2 · '+targets,{lit,total,gateOpen});
+   }
+  }
   return result(gateOpen?'gate':'sensors','EYES LIT '+lit+'/'+total,gate+' · '+targets,{lit,total,gateOpen});
  }
  if(latches.length){

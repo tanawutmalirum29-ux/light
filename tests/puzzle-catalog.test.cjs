@@ -12,13 +12,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 224 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,656);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 225 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,657);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,655,650,654,651]);
- assert.equal(globalThis.LightCampaignLength,224);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,224);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,224);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,649,653,655,650,654,656,651]);
+ assert.equal(globalThis.LightCampaignLength,225);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,225);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,225);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -86,8 +86,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the eight additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,33],[91,655,129,146],[127,650,157,171],[136,654,115,20],[223,651,215,216]];
+test('the nine additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[17,652,192,72],[25,648,16,2],[56,649,130,222],[57,653,218,33],[91,655,129,146],[127,650,157,171],[136,654,115,20],[159,656,103,86],[224,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -96,7 +96,7 @@ test('the eight additions sit between their intended neighboring puzzles and pre
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,224);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,225);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();
@@ -185,4 +185,21 @@ test('The Staggered Skylights requires a diagonal branch through misaligned slot
   assert.equal(X.replay({...room,actions}).result.bundle.hits[0],false,'vertical beam at '+x);
  }
  for(const tool of room.solution)assert.equal(X.replay(room,{omitTool:tool.id}).result.bundle.count,2);
+});
+
+test('Turn the Shared Tunnel uses a remembered red key to keep the blue route live',()=>{
+ const room=L[656],trace=[];
+ X.replay(room,{onStep(p){trace.push([p.room.slice(),p.result.sensors[0].lit,p.result.bundle.hits]);}});
+ assert.deepEqual(trace,[
+  [[0,0],false,[false,false]],[[1,0],false,[false,false]],[[1,1],true,[false,false]],
+  [[1,1],true,[false,true]],[[1,1],false,[true,true]]
+ ]);
+ room.actions.forEach((_,i)=>{
+  const actions=room.actions.filter((_,j)=>i!==j);
+  assert.ok(X.replay({...room,actions}).result.bundle.count<2,'cannot omit authored action '+i);
+ });
+ const blind=structuredClone(room);blind.controls[1].sensor.precision.minEnergy=1e12;
+ assert.deepEqual(X.replay(blind).result.bundle.hits,[true,false]);
+ const shut=X.replay({...room,actions:[...room.actions,{kind:'control',id:'shared-tunnel',value:0}]}).result;
+ assert.deepEqual(shut.bundle.hits,[false,false]);assert.equal(shut.state[1],1);
 });

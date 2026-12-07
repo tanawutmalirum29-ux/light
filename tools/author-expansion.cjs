@@ -1455,5 +1455,206 @@ module.exports = [
     "cinematicTurningPoints": [
       1
     ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 225,
+    "name": "Turn the Shared Tunnel",
+    "nameTh": "อุโมงค์ร่วมของสองลำแสง",
+    "source": {
+      "x": 365,
+      "y": 126,
+      "a": 1.5707963267948966,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 505,
+        "y": 126,
+        "a": 1.5707963267948966,
+        "bandpass": 470,
+        "power": 1
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-return",
+        "type": "mirror",
+        "x": 365,
+        "y": 480,
+        "a": 0.9756513519536307,
+        "placed": true
+      },
+      {
+        "id": "blue-return",
+        "type": "mirror",
+        "x": 505,
+        "y": 480,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "x": 165,
+        "y": 400,
+        "i": 0,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 15,
+          "minEnergy": 5,
+          "minBandEnergy": 1.2,
+          "centroidTolerance": 12
+        }
+      },
+      {
+        "x": 770,
+        "y": 480,
+        "i": 3,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 15,
+          "minEnergy": 5,
+          "minBandEnergy": 1.2,
+          "centroidTolerance": 12
+        }
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-west-wall",
+        "x": 90,
+        "y": 278,
+        "w": 245,
+        "h": 18
+      },
+      {
+        "id": "upper-east-wall",
+        "x": 535,
+        "y": 278,
+        "w": 285,
+        "h": 18
+      },
+      {
+        "id": "divider",
+        "x": 437,
+        "y": 400,
+        "w": 14,
+        "h": 155
+      }
+    ],
+    "requiredTypes": [],
+    "limit": 600,
+    "actions": [
+      {
+        "kind": "control",
+        "id": "shared-tunnel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "red-return",
+        "x": 365,
+        "y": 480,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-return",
+        "x": 505,
+        "y": 480,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-return",
+        "x": 365,
+        "y": 480,
+        "a": 0.9756513519536307,
+        "placed": true
+      }
+    ],
+    "area": 8,
+    "fixed": [],
+    "controls": [
+      {
+        "id": "shared-tunnel",
+        "kind": "tunnel",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 435,
+          "y": 292
+        },
+        "length": 184,
+        "width": 200,
+        "aperture": 174,
+        "a": 0
+      },
+      {
+        "id": "red-key",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "x": 190,
+          "y": 480,
+          "i": 0,
+          "r": 20,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 15,
+            "minEnergy": 5,
+            "minBandEnergy": 1.2,
+            "centroidTolerance": 12
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "blue-door",
+            "x": 640,
+            "y": 453,
+            "w": 16,
+            "h": 54
+          }
+        }
+      }
+    ],
+    "requiredControlIds": [
+      "shared-tunnel",
+      "red-key"
+    ],
+    "requiredFixedIds": [],
+    "puzzleSourceNumber": 225,
+    "training": false,
+    "designChanges": [
+      "authored-two-color-shared-tunnel",
+      "stored-key-on-reflection-before-retargeting"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-key"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      2
+    ]
   }
 ];

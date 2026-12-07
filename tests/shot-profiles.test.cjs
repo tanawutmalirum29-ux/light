@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 224 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 225 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -195,4 +195,22 @@ test('Crossfire captions identify missing branches by live receivers, not total 
  }
  const scene=L[517];
  assert.notEqual(S.textForState({scene,hits:[true,true,false]}).text,'LOWER PATHS LIT · FAR RECEIVER DARK');
+});
+
+test('numbered gate cues distinguish specific dark eyes from an open door and a dark receiver',()=>{
+ for(const [id,missing] of [[573,2],[606,2],[638,1]]){
+  const scene=L[id],states=[],poses=[];
+  X.replay(scene,{onStep(p,_,i){poses[i+1]=p.result;states[i+1]=caption(scene,p);}});
+  assert.equal(states[1].text,'EYE '+missing+' STILL DARK');
+  assert.equal(states[1].gateOpen,false);
+  assert.equal(states[2].text,'GATE OPEN · RECEIVER STILL DARK');
+  assert.equal(states[2].gateOpen,true);
+  assert.equal(states[2].targetLit,0);
+  const p=poses[1],dual=scene.controls.findIndex(c=>c.kind==='dual');
+  const fake=p.sensors.map(s=>s.controlIndex===dual?{...s,lit:!s.lit}:s);
+  assert.equal(S.textForState({scene,room:p.state,sensors:fake,hits:[false]}).text,'EYE '+(3-missing)+' STILL DARK');
+ }
+ const scene=L[638],pose=X.replay(scene);
+ assert.equal(S.textForState({scene,room:pose.room,sensors:pose.result.sensors,hits:[false]}).kind,'memory');
+ assert.equal(caption(scene,pose,{complete:true}).kind,'success');
 });

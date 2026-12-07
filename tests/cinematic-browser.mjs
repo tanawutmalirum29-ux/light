@@ -41,10 +41,10 @@ try{
   __set('cinematic',false);__set('autoNext',false);__set('timer',false);__set('speed',1);__advance();
  });
  const entry=await page.evaluate(()=>({order:Array.from(LightLevelOrder),state:LightGame.getState(),controls:LightGame.registration.scene.controls.map(c=>c.id)}));
- assert.equal(entry.order.length,224);assert.equal(entry.state.level,entry.order[0]);
+ assert.equal(entry.order.length,225);assert.equal(entry.state.level,entry.order[0]);
  assert.equal(entry.state.timerEnabled,false);assert.equal(entry.state.autoNext,false);
  for(const id of ['hint','hintText','lessonNumber','lessonFocus','chapter','area'])assert.ok(!entry.controls.includes(id));
- assert.equal(await page.locator('#ctrl-level option').count(),224);
+ assert.equal(await page.locator('#ctrl-level option').count(),225);
  await page.locator('#game').screenshot({path:path.join(out,'001-opening.png')});
  // Check actual <select> contents, not only the catalog API. A dynamic filter
  // must update options in the real DOM and preserve an empty-result take.
@@ -53,8 +53,8 @@ try{
  const filtered=await page.evaluate(()=>({ids:LightPuzzleCatalog.filter(LightGame.getState().filters),options:Array.from(document.querySelector('#ctrl-level').options,o=>Number(o.value)),level:LightGame.getState().level}));
  assert.deepEqual(filtered.options,filtered.ids);assert.ok(filtered.ids.includes(filtered.level));
  await page.locator('#ctrl-clearFilters').click();await page.evaluate(()=>__advance());
- assert.equal(await page.locator('#ctrl-level option').count(),224);
- const numbers=process.env.LIGHT_QA_LEVEL==='all'?entry.order.map((_,i)=>i+1):(process.env.LIGHT_QA_LEVEL||'1,24,55,124,219,224').split(',').map(Number);
+ assert.equal(await page.locator('#ctrl-level option').count(),225);
+ const numbers=process.env.LIGHT_QA_LEVEL==='all'?entry.order.map((_,i)=>i+1):(process.env.LIGHT_QA_LEVEL||'1,24,55,124,219,225').split(',').map(Number);
  const shots=[];
  for(const number of numbers){
   const id=entry.order[number-1];assert.ok(id!==undefined,'Valid puzzle number');
@@ -100,7 +100,7 @@ try{
  await page.evaluate(()=>LightGame.registration.scene.setHostedUI(true));
  assert.equal(await page.locator('#ui').isVisible(),false);
  const hosted=await page.evaluate(()=>LightGame.registration.scene.controls.map(c=>({id:c.id,max:c.max,options:c.options?.length})));
- assert.equal(hosted.find(c=>c.id==='levelNumber').max,224);
+ assert.equal(hosted.find(c=>c.id==='levelNumber').max,225);
  assert.ok(!hosted.some(c=>c.id==='level'));assert.ok(hosted.every(c=>!c.options||c.options<=20));
  assert.deepEqual(errors,[]);
  await fs.writeFile(path.join(out,'report.json'),JSON.stringify({engine:await browser.version(),shots,viewports:3,errors},null,2)+'\n');
