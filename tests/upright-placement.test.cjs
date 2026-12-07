@@ -8,7 +8,8 @@ const h=create(),{g,get,set,step,registration}=h;
 const O=g.LightOptics,P=g.LightPortrait,R=g.LightRoomControls,C=g.LightChoreography;
 const order=Array.from(g.LightCampaignOrder),origin={x:320,y:717};
 const referencePoses=new Map();
-const stagedCompletionRegressions=new Set([89,121,129,143,154,178,209,214]);
+// Geometry fixtures use storage IDs so catalog insertions cannot retarget them.
+const stagedCompletionRegressions=new Set([518,550,557,571,582,606,637,642]);
 const copy=value=>JSON.parse(JSON.stringify(value));
 const close=(a,b,message,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<=tolerance,`${message}: ${a} != ${b}`);
 const sameAngle=(a,b,message)=>close(O.angleDiff(a,b),0,message);
@@ -165,7 +166,7 @@ for(const speed of [.5,1,4])for(const id of order){
   });
   if(displaced.length)t.diagnostic('Solved before final mirror position: '+JSON.stringify({number:level.displayNumber,speed,
    elapsed:solved.elapsed,kind:sample(id,route,solved.elapsed).kind,displaced}));
-  if(stagedCompletionRegressions.has(level.displayNumber))assert.equal(displaced.length,0,
+  if(stagedCompletionRegressions.has(id))assert.equal(displaced.length,0,
    'the new staging position must be released at its authored destination before completion');
   const pendingTurns=[],timeline=beats(route);
   for(const beat of timeline){
@@ -181,7 +182,7 @@ for(const speed of [.5,1,4])for(const id of order){
 }
 
 test('qualified staged light remains live through save and restore until the mirror placement releases',()=>{
- const id=order[128];select(id,4);
+ const id=557;select(id,4); // The Vertical Pipe has a qualified staging window.
  const route=currentRoute();let window=null;
  for(let frame=0;frame<2000&&!get().finish;frame++){
   step();const s=get(),active=route.placements.find(p=>s.elapsed>=p.start&&s.elapsed<p.end);
