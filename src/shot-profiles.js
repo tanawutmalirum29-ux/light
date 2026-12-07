@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 224:copy({hook:'WILL THE BEAM CLEAR BOTH SLOTS?',question:'Can one branch pass both staggered openings without losing either of the other receivers?',success:'The diagonal beam clears both slots. All three receivers are lit.'}),
+ 128:copy({hook:'TWO GREEN PATHS. ONE NARROW SLOT.',question:'Can you keep both side paths fed and focus through the slot?',success:'The central beam focuses through the slot while both side paths stay lit.'}),
+ 129:copy({hook:'WHERE DOES THE LAST BLUE BRANCH GO?',question:'Can the blue beam reach the far receiver without cutting the lower branches?',success:'All three blue receivers are lit.'}),
+ 151:copy({hook:'ONE SOURCE. THREE SEPARATE COLORS.',question:'Can red, green, and blue each reach their own receiver?',success:'Red, green, and blue reach separate receivers.'}),
  223:copy({hook:'CAN ONE PLATE OPEN BOTH FLOORS?',question:'Can you hold both doors open and route each color to its own receiver?',success:'One plate holds both doors open. Both receivers are lit.'}),
  102:copy({hook:'RED OPENS THE WAY. WHERE DOES VIOLET GO?',question:'Can you store the red key and finish the violet route?',success:'The red key stays stored and violet reaches the receiver.'}),
  107:copy({hook:'CAN ONE OPEN KEY SERVE TWO FLOORS?',question:'Can you keep the gate open and light both floor receivers?',success:'The gate stayed open. Both floors are lit.'}),
@@ -157,6 +161,21 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  if(latches.length){
   const text=unlocked.length?'LATCHES OPEN '+unlocked.length+'/'+latches.length:'LATCH AWAITS LIGHT';
   return result(unlocked.length?'gate':'ready',text,targets,{lit:unlocked.length,total:latches.length,gateOpen:unlocked.length===latches.length});
+ }
+ // Name only channels that are confirmed live; an old glow or a generic
+ // count cannot prove which route the player has preserved.
+ if(flags?.length===3&&targetLit>0&&targetLit<3){
+  if(source===128&&flags[1]&&flags[2]&&!flags[0]){
+   return result('progress','SIDE PATHS LIT · CENTER STILL DARK','FOCUS THROUGH THE SLOT');
+  }
+  if((source===129||source===224)&&flags[1]&&flags[2]&&!flags[0]){
+   return result('progress','LOWER PATHS LIT · FAR RECEIVER DARK',
+    source===224?'FIND A LINE THROUGH BOTH SLOTS':targets);
+  }
+  if(source===151){
+   const names=['RED','GREEN','BLUE'],lit=names.filter((_,i)=>flags[i]),dark=names.filter((_,i)=>!flags[i]);
+   return result('color',lit.join(' + ')+' LIT',dark.join(' + ')+' STILL MISSING · '+targets);
+  }
  }
  if(source===149&&flags){
   if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);

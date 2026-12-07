@@ -56,7 +56,7 @@ const portrait=()=>assert.deepEqual([canvas.width,canvas.height],[1080,1920]);
 const noBranding=()=>assert.ok(!labels.some(label=>/^(?:L\s*I\s*G\s*H\s*T|SPECTRUM LAB)$/.test(label)), 'Brand title must not return during the portrait intro or HUD');
 const displayAngle=raw=>g.LightOptics.angleDiff(0,raw+g.LightPortrait.angleFor(get().level))*180/Math.PI;
 
-assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,655);assert.equal(g.LightCampaignLength,223);portrait();noBranding();
+assert.equal(reg.canvas,canvas);assert.equal(g.LightLevels.length,656);assert.equal(g.LightCampaignLength,224);portrait();noBranding();
 assert.ok(reg.scene.controls.some(control=>control.id==='level'));
 assert.deepEqual(Array.from(reg.scene.controls,c=>c.id),['recordingMode','level','speed','recordingSummary','playClip','pause','audio','audioStatus','creatorSettings'],'the compact creator panel includes the restored speed control');
 const playbackSpeed=reg.scene.controls.find(c=>c.id==='speed');
@@ -76,7 +76,7 @@ const levelsControl=window.LightGame.controls.find(control=>control.id==='level'
 const firstCampaign=g.LightLevelOrder[0],firstLegacy=216,legacyCampaign=Array.from({length:216},(_,i)=>216+i);
 assert.equal(get().level,firstCampaign);
 assert.equal(levelsControl.options[0].value,String(firstCampaign));
-assert.equal(levelsControl.label,`ด่านเริ่มต้น (1–223)`);assert.equal(levelsControl.options.length,223);
+assert.equal(levelsControl.label,`ด่านเริ่มต้น (1–224)`);assert.equal(levelsControl.options.length,224);
 assert.equal(window.LightGame.controls.find(c=>c.id==='currentLevel').read(),`ด่าน 1 / ${g.LightCampaignLength} — ${g.LightLevels[firstCampaign].name}`);
 assert.match(JSON.stringify(levelsControl.options[0]),/ด่าน 1/);
 assert.equal(get().complete,false);
@@ -287,7 +287,7 @@ const host=()=>Array.from(reg.scene.controls,c=>c.kind==='select'?{id:c.id,value
 assert.ok(!host().some(c=>c.id==='level'),'the host must not see a truncated level picker');
 assert.ok(!host().some(c=>c.id==='chapter'||c.id==='lessonFocus'));assert.ok(host().find(c=>c.id==='shotIdea').value.length>0);
 assert.equal(host().find(c=>c.id==='levelNumber').max,order.length);
-assert.equal(window.LightGame.controls.find(c=>c.id==='levelNumber').label,`ด่านเริ่มต้น (1–223)`);
+assert.equal(window.LightGame.controls.find(c=>c.id==='levelNumber').label,`ด่านเริ่มต้น (1–224)`);
 assert.equal(host().filter(c=>c.id==='currentLevel').length,1);
 assert.equal(host().find(c=>c.id==='levelNumber').value,21);
 assert.equal(window.LightGame.controls.find(c=>c.id==='levelNumber').input,'keypad');
@@ -299,7 +299,7 @@ set('levelNumber',0);set('levelNumber',21.5);assert.equal(host().find(c=>c.id===
 assert.equal(host().find(c=>c.id==='currentLevel').value,`ด่าน 21 / ${g.LightCampaignLength} — ${g.LightLevels[order[20]].name}`);
 set('levelNumber',order.length+1);assert.equal(host().find(c=>c.id==='levelNumber').value,21);
 set('levelNumber',order.length);assert.equal(get().level,order.at(-1));
-assert.equal(host().find(c=>c.id==='currentLevel').value,`ด่าน 223 / 223 — ${g.LightLevels[order.at(-1)].name}`);
+assert.equal(host().find(c=>c.id==='currentLevel').value,`ด่าน 224 / 224 — ${g.LightLevels[order.at(-1)].name}`);
 reg.scene.setHostedUI(false);assert.equal(window.LightGame.controls.find(c=>c.id==='level').options.length,order.length);
-assert.equal(window.LightGame.controls.find(c=>c.id==='currentLevel').read(),`ด่าน 223 / 223 — ${g.LightLevels[order.at(-1)].name}`);
+assert.equal(window.LightGame.controls.find(c=>c.id==='currentLevel').read(),`ด่าน 224 / 224 — ${g.LightLevels[order.at(-1)].name}`);
 console.log('Hosted level jump handles bridge limit and restores a stage above 20: PASS');

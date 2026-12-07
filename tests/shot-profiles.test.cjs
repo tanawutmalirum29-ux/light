@@ -25,7 +25,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 223 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 224 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -174,4 +174,25 @@ test('latch cues distinguish stored keys from illuminated receivers in three aut
   assert.equal(state.text,text);assert.equal(state.detail,detail);
   assert.equal(caption(scene,final,{complete:true}).kind,'success');
  }
+});
+
+test('Crossfire captions identify missing branches by live receivers, not total count or glow',()=>{
+ const cases=[
+  [128,1,'SIDE PATHS LIT · CENTER STILL DARK','FOCUS THROUGH THE SLOT'],
+  [129,1,'LOWER PATHS LIT · FAR RECEIVER DARK','RECEIVERS 2/3'],
+  [224,1,'LOWER PATHS LIT · FAR RECEIVER DARK','FIND A LINE THROUGH BOTH SLOTS'],
+  [151,0,'RED LIT','GREEN + BLUE STILL MISSING · RECEIVERS 1/3'],
+  [151,1,'RED + GREEN LIT','BLUE STILL MISSING · RECEIVERS 2/3']
+ ];
+ for(const [source,action,text,detail] of cases){
+  const scene=L[catalog.order.find(id=>L[id].puzzle.sourceNumber===source)];
+  let state;
+  const final=X.replay(scene,{onStep(p,_,i){if(i===action)state=caption(scene,p);}});
+  assert.equal(state.text,text);assert.equal(state.detail,detail);
+  assert.notEqual(S.textForState({scene,hits:state.targetLit}).text,text);
+  assert.notEqual(S.textForState({scene,receivers:scene.targets.map(()=>({status:'locked',qualifiesNow:false,glow:1}))}).text,text);
+  assert.equal(caption(scene,final,{complete:true}).kind,'success');
+ }
+ const scene=L[517];
+ assert.notEqual(S.textForState({scene,hits:[true,true,false]}).text,'LOWER PATHS LIT · FAR RECEIVER DARK');
 });

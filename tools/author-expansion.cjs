@@ -1,4 +1,4 @@
-/* Hand-authored expansion geometry. Source numbers 217–220; inserted by puzzle-catalog.js.
+/* Hand-authored expansion geometry. Source numbers 217 and up; inserted by puzzle-catalog.js.
  * Each room is calibrated and validated by tools/author-puzzles.cjs against the actual spectral solver.
  */
 'use strict';
@@ -1281,6 +1281,179 @@ module.exports = [
         "a": -0.7853981633974483,
         "placed": true
       }
+    ]
+  },
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 224,
+    "name": "The Staggered Skylights",
+    "nameTh": "ช่องแสงสลับแนว",
+    "source": {
+      "x": 225,
+      "y": 125,
+      "a": 1.5707963267948966,
+      "bandpass": 470,
+      "power": 1
+    },
+    "solution": [
+      {
+        "id": "split-a",
+        "type": "beamSplitter",
+        "x": 225,
+        "y": 270,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "split-b",
+        "type": "beamSplitter",
+        "x": 225,
+        "y": 455,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "work-return",
+        "type": "mirror",
+        "x": 550,
+        "y": 270,
+        "a": -0.9014500824350261,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "x": 615,
+        "y": 545,
+        "i": 3,
+        "r": 18,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 13.68,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 7,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "x": 225,
+        "y": 560,
+        "i": 3,
+        "r": 17,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 12.92,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 3.5,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "x": 515,
+        "y": 455,
+        "i": 3,
+        "r": 17,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 12.92,
+          "purity": 0.86,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 3.5,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "walls": [
+      {
+        "id": "work-pier",
+        "x": 544,
+        "y": 350,
+        "w": 16,
+        "h": 160
+      },
+      {
+        "id": "awning-upper-west",
+        "x": 480,
+        "y": 355,
+        "w": 52,
+        "h": 10
+      },
+      {
+        "id": "awning-upper-east",
+        "x": 582,
+        "y": 355,
+        "w": 138,
+        "h": 10
+      },
+      {
+        "id": "awning-lower-west",
+        "x": 500,
+        "y": 505,
+        "w": 90,
+        "h": 10
+      },
+      {
+        "id": "awning-lower-east",
+        "x": 653,
+        "y": 505,
+        "w": 67,
+        "h": 10
+      }
+    ],
+    "requiredTypes": [],
+    "limit": 600,
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "split-a",
+        "x": 225,
+        "y": 270,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "split-b",
+        "x": 225,
+        "y": 455,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "work-return",
+        "x": 550,
+        "y": 270,
+        "a": -0.9014500824350261,
+        "placed": true
+      }
+    ],
+    "area": 4,
+    "fixed": [],
+    "controls": [],
+    "requiredControlIds": [],
+    "requiredFixedIds": [],
+    "puzzleSourceNumber": 224,
+    "training": false,
+    "designChanges": [
+      "authored-staggered-skylights",
+      "angled-return-between-baffles"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
     ]
   }
 ];
