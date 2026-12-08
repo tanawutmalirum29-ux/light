@@ -5888,4 +5888,133 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Put the Rainbow Back Together",
+    "source": {
+      "x": 111,
+      "y": 350,
+      "a": 0,
+      "power": 1
+    },
+    "walls": [
+      {
+        "id": "straight-stop",
+        "x": 654,
+        "y": 315,
+        "w": 18,
+        "h": 95
+      },
+      {
+        "id": "frame-top",
+        "x": 597,
+        "y": 111,
+        "w": 21,
+        "h": 68
+      }
+    ],
+    "controls": [],
+    "solution": [
+      {
+        "id": "fan",
+        "type": "prism",
+        "x": 420,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "id": "straighten",
+        "type": "prism",
+        "x": 554,
+        "y": 260,
+        "a": 3.141592653589793,
+        "placed": true
+      },
+      {
+        "id": "gather",
+        "type": "convexLens",
+        "x": 688,
+        "y": 256,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "white-output",
+        "x": 814,
+        "y": 256,
+        "i": 2,
+        "r": 20,
+        "minReflections": 0,
+        "mode": "broadband",
+        "minBands": 5,
+        "precision": {
+          "coreRadius": 12,
+          "minEnergy": 35,
+          "minBandEnergy": 5
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "fan",
+        "x": 420,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "straighten",
+        "x": 554,
+        "y": 260,
+        "a": 3.141592653589793,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "gather",
+        "x": 688,
+        "y": 256,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 247,
+    "puzzleSourceNumber": 247,
+    "nameTh": "ประกอบรุ้งกลับเป็นแสงขาว",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "fan-out-the-full-spectrum",
+      "reverse-the-prism-to-align-the-spread-bands",
+      "focus-five-bands-onto-one-core"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-change",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-change",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

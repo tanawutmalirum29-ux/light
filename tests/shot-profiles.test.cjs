@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 246 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 247 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -946,4 +946,45 @@ test('shared-color feedback distinguishes excess, absence and a completed recipe
   }
   assert.equal(seen.at(-1).cue,'');
  }
+});
+
+test('a reversed second prism straightens the spectrum but only the lens brings five bands to the core',()=>{
+ const scene=sourceAt(247),states=[];
+ const final=X.replay(scene,{onStep(p){
+  const [q]=p.result.bundle.receivers,cue=S.mixHint(scene,[q]);
+  const bands=q.whiteCore.filter(e=>e>=q.thresholds.minBandEnergy).length;
+  states.push({hit:p.result.bundle.hits[0],cue,bands,q,caption:caption(scene,p,{receiverCue:cue})});
+ }});
+ assert.deepEqual(states.map(s=>s.hit),[false,false,false,true]);
+ assert.deepEqual(states.map(s=>s.bands),[0,0,2,5]);
+ assert.ok(states[2].q.coreEnergy>=states[2].q.thresholds.minEnergy);
+ assert.equal(states[2].caption.text,'2 OF 5 BANDS AT CORE');
+ assert.equal(states[2].caption.detail,'ALL FIVE BANDS NEEDED');
+ assert.equal(states[3].cue,'');
+ assert.equal(caption(scene,final,{complete:true}).kind,'success');
+ assert.equal(S.mixHint(scene,[states[2].q],[{qualifiesNow:true}]),'');
+ assert.equal(S.mixHint(scene,[{...states[2].q,coreEnergy:1}]),'');
+ assert.equal(X.replay({...scene,actions:scene.actions.map((a,i)=>i===1?{...a,a:0}:a)}).result.bundle.count,0);
+ for(const optic of scene.solution)
+  assert.equal(X.replay(scene,{omitTool:optic.id}).result.bundle.count,0);
+});
+
+test('three existing rooms distinguish white, separated colors, and the independently stored red key',()=>{
+ const a=sourceAt(130),b=sourceAt(218),c=sourceAt(186);
+ for(const [scene,wanted] of [
+  [a,[['WHITE LIT','RED + VIOLET STILL DARK'],['WHITE + RED LIT','VIOLET STILL DARK']]],
+  [b,[['RED + VIOLET LIT','WHITE STILL DARK']]],
+  [c,[['RED KEY STORED · WHITE EXIT DARK','LAMP AIMED AT THE PRISM']]]
+ ]){
+  const seen=[];
+  const final=X.replay(scene,{onStep(p){const q=caption(scene,p);seen.push([q.text,q.detail]);}});
+  for(const pair of wanted)assert.ok(seen.some(x=>x[0]===pair[0]&&x[1]===pair[1]),JSON.stringify(seen));
+  assert.equal(caption(scene,final,{complete:true}).kind,'success');
+ }
+ const early=X.replay({...c,actions:c.actions.filter((_,i)=>i===1)});
+ assert.equal(early.room[1],0);
+ assert.equal(caption(c,early).text,'RED KEY STILL DARK');
+ assert.equal(caption(c,early).detail,'PRISM LANE SCREEN CLOSED');
+ const alternate=X.replay({...c,actions:[c.actions[1],c.actions[0],...c.actions.slice(2)]});
+ assert.equal(alternate.result.bundle.count,1);
 });

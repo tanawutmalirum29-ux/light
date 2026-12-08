@@ -5,7 +5,7 @@
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
 const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
-if(!levels||!authored||authored.length!==246)throw Error('The cinematic collection requires exactly 246 authored puzzles');
+if(!levels||!authored||authored.length!==247)throw Error('The cinematic collection requires exactly 247 authored puzzles');
 const families=Object.freeze([
  ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
  ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
@@ -29,7 +29,7 @@ const families=Object.freeze([
 const packDefinitions=[
  ['awakening','คืนแสง','Awakening','harbor',[36,123,58,173,94,69,118,187,149,83,214,62,131,101,179,192,221,72,212]],
  ['maze','เขาวงกตแสง','Light Maze','observatory',[12,3,78,7,16,217,2,79,10,5,18,8,236,14,238,4,9,15,6,1,11]],
- ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,232,130,245,218,222,226,235,33]],
+ ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,232,130,245,247,218,222,226,235,33]],
  ['locks','ห้องหลังกลอน','Locked Chambers','dock',[61,73,244,64,56,75,66,17,102,60,74,71,76,55,65,77,57,59,63]],
  ['crossfire','แสงสวนทาง','Crossfire','beamworks',[126,148,121,153,81,145,128,152,122,189,147,125,150,129,224,146,124,151,80]],
  ['energy','แกนรวมแสง','Energy Core','focus',[49,37,227,52,41,47,44,50,234,242,38,54,42,46,39,53,40,48,43,51,230,45]],
@@ -44,7 +44,7 @@ const sourceOrder=packDefinitions.flatMap(p=>p[4]);
 if(sourceOrder.length!==authored.length||new Set(sourceOrder).size!==authored.length||sourceOrder.some(n=>n<1||n>authored.length))throw Error('Every physical puzzle must appear once in the collection');
 // Keep the first 216 v4 storage IDs in their original display order. New rooms
 // receive appended IDs; display ordinals and pack ranges are independent of storage.
-const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246];
+const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247];
 const groups={
  diagnosis:[201,202,203,207,209],
  mega:[72,108,144,180,200,215,216,220],
@@ -64,7 +64,7 @@ const groups={
 function categoryFor(l){
  const n=l.puzzleSourceNumber;
  for(const [category,entries] of Object.entries(groups))if(entries.includes(n))return category;
- if(n===218||n===232||n>=25&&n<=36)return 'spectrum';
+ if(n===218||n===232||n===247||n>=25&&n<=36)return 'spectrum';
  if(n===234||n>=37&&n<=54)return 'focus';
  if(n>=73&&n<=108)return 'spread';
  return 'maze';
@@ -90,6 +90,7 @@ function difficultyFor(l,category){
  return category==='mega'?'mega':score>=6.1?'hard':score<=3.2&&!passive?'easy':'medium';
 }
 function openingFor(level,category){
+ if(level.puzzleSourceNumber===247)return 'ตัวรับเดียวรอแสงครบห้าช่วงสีที่แกนกลาง แค่สว่างยังไม่พอ';
  const count=level.targets.length,emitters=1+(level.extraSources||[]).length,locks=level.controls.filter(c=>c.kind==='latch'||c.kind==='dual').length;
  if(category==='diagnosis')return 'ระบบบางส่วนทำงานแล้ว แต่ยังมีจุดขัดข้องก่อนตัวรับ '+count+' วงจะสว่างครบ';
  if(level.targets.some(t=>t.mode==='mixed'))return 'แสงจาก '+emitters+' จุดยังไม่ลงตัวที่วงรับสีผสม ต้องรักษาสีอื่นที่ยังมีหน้าที่ด้วย';
@@ -101,12 +102,14 @@ function openingFor(level,category){
  return 'แหล่งแสง '+emitters+' จุดและตัวรับ '+count+' วงอยู่คนละเส้นทางที่ยังขาดการเชื่อมต่อ';
 }
 function endingFor(level,category){
+ if(level.puzzleSourceNumber===247)return 'แสงทั้งห้าช่วงสีมาถึงแกนตัวรับเดียวกัน';
  if(level.puzzleSourceNumber===216)return 'คืนแสงให้ประภาคาร';
  if(level.puzzleSourceNumber===36)return 'รุ้งที่ขาดหายกลับมาครบ';
  const endings={maze:'แสงถึงทุกปลายทาง',spectrum:'สีที่หายไปกลับมาครบ',mix:'ทุกสีลงตัวที่ปลายทาง',energy:'พลังแสงถึงทุกวงรับ',focus:'แสงรวมถึงจุดหมาย',spread:'ทุกแขนงถึงปลายทาง',locks:'ทางที่ล็อกไว้กลับมาสว่าง',keys:'กุญแจเปิดทาง แสงถึงจุดหมาย',dual:'สองตาสว่าง ทางสุดท้ายเปิดแล้ว',misdirection:'พบเส้นทางที่เชื่อมถึงกัน',diagnosis:'ระบบกลับมาสว่างครบ',crossfire:'ทุกเส้นทางทำงานพร้อมกัน',reuse:'แสงเดินทางครบทุกช่วง',return:'เส้นทางย้อนกลับเชื่อมครบ',balance:'แสงสองฝั่งสมดุลกัน',timing:'ส่งต่อแสงครบ ระบบสว่างพร้อมกัน',chain:'ทุกส่วนเชื่อมเป็นระบบเดียว',mega:'ระบบแสงทำงานครบทุกส่วน'};
  return endings[category]||'แสงครบทุกปลายทาง';
 }
 function turningPointFor(level){
+ if(level.puzzleSourceNumber===247)return 'ลำแสงแต่ละสีขนานกันแล้ว แต่แกนตัวรับยังได้แค่สองจากห้าช่วงสี';
  const beat=level.physicalBeats?.[0];
  if(beat?.kind==='gate-open')return 'กลอนรับแสงและเปิดจริง ขณะที่เส้นทางไปยังวงรับที่เหลือเพิ่งปรากฏ';
  if(beat?.kind==='receiver-lit')return 'ตัวรับ '+beat.receivers+' วงสว่างก่อนที่เส้นทางสุดท้ายจะเชื่อมถึงกัน';
@@ -318,7 +321,7 @@ function forLevel(id){return metadata.get(Number(id))||null;}
 function filter(query={}){
  return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
 }
-const api=Object.freeze({version:'cinematic-246-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+const api=Object.freeze({version:'cinematic-247-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
 root.LightPuzzleCatalog=api;root.LightCampaignLength=frozenOrder.length;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
 // The creator chooses a collection, not a lesson or an unlock state.
 root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));

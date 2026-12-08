@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 247:copy({hook:'CAN YOU BRING THE RAINBOW BACK TOGETHER?',question:'Can all five bands reach the same receiver core?',success:'All five bands meet at the same receiver.'}),
  246:copy({hook:'CAN ONE CROSSING MAKE TWO MATCHING MIXES?',question:'Can the same red and green mix reach both receivers?',success:'Both routes carry the same red and green mix.'}),
  245:copy({hook:'DOES THE KEY STILL WORK AFTER WHITE SPLITS?',question:'Can white open the latch before red and violet go their separate ways?',success:'The white key stayed stored. Red and violet reached their own receivers.'}),
  244:copy({hook:'CAN BLUE STAY LIT WHEN RED TURNS AWAY?',question:'Can you store the red key and redirect red without losing blue?',success:'Blue stayed lit. Red took the path its key unlocked.'}),
@@ -178,6 +179,14 @@ function sharedRecipeHint(scene,measurements,visuals,color){
  return '';
 }
 function mixHint(scene,measurements,visuals){
+ if(sourceFor(scene)===247){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],limits=q?.thresholds;
+  if(t?.mode!=='broadband'||!q?.contact||q.eligible||v?.qualifiesNow||
+   v?.status==='locked'||!limits||!q.whiteCore||q.coreEnergy<limits.minEnergy)return '';
+  const count=q.whiteCore.filter(energy=>energy>=limits.minBandEnergy).length;
+  return count>0&&count<t.minBands?count+' OF '+t.minBands+' BANDS AT CORE':'';
+ }
+
  const shared=sharedRecipeColor[sourceFor(scene)];
  if(shared)return sharedRecipeHint(scene,measurements,visuals,shared);
  const latchMix=latchMixCues[sourceFor(scene)];
@@ -297,6 +306,26 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if((source===130||source===218)&&flags?.length===3&&targetLit>0&&targetLit<3){
+  const names=['WHITE','RED','VIOLET'];
+  const lit=names.filter((_,i)=>flags[i]===true),dark=names.filter((_,i)=>flags[i]!==true);
+  return result('color',lit.join(' + ')+' LIT',dark.join(' + ')+' STILL DARK');
+ }
+ if(source===186&&flags?.[0]===false&&latches.length===1){
+  const {index}=latches[0],lamp=controls.findIndex(c=>c.id==='emitter'&&c.kind==='source');
+  const shade=controls.findIndex(c=>c.id==='screen'&&c.kind==='rail');
+  const eye=list.find(q=>q.controlIndex===index&&q.sensorIndex===0);
+  if(lamp>=0&&shade>=0&&room[lamp]===0){
+   if(room[index]===1)return result(eye?.lit===true?'gate':'memory','RED KEY STORED · WHITE EXIT DARK',
+    'LAMP AIMED AT THE PRISM',{gateOpen:true});
+   if(room[shade]===controls[shade].initial&&eye?.lit===false)
+    return result('ready','RED KEY STILL DARK','PRISM LANE SCREEN CLOSED',{gateOpen:false});
+  }
+  if(room[index]===1&&eye?.lit===false)
+   return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===247&&receiverCue&&!targetLit)
+  return result('color',receiverCue,'ALL FIVE BANDS NEEDED');
  if(source===245&&latches.length===1&&targetLit<targetTotal){
   const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
   if(room?.[index]===1){
