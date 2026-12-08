@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 241:copy({hook:'CAN ONE LENS SEND TWO COLORS APART?',question:'Can you keep the red eye lit and spread blue through its own window?',success:'The diverging lens feeds both eyes. Amber passes the open door.'}),
  240:copy({hook:'WHICH DOOR STAYS OPEN WHEN THE LIGHT GOES DARK?',question:'Can you store the red key, switch off the live gate and still send amber to the receiver?',success:'The live gate closes, but the latch remembers the red key and amber reaches the receiver.'}),
  183:copy({hook:'CAN ONE LAMP OPEN A DOOR AND REACH THE BUOY?',question:'Can you store the key and steer green to the buoy without losing the open door?',success:'The door remembers the key. Green reaches the buoy.'}),
  184:copy({hook:'WHERE DOES THE INSPECTION LIGHT NEED TO GO?',question:'Can you reach the key first, then return the lamp to the exit route?',success:'The key goes dark but the latch stays open for the exit beam.'}),
@@ -348,6 +349,12 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const total=duals.reduce((sum,{c})=>sum+c.sensors.length,0),lit=duals.reduce((sum,{c,index})=>sum+c.sensors.filter((_,i)=>sensorLit(index,i)).length,0),open=duals.filter(({index})=>room?.[index]===1).length;
   const gateOpen=open===duals.length;
   const gate=duals.length===1?(gateOpen?'GATE OPEN':'GATE CLOSED'):'GATES OPEN '+open+'/'+duals.length;
+  if(source===241&&duals.length===1&&duals[0].c.sensors.every((_,j)=>observed(duals[0].index,j))){
+   const {index}=duals[0];
+   if(gateOpen&&!targetLit)return result('gate','BOTH EYES LIT · AMBER ROUTE OPEN',targets,{lit,total,gateOpen});
+   if(lit===1)return result('sensors',sensorLit(index,0)?'RED EYE LIT · BLUE STILL DARK':'BLUE EYE LIT · RED STILL DARK',
+    gate+' · '+targets,{lit,total,gateOpen});
+  }
   if(source===237&&duals.length===1&&duals[0].c.sensors.every((_,j)=>observed(duals[0].index,j))){
    const {index,c}=duals[0],green=sensorLit(index,0),red=sensorLit(index,1);
    const measured=list.find(s=>s.controlIndex===index&&s.sensorIndex===0)?.receiver;
@@ -412,6 +419,16 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  if((source===123||source===83)&&flags?.length===2&&targetLit===1){
   const color=source===123?'RED':'GREEN';
   return result('progress',flags[0]?'LEFT '+color+' LIT · RIGHT STILL DARK':'RIGHT '+color+' LIT · LEFT STILL DARK',targets);
+ }
+ if(source===84&&flags?.length===3&&targetLit>0&&targetLit<3){
+  const outer=Number(flags[0]===true)+Number(flags[2]===true);
+  const note=flags[1]?(outer===0?'CENTER LIT · BOTH OUTERS DARK':'CENTER LIT · ONE OUTER DARK'):
+   outer===2?'BOTH OUTERS LIT · CENTER DARK':'ONE OUTER LIT · CENTER DARK';
+  return result('progress',note,targets);
+ }
+ if((source===88||source===97)&&flags?.length===2&&targetLit===1){
+  const [first,second]=source===88?['NEAR RECEIVER','FAR RECEIVER']:['OUTER ROUTE','RETURN ROUTE'];
+  return result('progress',flags[0]?first+' LIT · '+second+' DARK':second+' LIT · '+first+' DARK',targets);
  }
  // Name only channels that are confirmed live; an old glow or a generic
  // count cannot prove which route the player has preserved.

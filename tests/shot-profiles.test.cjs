@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 240 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 241 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -688,5 +688,36 @@ test('the lamp rooms distinguish the key aim and the exit aim without assuming m
   if(source===183)assert.equal(caption(scene,pose).text,'KEY STORED · EXIT STILL DARK');
   const done=X.replay(scene);
   assert.equal(caption(scene,done,{complete:true}).kind,'success');
+ }
+});
+
+test('a diverging lens feeds the red eye first and the moving mask then admits blue',()=>{
+ const scene=sourceAt(241),states=[];
+ const solved=X.replay(scene,{onStep(p){states.push(caption(scene,p));}});
+ assert.equal(states[1].text,'RED EYE LIT · BLUE STILL DARK');
+ assert.equal(states[2].text,'BOTH EYES LIT · AMBER ROUTE OPEN');
+ assert.deepEqual(solved.result.bundle.hits,[true]);
+ const reversed=R.resolve(scene,[0,1],solved.tools);
+ assert.deepEqual(reversed.sensors.map(s=>s.lit),[true,false]);
+ assert.deepEqual(reversed.state,[0,0]);
+ assert.deepEqual(reversed.bundle.hits,[false]);
+ const wrongType={...scene,solution:scene.solution.map(t=>t.type==='concaveLens'?{...t,type:'convexLens'}:t)};
+ assert.deepEqual(X.replay(wrongType).result.bundle.hits,[false]);
+ for(let j=0;j<scene.actions.length;j++)
+  assert.deepEqual(X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==j)}).result.bundle.hits,[false]);
+});
+
+test('the older lens and tunnel rooms report which real path is still dark',()=>{
+ for(const [source,expected,otherHits,other] of [
+  [84,'CENTER LIT · BOTH OUTERS DARK',[true,false,true],'BOTH OUTERS LIT · CENTER DARK'],
+  [88,'NEAR RECEIVER LIT · FAR RECEIVER DARK',[false,true],'FAR RECEIVER LIT · NEAR RECEIVER DARK'],
+  [97,'OUTER ROUTE LIT · RETURN ROUTE DARK',[false,true],'RETURN ROUTE LIT · OUTER ROUTE DARK']
+ ]){
+  const scene=sourceAt(source),stages=[];
+  X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+  assert.ok(stages.some(s=>s.text===expected));
+  assert.equal(S.textForState({scene,hits:otherHits}).text,other);
+  assert.equal(S.textForState({scene,hits:1}).text,'RECEIVERS 1/'+scene.targets.length);
+  assert.equal(stages.at(-1).targetLit,scene.targets.length);
  }
 });

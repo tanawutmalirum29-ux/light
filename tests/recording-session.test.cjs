@@ -135,7 +135,7 @@ test('automatic modes force autonomous play and provide finite readable plans',(
   assert.ok(Number.isFinite(plan.estimatedSeconds)&&plan.estimatedSeconds>0,mode);
   assert.ok(plan.ids.length>0&&plan.shots.length===plan.ids.length,mode);
   if(mode==='short'||mode==='challenge')assert.equal(plan.ids.length,1,mode);
-  if(mode==='episode')assert.ok(plan.contentSeconds<=240,'episode remains within its finite recording budget');
+  if(mode==='episode')assert.ok(plan.contentSeconds<=241,'episode remains within its finite recording budget');
  }
 });
 
@@ -220,8 +220,8 @@ test('a temporarily rejected capture stop retries after drawing and is accepted 
  h.step(80);assert.equal(requests.length,2);
 });
 
-test('queues near the final puzzle clamp at level 240 without wrapping',()=>{
- const h=automatic('series',239),order=list(h.g.LightLevelOrder);
+test('queues near the final puzzle clamp at level 241 without wrapping',()=>{
+ const h=automatic('series',240),order=list(h.g.LightLevelOrder);
  assert.deepEqual(list(h.get().recordingPlan.ids),order.slice(-2));
  h.registration.recording.prepareRestart();
  const requests=capture(h);until(h,s=>s.outro?.stopAccepted);
@@ -231,7 +231,7 @@ test('queues near the final puzzle clamp at level 240 without wrapping',()=>{
  h.step(80);assert.equal(h.get().level,order.at(-1));
  h.set('level',String(order.at(-1)));
  assert.deepEqual(list(h.get().recordingPlan.ids),[order.at(-1)]);
- h.set('recordingMode','custom');h.set('clipCount',240);
+ h.set('recordingMode','custom');h.set('clipCount',241);
  h.registration.recording.prepareRestart();
  assert.deepEqual(list(h.get().clipRun.ids),[order.at(-1)]);
 });

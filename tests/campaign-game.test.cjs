@@ -67,12 +67,12 @@ test('a dark latched key survives save/restore and undo restores the previous mo
  assert.ok(!registration.scene.controls.some(c=>c.id==='hint'),'no instructional hint control is exposed');
 });
 
-test('puzzle navigation reaches 201 and stops at 240 without exposing legacy teaching scenes',()=>{
+test('puzzle navigation reaches 201 and stops at 241 without exposing legacy teaching scenes',()=>{
  selectLevel(g.LightCampaignOrder[199],true);step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightCampaignOrder[199]))+1)/.24));
  set('next');assert.equal(get().level,g.LightCampaignOrder[200]);
  selectLevel(g.LightCampaignOrder.at(-1),true);step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightCampaignOrder.at(-1)))+1)/.24));
  assert.ok(get().complete);set('next');assert.equal(get().level,g.LightCampaignOrder.at(-1));
- assert.equal(g.LightLevelOrder.length,240);assert.ok(!registration.scene.controls.some(c=>c.id==='area'));
+ assert.equal(g.LightLevelOrder.length,241);assert.ok(!registration.scene.controls.some(c=>c.id==='area'));
  selectLevel(g.LightCampaignOrder[0],false);set('next');assert.equal(get().level,g.LightCampaignOrder[1],'recording navigation does not require solving');
 });
 

@@ -4735,4 +4735,233 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Spread to Both Eyes",
+    "source": {
+      "x": 106,
+      "y": 315,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 106,
+        "y": 365,
+        "a": 0,
+        "bandpass": 470
+      },
+      {
+        "x": 106,
+        "y": 550,
+        "a": 0,
+        "bandpass": 590
+      }
+    ],
+    "walls": [
+      {
+        "id": "mask-divider",
+        "x": 465,
+        "y": 328,
+        "w": 17,
+        "h": 42
+      },
+      {
+        "id": "door-upper-frame",
+        "x": 650,
+        "y": 492,
+        "w": 18,
+        "h": 30
+      },
+      {
+        "id": "door-lower-frame",
+        "x": 650,
+        "y": 578,
+        "w": 18,
+        "h": 40
+      }
+    ],
+    "controls": [
+      {
+        "kind": "rail",
+        "id": "sliding-mask",
+        "initial": 0,
+        "answer": 1,
+        "label": "WINDOWS",
+        "stops": [
+          {
+            "x": 465,
+            "y": 392
+          },
+          {
+            "x": 465,
+            "y": 350
+          }
+        ],
+        "size": {
+          "w": 24,
+          "h": 260
+        },
+        "holes": [
+          {
+            "x": -12,
+            "y": -122,
+            "w": 24,
+            "h": 90
+          },
+          {
+            "x": -12,
+            "y": 50,
+            "w": 24,
+            "h": 18
+          }
+        ]
+      },
+      {
+        "kind": "dual",
+        "id": "spread-gate",
+        "initial": 0,
+        "answer": 1,
+        "label": "DUAL GATE",
+        "sensors": [
+          {
+            "id": "red-eye",
+            "x": 615,
+            "y": 232,
+            "i": 0,
+            "r": 18,
+            "precision": {
+              "coreRadius": 12,
+              "purity": 0.88,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            },
+            "label": "RED EYE"
+          },
+          {
+            "id": "blue-eye",
+            "x": 615,
+            "y": 450,
+            "i": 3,
+            "r": 18,
+            "precision": {
+              "coreRadius": 12,
+              "purity": 0.88,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            },
+            "label": "BLUE EYE"
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "amber-door",
+            "x": 650,
+            "y": 522,
+            "w": 18,
+            "h": 56
+          },
+          "center": {
+            "x": 659,
+            "y": 550
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "spread-lens",
+        "type": "concaveLens",
+        "x": 300,
+        "y": 340,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "id": "amber-turn",
+        "type": "mirror",
+        "x": 745,
+        "y": 550,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 36
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "amber-exit",
+        "x": 745,
+        "y": 432,
+        "i": 1,
+        "r": 18,
+        "precision": {
+          "coreRadius": 12,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        },
+        "minReflections": 1
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "spread-lens",
+        "x": 300,
+        "y": 340,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "sliding-mask",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "amber-turn",
+        "x": 745,
+        "y": 550,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 241,
+    "puzzleSourceNumber": 241,
+    "nameTh": "กระจายแสงเข้าตาทั้งสอง",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "sliding-mask",
+      "spread-gate"
+    ],
+    "designChanges": [
+      "diverging-lens-separates-parallel-color-beams",
+      "moving-mask-preserves-red-and-adds-blue-to-open-the-gate"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "spread-gate"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];
