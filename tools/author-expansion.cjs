@@ -8381,4 +8381,265 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Remember Red, Hold Blue",
+    "source": {
+      "x": 126,
+      "y": 315,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 493,
+        "y": 506,
+        "a": -1.5707963267948966,
+        "bandpass": 470
+      },
+      {
+        "x": 119,
+        "y": 586,
+        "a": 0,
+        "bandpass": 530
+      },
+      {
+        "x": 125,
+        "y": 553,
+        "a": 0,
+        "bandpass": 590
+      }
+    ],
+    "walls": [
+      {
+        "id": "key-side",
+        "x": 394,
+        "y": 385,
+        "w": 16,
+        "h": 99
+      },
+      {
+        "id": "eye-side",
+        "x": 594,
+        "y": 382,
+        "w": 88,
+        "h": 16
+      },
+      {
+        "id": "top-seam",
+        "x": 459,
+        "y": 187,
+        "w": 79,
+        "h": 17
+      },
+      {
+        "id": "separate-amber",
+        "x": 317,
+        "y": 523,
+        "w": 189,
+        "h": 12
+      }
+    ],
+    "controls": [
+      {
+        "id": "red-memory",
+        "label": "RED MEMORY",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "red-eye",
+          "x": 460,
+          "y": 454,
+          "i": 0,
+          "r": 16,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 12,
+            "purity": 0.9,
+            "minEnergy": 3,
+            "minBandEnergy": 2
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "memory-door",
+            "x": 563,
+            "y": 529,
+            "w": 18,
+            "h": 82
+          },
+          "center": {
+            "x": 572,
+            "y": 570
+          }
+        }
+      },
+      {
+        "id": "blue-green-live",
+        "label": "BLUE + GREEN GATE",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "blue-eye",
+            "x": 733,
+            "y": 312,
+            "i": 3,
+            "r": 16,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 12,
+              "purity": 0.9,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            }
+          },
+          {
+            "id": "green-eye",
+            "x": 632,
+            "y": 586,
+            "i": 2,
+            "r": 16,
+            "minReflections": 0,
+            "precision": {
+              "coreRadius": 12,
+              "purity": 0.9,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "live-door",
+            "x": 686,
+            "y": 529,
+            "w": 18,
+            "h": 77
+          },
+          "center": {
+            "x": 695,
+            "y": 567.5
+          }
+        }
+      },
+      {
+        "id": "amber-screen",
+        "label": "AMBER SCREEN",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 755,
+            "y": 553
+          },
+          {
+            "x": 755,
+            "y": 485
+          }
+        ],
+        "size": {
+          "w": 18,
+          "h": 47
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "handoff-mirror",
+        "type": "mirror",
+        "x": 475,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "halfLength": 36,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "red-memory",
+      "blue-green-live",
+      "amber-screen"
+    ],
+    "targets": [
+      {
+        "id": "amber-exit",
+        "x": 837,
+        "y": 553,
+        "i": 1,
+        "r": 20,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "handoff-mirror",
+        "type": "mirror",
+        "x": 475,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "halfLength": 36,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "handoff-mirror",
+        "type": "mirror",
+        "x": 475,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "halfLength": 36,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "amber-screen",
+        "value": 1
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 259,
+    "puzzleSourceNumber": 259,
+    "nameTh": "จำแดงไว้ ให้สีน้ำเงินค้าง",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "designChanges": [
+      "turn-one-mirror-between-a-stored-red-key-and-live-blue-eye",
+      "stored-key-releases-green-eye-and-a-separate-amber-lane"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-memory"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "blue-green-live"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

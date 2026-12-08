@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 259:copy({hook:'WHICH KEY NEEDS TO STAY LIT?',question:'Can you store red, then keep the live gate open for amber?',success:'Red stayed stored. The live gate stayed lit and amber got through.'}),
  258:copy({hook:'CAN ONE GREEN BEAM SERVE TWO RECIPES?',question:'Can you add the right amount of green to both mixes?',success:'Both recipes get just enough green.'}),
  257:copy({hook:'CAN ONE SCREEN PASS THE BEAM TWICE?',question:'Can blue get out and back through the screen to join red?',success:'Blue passes both openings and joins red at the receiver.'}),
  256:copy({hook:'CAN YOU KEEP BOTH BEAMS AND MAKE A MIX?',question:'Can you keep both straight paths lit and mix their branches?',success:'Both straight receivers stay lit. Red and blue also reach the mix.'}),
@@ -230,6 +231,13 @@ function dualRecipeHint(scene,measurements,visuals,names){
  return missing.length?missing[0][0]+' NEEDS '+missing[0][1]:'';
 }
 function mixHint(scene,measurements,visuals){
+ if(sourceFor(scene)===200){
+  const q=measurements?.[1],v=visuals?.[1],limits=q?.thresholds,guided=q?.guided?.[2]??0;
+  if(!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||!limits)return '';
+  return guided>=limits.minEnergy&&q.bandEnergy>=limits.minBandEnergy&&q.purity<limits.purity?
+   'MIDDLE GREEN ARRIVES WITH EXTRA COLORS':'';
+ }
+
  const namesForBoth=dualRecipeNames[sourceFor(scene)];
  if(namesForBoth)return dualRecipeHint(scene,measurements,visuals,namesForBoth);
 
@@ -407,6 +415,21 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
  }
+ if(source===259&&room?.length===3&&!targetLit){
+  if(!room[0])return result('ready','RED KEY NOT STORED','AMBER ROUTE CLOSED',{gateOpen:false});
+  if(!room[1]){
+   const blue=sensorLit(1,0),green=sensorLit(1,1);
+   return result('memory',sensorLit(0,0)?'RED KEY STORED':'RED KEY DARK · LATCH STILL OPEN',
+    blue?'GREEN EYE STILL DARK':green?'BLUE EYE STILL DARK':'BOTH LIVE EYES STILL DARK',{gateOpen:false});
+  }
+  return result('gate','BLUE + GREEN GATE OPEN',room[2]?'AMBER RECEIVER STILL DARK':'AMBER SCREEN STILL CLOSED',{gateOpen:true});
+ }
+ if(source===200&&flags?.length===3&&targetLit<3){
+  if(receiverCue&&!flags[1])return result('color',receiverCue,flags[0]?'UPPER RED LIT':targets);
+  if(flags[0]&&flags[1]&&!flags[2])return result('progress','LOWER GREEN STILL DARK','UPPER RED + MIDDLE GREEN LIT');
+ }
+ if((source===201||source===214)&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[source===201?0:1]?'LOWER GREEN LIT · UPPER STILL DARK':'UPPER GREEN LIT · LOWER STILL DARK',targets);
  const recipeNames=dualRecipeNames[source];
  if(recipeNames&&flags?.length===2&&targetLit<2){
   const lit=flags.findIndex(Boolean),dark=flags.findIndex(q=>q!==true);

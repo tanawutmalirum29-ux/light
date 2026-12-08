@@ -92,7 +92,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </head>
 <body>
 <main id="stage">
-<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 258 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
+<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 259 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
 <button id="unlock-audio" type="button">Enable live audio</button>
 <audio id="live-audio" playsinline></audio>
 </main>
@@ -105,7 +105,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
 <div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
-<span class="version">LIGHT · v4.2.41 · 258 ด่าน</span>
+<span class="version">LIGHT · v4.2.42 · 259 ด่าน</span>
 <p class="panel-note">เลือกด่านและรูปแบบคลิป ระบบจัดจังหวะและจบคลิปให้<br>กดบันทึกวิดีโอใน SimVerse Studio เมื่อพร้อมถ่าย</p>
 </aside>
 
@@ -680,6 +680,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 259:copy({hook:'WHICH KEY NEEDS TO STAY LIT?',question:'Can you store red, then keep the live gate open for amber?',success:'Red stayed stored. The live gate stayed lit and amber got through.'}),
  258:copy({hook:'CAN ONE GREEN BEAM SERVE TWO RECIPES?',question:'Can you add the right amount of green to both mixes?',success:'Both recipes get just enough green.'}),
  257:copy({hook:'CAN ONE SCREEN PASS THE BEAM TWICE?',question:'Can blue get out and back through the screen to join red?',success:'Blue passes both openings and joins red at the receiver.'}),
  256:copy({hook:'CAN YOU KEEP BOTH BEAMS AND MAKE A MIX?',question:'Can you keep both straight paths lit and mix their branches?',success:'Both straight receivers stay lit. Red and blue also reach the mix.'}),
@@ -893,6 +894,13 @@ function dualRecipeHint(scene,measurements,visuals,names){
  return missing.length?missing[0][0]+' NEEDS '+missing[0][1]:'';
 }
 function mixHint(scene,measurements,visuals){
+ if(sourceFor(scene)===200){
+  const q=measurements?.[1],v=visuals?.[1],limits=q?.thresholds,guided=q?.guided?.[2]??0;
+  if(!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||!limits)return '';
+  return guided>=limits.minEnergy&&q.bandEnergy>=limits.minBandEnergy&&q.purity<limits.purity?
+   'MIDDLE GREEN ARRIVES WITH EXTRA COLORS':'';
+ }
+
  const namesForBoth=dualRecipeNames[sourceFor(scene)];
  if(namesForBoth)return dualRecipeHint(scene,measurements,visuals,namesForBoth);
 
@@ -1070,6 +1078,21 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
  }
+ if(source===259&&room?.length===3&&!targetLit){
+  if(!room[0])return result('ready','RED KEY NOT STORED','AMBER ROUTE CLOSED',{gateOpen:false});
+  if(!room[1]){
+   const blue=sensorLit(1,0),green=sensorLit(1,1);
+   return result('memory',sensorLit(0,0)?'RED KEY STORED':'RED KEY DARK · LATCH STILL OPEN',
+    blue?'GREEN EYE STILL DARK':green?'BLUE EYE STILL DARK':'BOTH LIVE EYES STILL DARK',{gateOpen:false});
+  }
+  return result('gate','BLUE + GREEN GATE OPEN',room[2]?'AMBER RECEIVER STILL DARK':'AMBER SCREEN STILL CLOSED',{gateOpen:true});
+ }
+ if(source===200&&flags?.length===3&&targetLit<3){
+  if(receiverCue&&!flags[1])return result('color',receiverCue,flags[0]?'UPPER RED LIT':targets);
+  if(flags[0]&&flags[1]&&!flags[2])return result('progress','LOWER GREEN STILL DARK','UPPER RED + MIDDLE GREEN LIT');
+ }
+ if((source===201||source===214)&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[source===201?0:1]?'LOWER GREEN LIT · UPPER STILL DARK':'UPPER GREEN LIT · LOWER STILL DARK',targets);
  const recipeNames=dualRecipeNames[source];
  if(recipeNames&&flags?.length===2&&targetLit<2){
   const lit=flags.findIndex(Boolean),dark=flags.findIndex(q=>q!==true);
@@ -32666,7 +32689,8 @@ const rooms=[
  {"name":"Two Keys, One Wheel","source":{"x":112,"y":335,"a":0},"extraSources":[{"x":117,"y":568,"a":0,"bandpass":590}],"walls":[{"id":"fork-cover","x":501,"y":381,"w":164,"h":17},{"id":"red-key-rib","x":336,"y":441,"w":17,"h":100},{"id":"gate-rib","x":626,"y":599,"w":73,"h":17}],"controls":[{"id":"key-wheel","label":"KEY WHEEL","kind":"filter","initial":2,"answer":3,"anchor":{"x":264,"y":335},"window":{"id":"key-filter","x":257,"y":301,"w":14,"h":68}},{"id":"red-lock","label":"RED","kind":"latch","initial":0,"answer":1,"sensor":{"id":"red-lock-eye","x":430,"y":493,"i":0,"r":20,"minReflections":0,"minSplits":1,"precision":{"coreRadius":15,"purity":0.88,"minEnergy":3,"minBandEnergy":2}},"door":{"wall":{"id":"red-lock-door","x":575,"y":543,"w":18,"h":50},"center":{"x":584,"y":568}}},{"id":"blue-lock","label":"BLUE","kind":"latch","initial":0,"answer":1,"sensor":{"id":"blue-lock-eye","x":723,"y":335,"i":3,"r":20,"minReflections":0,"minSplits":1,"precision":{"coreRadius":15,"purity":0.88,"minEnergy":3,"minBandEnergy":2}},"door":{"wall":{"id":"blue-lock-door","x":699,"y":543,"w":18,"h":50},"center":{"x":708,"y":568}}}],"solution":[{"id":"key-splitter","type":"beamSplitter","x":430,"y":335,"a":-0.7853981633974483,"halfLength":42,"placed":true}],"requiredTypes":[],"targets":[{"id":"amber-exit","x":827,"y":568,"i":1,"r":22,"minReflections":0,"precision":{"coreRadius":17,"purity":0.88,"minEnergy":3,"minBandEnergy":2}}],"actions":[{"kind":"control","id":"key-wheel","value":1},{"kind":"optic","id":"key-splitter","x":430,"y":335,"a":-0.7853981633974483,"placed":true},{"kind":"control","id":"key-wheel","value":3}],"revision":"cinematic-216-1","displayNumber":255,"puzzleSourceNumber":255,"nameTh":"สองกุญแจจากวงล้อเดียว","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"requiredControlIds":["key-wheel","red-lock","blue-lock"],"designChanges":["one-filter-stores-opposite-color-keys-sequentially","remembered-keys-release-an-independent-amber-route"],"physicalBeats":[{"actionIndex":1,"kind":"gate-open","receivers":0,"controls":["red-lock"]}],"cinematicTurningPoints":[0,1]},
  {"name":"Keep Both, Mix the Rest","source":{"x":114,"y":329,"a":0,"bandpass":650},"extraSources":[{"x":846,"y":361,"a":3.141592653589793,"bandpass":470}],"walls":[{"id":"upper-guide","x":396,"y":111,"w":40,"h":15},{"id":"lower-guide","x":538,"y":562,"w":76,"h":15},{"id":"bottom-seam","x":741,"y":428,"w":14,"h":72},{"id":"roof-seam","x":743,"y":197,"w":15,"h":74}],"controls":[],"solution":[{"id":"crossing-split","type":"beamSplitter","x":480,"y":345,"a":-0.7853981633974483,"halfLength":42,"placed":true},{"id":"red-mix","type":"mirror","x":464,"y":504,"a":-1.0103964533424723,"halfLength":33,"placed":true},{"id":"blue-mix","type":"mirror","x":496,"y":171,"a":-1.9457723383642633,"halfLength":33,"placed":true}],"requiredTypes":[],"targets":[{"id":"red-straight","x":844,"y":329,"i":0,"r":20,"minReflections":0,"precision":{"coreRadius":15,"purity":0.88,"minEnergy":3,"minBandEnergy":2}},{"id":"blue-straight","x":120,"y":361,"i":3,"r":20,"minReflections":0,"precision":{"coreRadius":15,"purity":0.88,"minEnergy":3,"minBandEnergy":2}},{"id":"mixed-side","x":700,"y":390,"r":18,"mode":"mixed","minReflections":2,"minSplits":1,"components":[{"nm":650,"halfWidth":12,"minEnergy":5},{"nm":470,"halfWidth":12,"minEnergy":5}],"ratio":[0.8,1.2],"componentPurity":0.9,"precision":{"coreRadius":13}}],"actions":[{"kind":"optic","id":"crossing-split","x":480,"y":345,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"red-mix","x":464,"y":504,"a":-1.0103964533424723,"placed":true},{"kind":"optic","id":"blue-mix","x":496,"y":171,"a":-1.9457723383642633,"placed":true}],"revision":"cinematic-216-1","displayNumber":256,"puzzleSourceNumber":256,"nameTh":"เก็บสองทางตรง ผสมทางแยก","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"requiredControlIds":[],"designChanges":["keep-red-blue-through-branches-while-recombining-both-reflections","use-one-splitter-in-opposite-directions-for-three-outputs"],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":2,"controls":[]},{"actionIndex":1,"kind":"route-extended","receivers":2,"controls":[]}],"cinematicTurningPoints":[0,1]},
  {"name":"The Screen Must Pass Both","source":{"x":125,"y":275,"a":0,"bandpass":470},"extraSources":[{"x":227,"y":569,"a":-1.5707963267948966,"bandpass":650}],"walls":[{"id":"far-baffle","x":741,"y":246,"w":16,"h":71},{"id":"near-baffle","x":152,"y":419,"w":18,"h":69},{"id":"route-divider","x":101,"y":347,"w":530,"h":18},{"id":"lower-seam","x":493,"y":504,"w":82,"h":18}],"controls":[{"id":"two-pass-screen","label":"TWO-PASS SCREEN","kind":"rail","initial":0,"answer":2,"stops":[{"x":379,"y":340},{"x":379,"y":375},{"x":379,"y":420}],"size":{"w":24,"h":380},"holes":[{"x":-12,"y":-155,"w":24,"h":20},{"x":-12,"y":-75,"w":24,"h":20},{"x":-12,"y":35,"w":24,"h":20},{"x":-12,"y":81,"w":24,"h":18}]}],"solution":[{"id":"far-bend","type":"mirror","x":658,"y":275,"a":-0.7853981633974483,"halfLength":34,"placed":true},{"id":"return-bend","type":"mirror","x":658,"y":465,"a":0.7853981633974483,"halfLength":34,"placed":true}],"requiredTypes":[],"requiredControlIds":["two-pass-screen"],"targets":[{"id":"mix-home","x":227,"y":465,"r":23,"mode":"mixed","minReflections":0,"components":[{"nm":650,"halfWidth":12,"minEnergy":8},{"nm":470,"halfWidth":12,"minEnergy":8}],"ratio":[0.8,1.25],"componentPurity":0.9,"precision":{"coreRadius":16}}],"actions":[{"kind":"optic","id":"far-bend","type":"mirror","x":658,"y":275,"a":-0.7853981633974483,"halfLength":34,"placed":true},{"kind":"optic","id":"return-bend","type":"mirror","x":658,"y":465,"a":0.7853981633974483,"halfLength":34,"placed":true},{"kind":"control","id":"two-pass-screen","value":2}],"revision":"cinematic-216-1","displayNumber":257,"puzzleSourceNumber":257,"nameTh":"ม่านเดียวต้องเปิดทั้งขาไปและกลับ","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"designChanges":["one-screen-three-detents-two-different-crossings","two-blue-reflections-return-to-an-independent-red-mix"],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":1,"kind":"route-extended","receivers":0,"controls":[]}],"cinematicTurningPoints":[0,1]},
- {"name":"Share Green, Keep Two Recipes","source":{"x":111,"y":348,"a":0,"bandpass":530},"extraSources":[{"x":833,"y":193,"a":3.141592653589793,"bandpass":650},{"x":675,"y":577,"a":-1.5707963267948966,"bandpass":470}],"walls":[{"id":"north-divider","x":599,"y":244,"w":99,"h":19},{"id":"center-island","x":543,"y":405,"w":70,"h":39},{"id":"south-baffle","x":557,"y":551,"w":18,"h":49},{"id":"east-baffle","x":792,"y":321,"w":18,"h":56}],"controls":[],"solution":[{"id":"green-split","type":"beamSplitter","x":456,"y":348,"a":-0.7853981633974483,"halfLength":39,"placed":true},{"id":"upper-turn","type":"mirror","x":740,"y":348,"a":0.7853981633974483,"halfLength":33,"placed":true},{"id":"lower-turn","type":"mirror","x":456,"y":505,"a":-0.7853981633974483,"halfLength":33,"placed":true}],"requiredTypes":[],"targets":[{"id":"red-green","x":740,"y":193,"r":22,"mode":"mixed","minReflections":0,"components":[{"nm":650,"halfWidth":12,"minEnergy":8},{"nm":530,"halfWidth":12,"minEnergy":6}],"ratio":[1.7,2.5],"componentPurity":0.9,"precision":{"coreRadius":16}},{"id":"blue-green","x":675,"y":505,"r":22,"mode":"mixed","minReflections":0,"components":[{"nm":470,"halfWidth":12,"minEnergy":8},{"nm":530,"halfWidth":12,"minEnergy":6}],"ratio":[1.7,2.5],"componentPurity":0.9,"precision":{"coreRadius":16}}],"actions":[{"kind":"optic","id":"green-split","x":456,"y":348,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"upper-turn","x":740,"y":348,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"lower-turn","x":456,"y":505,"a":-0.7853981633974483,"placed":true}],"revision":"cinematic-216-1","displayNumber":258,"puzzleSourceNumber":258,"nameTh":"แบ่งเขียวผสมสองสูตร","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"requiredControlIds":[],"designChanges":["split-a-shared-green-feed-between-two-different-mixes","preserve-a-two-to-one-color-to-green-ratio-in-both-receivers"],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":1,"kind":"receiver-lit","receivers":1,"controls":[]}],"cinematicTurningPoints":[0,1]}
+ {"name":"Share Green, Keep Two Recipes","source":{"x":111,"y":348,"a":0,"bandpass":530},"extraSources":[{"x":833,"y":193,"a":3.141592653589793,"bandpass":650},{"x":675,"y":577,"a":-1.5707963267948966,"bandpass":470}],"walls":[{"id":"north-divider","x":599,"y":244,"w":99,"h":19},{"id":"center-island","x":543,"y":405,"w":70,"h":39},{"id":"south-baffle","x":557,"y":551,"w":18,"h":49},{"id":"east-baffle","x":792,"y":321,"w":18,"h":56}],"controls":[],"solution":[{"id":"green-split","type":"beamSplitter","x":456,"y":348,"a":-0.7853981633974483,"halfLength":39,"placed":true},{"id":"upper-turn","type":"mirror","x":740,"y":348,"a":0.7853981633974483,"halfLength":33,"placed":true},{"id":"lower-turn","type":"mirror","x":456,"y":505,"a":-0.7853981633974483,"halfLength":33,"placed":true}],"requiredTypes":[],"targets":[{"id":"red-green","x":740,"y":193,"r":22,"mode":"mixed","minReflections":0,"components":[{"nm":650,"halfWidth":12,"minEnergy":8},{"nm":530,"halfWidth":12,"minEnergy":6}],"ratio":[1.7,2.5],"componentPurity":0.9,"precision":{"coreRadius":16}},{"id":"blue-green","x":675,"y":505,"r":22,"mode":"mixed","minReflections":0,"components":[{"nm":470,"halfWidth":12,"minEnergy":8},{"nm":530,"halfWidth":12,"minEnergy":6}],"ratio":[1.7,2.5],"componentPurity":0.9,"precision":{"coreRadius":16}}],"actions":[{"kind":"optic","id":"green-split","x":456,"y":348,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"upper-turn","x":740,"y":348,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"lower-turn","x":456,"y":505,"a":-0.7853981633974483,"placed":true}],"revision":"cinematic-216-1","displayNumber":258,"puzzleSourceNumber":258,"nameTh":"แบ่งเขียวผสมสองสูตร","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"requiredControlIds":[],"designChanges":["split-a-shared-green-feed-between-two-different-mixes","preserve-a-two-to-one-color-to-green-ratio-in-both-receivers"],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":1,"kind":"receiver-lit","receivers":1,"controls":[]}],"cinematicTurningPoints":[0,1]},
+ {"name":"Remember Red, Hold Blue","source":{"x":126,"y":315,"a":0,"bandpass":650},"extraSources":[{"x":493,"y":506,"a":-1.5707963267948966,"bandpass":470},{"x":119,"y":586,"a":0,"bandpass":530},{"x":125,"y":553,"a":0,"bandpass":590}],"walls":[{"id":"key-side","x":394,"y":385,"w":16,"h":99},{"id":"eye-side","x":594,"y":382,"w":88,"h":16},{"id":"top-seam","x":459,"y":187,"w":79,"h":17},{"id":"separate-amber","x":317,"y":523,"w":189,"h":12}],"controls":[{"id":"red-memory","label":"RED MEMORY","kind":"latch","initial":0,"answer":1,"sensor":{"id":"red-eye","x":460,"y":454,"i":0,"r":16,"minReflections":1,"precision":{"coreRadius":12,"purity":0.9,"minEnergy":3,"minBandEnergy":2}},"door":{"wall":{"id":"memory-door","x":563,"y":529,"w":18,"h":82},"center":{"x":572,"y":570}}},{"id":"blue-green-live","label":"BLUE + GREEN GATE","kind":"dual","initial":0,"answer":1,"sensors":[{"id":"blue-eye","x":733,"y":312,"i":3,"r":16,"minReflections":1,"precision":{"coreRadius":12,"purity":0.9,"minEnergy":3,"minBandEnergy":2}},{"id":"green-eye","x":632,"y":586,"i":2,"r":16,"minReflections":0,"precision":{"coreRadius":12,"purity":0.9,"minEnergy":3,"minBandEnergy":2}}],"door":{"wall":{"id":"live-door","x":686,"y":529,"w":18,"h":77},"center":{"x":695,"y":567.5}}},{"id":"amber-screen","label":"AMBER SCREEN","kind":"rail","initial":0,"answer":1,"stops":[{"x":755,"y":553},{"x":755,"y":485}],"size":{"w":18,"h":47}}],"solution":[{"id":"handoff-mirror","type":"mirror","x":475,"y":330,"a":0.7853981633974483,"halfLength":36,"placed":true}],"requiredTypes":[],"requiredControlIds":["red-memory","blue-green-live","amber-screen"],"targets":[{"id":"amber-exit","x":837,"y":553,"i":1,"r":20,"minReflections":0,"precision":{"coreRadius":16,"purity":0.9,"minEnergy":3,"minBandEnergy":2}}],"actions":[{"kind":"optic","id":"handoff-mirror","type":"mirror","x":475,"y":330,"a":-0.7853981633974483,"halfLength":36,"placed":true},{"kind":"optic","id":"handoff-mirror","type":"mirror","x":475,"y":330,"a":0.7853981633974483,"halfLength":36,"placed":true},{"kind":"control","id":"amber-screen","value":1}],"revision":"cinematic-216-1","displayNumber":259,"puzzleSourceNumber":259,"nameTh":"จำแดงไว้ ให้สีน้ำเงินค้าง","limit":600,"training":false,"fixed":[],"requiredFixedIds":[],"designChanges":["turn-one-mirror-between-a-stored-red-key-and-live-blue-eye","stored-key-releases-green-eye-and-a-separate-amber-lane"],"physicalBeats":[{"actionIndex":0,"kind":"gate-open","receivers":0,"controls":["red-memory"]},{"actionIndex":1,"kind":"gate-open","receivers":0,"controls":["blue-green-live"]}],"cinematicTurningPoints":[0,1]}
 ];
 root.LightCinematicPuzzles=rooms;if(typeof module!=='undefined')module.exports=rooms;
 })(globalThis);
@@ -32678,7 +32702,7 @@ root.LightCinematicPuzzles=rooms;if(typeof module!=='undefined')module.exports=r
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
 const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
-if(!levels||!authored||authored.length!==258)throw Error('The cinematic collection requires exactly 258 authored puzzles');
+if(!levels||!authored||authored.length!==259)throw Error('The cinematic collection requires exactly 259 authored puzzles');
 const families=Object.freeze([
  ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
  ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
@@ -32703,7 +32727,7 @@ const packDefinitions=[
  ['awakening','คืนแสง','Awakening','harbor',[36,123,58,173,94,69,118,187,149,83,214,62,131,101,179,192,221,72,212]],
  ['maze','เขาวงกตแสง','Light Maze','observatory',[12,3,78,7,16,217,2,79,10,5,18,8,236,14,238,4,9,15,6,1,11]],
  ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,232,130,245,247,218,222,252,226,235,33]],
- ['locks','ห้องหลังกลอน','Locked Chambers','dock',[61,73,244,64,56,75,66,17,102,60,74,71,76,55,65,77,57,59,255,63]],
+ ['locks','ห้องหลังกลอน','Locked Chambers','dock',[61,73,244,64,56,75,66,17,102,60,74,71,76,55,65,77,57,59,255,259,63]],
  ['crossfire','แสงสวนทาง','Crossfire','beamworks',[126,148,121,153,81,145,128,152,122,189,147,125,256,150,129,224,146,124,151,80]],
  ['energy','แกนรวมแสง','Energy Core','focus',[49,37,227,52,41,47,44,50,234,242,38,54,42,46,39,53,40,48,43,51,230,45]],
  ['color','สีที่ขัดแย้ง','Color Paradox','studio',[163,156,169,160,154,167,159,162,170,155,168,161,157,219,248,171,239,165,158,258,166,254,164]],
@@ -32717,12 +32741,12 @@ const sourceOrder=packDefinitions.flatMap(p=>p[4]);
 if(sourceOrder.length!==authored.length||new Set(sourceOrder).size!==authored.length||sourceOrder.some(n=>n<1||n>authored.length))throw Error('Every physical puzzle must appear once in the collection');
 // Keep the first 216 v4 storage IDs in their original display order. New rooms
 // receive appended IDs; display ordinals and pack ranges are independent of storage.
-const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258];
+const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259];
 const groups={
  diagnosis:[201,202,203,207,209],
  mega:[72,108,144,180,200,215,216,220],
  timing:[233,231,189,192,204,205,206,214],
- chain:[240,229,228,225,102,106,107,196,197,198,199],
+ chain:[259,240,229,228,225,102,106,107,196,197,198,199],
  reuse:[243,55,56,61,62,63,65,69,104,118,119,120,138,142,175,176,177,210,213],
  locks:[249,223,17,22,23,57,58,59,60,100,101,103,105,137,211,212],
  keys:[255,245,244,221,64,66,67,68,70,71,143,183,184,185,186],
@@ -32763,6 +32787,7 @@ function difficultyFor(l,category){
  return category==='mega'?'mega':score>=6.1?'hard':score<=3.2&&!passive?'easy':'medium';
 }
 function openingFor(level,category){
+ if(level.puzzleSourceNumber===259)return 'กลอนแดงจำกุญแจ แต่ประตูน้ำเงิน–เขียวต้องมีแสงถึงตาทั้งสองตลอดเวลา';
  if(level.puzzleSourceNumber===258)return 'แบ่งสีเขียวไปเติมสองสูตร โดยให้แดงกับน้ำเงินแต่ละฝั่งมีมากกว่าเขียว';
  if(level.puzzleSourceNumber===257)return 'ม่านบานเดียวขวางคนละช่องในขาไปและขากลับ ต้องให้สีน้ำเงินกลับมาผสมกับแดง';
  if(level.puzzleSourceNumber===256)return 'เก็บลำแดงและน้ำเงินทางตรง แล้วนำส่วนที่แยกออกมาผสมกันที่ตัวรับที่สาม';
@@ -33011,7 +33036,7 @@ function forLevel(id){return metadata.get(Number(id))||null;}
 function filter(query={}){
  return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
 }
-const api=Object.freeze({version:'cinematic-258-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+const api=Object.freeze({version:'cinematic-259-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
 root.LightPuzzleCatalog=api;root.LightCampaignLength=frozenOrder.length;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
 // The creator chooses a collection, not a lesson or an unlock state.
 root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));

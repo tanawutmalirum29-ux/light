@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 258 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 259 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1373,6 +1373,35 @@ test('existing recipe rooms show measured missing colors and distinguish the rou
   const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}));}});
   for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
   if(source===203)assert.ok(seen.some(c=>c.text===labels[0]&&c.detail==='STANDALONE RED LIT'));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one mirror hands off from a remembered red key to a live blue eye',()=>{
+ const l=sourceAt(259),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.sensors.map(q=>q.lit),caption(l,p)]);}});
+ assert.deepEqual(stages.map(([room,eyes])=>[room,eyes]),[
+  [[0,0,0],[false,false,false]],[[1,0,0],[true,false,true]],
+  [[1,1,0],[false,true,true]],[[1,1,1],[false,true,true]]
+ ]);
+ assert.equal(stages[1][2].text,'RED KEY STORED');assert.equal(stages[1][2].detail,'BLUE EYE STILL DARK');
+ assert.equal(stages[2][2].text,'BLUE + GREEN GATE OPEN');assert.equal(stages[2][2].detail,'AMBER SCREEN STILL CLOSED');
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+ for(let i=0;i<3;i++)assert.equal(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,0);
+ const early=X.replay({...l,actions:[l.actions[2],l.actions[0],l.actions[1]]});assert.equal(early.result.bundle.count,1);
+ const turnedAway=R.resolve(l,f.room,f.tools.map(o=>({...o,a:0})));
+ assert.deepEqual(turnedAway.state,[1,0,1]);assert.equal(turnedAway.bundle.count,0);
+ assert.equal(caption(l,{room:turnedAway.state,result:turnedAway}).text,'RED KEY DARK · LATCH STILL OPEN');
+});
+
+test('older green routes report actual dark locations or extra colors at the core',()=>{
+ for(const [source,labels] of [
+  [200,['MIDDLE GREEN ARRIVES WITH EXTRA COLORS','LOWER GREEN STILL DARK']],
+  [201,['LOWER GREEN LIT · UPPER STILL DARK']],[214,['LOWER GREEN LIT · UPPER STILL DARK']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}).text);}});
+  for(const label of labels)assert.ok(seen.includes(label),JSON.stringify(seen));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

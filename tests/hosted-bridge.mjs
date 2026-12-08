@@ -29,8 +29,8 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostAvailable));
  const order=await page.frameLocator('iframe').locator('body').evaluate(()=>Array.from(LightLevelOrder));
- assert.equal(order.length,258);
- const campaign=258;
+ assert.equal(order.length,259);
+ const campaign=259;
  await page.evaluate(()=>send('host-ui',{enabled:true}));
  await page.waitForFunction(()=>messages.some(x=>x.type==='scene'&&x.hostedUI));
  const latest=()=>page.evaluate(()=>messages.filter(x=>x.type==='scene'&&x.hostedUI).at(-1).controls);
@@ -43,7 +43,7 @@ try{
  assert.equal(cs.find(x=>x.id==='levelNumber').max,order.length);
  assert.equal(cs.find(x=>x.id==='levelNumber').input,'keypad');
  assert.ok(!cs.some(x=>x.id==='goToLevel'));
- assert.equal(cs.find(x=>x.id==='levelNumber').label,`ด่านเริ่มต้น (1–258)`);
+ assert.equal(cs.find(x=>x.id==='levelNumber').label,`ด่านเริ่มต้น (1–259)`);
  assert.equal(cs.filter(x=>x.id==='currentLevel').length,1);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`ด่าน 1 / ${campaign} — `));
  assert.ok(!cs.some(c=>['chapter','lessonFocus','lessonNumber','hint','area'].includes(c.id)));
@@ -81,7 +81,7 @@ try{
  assert.equal(duringPreview.level,beforePreview.level);
  assert.deepEqual(duringPreview.objects,beforePreview.objects);
  await command('scene-command',{requestId:'fraction',id:'levelNumber',value:12.5},'scene-result',false);
- await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:259},'scene-result',false);
+ await command('scene-command',{requestId:'tooHigh',id:'levelNumber',value:260},'scene-result',false);
  assert.equal((await latest()).find(c=>c.id==='levelNumber').value,1);
  await jump(16);
  assert.ok((await latest()).find(c=>c.id==='shotIdea').value.length>0);
@@ -91,7 +91,7 @@ try{
  const saved=await snap('save','save21');assert.equal(JSON.parse(saved.json).level,order[20]);
  await jump(22);
  assert.equal(JSON.parse((await snap('save','save22')).json).level,order[21]);
- for(const number of [18,19,24,37,38,55,56,57,74,75,92,93,110,111,124,129,130,147,148,165,166,183,184,201,202,219,258]){
+ for(const number of [18,19,24,37,38,55,56,57,74,75,92,93,110,111,124,129,130,147,148,165,166,183,184,201,202,219,259]){
   await jump(number);
   const meta=await gameFrame.locator('body').evaluate(()=>LightGame.getState().catalog);
   assert.equal(meta.displayNumber,number);
@@ -109,7 +109,7 @@ try{
  assert.equal((await latest()).find(c=>c.id==='next').disabled,false);
  await command('scene-command',{requestId:'next200',id:'next',value:null},'scene-result');
  assert.equal(JSON.parse((await snap('save','after200')).json).level,order[200]);
- await jump(258);
+ await jump(259);
  await snap('restore','solved228',JSON.stringify(await solvedSnapshot()));
  assert.equal((await latest()).find(c=>c.id==='next').disabled,true);
  await command('scene-command',{requestId:'next228',id:'next',value:null},'scene-result',false);
@@ -131,5 +131,5 @@ try{
  await snap('restore','restore21',saved.json);
  cs=await latest();assert.equal(cs.find(c=>c.id==='levelNumber').value,21);
  assert.ok(cs.find(c=>c.id==='currentLevel').value.startsWith(`ด่าน 21 / ${campaign} — `));
- console.log('Actual SimVerse bridge: all 258 puzzles are directly selectable; current and legacy snapshots restore; lesson and Archive controls are absent.');
+ console.log('Actual SimVerse bridge: all 259 puzzles are directly selectable; current and legacy snapshots restore; lesson and Archive controls are absent.');
 } finally {await browser?.close();server.close();}
