@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 250 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 251 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1113,5 +1113,36 @@ test('older dual gates name the dark eye and separate an open lane from an unlit
    const early=X.replay({...l,actions:[l.actions[0],l.actions[2]]});
    assert.equal(caption(l,early).text,'EYE 2 STILL DARK');
   }
+ }
+});
+
+test('opposing beams need both tunnels and the shared elbow mirror',()=>{
+ const l=sourceAt(251),steps=[];
+ const final=X.replay(l,{onStep(p){steps.push([p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(steps.map(s=>s[0]),[[false,false],[false,false],[false,false],[true,true]]);
+ assert.equal(steps[1][1],'SIDE ALIGNED · TOP ACROSS LANE');
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+ for(let i=0;i<3;i++)assert.deepEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.hits,[false,false]);
+ const reverse=[];
+ const other=X.replay({...l,actions:[l.actions[2],l.actions[1],l.actions[0]]},{onStep(p){reverse.push(caption(l,p).text);}});
+ assert.equal(reverse[1],'TOP ALIGNED · SIDE ACROSS LANE');
+ assert.deepEqual(other.result.bundle.hits,[true,true]);
+ for(const room of [[1,0],[0,1]])assert.deepEqual(R.resolve(l,room,final.tools).bundle.hits,[false,false]);
+ const aligned=X.replay({...l,actions:[l.actions[0],l.actions[2]]});
+ assert.equal(caption(l,aligned).text,'BOTH TUNNELS ALIGNED');
+ assert.equal(caption(l,aligned).detail,'BOTH RECEIVERS STILL DARK');
+});
+
+test('existing tunnel cues distinguish a crossing obstruction and dark or partially lit exits',()=>{
+ for(const [source,cues] of [
+  [93,['TUNNEL ACROSS GREEN LANE']],
+  [95,['TUNNEL ACROSS GREEN LANE','TUNNEL ALIGNED · BOTH RECEIVERS DARK']],
+  [136,['TUNNEL ACROSS DIRECT LANE','DIRECT LIT · RETURN STILL DARK']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const done=X.replay(l,{onStep(p){seen.push(caption(l,p).text);}});
+  for(const cue of cues)assert.ok(seen.includes(cue),JSON.stringify(seen));
+  assert.equal(caption(l,done,{complete:true}).kind,'success');
+  if(source===136)assert.equal(caption(l,{...done,result:{...done.result,bundle:{...done.result.bundle,hits:[false,true]}}}).text,'RETURN LIT · DIRECT STILL DARK');
  }
 });

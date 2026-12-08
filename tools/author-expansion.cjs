@@ -6702,4 +6702,173 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Share the Elbow",
+    "source": {
+      "x": 171,
+      "y": 386,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 467,
+        "y": 183,
+        "a": 1.5707963267948966,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "inside-corner",
+        "x": 376,
+        "y": 297,
+        "w": 42,
+        "h": 37
+      },
+      {
+        "id": "outer-sill",
+        "x": 368,
+        "y": 471,
+        "w": 190,
+        "h": 15
+      },
+      {
+        "id": "right-baffle",
+        "x": 574,
+        "y": 214,
+        "w": 20,
+        "h": 127
+      }
+    ],
+    "controls": [
+      {
+        "id": "side-tunnel",
+        "kind": "tunnel",
+        "anchor": {
+          "x": 310,
+          "y": 400
+        },
+        "a": 1.5707963267948966,
+        "initial": 0,
+        "answer": 1,
+        "length": 87,
+        "width": 75,
+        "aperture": 50,
+        "label": "SIDE TUNNEL"
+      },
+      {
+        "id": "top-tunnel",
+        "kind": "tunnel",
+        "anchor": {
+          "x": 480,
+          "y": 258
+        },
+        "a": 0,
+        "initial": 0,
+        "answer": 1,
+        "length": 87,
+        "width": 75,
+        "aperture": 50,
+        "label": "TOP TUNNEL"
+      }
+    ],
+    "solution": [
+      {
+        "id": "shared-elbow",
+        "type": "mirror",
+        "x": 480,
+        "y": 400,
+        "a": 0.7853981633974483,
+        "halfLength": 38,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "blue-left",
+        "x": 87,
+        "y": 413,
+        "i": 3,
+        "r": 22,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 19,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "red-top",
+        "x": 494,
+        "y": 111,
+        "i": 0,
+        "r": 22,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 19,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "side-tunnel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "shared-elbow",
+        "x": 480,
+        "y": 400,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "top-tunnel",
+        "value": 1
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 251,
+    "puzzleSourceNumber": 251,
+    "nameTh": "สองลำสวนทางผ่านข้อศอกเดียว",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "side-tunnel",
+      "top-tunnel"
+    ],
+    "designChanges": [
+      "counterpropagating-beams-share-both-perpendicular-tunnels",
+      "one-mirror-turns-two-parallel-offset-beams"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 251:copy({hook:'CAN BOTH BEAMS SHARE THE SAME BEND?',question:'Can red and blue pass both tunnels in opposite directions?',success:'Both beams use the same bend and reach their own receivers.'}),
  250:copy({hook:'CAN TWO GATES SHARE ONE GREEN BEAM?',question:'Can the gates share green while each gets its other color?',success:'The two gates open independently. Both exits are lit.'}),
  249:copy({hook:'WHY DOES EACH BEAM STOP AT A DIFFERENT WINDOW?',question:'Can both beams clear the panels and reach their own receivers?',success:'Blue goes straight through. Red makes the last turn.'}),
  248:copy({hook:'CAN ONE FILTER CLEAN BOTH WAYS?',question:'Can both red signals reach their own receivers without extra colors?',success:'Clean red reaches both receivers.'}),
@@ -348,6 +349,25 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===251&&targetLit<targetTotal){
+  const side=controls.findIndex(c=>c.id==='side-tunnel'&&c.kind==='tunnel'),top=controls.findIndex(c=>c.id==='top-tunnel'&&c.kind==='tunnel');
+  if(side>=0&&top>=0&&Number.isInteger(room[side])&&Number.isInteger(room[top])){
+   const a=room[side]===controls[side].answer,b=room[top]===controls[top].answer;
+   if(a!==b)return result('progress',a?'SIDE ALIGNED · TOP ACROSS LANE':'TOP ALIGNED · SIDE ACROSS LANE',targets);
+   if(a&&b)return result('progress','BOTH TUNNELS ALIGNED',targetLit===0?'BOTH RECEIVERS STILL DARK':targets);
+   return result('ready','BOTH TUNNELS ACROSS THEIR LANES',targets);
+  }
+ }
+ if((source===93||source===95||source===136)&&targetLit<targetTotal){
+  const i=controls.findIndex(c=>c.kind==='tunnel');
+  if(source===136&&flags?.length===2&&targetLit===1)
+   return result('progress',flags[0]?'DIRECT LIT · RETURN STILL DARK':'RETURN LIT · DIRECT STILL DARK',targets);
+  if(i>=0&&Number.isInteger(room[i])&&targetLit===0){
+   const aligned=room[i]===controls[i].answer;
+   return result(aligned?'progress':'ready',aligned?(source===93?'TUNNEL ALIGNED · RECEIVER DARK':
+    'TUNNEL ALIGNED · BOTH RECEIVERS DARK'):(source===136?'TUNNEL ACROSS DIRECT LANE':'TUNNEL ACROSS GREEN LANE'),targets);
+  }
  }
  if(source===250&&targetLit<targetTotal){
   const a=controls.findIndex(c=>c.id==='amber-live'&&c.kind==='dual'),v=controls.findIndex(c=>c.id==='violet-live'&&c.kind==='dual');
