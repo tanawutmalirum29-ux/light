@@ -8181,4 +8181,204 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Share Green, Keep Two Recipes",
+    "source": {
+      "x": 111,
+      "y": 348,
+      "a": 0,
+      "bandpass": 530
+    },
+    "extraSources": [
+      {
+        "x": 833,
+        "y": 193,
+        "a": 3.141592653589793,
+        "bandpass": 650
+      },
+      {
+        "x": 675,
+        "y": 577,
+        "a": -1.5707963267948966,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "north-divider",
+        "x": 599,
+        "y": 244,
+        "w": 99,
+        "h": 19
+      },
+      {
+        "id": "center-island",
+        "x": 543,
+        "y": 405,
+        "w": 70,
+        "h": 39
+      },
+      {
+        "id": "south-baffle",
+        "x": 557,
+        "y": 551,
+        "w": 18,
+        "h": 49
+      },
+      {
+        "id": "east-baffle",
+        "x": 792,
+        "y": 321,
+        "w": 18,
+        "h": 56
+      }
+    ],
+    "controls": [],
+    "solution": [
+      {
+        "id": "green-split",
+        "type": "beamSplitter",
+        "x": 456,
+        "y": 348,
+        "a": -0.7853981633974483,
+        "halfLength": 39,
+        "placed": true
+      },
+      {
+        "id": "upper-turn",
+        "type": "mirror",
+        "x": 740,
+        "y": 348,
+        "a": 0.7853981633974483,
+        "halfLength": 33,
+        "placed": true
+      },
+      {
+        "id": "lower-turn",
+        "type": "mirror",
+        "x": 456,
+        "y": 505,
+        "a": -0.7853981633974483,
+        "halfLength": 33,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "red-green",
+        "x": 740,
+        "y": 193,
+        "r": 22,
+        "mode": "mixed",
+        "minReflections": 0,
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 8
+          },
+          {
+            "nm": 530,
+            "halfWidth": 12,
+            "minEnergy": 6
+          }
+        ],
+        "ratio": [
+          1.7,
+          2.5
+        ],
+        "componentPurity": 0.9,
+        "precision": {
+          "coreRadius": 16
+        }
+      },
+      {
+        "id": "blue-green",
+        "x": 675,
+        "y": 505,
+        "r": 22,
+        "mode": "mixed",
+        "minReflections": 0,
+        "components": [
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 8
+          },
+          {
+            "nm": 530,
+            "halfWidth": 12,
+            "minEnergy": 6
+          }
+        ],
+        "ratio": [
+          1.7,
+          2.5
+        ],
+        "componentPurity": 0.9,
+        "precision": {
+          "coreRadius": 16
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "green-split",
+        "x": 456,
+        "y": 348,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "upper-turn",
+        "x": 740,
+        "y": 348,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "lower-turn",
+        "x": 456,
+        "y": 505,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 258,
+    "puzzleSourceNumber": 258,
+    "nameTh": "แบ่งเขียวผสมสองสูตร",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "split-a-shared-green-feed-between-two-different-mixes",
+      "preserve-a-two-to-one-color-to-green-ratio-in-both-receivers"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

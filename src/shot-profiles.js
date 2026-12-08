@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 258:copy({hook:'CAN ONE GREEN BEAM SERVE TWO RECIPES?',question:'Can you add the right amount of green to both mixes?',success:'Both recipes get just enough green.'}),
  257:copy({hook:'CAN ONE SCREEN PASS THE BEAM TWICE?',question:'Can blue get out and back through the screen to join red?',success:'Blue passes both openings and joins red at the receiver.'}),
  256:copy({hook:'CAN YOU KEEP BOTH BEAMS AND MAKE A MIX?',question:'Can you keep both straight paths lit and mix their branches?',success:'Both straight receivers stay lit. Red and blue also reach the mix.'}),
  255:copy({hook:'CAN ONE WHEEL MAKE TWO KEYS?',question:'Can you store both colors before sending amber through?',success:'The gates remember both keys. Amber reaches the exit.'}),
@@ -209,7 +210,29 @@ function filterPathHint(scene,measurements,visuals,labels){
  }
  return hints.join('|');
 }
+const dualRecipeNames=Object.freeze({
+ 178:['RED + GREEN MIX','GREEN + BLUE MIX'],179:['GREEN + BLUE MIX','RED + GREEN MIX'],
+ 203:['STANDALONE RED','RED + GREEN MIX'],258:['RED + GREEN MIX','BLUE + GREEN MIX']
+});
+const recipeColor=Object.freeze({650:'RED',530:'GREEN',470:'BLUE'});
+function dualRecipeHint(scene,measurements,visuals,names){
+ const missing=[],shared=sourceFor(scene)===258;
+ for(let i=0;i<names.length;i++){
+  const t=scene.targets?.[i],q=measurements?.[i],v=visuals?.[i];
+  if(t?.mode!=='mixed'||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||!q.mixedCore)continue;
+  const [a,b]=q.mixedCore,[minA,minB]=t.components.map(c=>c.minEnergy);
+  if(a+b<q.coreEnergy*t.componentPurity)continue;
+  if(shared&&a>=minA&&b>=minB&&q.mixRatio<t.ratio[0])return names[i]+' HAS TOO MUCH GREEN';
+  if(a>=minA&&b<minB)missing.push([names[i],recipeColor[t.components[1].nm]]);
+  if(a<minA&&b>=minB)missing.push([names[i],recipeColor[t.components[0].nm]]);
+ }
+ if(shared&&missing.length===2&&missing.every(([,color])=>color==='GREEN'))return 'BOTH MIXES NEED GREEN';
+ return missing.length?missing[0][0]+' NEEDS '+missing[0][1]:'';
+}
 function mixHint(scene,measurements,visuals){
+ const namesForBoth=dualRecipeNames[sourceFor(scene)];
+ if(namesForBoth)return dualRecipeHint(scene,measurements,visuals,namesForBoth);
+
  if(sourceFor(scene)===141){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],b=t?.i,limits=q?.thresholds;
   if(t?.minSplits>0&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&q.focus>=.75&&
@@ -383,6 +406,12 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ const recipeNames=dualRecipeNames[source];
+ if(recipeNames&&flags?.length===2&&targetLit<2){
+  const lit=flags.findIndex(Boolean),dark=flags.findIndex(q=>q!==true);
+  if(receiverCue)return result('color',receiverCue,lit<0?targets:recipeNames[lit]+' LIT');
+  if(lit>=0)return result('progress',recipeNames[lit]+' LIT',recipeNames[dark]+' STILL DARK');
  }
  if(source===257&&room?.length===1&&!targetLit){
   const label=['RETURN SLOT BLOCKED','OUTBOUND SLOT BLOCKED','BOTH SLOTS OPEN'][room[0]];

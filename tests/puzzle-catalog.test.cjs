@@ -18,13 +18,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 257 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,689);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 258 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,690);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,667,669,663,676,678,649,653,683,657,666,675,686,687,655,658,665,673,661,650,679,670,685,654,684,660,680,664,668,672,659,681,682,677,656,674,688,671,662,651]);
- assert.equal(globalThis.LightCampaignLength,257);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,257);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,257);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,667,669,663,676,678,649,653,683,657,666,675,686,687,655,658,665,673,661,650,679,670,689,685,654,684,660,680,664,668,672,659,681,682,677,656,674,688,671,662,651]);
+ assert.equal(globalThis.LightCampaignLength,258);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,258);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,258);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -92,8 +92,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the forty-one additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[17,652,192,72],[25,648,16,2],[32,667,8,14],[34,669,14,4],[57,663,29,130],[59,676,130,247],[60,678,245,218],[61,649,247,222],[62,653,218,252],[63,683,222,226],[64,657,252,235],[65,666,226,33],[69,675,73,64],[85,686,59,63],[99,687,125,150],[102,655,129,146],[109,658,37,52],[115,665,50,242],[116,673,234,38],[127,661,51,45],[142,650,157,248],[143,679,219,171],[145,670,171,165],[154,654,115,253],[155,684,223,20],[149,685,166,164],[157,660,20,92],[162,680,22,96],[167,664,98,19],[172,668,188,241],[173,672,237,23],[177,659,107,250],[178,681,228,82],[182,682,99,85],[185,677,172,103],[187,656,103,86],[194,674,177,104],[219,688,142,110],[244,671,197,198],[251,662,206,210],[256,651,215,216]];
+test('the forty-two additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[17,652,192,72],[25,648,16,2],[32,667,8,14],[34,669,14,4],[57,663,29,130],[59,676,130,247],[60,678,245,218],[61,649,247,222],[62,653,218,252],[63,683,222,226],[64,657,252,235],[65,666,226,33],[69,675,73,64],[85,686,59,63],[99,687,125,150],[102,655,129,146],[109,658,37,52],[115,665,50,242],[116,673,234,38],[127,661,51,45],[142,650,157,248],[143,679,219,171],[145,670,171,165],[155,654,115,253],[156,684,223,20],[148,689,158,166],[150,685,166,164],[158,660,20,92],[163,680,22,96],[168,664,98,19],[173,668,188,241],[174,672,237,23],[178,659,107,250],[179,681,228,82],[183,682,99,85],[186,677,172,103],[188,656,103,86],[195,674,177,104],[220,688,142,110],[245,671,197,198],[252,662,206,210],[257,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -102,7 +102,7 @@ test('the forty-one additions sit between their intended neighboring puzzles and
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,257);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,258);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();

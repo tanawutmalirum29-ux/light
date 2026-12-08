@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 257 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 258 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1335,6 +1335,44 @@ test('old routes distinguish unsplit amber, an open remembered key and which iso
   const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}));}});
   for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
   if(source===142)assert.ok(seen.some(c=>c.text===labels[0]&&c.detail==='RED KEY STORED'));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one green feed shares two recipes and full-strength green would spoil either mix',()=>{
+ const l=sourceAt(258),stages=[];
+ const final=X.replay(l,{onStep(p){
+  const q=p.result.bundle.receivers;
+  stages.push([p.result.bundle.hits,caption(l,p,{receiverCue:S.mixHint(l,q)})]);
+ }});
+ assert.deepEqual(stages.map(([h])=>h),[[false,false],[false,false],[true,false],[true,true]]);
+ assert.equal(stages[0][1].text,'BOTH MIXES NEED GREEN');
+ assert.equal(stages[2][1].text,'BLUE + GREEN MIX NEEDS GREEN');
+ assert.equal(stages[2][1].detail,'RED + GREEN MIX LIT');
+ const reverse=[];assert.equal(X.replay({...l,actions:[l.actions[0],l.actions[2],l.actions[1]]},{onStep(p){reverse.push(S.mixHint(l,p.result.bundle.receivers))}}).result.bundle.count,2);
+ assert.equal(reverse[2],'RED + GREEN MIX NEEDS GREEN');
+ for(const [a,index,n] of [[-Math.PI/4,1,'BLUE'],[Math.PI/2,0,'RED']]){
+  const result=R.resolve(l,[],final.tools.map(o=>o.id==='green-split'?{...o,type:'mirror',a}:o));
+  assert.deepEqual(result.bundle.hits,[false,false]);
+  const q=result.bundle.receivers;
+  assert.ok(q[index].mixedCore[1]>19&&q[index].mixRatio<1.7);
+  assert.equal(S.mixHint(l,q),n+' + GREEN MIX HAS TOO MUCH GREEN');
+ }
+ for(const [i,flags] of [[0,[false,false]],[1,[false,true]],[2,[true,false]]])
+  assert.deepEqual(X.replay(l,{omitTool:l.solution[i].id}).result.bundle.hits,flags);
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+});
+
+test('existing recipe rooms show measured missing colors and distinguish the route already qualified',()=>{
+ for(const [source,labels] of [
+  [178,['GREEN + BLUE MIX NEEDS BLUE','GREEN + BLUE MIX LIT']],
+  [179,['GREEN + BLUE MIX NEEDS BLUE','GREEN + BLUE MIX LIT']],
+  [203,['RED + GREEN MIX NEEDS GREEN']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}));}});
+  for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
+  if(source===203)assert.ok(seen.some(c=>c.text===labels[0]&&c.detail==='STANDALONE RED LIT'));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
