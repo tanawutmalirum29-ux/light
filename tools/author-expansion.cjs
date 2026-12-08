@@ -7565,4 +7565,213 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Two Keys, One Wheel",
+    "source": {
+      "x": 112,
+      "y": 335,
+      "a": 0
+    },
+    "extraSources": [
+      {
+        "x": 117,
+        "y": 568,
+        "a": 0,
+        "bandpass": 590
+      }
+    ],
+    "walls": [
+      {
+        "id": "fork-cover",
+        "x": 501,
+        "y": 381,
+        "w": 164,
+        "h": 17
+      },
+      {
+        "id": "red-key-rib",
+        "x": 336,
+        "y": 441,
+        "w": 17,
+        "h": 100
+      },
+      {
+        "id": "gate-rib",
+        "x": 626,
+        "y": 599,
+        "w": 73,
+        "h": 17
+      }
+    ],
+    "controls": [
+      {
+        "id": "key-wheel",
+        "label": "KEY WHEEL",
+        "kind": "filter",
+        "initial": 2,
+        "answer": 3,
+        "anchor": {
+          "x": 264,
+          "y": 335
+        },
+        "window": {
+          "id": "key-filter",
+          "x": 257,
+          "y": 301,
+          "w": 14,
+          "h": 68
+        }
+      },
+      {
+        "id": "red-lock",
+        "label": "RED",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "red-lock-eye",
+          "x": 430,
+          "y": 493,
+          "i": 0,
+          "r": 20,
+          "minReflections": 0,
+          "minSplits": 1,
+          "precision": {
+            "coreRadius": 15,
+            "purity": 0.88,
+            "minEnergy": 3,
+            "minBandEnergy": 2
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "red-lock-door",
+            "x": 575,
+            "y": 543,
+            "w": 18,
+            "h": 50
+          },
+          "center": {
+            "x": 584,
+            "y": 568
+          }
+        }
+      },
+      {
+        "id": "blue-lock",
+        "label": "BLUE",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "blue-lock-eye",
+          "x": 723,
+          "y": 335,
+          "i": 3,
+          "r": 20,
+          "minReflections": 0,
+          "minSplits": 1,
+          "precision": {
+            "coreRadius": 15,
+            "purity": 0.88,
+            "minEnergy": 3,
+            "minBandEnergy": 2
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "blue-lock-door",
+            "x": 699,
+            "y": 543,
+            "w": 18,
+            "h": 50
+          },
+          "center": {
+            "x": 708,
+            "y": 568
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "key-splitter",
+        "type": "beamSplitter",
+        "x": 430,
+        "y": 335,
+        "a": -0.7853981633974483,
+        "halfLength": 42,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "amber-exit",
+        "x": 827,
+        "y": 568,
+        "i": 1,
+        "r": 22,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "key-wheel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "key-splitter",
+        "x": 430,
+        "y": 335,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "key-wheel",
+        "value": 3
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 255,
+    "puzzleSourceNumber": 255,
+    "nameTh": "สองกุญแจจากวงล้อเดียว",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "key-wheel",
+      "red-lock",
+      "blue-lock"
+    ],
+    "designChanges": [
+      "one-filter-stores-opposite-color-keys-sequentially",
+      "remembered-keys-release-an-independent-amber-route"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-lock"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 255:copy({hook:'CAN ONE WHEEL MAKE TWO KEYS?',question:'Can you store both colors before sending amber through?',success:'The gates remember both keys. Amber reaches the exit.'}),
  254:copy({hook:'HOW MUCH RED CAN THE MIX TAKE?',question:'Can red open the latch without overpowering the blue mix?',success:'The door remembers red. The receiver gets both colors in balance.'}),
  253:copy({hook:'WHICH ROUTE NEEDS BOTH PLATES?',question:'Can all three colors reach their receivers at the same time?',success:'Each plate opens its own route. Together they let green through.'}),
  252:copy({hook:'CAN OPPOSING BEAMS OPEN ONE DOOR?',question:'Can red and blue reach separate eyes while white takes its own path?',success:'Both eyes hold the door open and white reaches the exit.'}),
@@ -364,6 +365,29 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===255&&flags?.[0]===false&&latches.length===2){
+  const r=latches.find(q=>q.c.id==='red-lock'),b=latches.find(q=>q.c.id==='blue-lock');
+  if(r&&b){
+   const red=room[r.index]===1,blue=room[b.index]===1;
+   if(red!==blue){
+    const name=red?'RED':'BLUE',other=red?'BLUE':'RED',index=red?r.index:b.index;
+    const held=sensorLit(index,0);
+    return result(held?'gate':'memory',name+' KEY STORED · '+other+' STILL NEEDED',
+     held?'AMBER ROUTE STILL CLOSED':name+' EYE DARK · LATCH STILL OPEN',{gateOpen:false});
+   }
+   if(red&&blue)return result('gate','BOTH KEYS STORED','AMBER EXIT STILL DARK',{gateOpen:true});
+   return result('ready','NEITHER KEY STORED','AMBER ROUTE STILL CLOSED',{gateOpen:false});
+  }
+ }
+ if((source===138||source===139||source===140)&&flags?.length===2&&targetLit===1){
+  // These names match the actual positions on the room's portrait projection,
+  // and the labels switch if the player feeds the other receiver first.
+  const names=source===138?['LOWER','UPPER']:source===139?['LEFT','RIGHT']:['RIGHT','LEFT'];
+  const [lit,dark]=flags[0]?[names[0],names[1]]:[names[1],names[0]];
+  const detail=source===138&&remembered.length?'KEY DARK · LATCH STILL OPEN':targets;
+  return result(source===138&&remembered.length?'memory':'progress',lit+' GREEN LIT · '+dark+' STILL DARK',
+   detail,source===138?{gateOpen:unlocked.length>0}:{});
  }
  if(source===254&&flags?.[0]===false&&latches.length===1){
   const {index}=latches[0],eye=list.find(q=>q.controlIndex===index&&q.sensorIndex===0);

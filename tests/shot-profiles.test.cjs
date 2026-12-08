@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 254 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 255 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1246,5 +1246,33 @@ test('focused but contaminated branches identify the wrong color without losing 
   const match=stages.find(([c])=>c.text===text);assert.ok(match,JSON.stringify(stages.map(([c])=>c.text)));
   assert.equal(match[0].detail,detail);assert.equal(S.mixHint(l,match[1].map(q=>({...q,focus:.3}))),'');
   assert.equal(caption(l,final,{complete:true}).kind,'success');
+ }
+});
+
+test('one filter stores two mutually exclusive keys and either filter order opens the amber path',()=>{
+ const l=sourceAt(255),steps=[];
+ const final=X.replay(l,{onStep(p){steps.push([p.room.slice(),p.result.sensors.map(q=>q.lit),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(steps.map(s=>s.slice(0,3)),[[[2,0,0],[false,false],[false]],[[1,0,0],[false,false],[false]],[[1,1,0],[true,false],[false]],[[3,1,1],[false,true],[true]]]);
+ assert.equal(steps[2][3],'RED KEY STORED · BLUE STILL NEEDED');
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+ const reverse=[];
+ const f=X.replay({...l,actions:[l.actions[2],l.actions[1],l.actions[0]]},{onStep(p){reverse.push(caption(l,p).text);}});
+ assert.equal(reverse[2],'BLUE KEY STORED · RED STILL NEEDED');
+ assert.deepEqual(f.result.bundle.hits,[true]);assert.deepEqual(f.result.sensors.map(q=>q.lit),[true,false]);
+ for(let i=0;i<3;i++)assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,1);
+ const cleared=R.resolve(l,[0,1,1],final.tools);
+ assert.deepEqual(cleared.state,[0,1,1]);assert.deepEqual(cleared.bundle.hits,[true]);
+ assert.deepEqual(cleared.sensors.map(q=>q.lit),[false,false]);
+});
+
+test('three green-route rooms identify the physically dark receiver and preserve latch memory',()=>{
+ for(const [source,a,b] of [[138,'LOWER','UPPER'],[139,'LEFT','RIGHT'],[140,'RIGHT','LEFT']]){
+  const l=sourceAt(source),seen=[];
+  const done=X.replay(l,{onStep(p){if(p.result.bundle.count===1)seen.push([p.result.bundle.hits.slice(),caption(l,p)]);}});
+  const shade=seen.find(([flags])=>flags[0]);
+  assert.equal(shade[1].text,a+' GREEN LIT · '+b+' STILL DARK');
+  if(source===138)assert.equal(shade[1].detail,'KEY DARK · LATCH STILL OPEN');
+  if(source===139)assert.ok(seen.some(([flags,c])=>flags[1]&&c.text===b+' GREEN LIT · '+a+' STILL DARK'));
+  assert.equal(caption(l,done,{complete:true}).kind,'success');
  }
 });
