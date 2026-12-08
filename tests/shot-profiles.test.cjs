@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 235 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 236 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -515,4 +515,34 @@ test('the crossing room distinguishes the stored key from the alignment of the e
  assert.equal(stages[3].text,'RECEIVER ROUTE OPEN · AIM THE BEAM');
  assert.equal(stages[3].detail,'KEY DARK · LATCH STILL OPEN');
  assert.equal(stages.at(-1).targetLit,1);
+});
+
+test('Cross Your Own Beam preserves the straight branch while the returned branch really crosses it',()=>{
+ const scene=sourceAt(236),stages=[];
+ const solved=X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+ assert.ok(stages.slice(0,-1).every(s=>s.text==='STRAIGHT PATH LIT · RETURN DARK'));
+ assert.deepEqual(solved.result.bundle.hits,[true,true]);
+ const rays=solved.result.bundle.samples.filter(s=>s.nm===530&&s.offset===0).flatMap(s=>s.segments);
+ const incoming=rays.find(r=>r.startSurface==='source'),returned=rays.find(r=>r.endSurface==='receiver:1');
+ assert.ok(returned.a.x>incoming.a.x&&returned.a.x<incoming.b.x&&incoming.a.y>returned.a.y&&incoming.a.y<returned.b.y);
+ for(const tool of scene.solution)assert.deepEqual(X.replay(scene,{omitTool:tool.id}).result.bundle.hits,[true,false]);
+});
+
+test('both maze shutters distinguish a blocked passage from a dark receiver beyond an open passage',()=>{
+ for(const [source,color] of [[18,'VIOLET'],[14,'AMBER']]){
+  const scene=sourceAt(source),stages=[];
+  X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+  assert.equal(stages[0].text,color+' PASSAGE BLOCKED');
+  assert.ok(stages.some(s=>s.text===color+' PASSAGE OPEN · RECEIVER DARK'&&s.gateOpen));
+  assert.equal(stages.at(-1).targetLit,1);
+ }
+});
+
+test('a centered green beam touching the shadow-room receiver is not a qualified reflected path',()=>{
+ const scene=sourceAt(1),p=X.initial(scene);
+ X.resolve(scene,p);
+ assert.equal(S.mixHint(scene,p.result.bundle.receivers),'GREEN ARRIVES · REFLECTED PATH NEEDED');
+ assert.equal(S.mixHint(scene,p.result.bundle.receivers,[{status:'locked'}]),'');
+ assert.equal(S.mixHint(scene,[{...p.result.bundle.receivers[0],contact:false}]),'');
+ assert.equal(S.mixHint(scene,X.replay(scene).result.bundle.receivers),'');
 });

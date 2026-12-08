@@ -3796,4 +3796,162 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "revision": "cinematic-216-1",
+    "displayNumber": 236,
+    "puzzleSourceNumber": 236,
+    "name": "Cross Your Own Beam",
+    "nameTh": "ไขว้แสงกับเส้นเดิม",
+    "limit": 600,
+    "training": false,
+    "source": {
+      "x": 110,
+      "y": 282,
+      "a": 0,
+      "bandpass": 530
+    },
+    "walls": [
+      {
+        "id": "upper-shelf",
+        "x": 332,
+        "y": 191,
+        "w": 126,
+        "h": 19
+      },
+      {
+        "id": "upper-left-post",
+        "x": 172,
+        "y": 104,
+        "w": 18,
+        "h": 87
+      },
+      {
+        "id": "upper-right-post",
+        "x": 679,
+        "y": 107,
+        "w": 18,
+        "h": 135
+      },
+      {
+        "id": "floor-west",
+        "x": 89,
+        "y": 371,
+        "w": 160,
+        "h": 19
+      },
+      {
+        "id": "floor-east",
+        "x": 295,
+        "y": 371,
+        "w": 530,
+        "h": 19
+      }
+    ],
+    "fixed": [],
+    "controls": [],
+    "solution": [
+      {
+        "id": "split",
+        "type": "beamSplitter",
+        "x": 520,
+        "y": 282,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "upper-return",
+        "type": "mirror",
+        "x": 520,
+        "y": 137,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "cross-back",
+        "type": "mirror",
+        "x": 272,
+        "y": 137,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "straight-receiver",
+        "x": 773,
+        "y": 282,
+        "i": 2,
+        "r": 18,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 1
+        }
+      },
+      {
+        "id": "crossed-receiver",
+        "x": 272,
+        "y": 512,
+        "i": 2,
+        "r": 18,
+        "minReflections": 3,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "split",
+        "x": 520,
+        "y": 282,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "upper-return",
+        "x": 520,
+        "y": 137,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "cross-back",
+        "x": 272,
+        "y": 137,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "split-keeps-the-straight-receiver-lit",
+      "upper-return-crosses-its-own-incoming-beam"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
+    ]
+  }
 ];

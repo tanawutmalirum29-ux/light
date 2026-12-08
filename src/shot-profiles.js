@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 236:copy({hook:'CAN LIGHT CROSS ITS OWN PATH?',question:'Can you carry the return branch through the floor slot and keep the straight receiver lit?',success:'The return beam crosses the first beam. Both receivers stay lit.'}),
+ 18:copy({hook:'WHICH SHUTTER LEADS TO VIOLET?',question:'Can you open a passage for violet and guide it around the next corner?',success:'Violet clears the open passage and reaches the receiver.'}),
+ 14:copy({hook:'WHICH PASSAGE LEADS TO THE OTHER ROOM?',question:'Can you send amber through the open passage and turn it into the far receiver?',success:'Amber crosses the passage and reaches the other room.'}),
+ 1:copy({hook:'TOUCHING THE RECEIVER IS NOT ENOUGH',question:'Can you guide green to the receiver along a reflected route?',success:'Green reaches the receiver after clearing the shadow on a reflected route.'}),
  235:copy({hook:'CAN ONE MIRROR CATCH RED FROM BOTH SIDES?',question:'Can the two white beams feed both red eyes while a third beam reaches the far receiver?',success:'Red holds both eyes open. A separate white beam reaches the receiver.'}),
  175:copy({hook:'CAN RED OPEN THE ROUTE AND JOIN THE MIX?',question:'Can the red beam open the latch first and then join green at the receiver?',success:'The latch remembers the key. Red and green reach the same receiver.'}),
  99:copy({hook:'WHICH TUNNEL STILL BLOCKS THE LIGHT?',question:'Can both green beams pass their own tunnels at the same time?',success:'Both tunnels pass green to their receivers.'}),
@@ -135,6 +139,12 @@ function powerHint(t,q,color,includeWeakBand=false){
 function mixHint(scene,measurements,visuals){
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+ if(source===1){
+  const band=t?.i,qBand=q?.bands?.[band]??0,guided=q?.guided?.[band]??0;
+  return t?.minReflections>0&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&
+   q.focus>=.75&&q.coreEnergy>=q.thresholds.minEnergy&&q.purity>=q.thresholds.purity&&
+   qBand>=q.thresholds.minEnergy&&guided<.1*qBand?'GREEN ARRIVES · REFLECTED PATH NEEDED':'';
+ }
  if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159&&source!==193&&source!==25)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
  if(powerColors[source]){
   const note=powerHint(t,q,powerColors[source],source===202||source===37||source===47);
@@ -361,6 +371,13 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  }
  if(source===234&&room?.length===1&&targetLit===0)
   return result('ready',room[0]===1?'WINDOW CENTERED · FAR RECEIVER DARK':'WINDOW OFFSET · FAR RECEIVER DARK',targets);
+ if((source===18||source===14)&&room?.length===1&&!targetLit&&controls[0]?.kind==='gate'){
+  const color=source===18?'VIOLET':'AMBER',open=room[0]===controls[0].answer;
+  return result(open?'gate':'ready',color+(open?' PASSAGE OPEN · RECEIVER DARK':' PASSAGE BLOCKED'),
+   open?'GUIDE THE BEAM TO THE RECEIVER':'CHECK THE OTHER SHUTTER POSITION',{gateOpen:open});
+ }
+ if(source===236&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'STRAIGHT PATH LIT · RETURN DARK':'RETURN LIT · STRAIGHT PATH DARK',targets);
  if(source===99&&flags?.length===2&&targetLit===1)
   return result('progress',flags[0]?'UPPER RECEIVER LIT · LOWER DARK':'LOWER RECEIVER LIT · UPPER DARK',targets);
  if(source===54&&flags?.length===2&&targetLit===1)
