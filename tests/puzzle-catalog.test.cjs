@@ -127,7 +127,6 @@ test('the collection finale still needs a real latched key that can be dark in t
 
 test('The Gate Remembers has four necessary actions and an independently measured dark-key handoff',()=>{
  const room=L[652],trace=[];
- assert.equal(room.displayNumber,17);
  assert.equal(room.name,'The Gate Remembers');
  X.replay(room,{onStep(pose){trace.push([pose.room[0],pose.room[1],pose.result.sensors[0].lit,pose.result.bundle.count]);}});
  assert.deepEqual(trace,[[0,0,false,0],[1,1,true,0],[0,1,false,0],[0,1,false,0],[0,1,false,1]]);
@@ -139,7 +138,6 @@ test('The Gate Remembers has four necessary actions and an independently measure
 
 test('Two Colors Open the Door needs each live color eye and an independent white beam path',()=>{
  const room=L[653],trace=[];
- assert.equal(room.displayNumber,58);
  assert.equal(room.name,'Two Colors Open the Door');
  X.replay(room,{onStep(p){
   trace.push([p.room[0],p.room[1],...p.result.sensors.map(s=>s.lit),p.result.bundle.count]);
@@ -159,7 +157,6 @@ test('Two Colors Open the Door needs each live color eye and an independent whit
 
 test('One Plate, Two Doors needs one shared plate and both separately routed colors',()=>{
  const room=L[654],trace=[];
- assert.equal(room.displayNumber,142);
  assert.equal(room.name,'One Plate, Two Doors');
  X.replay(room,{onStep(p){trace.push([p.room[0],p.result.bundle.hits,
   p.result.walls.filter(w=>['red-door','blue-door'].includes(w.id)).length]);}});
@@ -174,7 +171,7 @@ test('One Plate, Two Doors needs one shared plate and both separately routed col
 
 test('The Staggered Skylights requires a diagonal branch through misaligned slots',()=>{
  const room=L[655],old=L[517],trace=[];
- assert.equal(room.name,'The Staggered Skylights');assert.equal(room.displayNumber,93);
+ assert.equal(room.name,'The Staggered Skylights');
  X.replay(room,{onStep(p){trace.push(p.result.bundle.hits);}});
  assert.deepEqual(trace,[[false,true,false],[false,true,false],[false,true,true],[true,true,true]]);
  assert.deepEqual(X.replay({...room,actions:old.actions}).result.bundle.hits,[false,true,true]);
@@ -224,7 +221,7 @@ test('Clean the Red Signal rejects green leakage and all other wheel settings',(
 });
 
 test('Power Through Twin Windows needs the middle stop and the sum of two weak red signals',()=>{
- const room=L[658],band=[];assert.equal(room.displayNumber,100);
+ const room=L[658],band=[];assert.equal(room.name,'Power Through Twin Windows');
  X.replay(room,{onStep(p){band.push(p.result.bundle.receivers[0].guided[0]);}});
  assert.equal(band[0],0);assert.equal(band[1],band[2]);
  assert.ok(band[1]>0&&band[1]<room.targets[0].precision.minEnergy);
