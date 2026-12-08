@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 251 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 252 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1144,5 +1144,36 @@ test('existing tunnel cues distinguish a crossing obstruction and dark or partia
   for(const cue of cues)assert.ok(seen.includes(cue),JSON.stringify(seen));
   assert.equal(caption(l,done,{complete:true}).kind,'success');
   if(source===136)assert.equal(caption(l,{...done,result:{...done.result,bundle:{...done.result.bundle,hits:[false,true]}}}).text,'RETURN LIT · DIRECT STILL DARK');
+ }
+});
+
+test('opposing red and blue split into separate eyes that both hold one white gate open',()=>{
+ const l=sourceAt(252),s=[];
+ const final=X.replay(l,{onStep(p){s.push([p.room[0],p.result.bundle.hits[0],caption(l,p).text]);}});
+ assert.deepEqual(s.map(p=>p.slice(0,2)),[[0,false],[0,false],[0,false],[1,true]]);
+ assert.equal(s[2][2],'RED EYE LIT · BLUE STILL DARK');
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+ for(const [i,flags] of [[0,[false,false]],[1,[false,true]],[2,[true,false]]]){
+  const p=X.replay(l,{omitTool:l.solution[i].id});
+  assert.deepEqual(p.result.sensors.map(q=>q.lit),flags);
+  assert.equal(p.result.bundle.count,0);
+ }
+ const reverse=[];
+ assert.equal(X.replay({...l,actions:[l.actions[0],l.actions[2],l.actions[1]]},{onStep(p){
+  reverse.push(caption(l,p).text);
+ }}).result.bundle.count,1);
+ assert.equal(reverse[2],'BLUE EYE LIT · RED STILL DARK');
+});
+
+test('three older latch rooms distinguish the color of a missing key and separate stored keys from exit state',()=>{
+ for(const [source,clues] of [
+  [61,[['GREEN KEY STORED','SHUTTERS STILL IN KEY POSITION'],['KEY DARK · LATCH STILL OPEN','GREEN EXIT STILL DARK']]],
+  [67,[['RED KEY STILL DARK','BLUE EXIT LOCKED']]],
+  [69,[['GREEN KEY STORED','AMBER EXIT STILL DARK'],['KEY DARK · LATCH STILL OPEN','AMBER EXIT STILL DARK']]]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const final=X.replay(l,{onStep(p){const c=caption(l,p);seen.push([c.text,c.detail]);}});
+  for(const [text,detail] of clues)assert.ok(seen.some(s=>s[0]===text&&s[1]===detail),JSON.stringify(seen));
+  assert.equal(caption(l,final,{complete:true}).kind,'success');
  }
 });

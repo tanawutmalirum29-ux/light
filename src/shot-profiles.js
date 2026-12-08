@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 252:copy({hook:'CAN OPPOSING BEAMS OPEN ONE DOOR?',question:'Can red and blue reach separate eyes while white takes its own path?',success:'Both eyes hold the door open and white reaches the exit.'}),
  251:copy({hook:'CAN BOTH BEAMS SHARE THE SAME BEND?',question:'Can red and blue pass both tunnels in opposite directions?',success:'Both beams use the same bend and reach their own receivers.'}),
  250:copy({hook:'CAN TWO GATES SHARE ONE GREEN BEAM?',question:'Can the gates share green while each gets its other color?',success:'The two gates open independently. Both exits are lit.'}),
  249:copy({hook:'WHY DOES EACH BEAM STOP AT A DIFFERENT WINDOW?',question:'Can both beams clear the panels and reach their own receivers?',success:'Blue goes straight through. Red makes the last turn.'}),
@@ -349,6 +350,31 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===252&&flags?.[0]===false){
+  const j=controls.findIndex(c=>c.id==='opposing-lock'&&c.kind==='dual');
+  if(j>=0&&list.filter(q=>q.controlIndex===j&&typeof q.lit==='boolean').length===2){
+   const red=sensorLit(j,0),blue=sensorLit(j,1),open=room[j]===1,count=Number(red)+Number(blue);
+   const stats={lit:count,total:2,gateOpen:open};
+   if(red!==blue)return result('sensors',red?'RED EYE LIT · BLUE STILL DARK':'BLUE EYE LIT · RED STILL DARK','WHITE GATE CLOSED',stats);
+   if(open)return result('gate','BOTH EYES LIT · WHITE GATE OPEN',targets,stats);
+   if(!count)return result('ready','RED + BLUE EYES DARK','WHITE GATE CLOSED',stats);
+  }
+ }
+ if((source===61||source===67||source===69)&&flags?.[0]===false&&latches.length===1){
+  const {index}=latches[0],eye=list.find(q=>q.controlIndex===index&&q.sensorIndex===0);
+  if(typeof eye?.lit==='boolean'){
+   const open=room[index]===1;
+   if(source===67&&!open&&!eye.lit)return result('ready','RED KEY STILL DARK','BLUE EXIT LOCKED',{gateOpen:false});
+   if(open&&source===61){
+    const j=controls.findIndex(c=>c.id==='shutters'&&c.kind==='gate');
+    if(j>=0&&room[j]!==controls[j].answer&&eye.lit)
+     return result('gate','GREEN KEY STORED','SHUTTERS STILL IN KEY POSITION',{gateOpen:true});
+    if(!eye.lit)return result('memory','KEY DARK · LATCH STILL OPEN','GREEN EXIT STILL DARK',{gateOpen:true});
+   }
+   if(open&&source===69)return result(eye.lit?'gate':'memory',eye.lit?'GREEN KEY STORED':'KEY DARK · LATCH STILL OPEN',
+    'AMBER EXIT STILL DARK',{gateOpen:true});
+  }
  }
  if(source===251&&targetLit<targetTotal){
   const side=controls.findIndex(c=>c.id==='side-tunnel'&&c.kind==='tunnel'),top=controls.findIndex(c=>c.id==='top-tunnel'&&c.kind==='tunnel');

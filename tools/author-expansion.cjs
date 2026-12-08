@@ -6871,4 +6871,217 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Opposite Keys, One Door",
+    "source": {
+      "x": 120,
+      "y": 329,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 835,
+        "y": 361,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      },
+      {
+        "x": 115,
+        "y": 568,
+        "a": 0
+      }
+    ],
+    "walls": [
+      {
+        "id": "low-divider",
+        "x": 670,
+        "y": 515,
+        "w": 61,
+        "h": 16
+      },
+      {
+        "id": "north-divider",
+        "x": 558,
+        "y": 148,
+        "w": 15,
+        "h": 135
+      },
+      {
+        "id": "south-divider",
+        "x": 402,
+        "y": 378,
+        "w": 16,
+        "h": 149
+      },
+      {
+        "id": "exit-pillar",
+        "x": 697,
+        "y": 616,
+        "w": 20,
+        "h": 29
+      }
+    ],
+    "controls": [
+      {
+        "id": "opposing-lock",
+        "label": "RED + BLUE GATE",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "red-eye",
+            "x": 675,
+            "y": 492,
+            "i": 0,
+            "r": 19,
+            "minReflections": 1,
+            "minSplits": 1,
+            "precision": {
+              "coreRadius": 14,
+              "purity": 0.88,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            }
+          },
+          {
+            "id": "blue-eye",
+            "x": 290,
+            "y": 191,
+            "i": 3,
+            "r": 19,
+            "minReflections": 1,
+            "minSplits": 1,
+            "precision": {
+              "coreRadius": 14,
+              "purity": 0.88,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "shared-door",
+            "x": 697,
+            "y": 540,
+            "w": 20,
+            "h": 56
+          },
+          "center": {
+            "x": 707,
+            "y": 568
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "opposing-splitter",
+        "type": "beamSplitter",
+        "x": 480,
+        "y": 345,
+        "a": -0.7853981633974483,
+        "halfLength": 42,
+        "placed": true
+      },
+      {
+        "id": "red-return",
+        "type": "mirror",
+        "x": 464,
+        "y": 492,
+        "a": -0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "blue-return",
+        "type": "mirror",
+        "x": 496,
+        "y": 191,
+        "a": -0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "white-exit",
+        "x": 817,
+        "y": 568,
+        "i": 2,
+        "r": 23,
+        "minReflections": 0,
+        "mode": "broadband",
+        "minBands": 5,
+        "precision": {
+          "coreRadius": 17,
+          "minEnergy": 35,
+          "minBandEnergy": 6
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "opposing-splitter",
+        "x": 480,
+        "y": 345,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-return",
+        "x": 464,
+        "y": 492,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-return",
+        "x": 496,
+        "y": 191,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 252,
+    "puzzleSourceNumber": 252,
+    "nameTh": "กุญแจสวนทาง ประตูเดียว",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "opposing-lock"
+    ],
+    "designChanges": [
+      "split-two-counterpropagating-signals-into-opposite-branches",
+      "one-live-red-blue-gate-passes-independent-white-route"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];
