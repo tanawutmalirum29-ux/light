@@ -312,7 +312,7 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
      const offset=O.rot(V(opened?11:0,-11),-P.angleFor(index));line(O.add(door,V(-5,0)),O.add(door,offset),opened?'#a3e9b4':'#e0b68b',3);
     }
     for(const entry of own){
-     const t=entry.target,on=entry.lit,q=entry.receiver,band=t.mode==='broadband'?null:t.i,color=band===null?'#d6ebf3':colors[band].hex;
+     const t=entry.target,on=entry.lit,q=entry.receiver,mix=t.mode==='mixed',band=t.mode==='broadband'||mix?null:t.i,color=mix?'#eadfc0':band===null?'#d6ebf3':colors[band].hex;
      circle(t.x,t.y,t.r+5,'#10212e',on?color:'#7291a5',1.6);circle(t.x,t.y,t.r,on?color+'65':'#0a1725',color+'99',1);
      if(c.kind==='latch'){
       circle(t.x-3,t.y-2,5,null,on?'#fff':color,1.7);line(V(t.x+1,t.y+2),V(t.x+8,t.y+9),on?'#fff':color,2);line(V(t.x+5,t.y+6),V(t.x+8,t.y+3),color,2);
@@ -320,6 +320,18 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
      const name=t.label||((c.kind==='latch'?'KEY':'EYE '+(entry.sensorIndex+1))+(band===null?'':' '+colors[band].name[0]));
      roomText(name,O.add(t,O.rot(V(0,-t.r-13),-P.angleFor(index))),index,9,color);
      if(band!==null)colorGlyph(O.add(t,O.rot(V(t.r+12,0),-P.angleFor(index))),band,index,5,color);
+     if(mix){
+      // A separate meter for each color: one bright component cannot fill both.
+      const w=t.r-2;
+      ctx.save();ctx.translate(t.x,t.y);ctx.rotate(-P.angleFor(index));
+      for(const [j,component] of t.components.entries()){
+       const hue=O.bandFor(component.nm),ink=colors[hue].hex,x=j===0?-t.r:2;
+       const progress=clamp((q?.mixedCore?.[j]??0)/component.minEnergy,0,1);
+       box(x,t.r+8,w,5,2,'#243745');
+       if(progress>0)box(x,t.r+8,w*progress,5,2,ink);
+      }
+      ctx.restore();continue;
+     }
      const power=q?.thresholds?.minEnergy||1.2,strength=q?.whiteCore?.reduce((sum,p)=>sum+p,0)??q?.guided?.[band]??0;
      ctx.save();ctx.translate(t.x,t.y);ctx.rotate(-P.angleFor(index));box(-t.r,t.r+8,t.r*2,4,2,'#243745');box(-t.r,t.r+8,Math.max(.1,t.r*2*Math.min(1,strength/power)),4,2,on?'#a4efbd':'#c39568');ctx.restore();
     }

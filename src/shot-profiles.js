@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 243:copy({hook:'CAN YOU BORROW GREEN TWICE?',question:'Can red and green open the latch, then green reach the exit on its own?',success:'The latch kept the mixed key. Green took the exit.'}),
  242:copy({hook:'WHY IS BRIGHT RED STILL NOT ENOUGH?',question:'Can you make the red beam both strong and clean?',success:'Both red beams reach the core. The filter keeps green out.'}),
  241:copy({hook:'CAN ONE LENS SEND TWO COLORS APART?',question:'Can you keep the red eye lit and spread blue through its own window?',success:'The diverging lens feeds both eyes. Amber passes the open door.'}),
  240:copy({hook:'WHICH DOOR STAYS OPEN WHEN THE LIGHT GOES DARK?',question:'Can you store the red key, switch off the live gate and still send amber to the receiver?',success:'The live gate closes, but the latch remembers the red key and amber reaches the receiver.'}),
@@ -149,7 +150,18 @@ function powerHint(t,q,color,includeWeakBand=false){
   !(q.bandEnergy>=(includeWeakBand?Math.min(1,limits.minBandEnergy):limits.minBandEnergy)&&band>0&&guided>=.9*band&&guided<limits.minEnergy))return '';
  return color+' SIGNAL TOO WEAK';
 }
+const latchMixCues=freeze({
+ 176:{index:0,need:1,text:'MIX NEEDS BLUE'},
+ 177:{index:0,need:0,text:'MIX NEEDS GREEN'},
+ 216:{index:1,need:0,text:'BALCONY MIX STILL NEEDS RED'}
+});
 function mixHint(scene,measurements,visuals){
+ const latchMix=latchMixCues[sourceFor(scene)];
+ if(latchMix){
+  const {index,need,text}=latchMix,t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+  return t?.mode==='mixed'&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&q.focus>=.75&&
+   q.mixedCore?.[need]<t.components[need].minEnergy&&q.mixedCore[1-need]>=t.components[1-need].minEnergy?text:'';
+ }
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205||source===180||source===239?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
  if(source===1){
@@ -261,6 +273,25 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===243&&latches.length===1&&!targetLit){
+  const {index,c}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
+  const mix=eye?.receiver?.mixedCore,want=c.sensor.components;
+  const red=mix?.[0]>=want[0].minEnergy,green=mix?.[1]>=want[1].minEnergy;
+  const open=room?.[index]===1;
+  if(open&&eye?.lit)return result('gate','RED + GREEN KEY STORED','LATCH OPEN · GREEN EXIT DARK',{gateOpen:true});
+  if(open&&eye?.lit===false)return result('memory',red&&!green?'KEY LOST GREEN · LATCH STILL OPEN':'KEY DARK · LATCH STILL OPEN',targets,{gateOpen:true});
+  if(!open&&red!==green)return result('ready',red?'RED AT KEY · GREEN STILL NEEDED':'GREEN AT KEY · RED STILL NEEDED',targets,{gateOpen:false});
+  if(!open&&red&&green&&!eye?.lit)return result('ready','RED + GREEN AT KEY · MIX NOT READY',targets,{gateOpen:false});
+  if(!open)return result('ready','LATCH NEEDS RED + GREEN',targets,{gateOpen:false});
+ }
+ if(latchMixCues[source]&&receiverCue&&unlocked.length){
+  const {index,text}=latchMixCues[source];
+  if(receiverCue===text&&!flags?.[index]&&(source!==216||flags?.[0]===true)){
+   const dark=remembered.length>0,key=dark?'KEY DARK · LATCH STILL OPEN':'LATCH OPEN';
+   const heading=source===216?receiverCue:(source===176?'BLUE':'GREEN')+' KEY STORED · '+receiverCue;
+   return result(dark?'memory':'gate',heading,source===216?key+' · RED RECEIVER LIT':key+' · '+targets,{gateOpen:true});
+  }
+ }
  if(source===175&&(receiverCue||unlocked.length)&&targetLit===0){
   const status=unlocked.length?(remembered.length?'KEY DARK · LATCH STILL OPEN':'RED KEY STORED'):'LATCH AWAITS RED';
   return result(remembered.length?'memory':unlocked.length?'gate':'color',receiverCue||status,

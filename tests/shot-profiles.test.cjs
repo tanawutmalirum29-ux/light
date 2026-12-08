@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 242 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 243 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -769,5 +769,54 @@ test('Energy Core distinguishes weak aligned light, stray contact, and a bright 
   }});
   assert.deepEqual(seen,seenAt);
   assert.deepEqual(finish.result.bundle.hits,[true]);
+ }
+});
+
+test('the mixed key requires red and green, then remembers the latch when green moves away',()=>{
+ const scene=sourceAt(243),states=[];
+ const done=X.replay(scene,{onStep(p){
+  const q=p.result.sensors[0].receiver;
+  states.push({caption:caption(scene,p),mix:q.mixedCore,gate:p.room[0],on:p.result.sensors[0].lit});
+ }});
+ assert.deepEqual(states.map(s=>s.gate),[0,1,1,1]);
+ assert.deepEqual(states.map(s=>s.on),[false,true,false,false]);
+ assert.equal(states[0].caption.text,'RED AT KEY · GREEN STILL NEEDED');
+ assert.equal(states[1].caption.text,'RED + GREEN KEY STORED');
+ assert.equal(states[2].caption.text,'KEY LOST GREEN · LATCH STILL OPEN');
+ assert.equal(states[2].mix[1],0);
+ assert.deepEqual(done.result.bundle.hits,[true]);
+ assert.equal(caption(scene,done,{complete:true}).kind,'success');
+ for(let skip=0;skip<3;skip++)
+  assert.deepEqual(X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==skip)}).result.bundle.hits,[false]);
+ assert.deepEqual(X.replay({...scene,extraSources:[]}).result.bundle.hits,[false]);
+ assert.deepEqual(X.replay({...scene,source:{...scene.source,power:0}}).result.bundle.hits,[false]);
+ const disabled=structuredClone(scene);
+ for(const b of disabled.controls[0].sensor.components)b.minEnergy=1e12;
+ const locked=X.replay(disabled);
+ assert.equal(locked.room[0],0);
+ assert.deepEqual(locked.result.bundle.hits,[false]);
+ assert.deepEqual(X.replay({...scene,actions:[scene.actions[2],...scene.actions.slice(0,2)]}).result.bundle.hits,[true]);
+});
+
+test('older mix-and-latch captions name the measured missing color without losing the remembered state',()=>{
+ for(const [source,title,extra,indices] of [
+  [176,'BLUE KEY STORED · MIX NEEDS BLUE','LATCH OPEN',[1,2]],
+  [177,'GREEN KEY STORED · MIX NEEDS GREEN','LATCH OPEN',[0,1,2]],
+  [216,'BALCONY MIX STILL NEEDS RED','KEY DARK · LATCH STILL OPEN',[3,4,5]]
+ ]){
+  const scene=sourceAt(source),seen=[];
+  const final=X.replay(scene,{onStep(p,_,i){
+   const cue=S.mixHint(scene,p.result.bundle.receivers),shown=caption(scene,p,{receiverCue:cue});
+   if(shown.text===title){
+    assert.ok(shown.detail.startsWith(extra));
+    assert.equal(shown.gateOpen,true);
+    if(source===216){assert.equal(shown.targetLit,1);assert.match(shown.detail,/RED RECEIVER LIT/);}
+    seen.push(i);
+    assert.notEqual(caption(scene,{...p,room:scene.controls.map(()=>0)},{receiverCue:cue}).text,title);
+   }
+  }});
+  assert.deepEqual(seen,indices);
+  assert.equal(S.mixHint(scene,final.result.bundle.receivers),'');
+  assert.equal(caption(scene,final,{complete:true}).kind,'success');
  }
 });

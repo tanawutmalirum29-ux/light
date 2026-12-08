@@ -5131,4 +5131,182 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Borrow Green for the Key",
+    "source": {
+      "x": 114,
+      "y": 485,
+      "a": 0,
+      "bandpass": 530
+    },
+    "extraSources": [
+      {
+        "x": 380,
+        "y": 370,
+        "a": -1.5707963267948966,
+        "bandpass": 650
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-divider",
+        "x": 500,
+        "y": 122,
+        "w": 18,
+        "h": 167
+      },
+      {
+        "id": "lower-divider",
+        "x": 505,
+        "y": 320,
+        "w": 18,
+        "h": 101
+      }
+    ],
+    "controls": [
+      {
+        "kind": "latch",
+        "id": "mix-latch",
+        "initial": 0,
+        "answer": 1,
+        "label": "MIX LATCH",
+        "sensor": {
+          "id": "red-green-key",
+          "label": "RED + GREEN KEY",
+          "x": 380,
+          "y": 220,
+          "r": 24,
+          "mode": "mixed",
+          "i": 0,
+          "minReflections": 0,
+          "components": [
+            {
+              "nm": 650,
+              "halfWidth": 12,
+              "minEnergy": 6
+            },
+            {
+              "nm": 530,
+              "halfWidth": 12,
+              "minEnergy": 6
+            }
+          ],
+          "ratio": [
+            0.8,
+            1.25
+          ],
+          "componentPurity": 0.88,
+          "precision": {
+            "coreRadius": 20
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "kept-door",
+            "x": 609,
+            "y": 333,
+            "w": 72,
+            "h": 16
+          },
+          "center": {
+            "x": 645,
+            "y": 341
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "handoff",
+        "type": "mirror",
+        "x": 645,
+        "y": 485,
+        "a": 0.7853981633974483,
+        "halfLength": 36,
+        "placed": true
+      },
+      {
+        "id": "exit-turn",
+        "type": "mirror",
+        "x": 645,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "halfLength": 36,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "green-end",
+        "x": 805,
+        "y": 225,
+        "i": 2,
+        "r": 20,
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "handoff",
+        "x": 380,
+        "y": 485,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "handoff",
+        "x": 645,
+        "y": 485,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "exit-turn",
+        "x": 645,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 243,
+    "puzzleSourceNumber": 243,
+    "nameTh": "ยืมแสงเขียวมาเปิดกลอน",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "mix-latch"
+    ],
+    "designChanges": [
+      "red-and-green-must-balance-at-the-key",
+      "the-same-mirror-moves-green-from-the-key-to-the-open-exit"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "mix-latch"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

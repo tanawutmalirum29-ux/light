@@ -24,7 +24,9 @@ function withoutControl(l,id){
  if(R.isInteractive(c))trial.actions=trial.actions.filter(a=>a.kind!=='control'||a.id!==id);
  else {
   c.initial=0;
-  const dark=s=>({...s,precision:{...(s.precision||{}),minEnergy:1e12,minBandEnergy:1e12}});
+  // Mixed targets score individual component minima, not single-band precision.
+  const dark=s=>({...s,...(s.mode==='mixed'?{components:s.components.map(b=>({...b,minEnergy:1e12}))}:{}),
+   precision:{...(s.precision||{}),minEnergy:1e12,minBandEnergy:1e12}});
   if(c.sensor)c.sensor=dark(c.sensor);
   if(c.sensors)c.sensors=c.sensors.map(dark);
  }
