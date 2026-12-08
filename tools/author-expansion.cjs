@@ -6405,4 +6405,301 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Two Gates Share Green",
+    "source": {
+      "x": 115,
+      "y": 317,
+      "a": 0,
+      "bandpass": 530
+    },
+    "extraSources": [
+      {
+        "x": 112,
+        "y": 230,
+        "a": 0,
+        "bandpass": 650
+      },
+      {
+        "x": 111,
+        "y": 386,
+        "a": 0,
+        "bandpass": 470
+      },
+      {
+        "x": 111,
+        "y": 462,
+        "a": 0,
+        "bandpass": 590
+      },
+      {
+        "x": 114,
+        "y": 551,
+        "a": 0,
+        "bandpass": 410
+      }
+    ],
+    "walls": [
+      {
+        "id": "gate-rib",
+        "x": 664,
+        "y": 490,
+        "w": 18,
+        "h": 33
+      },
+      {
+        "id": "amber-rail",
+        "x": 664,
+        "y": 420,
+        "w": 18,
+        "h": 14
+      },
+      {
+        "id": "violet-base",
+        "x": 664,
+        "y": 579,
+        "w": 18,
+        "h": 38
+      },
+      {
+        "id": "key-divider",
+        "x": 309,
+        "y": 130,
+        "w": 18,
+        "h": 79
+      },
+      {
+        "id": "lower-rail",
+        "x": 234,
+        "y": 407,
+        "w": 170,
+        "h": 13
+      }
+    ],
+    "controls": [
+      {
+        "id": "amber-live",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "green-up-eye",
+            "x": 408,
+            "y": 154,
+            "i": 2,
+            "r": 18,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 13,
+              "purity": 0.88,
+              "minEnergy": 4,
+              "minBandEnergy": 3
+            }
+          },
+          {
+            "id": "red-eye",
+            "x": 255,
+            "y": 135,
+            "i": 0,
+            "r": 18,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 13,
+              "purity": 0.88,
+              "minEnergy": 4,
+              "minBandEnergy": 3
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "amber-live-door",
+            "x": 664,
+            "y": 434,
+            "w": 18,
+            "h": 56
+          },
+          "center": {
+            "x": 673,
+            "y": 462
+          }
+        },
+        "label": "AMBER GATE"
+      },
+      {
+        "id": "violet-live",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "green-straight-eye",
+            "x": 568,
+            "y": 317,
+            "i": 2,
+            "r": 18,
+            "minReflections": 0,
+            "precision": {
+              "coreRadius": 13,
+              "purity": 0.88,
+              "minEnergy": 4,
+              "minBandEnergy": 3
+            }
+          },
+          {
+            "id": "blue-eye",
+            "x": 498,
+            "y": 262,
+            "i": 3,
+            "r": 18,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 13,
+              "purity": 0.88,
+              "minEnergy": 4,
+              "minBandEnergy": 3
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "violet-live-door",
+            "x": 664,
+            "y": 523,
+            "w": 18,
+            "h": 56
+          },
+          "center": {
+            "x": 673,
+            "y": 551
+          }
+        },
+        "label": "VIOLET GATE"
+      }
+    ],
+    "solution": [
+      {
+        "id": "shared-green",
+        "type": "beamSplitter",
+        "x": 408,
+        "y": 317,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "red-eye-turn",
+        "type": "mirror",
+        "x": 255,
+        "y": 230,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "blue-eye-turn",
+        "type": "mirror",
+        "x": 498,
+        "y": 386,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "amber-exit",
+        "x": 814,
+        "y": 462,
+        "i": 1,
+        "r": 18,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 13,
+          "purity": 0.88,
+          "minEnergy": 4,
+          "minBandEnergy": 3
+        }
+      },
+      {
+        "id": "violet-exit",
+        "x": 814,
+        "y": 551,
+        "i": 4,
+        "r": 18,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 13,
+          "purity": 0.88,
+          "minEnergy": 4,
+          "minBandEnergy": 3
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "shared-green",
+        "x": 408,
+        "y": 317,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-eye-turn",
+        "x": 255,
+        "y": 230,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-eye-turn",
+        "x": 498,
+        "y": 386,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 250,
+    "puzzleSourceNumber": 250,
+    "nameTh": "สองประตูแบ่งแสงเขียว",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "amber-live",
+      "violet-live"
+    ],
+    "designChanges": [
+      "one-green-feed-for-two-independent-live-gates",
+      "private-red-and-blue-eyes-select-separate-exits"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 1,
+        "controls": [
+          "amber-live"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

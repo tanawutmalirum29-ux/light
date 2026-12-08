@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 249 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 250 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1076,5 +1076,42 @@ test('older slider rooms distinguish a blocked route from a parked panel and a r
   const rail=l.controls.findIndex(c=>c.id==='rail-a');inMotion.room[rail]=.5;
   if(source===22)inMotion.room[0]=0;
   assert.equal(caption(l,inMotion).text,'RECEIVERS 0/1');
+ }
+});
+
+test('shared green powers two live gates that independently require red and blue',()=>{
+ const l=sourceAt(250),f=[];
+ const done=X.replay(l,{onStep(p){f.push([p.room.slice(),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(f,[
+  [[0,0],[false,false],'AMBER GREEN EYE DARK'],
+  [[0,0],[false,false],'BOTH GREEN EYES LIT'],
+  [[1,0],[true,false],'AMBER OPEN · VIOLET CLOSED'],
+  [[1,1],[true,true],'EYES LIT 4/4']
+ ]);
+ assert.equal(caption(l,done,{complete:true}).kind,'success');
+ const rev=[];
+ X.replay({...l,actions:[l.actions[0],l.actions[2],l.actions[1]]},{onStep(p){rev.push(caption(l,p).text);}});
+ assert.equal(rev[2],'VIOLET OPEN · AMBER CLOSED');
+ for(const [i,hits] of [[1,[false,true]],[2,[true,false]]]){
+  assert.deepEqual(X.replay(l,{omitTool:l.solution[i].id}).result.bundle.hits,hits);
+  assert.deepEqual(R.resolve(l,[1,1],done.tools.filter((_,j)=>j!==i)).bundle.hits,hits);
+ }
+ assert.deepEqual(X.replay(l,{omitTool:l.solution[0].id}).result.bundle.hits,[false,true]);
+});
+
+test('older dual gates name the dark eye and separate an open lane from an unlit exit',()=>{
+ for(const [source,clues] of [
+  [187,[['EYE 2 STILL DARK','GATE CLOSED · RECEIVERS 0/1'],['GATE OPEN · GREEN EXIT DARK','RECEIVERS 0/1']]],
+  [192,[['BOTH EYES LIT · LAMP FEEDS GATE','GREEN EXIT STILL DARK']]],
+  [222,[['RED + VIOLET EYES LIT','WHITE SHUTTER CLOSED'],['GATE OPEN · WHITE EXIT DARK','WHITE SHUTTER OPEN']]]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const final=X.replay(l,{onStep(p){const c=caption(l,p);seen.push([c.text,c.detail]);}});
+  for(const [text,detail] of clues)assert.ok(seen.some(s=>s[0]===text&&s[1]===detail),JSON.stringify(seen));
+  assert.equal(caption(l,final,{complete:true}).kind,'success');
+  if(source===192){
+   const early=X.replay({...l,actions:[l.actions[0],l.actions[2]]});
+   assert.equal(caption(l,early).text,'EYE 2 STILL DARK');
+  }
  }
 });

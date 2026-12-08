@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 250:copy({hook:'CAN TWO GATES SHARE ONE GREEN BEAM?',question:'Can the gates share green while each gets its other color?',success:'The two gates open independently. Both exits are lit.'}),
  249:copy({hook:'WHY DOES EACH BEAM STOP AT A DIFFERENT WINDOW?',question:'Can both beams clear the panels and reach their own receivers?',success:'Blue goes straight through. Red makes the last turn.'}),
  248:copy({hook:'CAN ONE FILTER CLEAN BOTH WAYS?',question:'Can both red signals reach their own receivers without extra colors?',success:'Clean red reaches both receivers.'}),
  247:copy({hook:'CAN YOU BRING THE RAINBOW BACK TOGETHER?',question:'Can all five bands reach the same receiver core?',success:'All five bands meet at the same receiver.'}),
@@ -347,6 +348,47 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===250&&targetLit<targetTotal){
+  const a=controls.findIndex(c=>c.id==='amber-live'&&c.kind==='dual'),v=controls.findIndex(c=>c.id==='violet-live'&&c.kind==='dual');
+  if(a>=0&&v>=0&&list.length===4){
+   const amber=room[a]===1,violet=room[v]===1;
+   if(amber!==violet){
+    const j=amber?v:a,eye=amber?'BLUE':'RED',route=amber?'VIOLET':'AMBER';
+    const detail=sensorLit(j,0)?eye+' EYE STILL DARK':sensorLit(j,1)?route+' GREEN EYE DARK':route+' EYES STILL DARK';
+    return result('gate',amber?'AMBER OPEN · VIOLET CLOSED':'VIOLET OPEN · AMBER CLOSED',detail,{gateOpen:true});
+   }
+   if(amber&&violet)return result('gate','BOTH GATES OPEN',targets,{gateOpen:true});
+   if(sensorLit(a,0)&&sensorLit(v,0))return result('sensors','BOTH GREEN EYES LIT','RED + BLUE EYES STILL DARK', {gateOpen:false});
+   if(sensorLit(a,0)!==sensorLit(v,0))return result('sensors',sensorLit(a,0)?'VIOLET GREEN EYE DARK':'AMBER GREEN EYE DARK',
+    'GREEN EYES 1/2',{gateOpen:false});
+  }
+ }
+ if((source===187||source===192||source===222)&&flags?.[0]===false){
+  const j=controls.findIndex(c=>c.kind==='dual'&&c.sensors?.length===2);
+  if(j>=0&&list.filter(q=>q.controlIndex===j&&typeof q.lit==='boolean').length===2){
+   const eyes=[sensorLit(j,0),sensorLit(j,1)],open=room[j]===1;
+   if(eyes[0]!==eyes[1]){
+    const dark=eyes[0]?1:0;
+    const name=source===222?(dark===0?'RED EYE':'VIOLET EYE'):'EYE '+(dark+1);
+    return result('sensors',name+' STILL DARK','GATE CLOSED · '+targets,{gateOpen:false,lit:1,total:2});
+   }
+   if(open&&eyes.every(Boolean)){
+    if(source===192){
+     const lamp=controls.findIndex(c=>c.kind==='source'&&c.id==='emitter');
+     if(lamp>=0&&room[lamp]===controls[lamp].initial)
+      return result('gate','BOTH EYES LIT · LAMP FEEDS GATE','GREEN EXIT STILL DARK',{gateOpen:true,lit:2,total:2});
+    }
+    if(source===222){
+     const shade=controls.findIndex(c=>c.kind==='rail'&&c.id==='shade');
+     if(shade>=0&&room[shade]===controls[shade].initial)
+      return result('gate','RED + VIOLET EYES LIT','WHITE SHUTTER CLOSED',{gateOpen:true,lit:2,total:2});
+     if(shade>=0&&room[shade]===controls[shade].answer)
+      return result('gate','GATE OPEN · WHITE EXIT DARK','WHITE SHUTTER OPEN',{gateOpen:true,lit:2,total:2});
+    }
+    if(source!==222)return result('gate','GATE OPEN · GREEN EXIT DARK',targets,{gateOpen:true,lit:2,total:2});
+   }
+  }
  }
  if(source===249&&targetLit<targetTotal&&flags?.length===2){
   const bi=controls.findIndex(c=>c.id==='blue-panel'&&c.kind==='rail'),ri=controls.findIndex(c=>c.id==='red-panel'&&c.kind==='rail');
