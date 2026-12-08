@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 245:copy({hook:'DOES THE KEY STILL WORK AFTER WHITE SPLITS?',question:'Can white open the latch before red and violet go their separate ways?',success:'The white key stayed stored. Red and violet reached their own receivers.'}),
  244:copy({hook:'CAN BLUE STAY LIT WHEN RED TURNS AWAY?',question:'Can you store the red key and redirect red without losing blue?',success:'Blue stayed lit. Red took the path its key unlocked.'}),
  243:copy({hook:'CAN YOU BORROW GREEN TWICE?',question:'Can red and green open the latch, then green reach the exit on its own?',success:'The latch kept the mixed key. Green took the exit.'}),
  242:copy({hook:'WHY IS BRIGHT RED STILL NOT ENOUGH?',question:'Can you make the red beam both strong and clean?',success:'Both red beams reach the core. The filter keeps green out.'}),
@@ -274,6 +275,28 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===245&&latches.length===1&&targetLit<targetTotal){
+  const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
+  if(room?.[index]===1){
+   const dark=eye?.lit===false,partial=flags?.[0]?'RED LIT · VIOLET STILL DARK':flags?.[1]?'VIOLET LIT · RED STILL DARK':'BOTH RECEIVERS DARK';
+   return result(dark?'memory':'gate',dark&&targetLit?partial:dark?'WHITE KEY DARK · LATCH STILL OPEN':'WHITE KEY STORED',
+    dark&&targetLit?'WHITE KEY DARK · LATCH STILL OPEN':partial+' · '+targets,{gateOpen:true});
+  }
+  if(eye?.lit===false)return result('ready','LATCH NEEDS WHITE LIGHT',targets,{gateOpen:false});
+ }
+ if((source===68||source===70||source===143)&&unlocked.length===1&&targetLit<targetTotal){
+  const dark=remembered.length===1,status=dark?'KEY DARK · LATCH STILL OPEN':'LATCH OPEN';
+  if(source===68)return result(dark?'memory':'gate','VIOLET KEY STORED · RED STILL DARK',status,{gateOpen:true});
+  if(flags?.length===2&&targetLit===1){
+   const names=source===70?['RED','VIOLET']:['WHITE','VIOLET'];
+   let detail=status;
+   if(source===143){
+    const j=controls.findIndex(c=>c.kind==='weight');
+    if(j>=0&&Number.isInteger(room?.[j]))detail+=' · PLATE DOOR '+(room[j]===controls[j].plateStop?'OPEN':'CLOSED');
+   }
+   return result(dark?'memory':'gate',flags[0]?names[0]+' LIT · '+names[1]+' STILL DARK':names[1]+' LIT · '+names[0]+' STILL DARK',detail,{gateOpen:true});
+  }
+ }
  if(source===244&&latches.length===1&&flags?.length===2&&targetLit===1){
   const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
   const open=room?.[index]===1;

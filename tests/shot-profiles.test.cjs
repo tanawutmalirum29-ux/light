@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 244 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 245 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -860,5 +860,51 @@ test('receiver captions follow the actual partial solve in three curved-mirror r
   assert.equal(S.textForState({scene,hits:flipped}).text,alternate);
   const numeric=flipped.filter(Boolean).length;
   assert.equal(S.textForState({scene,hits:numeric}).text,'RECEIVERS '+numeric+'/'+scene.targets.length);
+ }
+});
+
+test('white must be reflected to the key before separating the red and violet routes',()=>{
+ const scene=sourceAt(245),states=[];
+ const done=X.replay(scene,{onStep(p){
+  const eye=p.result.sensors[0];
+  states.push({caption:caption(scene,p),hits:p.result.bundle.hits,latch:p.room[0],on:eye.lit,bands:eye.receiver.whiteCore});
+ }});
+ assert.deepEqual(states.map(s=>s.hits),[[false,false],[false,false],[true,false],[true,true]]);
+ assert.deepEqual(states.map(s=>s.latch),[0,1,1,1]);
+ assert.deepEqual(states.map(s=>s.on),[false,true,false,false]);
+ const key=scene.controls[0].sensor;
+ assert.equal(states[1].bands.filter(x=>x>=key.precision.minBandEnergy).length,5);
+ assert.equal(states[1].caption.text,'WHITE KEY STORED');
+ assert.equal(states[2].caption.text,'RED LIT · VIOLET STILL DARK');
+ assert.equal(states[2].caption.detail,'WHITE KEY DARK · LATCH STILL OPEN');
+ assert.equal(caption(scene,done,{complete:true}).kind,'success');
+ for(let skip=0;skip<3;skip++)
+  assert.notDeepEqual(X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==skip)}).result.bundle.hits,[true,true]);
+ for(const bandpass of [650,590,530,470,420]){
+  const single=X.replay({...scene,source:{...scene.source,bandpass}});
+  assert.equal(single.room[0],0);
+ }
+ const suppressed=structuredClone(scene);
+ suppressed.controls[0].sensor.precision.minBandEnergy=1e12;
+ assert.equal(X.replay(suppressed).room[0],0);
+ assert.deepEqual(R.resolve(scene,[1,0],done.tools).bundle.hits,[true,false]);
+ assert.deepEqual(X.replay({...scene,actions:[scene.actions[2],...scene.actions.slice(0,2)]}).result.bundle.hits,[true,true]);
+});
+
+test('three Spectrum rooms distinguish a remembered key from a dark receiver',()=>{
+ for(const [source,title,detail,flipped,other] of [
+  [68,'VIOLET KEY STORED · RED STILL DARK','LATCH OPEN',null,null],
+  [70,'VIOLET LIT · RED STILL DARK','KEY DARK · LATCH STILL OPEN',[true,false],'RED LIT · VIOLET STILL DARK'],
+  [143,'WHITE LIT · VIOLET STILL DARK','LATCH OPEN · PLATE DOOR OPEN',[false,true],'VIOLET LIT · WHITE STILL DARK']
+ ]){
+  const scene=sourceAt(source),states=[];
+  const done=X.replay(scene,{onStep(p){
+   const s=caption(scene,p);
+   if(s.text===title){
+    states.push(s);assert.equal(s.detail,detail);assert.equal(s.gateOpen,true);
+    if(flipped)assert.equal(caption(scene,{...p,result:{...p.result,bundle:{...p.result.bundle,hits:flipped}}}).text,other);
+   }
+  }});
+  assert.ok(states.length>0);assert.equal(caption(scene,done,{complete:true}).kind,'success');
  }
 });

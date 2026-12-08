@@ -5504,4 +5504,207 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "White First, Colors Second",
+    "source": {
+      "x": 119,
+      "y": 350,
+      "a": 0,
+      "power": 1
+    },
+    "walls": [
+      {
+        "id": "partition",
+        "x": 707,
+        "y": 252,
+        "w": 16,
+        "h": 76
+      },
+      {
+        "id": "lower-sill",
+        "x": 384,
+        "y": 465,
+        "w": 298,
+        "h": 15
+      }
+    ],
+    "controls": [
+      {
+        "kind": "latch",
+        "id": "white-key-latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "white-key",
+          "label": "WHITE KEY",
+          "x": 780,
+          "y": 186,
+          "i": 2,
+          "r": 19,
+          "mode": "broadband",
+          "minBands": 4,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 14,
+            "minEnergy": 12,
+            "minBandEnergy": 1.8
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "violet-door",
+            "x": 550,
+            "y": 215,
+            "w": 43,
+            "h": 15
+          },
+          "center": {
+            "x": 571.5,
+            "y": 222.5
+          }
+        }
+      },
+      {
+        "kind": "rail",
+        "id": "violet-shutter",
+        "initial": 0,
+        "answer": 1,
+        "label": "VIOLET SHUTTER",
+        "stops": [
+          {
+            "x": 606,
+            "y": 175
+          },
+          {
+            "x": 566,
+            "y": 175
+          }
+        ],
+        "size": {
+          "w": 24,
+          "h": 17
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "white-key-turn",
+        "type": "mirror",
+        "x": 780,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "halfLength": 37,
+        "placed": true
+      },
+      {
+        "id": "spectral-switch",
+        "type": "prism",
+        "x": 445,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "red-end",
+        "x": 688,
+        "y": 145,
+        "i": 0,
+        "r": 13,
+        "minReflections": 0,
+        "requiredTypes": [
+          "prism"
+        ],
+        "precision": {
+          "coreRadius": 10,
+          "purity": 0.52,
+          "nominalWindow": 14,
+          "centroidTolerance": 10,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      },
+      {
+        "id": "violet-end",
+        "x": 624,
+        "y": 145,
+        "i": 4,
+        "r": 13,
+        "minReflections": 0,
+        "requiredTypes": [
+          "prism"
+        ],
+        "precision": {
+          "coreRadius": 10,
+          "purity": 0.52,
+          "nominalWindow": 14,
+          "centroidTolerance": 10,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "white-key-turn",
+        "x": 780,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "spectral-switch",
+        "x": 445,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "violet-shutter",
+        "value": 1
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 245,
+    "puzzleSourceNumber": 245,
+    "nameTh": "เปิดด้วยแสงขาว แยกสีทีหลัง",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "white-key-latch",
+      "violet-shutter"
+    ],
+    "designChanges": [
+      "reflect-white-as-a-whole-to-store-the-key",
+      "split-the-shared-feed-then-release-violet"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "white-key-latch"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];
