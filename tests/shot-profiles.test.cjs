@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const L=require('../src/levels.js'),catalog=require('../src/puzzle-catalog.js'),X=require('../src/campaign-replay.js'),R=require('../src/room-controls.js');
-const S=require('../src/shot-profiles.js');
+const S=require('../src/shot-profiles.js'),O=require('../src/optics.js');
 const sceneAt=display=>L[catalog.order[display-1]];
 const sourceAt=source=>L[catalog.order.find(id=>L[id].puzzle.sourceNumber===source)];
 const caption=(scene,pose,extra={})=>S.textForState({scene,room:pose.room,sensors:pose.result.sensors,hits:pose.result.bundle.hits,language:'en',...extra});
@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 248 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 249 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1029,5 +1029,52 @@ test('filter clues report an actual contaminating color and keep finished routes
   const reordered=l.actions.slice(0,-2).concat(l.actions.slice(-2).reverse());
   replay(reordered);
   assert.deepEqual([steps.at(-2).caption.text,steps.at(-2).caption.detail],[reverseHeadline,reverseDetail]);
+ }
+});
+
+test('two independent sliding windows clear opposing light without undoing each other',()=>{
+ const l=sourceAt(249),states=[];
+ const solved=X.replay(l,{onStep(p){states.push([p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(states.slice(0,3),[
+  [[false,false],'BOTH WINDOWS OFFSET'],
+  [[true,false],'BLUE LIT · RED WINDOW OFFSET'],
+  [[true,false],'BOTH WINDOWS ALIGNED · RED STILL DARK']
+ ]);
+ assert.deepEqual(states[3][0],[true,true]);
+ assert.equal(caption(l,solved,{complete:true}).kind,'success');
+ for(let i=0;i<3;i++)assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,2);
+ const rev=[];
+ assert.deepEqual(X.replay({...l,actions:[l.actions[1],l.actions[2],l.actions[0]]},{onStep(p){
+  rev.push(caption(l,p).text);
+ }}).result.bundle.hits,[true,true]);
+ assert.deepEqual(rev.slice(1,3),['RED ALIGNED · BLUE WINDOW OFFSET','RED LIT · BLUE WINDOW OFFSET']);
+ assert.deepEqual(R.resolve(l,[0,1],solved.tools).bundle.hits,[false,true]);
+ assert.deepEqual(R.resolve(l,[1,0],solved.tools).bundle.hits,[true,false]);
+ const blocked=R.resolve(l,[0,0],solved.tools);
+ for(const [i,wanted] of [[0,'red-panel'],[1,'blue-panel']]){
+  const q=blocked.bundle.samples.find(s=>s.sourceIndex===i&&s.offset===0);
+  assert.ok(q?.segments.some(s=>blocked.walls.some(w=>w.id?.startsWith(wanted)&&O.inWall(s.b,w,.001))));
+ }
+});
+
+test('older slider rooms distinguish a blocked route from a parked panel and a receiver still dark',()=>{
+ for(const [source,cues] of [
+  [19,['SCREEN IN GREEN LANE','SCREEN PARKED · RECEIVER DARK']],
+  [21,['PANEL IN RED LANE','PANEL PARKED · RED STILL DARK']],
+  [22,['AMBER CHANGEOVER CLOSED','PANEL IN AMBER LANE','AMBER LANE CLEAR · RECEIVER DARK']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const done=X.replay(l,{onStep(p){seen.push(caption(l,p).text);}});
+  assert.deepEqual([...new Set(seen)].slice(0,cues.length),cues);
+  assert.equal(caption(l,done,{complete:true}).kind,'success');
+  if(source===22){
+   const parked=X.replay({...l,actions:[l.actions[1]]});
+   assert.deepEqual(parked.room,[1,1]);
+   assert.equal(caption(l,parked).text,'AMBER CHANGEOVER CLOSED');
+  }
+  const inMotion=X.replay({...l,actions:[]});
+  const rail=l.controls.findIndex(c=>c.id==='rail-a');inMotion.room[rail]=.5;
+  if(source===22)inMotion.room[0]=0;
+  assert.equal(caption(l,inMotion).text,'RECEIVERS 0/1');
  }
 });

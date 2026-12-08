@@ -6196,4 +6196,213 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "The Windows Disagree",
+    "source": {
+      "x": 112,
+      "y": 255,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 850,
+        "y": 430,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "center-divider",
+        "x": 416,
+        "y": 332,
+        "w": 140,
+        "h": 23
+      },
+      {
+        "id": "roof-left",
+        "x": 673,
+        "y": 112,
+        "w": 20,
+        "h": 68
+      },
+      {
+        "id": "floor-wall",
+        "x": 385,
+        "y": 513,
+        "w": 177,
+        "h": 16
+      }
+    ],
+    "controls": [
+      {
+        "id": "blue-panel",
+        "label": "BLUE WINDOW",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 360,
+            "y": 390
+          },
+          {
+            "x": 360,
+            "y": 343
+          }
+        ],
+        "size": {
+          "w": 26,
+          "h": 310
+        },
+        "holes": [
+          {
+            "x": -13,
+            "y": -143,
+            "w": 26,
+            "h": 70
+          },
+          {
+            "x": -13,
+            "y": 76,
+            "w": 26,
+            "h": 22
+          }
+        ]
+      },
+      {
+        "id": "red-panel",
+        "label": "RED WINDOW",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 610,
+            "y": 296
+          },
+          {
+            "x": 610,
+            "y": 343
+          }
+        ],
+        "size": {
+          "w": 26,
+          "h": 310
+        },
+        "holes": [
+          {
+            "x": -13,
+            "y": -99,
+            "w": 26,
+            "h": 22
+          },
+          {
+            "x": -13,
+            "y": 74,
+            "w": 26,
+            "h": 70
+          }
+        ]
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-turn",
+        "type": "mirror",
+        "x": 774,
+        "y": 255,
+        "a": 0.7853981633974483,
+        "halfLength": 35,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "blue-return",
+        "x": 132,
+        "y": 430,
+        "i": 3,
+        "r": 20,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "red-high",
+        "x": 774,
+        "y": 135,
+        "i": 0,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "blue-panel",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "red-panel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "red-turn",
+        "x": 774,
+        "y": 255,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 249,
+    "puzzleSourceNumber": 249,
+    "nameTh": "ช่องแสงคนละระดับ",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "blue-panel",
+      "red-panel"
+    ],
+    "designChanges": [
+      "opposing-colors-traverse-both-independent-panels",
+      "blue-direct-and-red-final-reflection"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

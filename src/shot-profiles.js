@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 249:copy({hook:'WHY DOES EACH BEAM STOP AT A DIFFERENT WINDOW?',question:'Can both beams clear the panels and reach their own receivers?',success:'Blue goes straight through. Red makes the last turn.'}),
  248:copy({hook:'CAN ONE FILTER CLEAN BOTH WAYS?',question:'Can both red signals reach their own receivers without extra colors?',success:'Clean red reaches both receivers.'}),
  247:copy({hook:'CAN YOU BRING THE RAINBOW BACK TOGETHER?',question:'Can all five bands reach the same receiver core?',success:'All five bands meet at the same receiver.'}),
  246:copy({hook:'CAN ONE CROSSING MAKE TWO MATCHING MIXES?',question:'Can the same red and green mix reach both receivers?',success:'Both routes carry the same red and green mix.'}),
@@ -346,6 +347,29 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===249&&targetLit<targetTotal&&flags?.length===2){
+  const bi=controls.findIndex(c=>c.id==='blue-panel'&&c.kind==='rail'),ri=controls.findIndex(c=>c.id==='red-panel'&&c.kind==='rail');
+  if(bi>=0&&ri>=0&&[room[bi],room[ri]].every(Number.isInteger)){
+   const blue=room[bi]===controls[bi].answer,red=room[ri]===controls[ri].answer;
+   if(blue&&red)return result('progress',flags[0]?'BOTH WINDOWS ALIGNED · RED STILL DARK':
+    flags[1]?'BOTH WINDOWS ALIGNED · BLUE STILL DARK':'BOTH WINDOWS ALIGNED',targets);
+   if(blue)return result('progress',flags[0]?'BLUE LIT · RED WINDOW OFFSET':'BLUE ALIGNED · RED WINDOW OFFSET',targets);
+   if(red)return result('progress',flags[1]?'RED LIT · BLUE WINDOW OFFSET':'RED ALIGNED · BLUE WINDOW OFFSET',targets);
+   return result('ready','BOTH WINDOWS OFFSET',targets);
+  }
+ }
+ if((source===19||source===21||source===22)&&flags?.[0]===false){
+  const i=controls.findIndex(c=>c.id==='rail-a'&&c.kind==='rail'),j=controls.findIndex(c=>c.id==='switch-a'&&c.kind==='gate');
+  if(source===22&&j>=0&&room[j]===controls[j].initial)
+   return result('ready','AMBER CHANGEOVER CLOSED',targets);
+  if(i>=0&&Number.isInteger(room[i])){
+   const parked=room[i]===controls[i].answer;
+   if(parked)return result('progress',source===19?'SCREEN PARKED · RECEIVER DARK':
+    source===21?'PANEL PARKED · RED STILL DARK':'AMBER LANE CLEAR · RECEIVER DARK',targets);
+   return result('ready',source===19?'SCREEN IN GREEN LANE':
+    source===21?'PANEL IN RED LANE':'PANEL IN AMBER LANE',targets);
+  }
  }
  const filterPaths=filterPathLabels[source];
  if(filterPaths&&targetLit<targetTotal){
