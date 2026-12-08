@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 248:copy({hook:'CAN ONE FILTER CLEAN BOTH WAYS?',question:'Can both red signals reach their own receivers without extra colors?',success:'Clean red reaches both receivers.'}),
  247:copy({hook:'CAN YOU BRING THE RAINBOW BACK TOGETHER?',question:'Can all five bands reach the same receiver core?',success:'All five bands meet at the same receiver.'}),
  246:copy({hook:'CAN ONE CROSSING MAKE TWO MATCHING MIXES?',question:'Can the same red and green mix reach both receivers?',success:'Both routes carry the same red and green mix.'}),
  245:copy({hook:'DOES THE KEY STILL WORK AFTER WHITE SPLITS?',question:'Can white open the latch before red and violet go their separate ways?',success:'The white key stayed stored. Red and violet reached their own receivers.'}),
@@ -178,7 +179,29 @@ function sharedRecipeHint(scene,measurements,visuals,color){
  if(second==='lit'&&first==='needs')return 'FIRST MIX NEEDS '+color;
  return '';
 }
+const filterPathLabels=freeze({
+ 157:['RED','BLUE'],158:['BLUE','GREEN'],219:['GREEN','RED','BLUE'],248:['FORWARD RED','RETURN RED']
+});
+const bandNames=freeze(['RED','AMBER','GREEN','BLUE','VIOLET']);
+function filterPathHint(scene,measurements,visuals,labels){
+ const hints=[];
+ for(let i=0;i<labels.length;i++){
+  const t=scene.targets?.[i],q=measurements?.[i],v=visuals?.[i],limits=q?.thresholds;
+  if(!t||t.mode||!limits||!q.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||
+   q.focus<.75||q.bandEnergy<limits.minBandEnergy||!Number.isFinite(q.centroidError)||
+   q.centroidError>limits.centroidTolerance||!(q.guided?.[t.i]>=limits.minEnergy)||
+   !(q.purity<limits.purity))continue;
+  // Report only measured guided contamination sufficient on its own to account
+  // for failure, not edge glow, the wrong receiver, or insufficient wanted light.
+  const stray=bandNames.filter((_,j)=>j!==t.i&&q.guided[j]>=.15*q.energy&&
+   q.bands[t.i]>=(q.energy-q.guided[j])*limits.purity);
+  if(stray.length===1)hints.push(stray[0]+' IN '+labels[i]+' PATH');
+ }
+ return hints.join('|');
+}
 function mixHint(scene,measurements,visuals){
+ const filterPaths=filterPathLabels[sourceFor(scene)];
+ if(filterPaths)return filterPathHint(scene,measurements,visuals,filterPaths);
  if(sourceFor(scene)===247){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],limits=q?.thresholds;
   if(t?.mode!=='broadband'||!q?.contact||q.eligible||v?.qualifiesNow||
@@ -323,6 +346,16 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ const filterPaths=filterPathLabels[source];
+ if(filterPaths&&targetLit<targetTotal){
+  const lit=filterPaths.filter((_,i)=>flags?.[i]===true);
+  if(receiverCue){
+   const [message,also]=receiverCue.split('|');
+   return result('color',message,lit.length?lit.join(' + ')+' LIT':also||targets);
+  }
+  if(source===248&&flags?.length===2&&targetLit===1)
+   return result('progress',flags[0]?'FORWARD RED LIT · RETURN DARK':'RETURN RED LIT · FORWARD DARK',targets);
  }
  if(source===247&&receiverCue&&!targetLit)
   return result('color',receiverCue,'ALL FIVE BANDS NEEDED');

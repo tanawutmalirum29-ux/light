@@ -6017,4 +6017,183 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "One Filter, Both Ways",
+    "source": {
+      "x": 114,
+      "y": 265,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 124,
+        "y": 265,
+        "a": 0,
+        "bandpass": 530,
+        "power": 0.75
+      },
+      {
+        "x": 829,
+        "y": 417,
+        "a": 3.141592653589793,
+        "bandpass": 650
+      },
+      {
+        "x": 818,
+        "y": 417,
+        "a": 3.141592653589793,
+        "bandpass": 470,
+        "power": 0.75
+      }
+    ],
+    "walls": [
+      {
+        "id": "central-island",
+        "x": 345,
+        "y": 318,
+        "w": 285,
+        "h": 37
+      },
+      {
+        "id": "upper-pocket",
+        "x": 565,
+        "y": 134,
+        "w": 100,
+        "h": 20
+      }
+    ],
+    "controls": [
+      {
+        "kind": "filter",
+        "id": "shared-red-pane",
+        "initial": 0,
+        "answer": 1,
+        "label": "SHARED FILTER",
+        "anchor": {
+          "x": 479,
+          "y": 341
+        },
+        "window": {
+          "id": "filter-pane",
+          "x": 472,
+          "y": 230,
+          "w": 14,
+          "h": 220
+        }
+      },
+      {
+        "kind": "tunnel",
+        "id": "lower-return",
+        "initial": 0,
+        "answer": 1,
+        "label": "RETURN TUNNEL",
+        "anchor": {
+          "x": 318,
+          "y": 417
+        },
+        "a": 1.5707963267948966,
+        "length": 82,
+        "width": 64,
+        "aperture": 28
+      }
+    ],
+    "solution": [
+      {
+        "id": "upper-fold",
+        "type": "mirror",
+        "x": 747,
+        "y": 265,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "upper-red",
+        "x": 747,
+        "y": 128,
+        "i": 0,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.88,
+          "minEnergy": 4,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "lower-red",
+        "x": 130,
+        "y": 417,
+        "i": 0,
+        "r": 20,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.88,
+          "minEnergy": 4,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "upper-fold",
+        "x": 747,
+        "y": 265,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "shared-red-pane",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "lower-return",
+        "value": 1
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 248,
+    "puzzleSourceNumber": 248,
+    "nameTh": "ตัวกรองเดียวทั้งขาไปและขากลับ",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "shared-red-pane",
+      "lower-return"
+    ],
+    "designChanges": [
+      "filter-outward-and-return-rays-with-one-pane",
+      "open-the-return-after-cleaning-both-routes"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

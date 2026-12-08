@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 247 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 248 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -987,4 +987,47 @@ test('three existing rooms distinguish white, separated colors, and the independ
  assert.equal(caption(c,early).detail,'PRISM LANE SCREEN CLOSED');
  const alternate=X.replay({...c,actions:[c.actions[1],c.actions[0],...c.actions.slice(2)]});
  assert.equal(alternate.result.bundle.count,1);
+});
+
+test('one filter cleans different extra colors in both directions, and the tunnel is independently needed',()=>{
+ const l=sourceAt(248),steps=[];
+ const final=X.replay(l,{onStep(p){
+  const q=p.result.bundle.receivers,cue=S.mixHint(l,q);
+  steps.push({hits:p.result.bundle.hits,caption:caption(l,p,{receiverCue:cue}),cue,q});
+ }});
+ assert.deepEqual(steps.map(s=>s.hits),[[false,false],[false,false],[true,false],[true,true]]);
+ assert.equal(steps[1].cue,'GREEN IN FORWARD RED PATH');
+ assert.equal(steps[2].caption.text,'FORWARD RED LIT · RETURN DARK');
+ assert.equal(steps[3].cue,'');
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+ const clear=R.resolve(l,[0,1],final.tools);
+ assert.deepEqual(clear.bundle.hits,[false,false]);
+ assert.equal(S.mixHint(l,clear.bundle.receivers),'GREEN IN FORWARD RED PATH|BLUE IN RETURN RED PATH');
+ for(const f of [2,3])assert.deepEqual(R.resolve(l,[f,1],final.tools).bundle.hits,[false,false]);
+ assert.deepEqual(R.resolve(l,[1,0],final.tools).bundle.hits,[true,false]);
+ for(let i=0;i<l.actions.length;i++)assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,2);
+ assert.equal(X.replay({...l,actions:[l.actions[2],...l.actions.slice(0,2)]}).result.bundle.count,2);
+});
+
+test('filter clues report an actual contaminating color and keep finished routes distinct',()=>{
+ for(const [source,headline,detail,reverseHeadline,reverseDetail] of [
+  [157,'RED IN BLUE PATH','RED LIT','BLUE IN RED PATH','BLUE LIT'],
+  [158,'BLUE IN GREEN PATH','BLUE LIT','GREEN IN BLUE PATH','GREEN LIT'],
+  [219,'RED IN BLUE PATH','GREEN + RED LIT','BLUE IN RED PATH','GREEN + BLUE LIT']
+ ]){
+  const l=sourceAt(source),steps=[];
+  const replay=actions=>X.replay({...l,actions},{onStep(p){
+   const q=p.result.bundle.receivers,cue=S.mixHint(l,q);
+   steps.push({caption:caption(l,p,{receiverCue:cue}),q});
+  }});
+  const done=replay(l.actions),record=steps.at(-2);
+  assert.deepEqual([record.caption.text,record.caption.detail],[headline,detail]);
+  assert.equal(caption(l,done,{complete:true}).kind,'success');
+  for(const transform of [q=>({...q,focus:.45}),q=>({...q,bandEnergy:0}),q=>({...q,centroidError:null})])
+   assert.equal(S.mixHint(l,record.q.map(transform)),'');
+  assert.equal(S.mixHint(l,record.q,record.q.map(()=>({qualifiesNow:true}))),'');
+  const reordered=l.actions.slice(0,-2).concat(l.actions.slice(-2).reverse());
+  replay(reordered);
+  assert.deepEqual([steps.at(-2).caption.text,steps.at(-2).caption.detail],[reverseHeadline,reverseDetail]);
+ }
 });
