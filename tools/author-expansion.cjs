@@ -7969,4 +7969,216 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "The Screen Must Pass Both",
+    "source": {
+      "x": 125,
+      "y": 275,
+      "a": 0,
+      "bandpass": 470
+    },
+    "extraSources": [
+      {
+        "x": 227,
+        "y": 569,
+        "a": -1.5707963267948966,
+        "bandpass": 650
+      }
+    ],
+    "walls": [
+      {
+        "id": "far-baffle",
+        "x": 741,
+        "y": 246,
+        "w": 16,
+        "h": 71
+      },
+      {
+        "id": "near-baffle",
+        "x": 152,
+        "y": 419,
+        "w": 18,
+        "h": 69
+      },
+      {
+        "id": "route-divider",
+        "x": 101,
+        "y": 347,
+        "w": 530,
+        "h": 18
+      },
+      {
+        "id": "lower-seam",
+        "x": 493,
+        "y": 504,
+        "w": 82,
+        "h": 18
+      }
+    ],
+    "controls": [
+      {
+        "id": "two-pass-screen",
+        "label": "TWO-PASS SCREEN",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 2,
+        "stops": [
+          {
+            "x": 379,
+            "y": 340
+          },
+          {
+            "x": 379,
+            "y": 375
+          },
+          {
+            "x": 379,
+            "y": 420
+          }
+        ],
+        "size": {
+          "w": 24,
+          "h": 380
+        },
+        "holes": [
+          {
+            "x": -12,
+            "y": -155,
+            "w": 24,
+            "h": 20
+          },
+          {
+            "x": -12,
+            "y": -75,
+            "w": 24,
+            "h": 20
+          },
+          {
+            "x": -12,
+            "y": 35,
+            "w": 24,
+            "h": 20
+          },
+          {
+            "x": -12,
+            "y": 81,
+            "w": 24,
+            "h": 18
+          }
+        ]
+      }
+    ],
+    "solution": [
+      {
+        "id": "far-bend",
+        "type": "mirror",
+        "x": 658,
+        "y": 275,
+        "a": -0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "return-bend",
+        "type": "mirror",
+        "x": 658,
+        "y": 465,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "two-pass-screen"
+    ],
+    "targets": [
+      {
+        "id": "mix-home",
+        "x": 227,
+        "y": 465,
+        "r": 23,
+        "mode": "mixed",
+        "minReflections": 0,
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 8
+          },
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 8
+          }
+        ],
+        "ratio": [
+          0.8,
+          1.25
+        ],
+        "componentPurity": 0.9,
+        "precision": {
+          "coreRadius": 16
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "far-bend",
+        "type": "mirror",
+        "x": 658,
+        "y": 275,
+        "a": -0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "return-bend",
+        "type": "mirror",
+        "x": 658,
+        "y": 465,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "two-pass-screen",
+        "value": 2
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 257,
+    "puzzleSourceNumber": 257,
+    "nameTh": "ม่านเดียวต้องเปิดทั้งขาไปและกลับ",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "designChanges": [
+      "one-screen-three-detents-two-different-crossings",
+      "two-blue-reflections-return-to-an-independent-red-mix"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

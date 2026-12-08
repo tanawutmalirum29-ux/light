@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 257:copy({hook:'CAN ONE SCREEN PASS THE BEAM TWICE?',question:'Can blue get out and back through the screen to join red?',success:'Blue passes both openings and joins red at the receiver.'}),
  256:copy({hook:'CAN YOU KEEP BOTH BEAMS AND MAKE A MIX?',question:'Can you keep both straight paths lit and mix their branches?',success:'Both straight receivers stay lit. Red and blue also reach the mix.'}),
  255:copy({hook:'CAN ONE WHEEL MAKE TWO KEYS?',question:'Can you store both colors before sending amber through?',success:'The gates remember both keys. Amber reaches the exit.'}),
  254:copy({hook:'HOW MUCH RED CAN THE MIX TAKE?',question:'Can red open the latch without overpowering the blue mix?',success:'The door remembers red. The receiver gets both colors in balance.'}),
@@ -209,6 +210,14 @@ function filterPathHint(scene,measurements,visuals,labels){
  return hints.join('|');
 }
 function mixHint(scene,measurements,visuals){
+ if(sourceFor(scene)===141){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],b=t?.i,limits=q?.thresholds;
+  if(t?.minSplits>0&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&q.focus>=.75&&
+   limits&&q.bands?.[b]>=limits.minEnergy&&q.guided?.[b]<.1*q.bands[b])
+   return 'AMBER ARRIVES · SPLIT PATH NEEDED';
+  return '';
+ }
+
  if(sourceFor(scene)===256){
   const t=scene.targets?.[2],q=measurements?.[2],v=visuals?.[2];
   if(t?.mode!=='mixed'||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||!q.mixedCore)return '';
@@ -375,6 +384,22 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
  }
+ if(source===257&&room?.length===1&&!targetLit){
+  const label=['RETURN SLOT BLOCKED','OUTBOUND SLOT BLOCKED','BOTH SLOTS OPEN'][room[0]];
+  if(label)return result(room[0]===2?'progress':'ready',label,room[0]===2?'MIX STILL NEEDS BLUE':targets);
+ }
+ if(source===141&&flags?.length===2){
+  if(receiverCue&&!flags[0])return result('color',receiverCue,'CHECK THE UPPER RECEIVER');
+  if(flags[0]&&!flags[1])return result('progress','UPPER AMBER LIT · RETURN STILL DARK',targets);
+  if(flags[1]&&!flags[0])return result('progress','AMBER RETURN LIT · UPPER STILL DARK',targets);
+ }
+ if(source===142&&flags?.length===2&&targetLit===1){
+  const open=unlocked.length>0;
+  return result(open?'memory':'progress',flags[0]?'NEAR RED LIT · RETURN STILL DARK':'RETURN RED LIT · NEAR STILL DARK',
+   open?(remembered.length?'KEY DARK · LATCH STILL OPEN':'RED KEY STORED'):targets,{gateOpen:open});
+ }
+ if(source===148&&flags?.length===2&&targetLit===1)
+  return result('color',flags[1]?'LOWER GREEN LIT · RED STILL DARK':'UPPER RED LIT · GREEN STILL DARK',targets);
  if(source===256&&flags?.length===3&&flags[0]&&flags[1]&&!flags[2])
   return result(receiverCue?'color':'progress',receiverCue||'MIX RECEIVER STILL DARK','BOTH STRAIGHT ROUTES LIT');
  if((source===124||source===125||source===126)&&flags?.length===3&&targetLit>0&&targetLit<3){

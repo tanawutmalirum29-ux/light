@@ -66,7 +66,7 @@ try {
   assert.ok(early.finish.time-early.stableAt>=.18&&early.finish.time-early.stableAt<=.36);
   assert.ok(early.finish.time<=early.total&&!early.pointerVisible);
   assert.ok(early.panel>0&&!early.stars);
-  assert.equal(early.kind,'stars');assert.match(early.title,/ด่าน 1 \/ 256/);assert.ok(early.idea.length>0);
+  assert.equal(early.kind,'stars');assert.match(early.title,/ด่าน 1 \/ 257/);assert.ok(early.idea.length>0);
   assert.equal(await page.locator('#ctrl-lessonFocus').count(),0);assert.equal(await page.locator('#ctrl-hint').count(),0);
   await page.evaluate(()=>{__advance(4);});
   await page.locator('#game').screenshot({path:path.join(out,'first-result-portrait.png')});
@@ -114,11 +114,11 @@ try {
    assert.equal(await page.evaluate(()=>JSON.stringify(LightGame.getState().objects)),stable);
    assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
   }
-  await page.setViewportSize({width:number===256?320:390,height:844});
+  await page.setViewportSize({width:number===257?320:390,height:844});
   assert.deepEqual(await page.evaluate(()=>LightGame.getState().canvas),[1080,1920]);
   await page.evaluate(()=>{LightGame.registration.scene.setHostedUI(false);__set('bot',false);__set('start');__advance(1);});
   const visibleSize=await page.locator('#game').boundingBox();
-  assert.ok(visibleSize.width<=(number===256?320:390)&&visibleSize.height<=844);
+  assert.ok(visibleSize.width<=(number===257?320:390)&&visibleSize.height<=844);
   assert.ok(Math.abs(visibleSize.width/visibleSize.height-9/16)<.001,'CSS preview keeps the recording aspect ratio');
   await page.locator('#controls-toggle').click();
   assert.equal(await page.locator('#ui').evaluate(panel=>panel.inert),false);
@@ -218,14 +218,14 @@ try {
    assert.ok(q.eligible&&q.mixedCore.every(p=>p>0),'mixed detector receives both real component spectra');
   }
 
-  if(number===256){
+  if(number===257){
    assert.ok(manual.portrait.inventory.some(g=>g.type==='redDichroic'));
    assert.ok(manual.portrait.inventory.some(g=>g.type==='mirror'));
    assert.equal(manual.phase,'Campaign complete');
    await page.evaluate(()=>__set('next'));
    assert.equal(await page.evaluate(()=>LightGame.getState().level),level);
    const next=await page.locator('#ctrl-next').isDisabled();
-   assert.ok(next,'level 256 is the last campaign stage');
+   assert.ok(next,'level 257 is the last campaign stage');
    await page.evaluate(()=>__advance(40));
    await page.locator('#game').screenshot({path:path.join(out,'finale-result-320px.png')});
   }

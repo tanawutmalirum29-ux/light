@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 256 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 257 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1306,5 +1306,35 @@ test('three branch rooms name the qualified and missing receivers by projected p
   const done=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
   assert.ok(seen.some(c=>c.text===text&&c.detail===detail),JSON.stringify(seen));
   assert.equal(caption(l,done,{complete:true}).kind,'success');
+ }
+});
+
+test('the same screen needs both blue crossings; each single-slot detent blocks a different leg',()=>{
+ const l=sourceAt(257),stages=[];
+ const final=X.replay(l,{onStep(p){stages.push(p.result.bundle.hits[0]);}});
+ assert.deepEqual(stages,[false,false,false,true]);
+ const reversed=X.replay({...l,actions:[l.actions[2],l.actions[0],l.actions[1]]});
+ assert.equal(reversed.result.bundle.count,1);
+ for(const o of l.solution)assert.equal(X.replay(l,{omitTool:o.id}).result.bundle.count,0);
+ for(const [index,expected,edge] of [[0,'RETURN SLOT BLOCKED','optic:return-bend:0'],[1,'OUTBOUND SLOT BLOCKED','source']]){
+  const result=R.resolve(l,[index],final.tools),blue=result.bundle.samples.filter(s=>s.nm===470);
+  assert.equal(result.bundle.count,0);assert.deepEqual(result.bundle.receivers[0].mixedCore,[21,0]);
+  assert.ok(blue.every(r=>r.segments.at(-1).startSurface===edge&&r.segments.at(-1).endSurface.startsWith('wall:two-pass-screen')));
+  assert.equal(caption(l,{room:[index],result}).text,expected);
+ }
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+});
+
+test('old routes distinguish unsplit amber, an open remembered key and which isolated color is missing',()=>{
+ for(const [source,labels] of [
+  [141,['AMBER ARRIVES · SPLIT PATH NEEDED','UPPER AMBER LIT · RETURN STILL DARK']],
+  [142,['NEAR RED LIT · RETURN STILL DARK']],
+  [148,['LOWER GREEN LIT · RED STILL DARK']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}));}});
+  for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
+  if(source===142)assert.ok(seen.some(c=>c.text===labels[0]&&c.detail==='RED KEY STORED'));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
