@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 253:copy({hook:'WHICH ROUTE NEEDS BOTH PLATES?',question:'Can all three colors reach their receivers at the same time?',success:'Each plate opens its own route. Together they let green through.'}),
  252:copy({hook:'CAN OPPOSING BEAMS OPEN ONE DOOR?',question:'Can red and blue reach separate eyes while white takes its own path?',success:'Both eyes hold the door open and white reaches the exit.'}),
  251:copy({hook:'CAN BOTH BEAMS SHARE THE SAME BEND?',question:'Can red and blue pass both tunnels in opposite directions?',success:'Both beams use the same bend and reach their own receivers.'}),
  250:copy({hook:'CAN TWO GATES SHARE ONE GREEN BEAM?',question:'Can the gates share green while each gets its other color?',success:'The two gates open independently. Both exits are lit.'}),
@@ -350,6 +351,34 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===253&&targetLit<targetTotal&&flags?.length===3){
+  const a=controls.findIndex(c=>c.id==='feed-weight'&&c.kind==='weight'),b=controls.findIndex(c=>c.id==='exit-weight'&&c.kind==='weight');
+  if(a>=0&&b>=0&&Number.isInteger(room[a])&&Number.isInteger(room[b])){
+   const red=room[a]===controls[a].answer,blue=room[b]===controls[b].answer;
+   if(red&&blue&&flags[0]&&flags[1]&&!flags[2])
+    return result('progress','RED + BLUE LIT · GREEN STILL DARK','BOTH PLATES PRESSED');
+   if(red&&!blue&&flags[0]&&!flags[1])
+    return result('progress','RED LIT · BLUE DOOR CLOSED','GREEN NEEDS BOTH PLATES');
+   if(blue&&!red&&flags[1]&&!flags[0])
+    return result('progress','BLUE LIT · RED DOOR CLOSED','GREEN NEEDS BOTH PLATES');
+   if(!red&&!blue&&!targetLit)
+    return result('ready','NEITHER PLATE PRESSED','GREEN NEEDS BOTH PLATES');
+  }
+ }
+ if((source===115||source===116||source===117)&&flags?.length===2&&targetLit===1){
+  const j=controls.findIndex(c=>c.id==='weight'&&c.kind==='weight');
+  if(j>=0&&Number.isInteger(room[j])){
+   const pressed=room[j]===controls[j].plateStop;
+   if(source===115&&flags[0])
+    return result('progress',pressed?'DOOR OPEN · FAR GREEN DARK':'NEAR GREEN LIT · FAR DOOR CLOSED',targets,{gateOpen:pressed});
+   if(source===116){
+    if(!pressed&&flags[1])return result('progress','OTHER ROUTE LIT · LOWER DOOR CLOSED',targets,{gateOpen:false});
+    if(pressed&&flags[0])return result('progress','LOWER GREEN LIT · OTHER ROUTE DARK',targets,{gateOpen:true});
+   }
+   if(source===117&&flags[0])
+    return result('progress',pressed?'PLATE PRESSED · FAR RED DARK':'NEAR RED LIT · PLATE NOT PRESSED',targets,{gateOpen:pressed});
+  }
  }
  if(source===252&&flags?.[0]===false){
   const j=controls.findIndex(c=>c.id==='opposing-lock'&&c.kind==='dual');

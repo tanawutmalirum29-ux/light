@@ -18,13 +18,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 252 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,684);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 253 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,685);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,667,669,663,676,678,649,653,683,657,666,675,655,658,665,673,661,650,679,670,654,660,680,664,668,672,659,681,682,677,656,674,671,662,651]);
- assert.equal(globalThis.LightCampaignLength,252);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,252);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,252);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,667,669,663,676,678,649,653,683,657,666,675,655,658,665,673,661,650,679,670,654,684,660,680,664,668,672,659,681,682,677,656,674,671,662,651]);
+ assert.equal(globalThis.LightCampaignLength,253);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,253);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,253);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -92,8 +92,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the thirty-six additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[17,652,192,72],[25,648,16,2],[32,667,8,14],[34,669,14,4],[57,663,29,130],[59,676,130,247],[60,678,245,218],[61,649,247,222],[62,653,218,252],[63,683,222,226],[64,657,252,235],[65,666,226,33],[69,675,73,64],[100,655,129,146],[107,658,37,52],[113,665,50,242],[114,673,234,38],[125,661,51,45],[140,650,157,248],[141,679,219,171],[143,670,171,165],[151,654,115,20],[153,660,20,92],[158,680,22,96],[163,664,98,19],[168,668,188,241],[169,672,237,23],[173,659,107,250],[174,681,228,82],[178,682,99,85],[181,677,172,103],[183,656,103,86],[190,674,177,104],[239,671,197,198],[246,662,206,210],[251,651,215,216]];
+test('the thirty-seven additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[17,652,192,72],[25,648,16,2],[32,667,8,14],[34,669,14,4],[57,663,29,130],[59,676,130,247],[60,678,245,218],[61,649,247,222],[62,653,218,252],[63,683,222,226],[64,657,252,235],[65,666,226,33],[69,675,73,64],[100,655,129,146],[107,658,37,52],[113,665,50,242],[114,673,234,38],[125,661,51,45],[140,650,157,248],[141,679,219,171],[143,670,171,165],[151,654,115,253],[152,684,223,20],[154,660,20,92],[159,680,22,96],[164,664,98,19],[169,668,188,241],[170,672,237,23],[174,659,107,250],[175,681,228,82],[179,682,99,85],[182,677,172,103],[184,656,103,86],[191,674,177,104],[240,671,197,198],[247,662,206,210],[252,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -102,7 +102,7 @@ test('the thirty-six additions sit between their intended neighboring puzzles an
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,252);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,253);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();

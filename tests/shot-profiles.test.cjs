@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 252 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 253 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1175,5 +1175,40 @@ test('three older latch rooms distinguish the color of a missing key and separat
   const final=X.replay(l,{onStep(p){const c=caption(l,p);seen.push([c.text,c.detail]);}});
   for(const [text,detail] of clues)assert.ok(seen.some(s=>s[0]===text&&s[1]===detail),JSON.stringify(seen));
   assert.equal(caption(l,final,{complete:true}).kind,'success');
+ }
+});
+
+test('each weight opens one local lane and both are required for shared green',()=>{
+ const l=sourceAt(253),steps=[];
+ const final=X.replay(l,{onStep(p){steps.push([p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(steps.map(a=>a[0]),[[false,false,false],[true,false,false],[true,true,false],[true,true,true]]);
+ assert.equal(steps[1][1],'RED LIT · BLUE DOOR CLOSED');
+ assert.equal(steps[2][1],'RED + BLUE LIT · GREEN STILL DARK');
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+ for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])
+  assert.equal(X.replay({...l,actions:order.map(i=>l.actions[i])}).result.bundle.count,3);
+ for(let i=0;i<3;i++)assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,3);
+ for(const [room,hits,expected] of [
+  [[1,0],[true,false,false],'RED LIT · BLUE DOOR CLOSED'],
+  [[0,1],[false,true,false],'BLUE LIT · RED DOOR CLOSED']
+ ]){
+  const result=R.resolve(l,room,final.tools);
+  assert.deepEqual(result.bundle.hits,hits);
+  assert.equal(caption(l,{room,result}).text,expected);
+ }
+});
+
+test('older pressure plates explain the difference between an open door and light at its exit',()=>{
+ for(const [source,clues,released] of [
+  [115,['NEAR GREEN LIT · FAR DOOR CLOSED','DOOR OPEN · FAR GREEN DARK'],'NEAR GREEN LIT · FAR DOOR CLOSED'],
+  [116,['LOWER GREEN LIT · OTHER ROUTE DARK'],'OTHER ROUTE LIT · LOWER DOOR CLOSED'],
+  [117,['NEAR RED LIT · PLATE NOT PRESSED','PLATE PRESSED · FAR RED DARK'],'NEAR RED LIT · PLATE NOT PRESSED']
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p).text);}});
+  for(const clue of clues)assert.ok(seen.includes(clue),JSON.stringify(seen));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+  const room=[l.controls[0].initial],result=R.resolve(l,room,f.tools);
+  assert.equal(caption(l,{room,result}).text,released);
  }
 });

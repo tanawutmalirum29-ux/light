@@ -7084,4 +7084,285 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Two Plates, One Shared Route",
+    "source": {
+      "x": 105,
+      "y": 330,
+      "a": 0,
+      "bandpass": 530
+    },
+    "extraSources": [
+      {
+        "x": 107,
+        "y": 186,
+        "a": 0,
+        "bandpass": 650
+      },
+      {
+        "x": 864,
+        "y": 512,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "feed-upper-rib",
+        "x": 331,
+        "y": 275,
+        "w": 18,
+        "h": 29
+      },
+      {
+        "id": "feed-lower-rib",
+        "x": 331,
+        "y": 356,
+        "w": 18,
+        "h": 52
+      },
+      {
+        "id": "exit-left-rib",
+        "x": 450,
+        "y": 426,
+        "w": 53,
+        "h": 18
+      },
+      {
+        "id": "exit-right-rib",
+        "x": 557,
+        "y": 426,
+        "w": 45,
+        "h": 18
+      },
+      {
+        "id": "straight-green-stop",
+        "x": 635,
+        "y": 303,
+        "w": 19,
+        "h": 54
+      }
+    ],
+    "controls": [
+      {
+        "id": "feed-weight",
+        "kind": "weight",
+        "stops": [
+          {
+            "x": 188,
+            "y": 256
+          },
+          {
+            "x": 301,
+            "y": 256
+          }
+        ],
+        "initial": 0,
+        "answer": 1,
+        "plates": [
+          {
+            "stop": 1,
+            "door": {
+              "wall": {
+                "id": "red-door",
+                "x": 331,
+                "y": 162,
+                "w": 18,
+                "h": 48
+              },
+              "center": {
+                "x": 340,
+                "y": 186
+              }
+            }
+          },
+          {
+            "stop": 1,
+            "door": {
+              "wall": {
+                "id": "green-feed-door",
+                "x": 331,
+                "y": 304,
+                "w": 18,
+                "h": 52
+              },
+              "center": {
+                "x": 340,
+                "y": 330
+              }
+            }
+          }
+        ],
+        "label": "RED PLATE"
+      },
+      {
+        "id": "exit-weight",
+        "kind": "weight",
+        "stops": [
+          {
+            "x": 756,
+            "y": 438
+          },
+          {
+            "x": 652,
+            "y": 438
+          }
+        ],
+        "initial": 0,
+        "answer": 1,
+        "plates": [
+          {
+            "stop": 1,
+            "door": {
+              "wall": {
+                "id": "blue-door",
+                "x": 760,
+                "y": 487,
+                "w": 18,
+                "h": 50
+              },
+              "center": {
+                "x": 769,
+                "y": 512
+              }
+            }
+          },
+          {
+            "stop": 1,
+            "door": {
+              "wall": {
+                "id": "green-exit-door",
+                "x": 503,
+                "y": 426,
+                "w": 54,
+                "h": 18
+              },
+              "center": {
+                "x": 530,
+                "y": 435
+              }
+            }
+          }
+        ],
+        "label": "BLUE PLATE"
+      }
+    ],
+    "solution": [
+      {
+        "id": "green-turn",
+        "type": "mirror",
+        "x": 530,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "halfLength": 38,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "feed-weight",
+      "exit-weight"
+    ],
+    "targets": [
+      {
+        "id": "red-proof",
+        "x": 793,
+        "y": 186,
+        "i": 0,
+        "r": 23,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "blue-proof",
+        "x": 655,
+        "y": 512,
+        "i": 3,
+        "r": 23,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "shared-green",
+        "x": 530,
+        "y": 564,
+        "i": 2,
+        "r": 23,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "feed-weight",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "exit-weight",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "green-turn",
+        "type": "mirror",
+        "x": 530,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "halfLength": 38,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 253,
+    "puzzleSourceNumber": 253,
+    "nameTh": "สองแป้นเปิดทางร่วม",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "designChanges": [
+      "one-local-lane-per-weight-plate",
+      "both-live-plates-required-for-shared-green-return"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": [
+          "feed-weight"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": [
+          "exit-weight"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];
