@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 241 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 242 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -719,5 +719,55 @@ test('the older lens and tunnel rooms report which real path is still dark',()=>
   assert.equal(S.textForState({scene,hits:otherHits}).text,other);
   assert.equal(S.textForState({scene,hits:1}).text,'RECEIVERS 1/'+scene.targets.length);
   assert.equal(stages.at(-1).targetLit,scene.targets.length);
+ }
+});
+
+test('Power Is Not Purity needs both red beams and a red filter in either order',()=>{
+ const scene=sourceAt(242),[lens,filter,plate]=scene.actions;
+ const weak='CLEAN RED · MORE POWER NEEDED',mixed='BRIGHT RED · GREEN STILL MIXED IN';
+ function replay(actions){
+  const states=[];
+  const done=X.replay({...scene,actions},{onStep(p){
+   const q=p.result.bundle.receivers[0],cue=S.mixHint(scene,[q]);
+   states.push({cue,caption:caption(scene,p,{receiverCue:cue}),q});
+  }});
+  return {done,states};
+ }
+ const normal=replay([lens,filter,plate]),alternate=replay([lens,plate,filter]);
+ assert.deepEqual(normal.states.slice(0,3).map(s=>s.cue),['','',weak]);
+ assert.deepEqual(alternate.states.slice(0,3).map(s=>s.cue),['','',mixed]);
+ for(const {done,states} of [normal,alternate]){
+  assert.deepEqual(done.result.bundle.hits,[true]);
+  assert.equal(states[2].caption.text,states[2].cue);
+  assert.equal(states[3].cue,'');
+ }
+ const a=normal.states[2].q,b=alternate.states[2].q;
+ assert.ok(a.purity>=a.thresholds.purity&&a.guided[0]<a.thresholds.minEnergy);
+ assert.ok(b.purity<b.thresholds.purity&&b.guided[0]>=b.thresholds.minEnergy&&b.bands[2]>0);
+ assert.equal(S.mixHint(scene,[b],[{status:'locked'}]),'');
+ for(let skip=0;skip<3;skip++)
+  assert.deepEqual(replay(scene.actions.filter((_,i)=>i!==skip)).done.result.bundle.hits,[false]);
+ for(const filterValue of [0,2,3])
+  assert.deepEqual(R.resolve(scene,[1,filterValue],normal.done.tools).bundle.hits,[false]);
+ assert.deepEqual(R.resolve(scene,[0,1],normal.done.tools).bundle.hits,[false]);
+});
+
+test('Energy Core distinguishes weak aligned light, stray contact, and a bright rim',()=>{
+ for(const [source,expected,seenAt] of [
+  [39,'GREEN SIGNAL TOO WEAK',[1]],
+  [40,'AMBER SIGNAL TOO WEAK',[-1,1]],
+  [49,'GREEN ON THE RIM · WEAK AT CENTER',[1]]
+ ]){
+  const scene=sourceAt(source),seen=[];
+  const finish=X.replay(scene,{onStep(p,_,i){
+   const q=p.result.bundle.receivers[0],hint=S.mixHint(scene,[q]);
+   if(hint){seen.push(i);const shown=caption(scene,p,{receiverCue:hint});
+    assert.equal(shown.text,expected);assert.equal(shown.kind,'power');
+    assert.equal(S.mixHint(scene,[q],[{qualifiesNow:true}]),'');
+    assert.equal(S.mixHint(scene,[{...q,nominalDistance:null}]),'');
+   }
+  }});
+  assert.deepEqual(seen,seenAt);
+  assert.deepEqual(finish.result.bundle.hits,[true]);
  }
 });

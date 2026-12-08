@@ -4964,4 +4964,171 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Power Is Not Purity",
+    "source": {
+      "x": 315,
+      "y": 315,
+      "a": 0,
+      "bandpass": 650,
+      "power": 0.8
+    },
+    "extraSources": [
+      {
+        "x": 315,
+        "y": 365,
+        "a": 0,
+        "bandpass": 650,
+        "power": 0.8
+      },
+      {
+        "x": 315,
+        "y": 340,
+        "a": 0,
+        "bandpass": 530,
+        "power": 0.72
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-baffle",
+        "x": 439,
+        "y": 194,
+        "w": 18,
+        "h": 85
+      },
+      {
+        "id": "lower-baffle",
+        "x": 438,
+        "y": 390,
+        "w": 18,
+        "h": 100
+      }
+    ],
+    "controls": [
+      {
+        "kind": "weight",
+        "id": "power-plate",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 355,
+            "y": 441
+          },
+          {
+            "x": 412,
+            "y": 441
+          }
+        ],
+        "plateStop": 1,
+        "door": {
+          "wall": {
+            "id": "second-red-door",
+            "x": 400,
+            "y": 353,
+            "w": 15,
+            "h": 24
+          },
+          "center": {
+            "x": 407.5,
+            "y": 365
+          }
+        }
+      },
+      {
+        "kind": "filter",
+        "id": "clean-window",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 583,
+          "y": 340
+        },
+        "window": {
+          "id": "filter-window",
+          "x": 577,
+          "y": 306,
+          "w": 12,
+          "h": 68
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-focus",
+        "type": "convexLens",
+        "x": 510,
+        "y": 340,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "red-output",
+        "x": 635,
+        "y": 340,
+        "i": 0,
+        "r": 18,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 10,
+          "purity": 0.88,
+          "minEnergy": 22,
+          "minBandEnergy": 18
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-focus",
+        "x": 510,
+        "y": 340,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "clean-window",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "power-plate",
+        "value": 1
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 242,
+    "puzzleSourceNumber": 242,
+    "nameTh": "พลังแสงไม่ใช่ความบริสุทธิ์",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "power-plate",
+      "clean-window"
+    ],
+    "designChanges": [
+      "focus-two-red-beams-with-a-plate-controlled-second-source",
+      "red-filter-removes-green-without-changing-red-power"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

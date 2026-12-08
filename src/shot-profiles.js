@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 242:copy({hook:'WHY IS BRIGHT RED STILL NOT ENOUGH?',question:'Can you make the red beam both strong and clean?',success:'Both red beams reach the core. The filter keeps green out.'}),
  241:copy({hook:'CAN ONE LENS SEND TWO COLORS APART?',question:'Can you keep the red eye lit and spread blue through its own window?',success:'The diverging lens feeds both eyes. Amber passes the open door.'}),
  240:copy({hook:'WHICH DOOR STAYS OPEN WHEN THE LIGHT GOES DARK?',question:'Can you store the red key, switch off the live gate and still send amber to the receiver?',success:'The live gate closes, but the latch remembers the red key and amber reaches the receiver.'}),
  183:copy({hook:'CAN ONE LAMP OPEN A DOOR AND REACH THE BUOY?',question:'Can you store the key and steer green to the buoy without losing the open door?',success:'The door remembers the key. Green reaches the buoy.'}),
@@ -136,7 +137,8 @@ function forLevel(scene){
 
 // These rooms diagnose real color signals, never incidental contact or glow.
 const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE'],195:['RED','GREEN'],205:['RED','GREEN'],175:['RED','GREEN'],161:['GREEN','BLUE'],165:['RED','BLUE'],180:['RED','BLUE'],239:['RED','GREEN']});
-const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED',230:'GREEN',202:'YELLOW',37:'GREEN',47:'GREEN'});
+const weakCoreSources=freeze([37,39,40,47,202]);
+const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED',230:'GREEN',202:'YELLOW',37:'GREEN',47:'GREEN',39:'GREEN',40:'AMBER'});
 function powerHint(t,q,color,includeWeakBand=false){
  const limits=q.thresholds,band=q.bands?.[t.i],guided=q.guided?.[t.i];
  // A narrow, correctly centered and guided signal that misses only the
@@ -156,10 +158,23 @@ function mixHint(scene,measurements,visuals){
    q.focus>=.75&&q.coreEnergy>=q.thresholds.minEnergy&&q.purity>=q.thresholds.purity&&
    qBand>=q.thresholds.minEnergy&&guided<.1*qBand?'GREEN ARRIVES · REFLECTED PATH NEEDED':'';
  }
- if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159&&source!==193&&source!==25)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
+ if((!names&&!powerColors[source]&&source!==154&&source!==155&&source!==156&&source!==159&&source!==193&&source!==25&&source!==49&&source!==242)||!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked')return '';
  if(powerColors[source]){
-  const note=powerHint(t,q,powerColors[source],source===202||source===37||source===47);
+  const note=powerHint(t,q,powerColors[source],weakCoreSources.includes(source));
   return source===230&&note?'GREEN ARRIVES · MORE POWER NEEDED':note;
+ }
+ if(source===49||source===242){
+  const limits=q.thresholds, guided=q.guided?.[t.i]??0;
+  if(!limits||!Number.isFinite(q.nominalDistance)||q.nominalDistance>limits.coreRadius||
+   !Number.isFinite(q.centroidError)||q.centroidError>limits.centroidTolerance)return '';
+  if(source===49){
+   return guided>=limits.minEnergy&&q.purity>=limits.purity&&q.bandEnergy<limits.minBandEnergy&&q.focus<.65
+    ?'GREEN ON THE RIM · WEAK AT CENTER':'';
+  }
+  if(guided>=limits.minEnergy&&q.bandEnergy>=limits.minBandEnergy&&q.purity<limits.purity&&
+   (q.bands?.[2]??0)>0&&(q.bands?.[0]??0)>=(q.energy-q.bands[2])*limits.purity)
+   return 'BRIGHT RED · GREEN STILL MIXED IN';
+  return powerHint(t,q,'RED',true)?'CLEAN RED · MORE POWER NEEDED':'';
  }
  if(source===25){
   const blue=q.bands?.[3]??0,violet=q.bands?.[4]??0,red=q.bands?.[0]??0;
@@ -490,6 +505,7 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  if(source===239&&receiverCue&&targetLit<targetTotal)
   return result('color',receiverCue,flags?.[0]?'BLUE ROUTE LIT · '+targets:targets);
  if(receiverCue&&targetLit<targetTotal){
+  if(source===49||source===242&&receiverCue==='CLEAN RED · MORE POWER NEEDED')return result('power',receiverCue,targets);
   if(source===230&&receiverCue==='GREEN ARRIVES · MORE POWER NEEDED')return result('power',receiverCue,'BRING BOTH BRANCHES TOGETHER');
   if(powerColors[source]&&receiverCue===powerColors[source]+' SIGNAL TOO WEAK'){
    const detail=source===135&&flags?.[1]?'SECOND RECEIVER LIT · '+targets:source===202&&flags?.[1]?'GREEN RECEIVER LIT · '+targets:targets;
