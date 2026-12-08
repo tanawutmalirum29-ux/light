@@ -3954,4 +3954,233 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Focus Both for the Green Eye",
+    "source": {
+      "x": 103,
+      "y": 240,
+      "a": 0,
+      "bandpass": 530,
+      "power": 0.8
+    },
+    "extraSources": [
+      {
+        "x": 103,
+        "y": 290,
+        "a": 0,
+        "bandpass": 530,
+        "power": 0.8
+      },
+      {
+        "x": 100,
+        "y": 409,
+        "a": 0,
+        "bandpass": 650,
+        "power": 1
+      },
+      {
+        "x": 95,
+        "y": 350,
+        "a": 0,
+        "bandpass": 590,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "door-upper",
+        "x": 530,
+        "y": 80,
+        "w": 18,
+        "h": 230
+      },
+      {
+        "id": "door-lower",
+        "x": 530,
+        "y": 390,
+        "w": 18,
+        "h": 230
+      }
+    ],
+    "controls": [
+      {
+        "id": "green-shutter",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 190,
+            "y": 290
+          },
+          {
+            "x": 190,
+            "y": 330
+          }
+        ],
+        "size": {
+          "w": 24,
+          "h": 16
+        },
+        "label": "SHUTTER"
+      },
+      {
+        "id": "focus-gate",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "label": "DUAL GATE",
+        "sensors": [
+          {
+            "id": "green-eye",
+            "x": 425,
+            "y": 265,
+            "i": 2,
+            "r": 18,
+            "precision": {
+              "coreRadius": 10,
+              "purity": 0.9,
+              "minEnergy": 22,
+              "minBandEnergy": 18
+            },
+            "label": "GREEN EYE"
+          },
+          {
+            "id": "red-eye",
+            "x": 220,
+            "y": 515,
+            "i": 0,
+            "r": 18,
+            "minReflections": 1,
+            "precision": {
+              "purity": 0.9,
+              "minEnergy": 4,
+              "minBandEnergy": 2
+            },
+            "label": "RED EYE"
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "key-door",
+            "x": 530,
+            "y": 310,
+            "w": 18,
+            "h": 80
+          },
+          "center": {
+            "x": 539,
+            "y": 350
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "green-focus",
+        "type": "convexLens",
+        "x": 300,
+        "y": 265,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "id": "red-key-turn",
+        "type": "mirror",
+        "x": 220,
+        "y": 409,
+        "a": -0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "amber-exit-turn",
+        "type": "mirror",
+        "x": 735,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "amber-receiver",
+        "x": 735,
+        "y": 240,
+        "i": 1,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "purity": 0.9,
+          "minEnergy": 4,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-key-turn",
+        "x": 220,
+        "y": 409,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "green-focus",
+        "x": 300,
+        "y": 265,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "green-shutter",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "amber-exit-turn",
+        "type": "mirror",
+        "x": 735,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 237,
+    "puzzleSourceNumber": 237,
+    "nameTh": "รวมแสงสองสายเปิดตาเขียว",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "green-shutter",
+      "focus-gate"
+    ],
+    "designChanges": [
+      "focus-two-admitted-green-beams-to-power-a-live-eye",
+      "separate-amber-route-needs-the-live-door"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 2,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "focus-gate"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      2
+    ]
+  }
 ];

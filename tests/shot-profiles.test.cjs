@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 236 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 237 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -545,4 +545,43 @@ test('a centered green beam touching the shadow-room receiver is not a qualified
  assert.equal(S.mixHint(scene,p.result.bundle.receivers,[{status:'locked'}]),'');
  assert.equal(S.mixHint(scene,[{...p.result.bundle.receivers[0],contact:false}]),'');
  assert.equal(S.mixHint(scene,X.replay(scene).result.bundle.receivers),'');
+});
+
+test('the dual gate reports measured low green power and closes when the shutter cuts one source',()=>{
+ const scene=sourceAt(237),stages=[];
+ const final=X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+ assert.equal(stages[1].text,'GREEN EYE STILL DARK');
+ assert.equal(stages[2].text,'GREEN EYE NEEDS MORE POWER');
+ assert.equal(stages[2].gateOpen,false);
+ assert.equal(stages[3].text,'BOTH EYES LIT · AMBER STILL DARK');
+ assert.equal(stages[3].gateOpen,true);
+ assert.deepEqual(final.result.bundle.hits,[true]);
+ const closed=R.resolve(scene,[0,1],final.tools);
+ assert.deepEqual(closed.state,[0,0]);
+ assert.deepEqual(closed.sensors.map(s=>s.lit),[false,true]);
+ assert.deepEqual(closed.bundle.hits,[false]);
+ assert.equal(caption(scene,{room:closed.state,result:closed}).text,'GREEN EYE NEEDS MORE POWER');
+ for(let j=0;j<scene.actions.length;j++){
+  assert.deepEqual(X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==j)}).result.bundle.hits,[false]);
+ }
+});
+
+test('the rainbow names the confirmed colors and the missing color separately',()=>{
+ const scene=sourceAt(36),stages=[];
+ X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+ assert.ok(stages.some(s=>s.text==='RED + GREEN LIT'&&s.detail.startsWith('VIOLET STILL DARK')));
+ assert.equal(S.textForState({scene,hits:[false,true,true]}).text,'GREEN + VIOLET LIT');
+ assert.equal(S.textForState({scene,hits:2}).text,'RECEIVERS 2/3');
+});
+
+test('the two opening rooms label the dark side only from receiver flags and portrait positions',()=>{
+ const P=require('../src/portrait-layout.js');
+ for(const [source,color] of [[123,'RED'],[83,'GREEN']]){
+  const scene=sourceAt(source),stages=[];
+  assert.ok(P.project(scene.targets[0],scene.puzzle.levelId).x<P.project(scene.targets[1],scene.puzzle.levelId).x);
+  X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+  assert.ok(stages.some(s=>s.text==='LEFT '+color+' LIT · RIGHT STILL DARK'));
+  assert.equal(S.textForState({scene,hits:[false,true]}).text,'RIGHT '+color+' LIT · LEFT STILL DARK');
+  assert.equal(S.textForState({scene,hits:1}).text,'RECEIVERS 1/2');
+ }
 });
