@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 255 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 256 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1273,6 +1273,38 @@ test('three green-route rooms identify the physically dark receiver and preserve
   assert.equal(shade[1].text,a+' GREEN LIT · '+b+' STILL DARK');
   if(source===138)assert.equal(shade[1].detail,'KEY DARK · LATCH STILL OPEN');
   if(source===139)assert.ok(seen.some(([flags,c])=>flags[1]&&c.text===b+' GREEN LIT · '+a+' STILL DARK'));
+  assert.equal(caption(l,done,{complete:true}).kind,'success');
+ }
+});
+
+test('opposing beams preserve both straight receivers and need each reflected branch for the mix',()=>{
+ const l=sourceAt(256),stages=[];
+ const final=X.replay(l,{onStep(p){
+  stages.push([p.result.bundle.hits,caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)})]);
+ }});
+ assert.deepEqual(stages.map(([flags])=>flags),[[true,true,false],[true,true,false],[true,true,false],[true,true,true]]);
+ assert.equal(stages[1][1].text,'MIX RECEIVER STILL DARK');
+ assert.equal(stages[2][1].text,'MIX NEEDS BLUE');
+ assert.equal(stages[2][1].detail,'BOTH STRAIGHT ROUTES LIT');
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+ const reverse=[];const mirrorFirst=[l.actions[1],l.actions[2],l.actions[0]];
+ assert.equal(X.replay({...l,actions:mirrorFirst}).result.bundle.count,3);
+ assert.equal(X.replay({...l,actions:[l.actions[0],l.actions[2],l.actions[1]]},{onStep(p){
+  reverse.push(S.mixHint(l,p.result.bundle.receivers));
+ }}).result.bundle.count,3);
+ assert.equal(reverse[2],'MIX NEEDS RED');
+ for(const o of l.solution)assert.deepEqual(X.replay(l,{omitTool:o.id}).result.bundle.hits,[true,true,false]);
+});
+
+test('three branch rooms name the qualified and missing receivers by projected position',()=>{
+ for(const [source,text,detail] of [
+  [124,'MIDDLE STILL NEEDS GREEN','UPPER + LOWER LIT · RECEIVERS 2/3'],
+  [125,'MIDDLE STILL NEEDS RED','UPPER + LOWER LIT · RECEIVERS 2/3'],
+  [126,'UPPER STILL NEEDS BLUE','LOWER + MIDDLE LEFT LIT · RECEIVERS 2/3']
+ ]){
+  const l=sourceAt(source),seen=[];
+  const done=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  assert.ok(seen.some(c=>c.text===text&&c.detail===detail),JSON.stringify(seen));
   assert.equal(caption(l,done,{complete:true}).kind,'success');
  }
 });

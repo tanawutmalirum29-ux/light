@@ -7774,4 +7774,199 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Keep Both, Mix the Rest",
+    "source": {
+      "x": 114,
+      "y": 329,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 846,
+        "y": 361,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-guide",
+        "x": 396,
+        "y": 111,
+        "w": 40,
+        "h": 15
+      },
+      {
+        "id": "lower-guide",
+        "x": 538,
+        "y": 562,
+        "w": 76,
+        "h": 15
+      },
+      {
+        "id": "bottom-seam",
+        "x": 741,
+        "y": 428,
+        "w": 14,
+        "h": 72
+      },
+      {
+        "id": "roof-seam",
+        "x": 743,
+        "y": 197,
+        "w": 15,
+        "h": 74
+      }
+    ],
+    "controls": [],
+    "solution": [
+      {
+        "id": "crossing-split",
+        "type": "beamSplitter",
+        "x": 480,
+        "y": 345,
+        "a": -0.7853981633974483,
+        "halfLength": 42,
+        "placed": true
+      },
+      {
+        "id": "red-mix",
+        "type": "mirror",
+        "x": 464,
+        "y": 504,
+        "a": -1.0103964533424723,
+        "halfLength": 33,
+        "placed": true
+      },
+      {
+        "id": "blue-mix",
+        "type": "mirror",
+        "x": 496,
+        "y": 171,
+        "a": -1.9457723383642633,
+        "halfLength": 33,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "red-straight",
+        "x": 844,
+        "y": 329,
+        "i": 0,
+        "r": 20,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "blue-straight",
+        "x": 120,
+        "y": 361,
+        "i": 3,
+        "r": 20,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "mixed-side",
+        "x": 700,
+        "y": 390,
+        "r": 18,
+        "mode": "mixed",
+        "minReflections": 2,
+        "minSplits": 1,
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 5
+          },
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 5
+          }
+        ],
+        "ratio": [
+          0.8,
+          1.2
+        ],
+        "componentPurity": 0.9,
+        "precision": {
+          "coreRadius": 13
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "crossing-split",
+        "x": 480,
+        "y": 345,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-mix",
+        "x": 464,
+        "y": 504,
+        "a": -1.0103964533424723,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-mix",
+        "x": 496,
+        "y": 171,
+        "a": -1.9457723383642633,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 256,
+    "puzzleSourceNumber": 256,
+    "nameTh": "เก็บสองทางตรง ผสมทางแยก",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "keep-red-blue-through-branches-while-recombining-both-reflections",
+      "use-one-splitter-in-opposite-directions-for-three-outputs"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 2,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];
