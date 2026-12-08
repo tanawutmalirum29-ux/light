@@ -7365,4 +7365,204 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Save Red, Then Share It",
+    "source": {
+      "x": 114,
+      "y": 330,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 114,
+        "y": 204,
+        "a": 0,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "west-divider",
+        "x": 228,
+        "y": 249,
+        "w": 143,
+        "h": 17
+      },
+      {
+        "id": "lower-rib",
+        "x": 482,
+        "y": 407,
+        "w": 18,
+        "h": 118
+      },
+      {
+        "id": "top-baffle",
+        "x": 720,
+        "y": 112,
+        "w": 17,
+        "h": 91
+      }
+    ],
+    "controls": [
+      {
+        "id": "red-latch",
+        "label": "RED KEY",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "red-key",
+          "x": 375,
+          "y": 518,
+          "i": 0,
+          "r": 20,
+          "minReflections": 0,
+          "minSplits": 1,
+          "precision": {
+            "coreRadius": 15,
+            "purity": 0.88,
+            "minEnergy": 4,
+            "minBandEnergy": 2
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "red-gate",
+            "x": 596,
+            "y": 305,
+            "w": 18,
+            "h": 50
+          },
+          "center": {
+            "x": 605,
+            "y": 330
+          }
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-share",
+        "type": "beamSplitter",
+        "x": 375,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "halfLength": 38,
+        "placed": true
+      },
+      {
+        "id": "blue-drop",
+        "type": "mirror",
+        "x": 655,
+        "y": 204,
+        "a": -0.7853981633974483,
+        "halfLength": 38,
+        "placed": true
+      },
+      {
+        "id": "blue-to-mix",
+        "type": "mirror",
+        "x": 655,
+        "y": 461,
+        "a": -1.1223966107683525,
+        "halfLength": 38,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "red-blue-mix",
+        "x": 819,
+        "y": 330,
+        "i": 0,
+        "r": 27,
+        "minReflections": 0,
+        "mode": "mixed",
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 5
+          },
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 5
+          }
+        ],
+        "ratio": [
+          0.4,
+          0.68
+        ],
+        "componentPurity": 0.9,
+        "precision": {
+          "coreRadius": 22
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-share",
+        "x": 375,
+        "y": 330,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-drop",
+        "x": 655,
+        "y": 204,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-to-mix",
+        "x": 655,
+        "y": 461,
+        "a": -1.1223966107683525,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 254,
+    "puzzleSourceNumber": 254,
+    "nameTh": "ฝากแดงไว้แล้วแบ่งแสง",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "red-latch"
+    ],
+    "designChanges": [
+      "split-red-for-a-key-and-a-weaker-mix-branch",
+      "unequal-red-blue-recipe-keeps-the-splitter-relevant-after-the-key"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-latch"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

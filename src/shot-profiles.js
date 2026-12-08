@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 254:copy({hook:'HOW MUCH RED CAN THE MIX TAKE?',question:'Can red open the latch without overpowering the blue mix?',success:'The door remembers red. The receiver gets both colors in balance.'}),
  253:copy({hook:'WHICH ROUTE NEEDS BOTH PLATES?',question:'Can all three colors reach their receivers at the same time?',success:'Each plate opens its own route. Together they let green through.'}),
  252:copy({hook:'CAN OPPOSING BEAMS OPEN ONE DOOR?',question:'Can red and blue reach separate eyes while white takes its own path?',success:'Both eyes hold the door open and white reaches the exit.'}),
  251:copy({hook:'CAN BOTH BEAMS SHARE THE SAME BEND?',question:'Can red and blue pass both tunnels in opposite directions?',success:'Both beams use the same bend and reach their own receivers.'}),
@@ -185,6 +186,7 @@ function sharedRecipeHint(scene,measurements,visuals,color){
  return '';
 }
 const filterPathLabels=freeze({
+ 150:['BLUE','RED'],152:['BLUE','GREEN','RED'],153:['GREEN','RED','BLUE'],
  157:['RED','BLUE'],158:['BLUE','GREEN'],219:['GREEN','RED','BLUE'],248:['FORWARD RED','RETURN RED']
 });
 const bandNames=freeze(['RED','AMBER','GREEN','BLUE','VIOLET']);
@@ -205,6 +207,17 @@ function filterPathHint(scene,measurements,visuals,labels){
  return hints.join('|');
 }
 function mixHint(scene,measurements,visuals){
+ if(sourceFor(scene)===254){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0];
+  if(t?.mode!=='mixed'||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||!q.mixedCore)return '';
+  const [red,blue]=q.mixedCore,[a,b]=t.components;
+  if(red+blue<q.coreEnergy*t.componentPurity)return '';
+  if(red>=a.minEnergy&&blue<b.minEnergy)return 'MIX NEEDS BLUE';
+  if(blue>=b.minEnergy&&red<a.minEnergy)return 'MIX NEEDS RED';
+  if(red>=a.minEnergy&&blue>=b.minEnergy&&q.mixRatio>t.ratio[1])return 'TOO MUCH RED IN MIX';
+  return '';
+ }
+
  const filterPaths=filterPathLabels[sourceFor(scene)];
  if(filterPaths)return filterPathHint(scene,measurements,visuals,filterPaths);
  if(sourceFor(scene)===247){
@@ -351,6 +364,14 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===254&&flags?.[0]===false&&latches.length===1){
+  const {index}=latches[0],eye=list.find(q=>q.controlIndex===index&&q.sensorIndex===0);
+  if(room[index]===1&&eye){
+   const status=eye.lit?'RED KEY STORED':'KEY DARK · LATCH STILL OPEN';
+   return result(eye.lit?'gate':'memory',receiverCue||status,receiverCue?status:targets,{gateOpen:true});
+  }
+  if(eye?.lit===false&&room[index]===0)return result('ready','RED KEY STILL DARK',receiverCue||targets,{gateOpen:false});
  }
  if(source===253&&targetLit<targetTotal&&flags?.length===3){
   const a=controls.findIndex(c=>c.id==='feed-weight'&&c.kind==='weight'),b=controls.findIndex(c=>c.id==='exit-weight'&&c.kind==='weight');

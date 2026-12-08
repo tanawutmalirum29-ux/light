@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 253 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 254 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1210,5 +1210,41 @@ test('older pressure plates explain the difference between an open door and ligh
   assert.equal(caption(l,f,{complete:true}).kind,'success');
   const room=[l.controls[0].initial],result=R.resolve(l,room,f.tools);
   assert.equal(caption(l,{room,result}).text,released);
+ }
+});
+
+test('a red latch stays open without the splitter, but full-strength red then overpowers the blue',()=>{
+ const l=sourceAt(254),stages=[];
+ const done=X.replay(l,{onStep(p){
+  const q=p.result.bundle.receivers, cue=S.mixHint(l,q);
+  stages.push([p.room[0],p.result.bundle.hits[0],caption(l,p,{receiverCue:cue})]);
+ }});
+ assert.deepEqual(stages.map(s=>s.slice(0,2)),[[0,false],[1,false],[1,false],[1,true]]);
+ assert.equal(stages[1][2].text,'MIX NEEDS BLUE');
+ assert.equal(stages[1][2].detail,'RED KEY STORED');
+ assert.equal(caption(l,done,{complete:true}).kind,'success');
+ for(const o of l.solution)assert.equal(X.replay(l,{omitTool:o.id}).result.bundle.count,0);
+ const result=R.resolve(l,done.room,done.tools.filter(o=>o.id!=='red-share'));
+ assert.deepEqual(result.state,[1]);assert.equal(result.sensors[0].lit,false);
+ assert.equal(result.bundle.count,0);
+ const cue=S.mixHint(l,result.bundle.receivers);
+ assert.equal(cue,'TOO MUCH RED IN MIX');
+ assert.equal(caption(l,{room:result.state,result},{receiverCue:cue}).detail,'KEY DARK · LATCH STILL OPEN');
+ const reversed=X.replay({...l,actions:[...l.actions.slice(1),l.actions[0]]});
+ assert.equal(reversed.result.bundle.count,1);
+});
+test('focused but contaminated branches identify the wrong color without losing qualified output labels',()=>{
+ for(const [source,text,detail] of [
+  [150,'BLUE IN RED PATH','RECEIVERS 0/2'],
+  [152,'GREEN IN RED PATH','BLUE LIT'],
+  [153,'RED IN BLUE PATH','GREEN LIT']
+ ]){
+  const l=sourceAt(source),stages=[];
+  const final=X.replay(l,{onStep(p){
+   const q=p.result.bundle.receivers;stages.push([caption(l,p,{receiverCue:S.mixHint(l,q)}),q]);
+  }});
+  const match=stages.find(([c])=>c.text===text);assert.ok(match,JSON.stringify(stages.map(([c])=>c.text)));
+  assert.equal(match[0].detail,detail);assert.equal(S.mixHint(l,match[1].map(q=>({...q,focus:.3}))),'');
+  assert.equal(caption(l,final,{complete:true}).kind,'success');
  }
 });
