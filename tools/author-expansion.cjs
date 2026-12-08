@@ -5707,4 +5707,185 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Mix at the Crossing",
+    "source": {
+      "x": 113,
+      "y": 380,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 470,
+        "y": 572,
+        "a": -1.5707963267948966,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "corner-upper",
+        "x": 523,
+        "y": 212,
+        "w": 18,
+        "h": 91
+      },
+      {
+        "id": "corner-lower",
+        "x": 522,
+        "y": 458,
+        "w": 18,
+        "h": 111
+      }
+    ],
+    "controls": [
+      {
+        "kind": "tunnel",
+        "id": "mix-passage",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 602,
+          "y": 380
+        },
+        "a": 1.5707963267948966,
+        "length": 92,
+        "width": 62,
+        "aperture": 32
+      }
+    ],
+    "solution": [
+      {
+        "id": "shared-crossing",
+        "type": "beamSplitter",
+        "x": 470,
+        "y": 380,
+        "a": 0.7853981633974483,
+        "halfLength": 42,
+        "placed": true
+      },
+      {
+        "id": "far-fold",
+        "type": "mirror",
+        "x": 744,
+        "y": 380,
+        "a": -0.7853981633974483,
+        "halfLength": 36,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "near-mix",
+        "x": 470,
+        "y": 157,
+        "i": 0,
+        "r": 26,
+        "minReflections": 0,
+        "mode": "mixed",
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 5
+          },
+          {
+            "nm": 530,
+            "halfWidth": 12,
+            "minEnergy": 5
+          }
+        ],
+        "ratio": [
+          0.84,
+          1.2
+        ],
+        "componentPurity": 0.9,
+        "precision": {
+          "coreRadius": 21
+        }
+      },
+      {
+        "id": "far-mix",
+        "x": 744,
+        "y": 535,
+        "i": 0,
+        "r": 26,
+        "minReflections": 0,
+        "mode": "mixed",
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 5
+          },
+          {
+            "nm": 530,
+            "halfWidth": 12,
+            "minEnergy": 5
+          }
+        ],
+        "ratio": [
+          0.84,
+          1.2
+        ],
+        "componentPurity": 0.9,
+        "precision": {
+          "coreRadius": 21
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "shared-crossing",
+        "x": 470,
+        "y": 380,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "mix-passage",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "far-fold",
+        "x": 744,
+        "y": 380,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 246,
+    "puzzleSourceNumber": 246,
+    "nameTh": "ผสมสองทางที่จุดตัด",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "mix-passage"
+    ],
+    "designChanges": [
+      "combine-perpendicular-green-and-red-into-identical-mixes",
+      "rotate-the-far-passage-without-losing-the-near-recipe"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

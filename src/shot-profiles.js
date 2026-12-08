@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 246:copy({hook:'CAN ONE CROSSING MAKE TWO MATCHING MIXES?',question:'Can the same red and green mix reach both receivers?',success:'Both routes carry the same red and green mix.'}),
  245:copy({hook:'DOES THE KEY STILL WORK AFTER WHITE SPLITS?',question:'Can white open the latch before red and violet go their separate ways?',success:'The white key stayed stored. Red and violet reached their own receivers.'}),
  244:copy({hook:'CAN BLUE STAY LIT WHEN RED TURNS AWAY?',question:'Can you store the red key and redirect red without losing blue?',success:'Blue stayed lit. Red took the path its key unlocked.'}),
  243:copy({hook:'CAN YOU BORROW GREEN TWICE?',question:'Can red and green open the latch, then green reach the exit on its own?',success:'The latch kept the mixed key. Green took the exit.'}),
@@ -157,7 +158,28 @@ const latchMixCues=freeze({
  177:{index:0,need:0,text:'MIX NEEDS GREEN'},
  216:{index:1,need:0,text:'BALCONY MIX STILL NEEDS RED'}
 });
+const sharedRecipeColor=freeze({172:'GREEN',173:'RED',174:'BLUE'});
+function sharedRecipeHint(scene,measurements,visuals,color){
+ const state=[0,1].map(i=>{
+  const t=scene.targets?.[i],q=measurements?.[i],v=visuals?.[i];
+  if(t?.mode!=='mixed'||!q?.contact||!q.mixedCore)return '';
+  if(q.eligible||v?.qualifiesNow||v?.status==='locked')return 'lit';
+  const [other,shared]=q.mixedCore,[a,b]=t.components;
+  if(q.focus<.75||other<a.minEnergy||other+shared<q.coreEnergy*t.componentPurity)return '';
+  if(shared<b.minEnergy)return 'needs';
+  if(Number.isFinite(q.mixRatio)&&q.mixRatio<t.ratio[0])return 'excess';
+  return '';
+ });
+ const [first,second]=state;
+ if(first==='excess')return 'FIRST MIX HAS TOO MUCH '+color+(second==='needs'?'|SECOND MIX NEEDS '+color:'');
+ if(second==='excess')return 'SECOND MIX HAS TOO MUCH '+color+(first==='needs'?'|FIRST MIX NEEDS '+color:'');
+ if(first==='lit'&&second==='needs')return 'SECOND MIX NEEDS '+color;
+ if(second==='lit'&&first==='needs')return 'FIRST MIX NEEDS '+color;
+ return '';
+}
 function mixHint(scene,measurements,visuals){
+ const shared=sharedRecipeColor[sourceFor(scene)];
+ if(shared)return sharedRecipeHint(scene,measurements,visuals,shared);
  const latchMix=latchMixCues[sourceFor(scene)];
  if(latchMix){
   const {index,need,text}=latchMix,t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
@@ -487,6 +509,15 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const names=['RED','GREEN','VIOLET'];
   return result('color',names.filter((_,j)=>flags[j]).join(' + ')+' LIT',
    names.filter((_,j)=>!flags[j]).join(' + ')+' STILL DARK · '+targets);
+ }
+ if(source===246&&flags?.length===2&&targetLit===1&&controls[0]?.id==='mix-passage'){
+  if(flags[1])return result('progress','FAR MIX LIT · NEAR STILL DARK',targets);
+  return result('progress',room?.[0]===1?'MIX PASSAGE OPEN · FAR STILL DARK':'NEAR MIX LIT · FAR STILL DARK',targets);
+ }
+ if(sharedRecipeColor[source]&&receiverCue&&targetLit<targetTotal){
+  const [headline,other]=receiverCue.split('|');
+  const lit=flags?.[0]?'FIRST MIX LIT':flags?.[1]?'SECOND MIX LIT':'';
+  return result('color',headline,other||lit||targets);
  }
  if(source===238&&room?.length===1&&!targetLit&&controls[0]?.id==='slot-shutter')
   return result('ready',room[0]===1?'RETURN SLOT OPEN · RECEIVER DARK':'RETURN SLOT BLOCKED',targets);

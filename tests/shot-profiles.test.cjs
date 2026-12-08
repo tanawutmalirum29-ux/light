@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 245 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 246 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -906,5 +906,44 @@ test('three Spectrum rooms distinguish a remembered key from a dark receiver',()
    }
   }});
   assert.ok(states.length>0);assert.equal(caption(scene,done,{complete:true}).kind,'success');
+ }
+});
+
+test('a crossing splitter sustains two identical mixes, but the far route needs the tunnel and fold',()=>{
+ const scene=sourceAt(246),states=[];
+ const final=X.replay(scene,{onStep(p){
+  states.push({hits:p.result.bundle.hits,mix:p.result.bundle.receivers.map(q=>q.mixedCore),caption:caption(scene,p)});
+ }});
+ assert.deepEqual(states.map(s=>s.hits),[[false,false],[true,false],[true,false],[true,true]]);
+ for(const s of states.slice(1))assert.deepEqual(s.mix[0],states[1].mix[0]);
+ for(const [red,green] of final.result.bundle.receivers.map(q=>q.mixedCore))assert.ok(red>0&&Math.abs(red-green)<1e-9);
+ assert.equal(states[1].caption.text,'NEAR MIX LIT · FAR STILL DARK');
+ assert.equal(states[2].caption.text,'MIX PASSAGE OPEN · FAR STILL DARK');
+ assert.equal(caption(scene,final,{complete:true}).kind,'success');
+ for(let skip=0;skip<3;skip++)
+  assert.notDeepEqual(X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==skip)}).result.bundle.hits,[true,true]);
+ assert.notDeepEqual(X.replay({...scene,extraSources:[]}).result.bundle.hits,[true,true]);
+ assert.notDeepEqual(X.replay({...scene,source:{...scene.source,power:0}}).result.bundle.hits,[true,true]);
+ assert.deepEqual(R.resolve(scene,[0],final.tools).bundle.hits,[true,false]);
+});
+
+test('shared-color feedback distinguishes excess, absence and a completed recipe',()=>{
+ for(const [source,color] of [[172,'GREEN'],[173,'RED'],[174,'BLUE']]){
+  const scene=sourceAt(source),seen=[];
+  X.replay(scene,{onStep(p,_,i){
+   const measurements=p.result.bundle.receivers,cue=S.mixHint(scene,measurements),shown=caption(scene,p,{receiverCue:cue});
+   seen.push({i,shown,cue,measurements});
+  }});
+  const stage=seen.find(s=>s.shown.text==='FIRST MIX HAS TOO MUCH '+color);
+  assert.ok(stage);assert.equal(stage.shown.detail,'SECOND MIX NEEDS '+color);
+  const faint=stage.measurements.map((q,i)=>i===0?{...q,focus:.3}:q);
+  assert.equal(S.mixHint(scene,faint),'');
+  const reversed=stage.measurements.slice().reverse();
+  assert.equal(S.mixHint(scene,reversed),'SECOND MIX HAS TOO MUCH '+color+'|FIRST MIX NEEDS '+color);
+  if(source===173){
+   const lit=seen.find(s=>s.shown.text==='SECOND MIX NEEDS RED');
+   assert.ok(lit);assert.equal(lit.shown.detail,'FIRST MIX LIT');
+  }
+  assert.equal(seen.at(-1).cue,'');
  }
 });
