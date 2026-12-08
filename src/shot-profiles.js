@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 244:copy({hook:'CAN BLUE STAY LIT WHEN RED TURNS AWAY?',question:'Can you store the red key and redirect red without losing blue?',success:'Blue stayed lit. Red took the path its key unlocked.'}),
  243:copy({hook:'CAN YOU BORROW GREEN TWICE?',question:'Can red and green open the latch, then green reach the exit on its own?',success:'The latch kept the mixed key. Green took the exit.'}),
  242:copy({hook:'WHY IS BRIGHT RED STILL NOT ENOUGH?',question:'Can you make the red beam both strong and clean?',success:'Both red beams reach the core. The filter keeps green out.'}),
  241:copy({hook:'CAN ONE LENS SEND TWO COLORS APART?',question:'Can you keep the red eye lit and spread blue through its own window?',success:'The diverging lens feeds both eyes. Amber passes the open door.'}),
@@ -273,6 +274,14 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===244&&latches.length===1&&flags?.length===2&&targetLit===1){
+  const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
+  const open=room?.[index]===1;
+  if(flags[1])return result('progress','RED EXIT LIT · BLUE STILL DARK',targets,{gateOpen:open});
+  if(open&&eye?.lit===true)return result('gate','BLUE LIT · RED KEY STORED',targets,{gateOpen:true});
+  if(open&&eye?.lit===false)return result('memory','BLUE STILL LIT · RED DOOR REMEMBERS',targets,{gateOpen:true});
+  if(!open)return result('progress','BLUE LIT · RED KEY STILL DARK',targets,{gateOpen:false});
+ }
  if(source===243&&latches.length===1&&!targetLit){
   const {index,c}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
   const mix=eye?.receiver?.mixedCore,want=c.sensor.components;
@@ -465,6 +474,14 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  if((source===123||source===83)&&flags?.length===2&&targetLit===1){
   const color=source===123?'RED':'GREEN';
   return result('progress',flags[0]?'LEFT '+color+' LIT · RIGHT STILL DARK':'RIGHT '+color+' LIT · LEFT STILL DARK',targets);
+ }
+ if((source===73||source===98)&&flags?.length===2&&targetLit===1){
+  const [first,second]=source===73?['UPPER RECEIVER','LOWER RECEIVER']:['NEAR RECEIVER','TUNNEL ROUTE'];
+  return result('progress',flags[0]?first+' LIT · '+second+' DARK':second+' LIT · '+first+' DARK',targets);
+ }
+ if(source===81&&flags?.length===3&&targetLit===2){
+  const names=['LEFT','MIDDLE','RIGHT'],dark=flags.findIndex(x=>x!==true);
+  return result('progress',names[dark]+' RECEIVER STILL DARK','TWO ROUTES LIT · '+targets);
  }
  if(source===84&&flags?.length===3&&targetLit>0&&targetLit<3){
   const outer=Number(flags[0]===true)+Number(flags[2]===true);

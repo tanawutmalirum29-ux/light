@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 243 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 244 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -818,5 +818,47 @@ test('older mix-and-latch captions name the measured missing color without losin
   assert.deepEqual(seen,indices);
   assert.equal(S.mixHint(scene,final.result.bundle.receivers),'');
   assert.equal(caption(scene,final,{complete:true}).kind,'success');
+ }
+});
+
+test('the curved mirror leaves blue lit while the red key switches to the exit',()=>{
+ const scene=sourceAt(244),states=[];
+ const done=X.replay(scene,{onStep(p){
+  states.push({caption:caption(scene,p),hits:p.result.bundle.hits,blue:p.result.bundle.receivers[0].guided[3],
+   key:p.result.sensors[0].lit,latch:p.room[1]});
+ }});
+ assert.deepEqual(states.map(s=>s.hits),[[false,false],[true,false],[true,false],[true,true]]);
+ assert.deepEqual(states.map(s=>s.key),[false,true,false,false]);
+ assert.deepEqual(states.map(s=>s.latch),[0,1,1,1]);
+ assert.ok(states[1].blue>0);assert.equal(states[2].blue,states[1].blue);assert.equal(states[3].blue,states[1].blue);
+ assert.equal(states[1].caption.text,'BLUE LIT · RED KEY STORED');
+ assert.equal(states[2].caption.text,'BLUE STILL LIT · RED DOOR REMEMBERS');
+ assert.equal(caption(scene,done,{complete:true}).kind,'success');
+ const aimedBack=R.resolve(scene,[0,1],done.tools);
+ assert.deepEqual(aimedBack.bundle.hits,[true,false]);assert.ok(aimedBack.sensors[0].lit);
+ const flat={...scene,solution:scene.solution.map(t=>t.id==='curve'?{...t,type:'mirror'}:t)};
+ assert.notDeepEqual(X.replay(flat).result.bundle.hits,[true,true]);
+ for(let skip=0;skip<3;skip++)
+  assert.notDeepEqual(X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==skip)}).result.bundle.hits,[true,true]);
+ const skippedKey=R.resolve(scene,[1,0],done.tools);
+ assert.deepEqual(skippedKey.state,[1,0]);assert.deepEqual(skippedKey.bundle.hits,[true,false]);
+});
+
+test('receiver captions follow the actual partial solve in three curved-mirror rooms',()=>{
+ const P=require('../src/portrait-layout.js');
+ for(const [source,expected,flipped,alternate] of [
+  [73,'LOWER RECEIVER LIT · UPPER RECEIVER DARK',[true,false],'UPPER RECEIVER LIT · LOWER RECEIVER DARK'],
+  [81,'RIGHT RECEIVER STILL DARK',[false,true,true],'LEFT RECEIVER STILL DARK'],
+  [98,'NEAR RECEIVER LIT · TUNNEL ROUTE DARK',[false,true],'TUNNEL ROUTE LIT · NEAR RECEIVER DARK']
+ ]){
+  const scene=sourceAt(source),states=[],id=catalog.order.find(i=>L[i]===scene);
+  const points=scene.targets.map(t=>P.project(t,id));
+  if(source===73)assert.ok(points[0].y<points[1].y,'positions reflect portrait projection');
+  if(source===81)assert.ok(points[0].x<points[1].x&&points[1].x<points[2].x,'positions reflect portrait projection');
+  const solved=X.replay(scene,{onStep(p){states.push(caption(scene,p));}});
+  assert.ok(states.some(s=>s.text===expected));assert.equal(caption(scene,solved,{complete:true}).kind,'success');
+  assert.equal(S.textForState({scene,hits:flipped}).text,alternate);
+  const numeric=flipped.filter(Boolean).length;
+  assert.equal(S.textForState({scene,hits:numeric}).text,'RECEIVERS '+numeric+'/'+scene.targets.length);
  }
 });

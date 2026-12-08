@@ -5309,4 +5309,199 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "The Mirror Keeps One Beam",
+    "source": {
+      "x": 456,
+      "y": 225,
+      "a": 1.5707963267948966,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 504,
+        "y": 258,
+        "a": 1.5707963267948966,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "left-rim",
+        "x": 335,
+        "y": 282,
+        "w": 18,
+        "h": 177
+      },
+      {
+        "id": "right-divider",
+        "x": 640,
+        "y": 259,
+        "w": 16,
+        "h": 234
+      },
+      {
+        "id": "door-top",
+        "x": 640,
+        "y": 100,
+        "w": 16,
+        "h": 91
+      }
+    ],
+    "controls": [
+      {
+        "id": "red-lamp",
+        "kind": "source",
+        "sourceIndex": 0,
+        "anchor": {
+          "x": 456,
+          "y": 225
+        },
+        "angles": [
+          1.5707963267948966,
+          0
+        ],
+        "initial": 0,
+        "answer": 1
+      },
+      {
+        "id": "memory-key",
+        "kind": "latch",
+        "sensor": {
+          "id": "red-key",
+          "x": 396,
+          "y": 255,
+          "i": 0,
+          "r": 19,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 14,
+            "purity": 0.88,
+            "minEnergy": 3,
+            "minBandEnergy": 2
+          },
+          "label": "RED KEY"
+        },
+        "door": {
+          "wall": {
+            "id": "red-portal",
+            "x": 640,
+            "y": 191,
+            "w": 16,
+            "h": 68
+          },
+          "center": {
+            "x": 648,
+            "y": 225
+          }
+        },
+        "initial": 0,
+        "answer": 1
+      }
+    ],
+    "solution": [
+      {
+        "id": "curve",
+        "type": "convexMirror",
+        "x": 480,
+        "y": 445,
+        "a": -1.5707963267948966,
+        "placed": true
+      },
+      {
+        "id": "exit-turn",
+        "type": "mirror",
+        "x": 765,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "blue-kept",
+        "x": 560,
+        "y": 267,
+        "i": 3,
+        "r": 19,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "red-exit",
+        "x": 765,
+        "y": 118,
+        "i": 0,
+        "r": 19,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "curve",
+        "x": 480,
+        "y": 445,
+        "a": -1.5707963267948966,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "red-lamp",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "exit-turn",
+        "x": 765,
+        "y": 225,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 244,
+    "puzzleSourceNumber": 244,
+    "nameTh": "กระจกที่รักษาลำแสงเดิม",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "red-lamp",
+      "memory-key"
+    ],
+    "designChanges": [
+      "one-curved-mirror-separates-parallel-color-beams",
+      "turn-only-red-after-storing-the-key-and-preserve-blue"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 1,
+        "controls": [
+          "memory-key"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];
