@@ -4183,4 +4183,163 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "Back Through One Slot",
+    "source": {
+      "x": 125,
+      "y": 204,
+      "a": 0.3333715032988643,
+      "bandpass": 470
+    },
+    "walls": [
+      {
+        "id": "upper-wall",
+        "x": 374,
+        "y": 80,
+        "w": 22,
+        "h": 199
+      },
+      {
+        "id": "middle-wall",
+        "x": 374,
+        "y": 320,
+        "w": 22,
+        "h": 160
+      },
+      {
+        "id": "lower-wall",
+        "x": 374,
+        "y": 521,
+        "w": 22,
+        "h": 99
+      }
+    ],
+    "controls": [
+      {
+        "id": "slot-shutter",
+        "kind": "gate",
+        "initial": 0,
+        "answer": 1,
+        "label": "SHUTTER",
+        "anchor": {
+          "x": 385,
+          "y": 405
+        },
+        "doors": [
+          {
+            "wall": {
+              "id": "lower-slot-wall",
+              "x": 374,
+              "y": 480,
+              "w": 22,
+              "h": 41
+            },
+            "center": {
+              "x": 385,
+              "y": 500.5
+            }
+          },
+          {
+            "wall": {
+              "id": "slot-wall",
+              "x": 374,
+              "y": 279,
+              "w": 22,
+              "h": 41
+            },
+            "center": {
+              "x": 385,
+              "y": 299.5
+            }
+          }
+        ]
+      }
+    ],
+    "solution": [
+      {
+        "id": "turn-up",
+        "type": "mirror",
+        "x": 665,
+        "y": 391,
+        "a": -2.1895087385429126,
+        "halfLength": 36,
+        "placed": true
+      },
+      {
+        "id": "turn-back",
+        "type": "mirror",
+        "x": 665,
+        "y": 207,
+        "a": -0.9630689746055323,
+        "halfLength": 36,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "x": 153,
+        "y": 397,
+        "r": 18,
+        "i": 3,
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 12,
+          "purity": 0.86,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "slot-shutter",
+        "value": 1
+      },
+      {
+        "id": "turn-up",
+        "x": 665,
+        "y": 391,
+        "a": -2.1895087385429126,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "turn-back",
+        "x": 665,
+        "y": 207,
+        "a": -0.9630689746055323,
+        "kind": "optic",
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 238,
+    "puzzleSourceNumber": 238,
+    "nameTh": "กลับทางช่องเดิม",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "slot-shutter"
+    ],
+    "designChanges": [
+      "one-opening-serves-opposite-directions",
+      "two-spaced-strokes-in-the-same-slot"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
+    ]
+  }
 ];

@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 238:copy({hook:'CAN BLUE COME BACK THROUGH THE SAME SLOT?',question:'Can you send blue through the opening and return it through that same slot?',success:'Blue uses the same opening twice and reaches the receiver back on the starting side.'}),
  237:copy({hook:'IS ONE GREEN BEAM ENOUGH TO OPEN THE DOOR?',question:'Can you power the green eye, keep the red eye lit and send amber through the door?',success:'Both eyes keep the door open, and amber reaches the receiver.'}),
  236:copy({hook:'CAN LIGHT CROSS ITS OWN PATH?',question:'Can you carry the return branch through the floor slot and keep the straight receiver lit?',success:'The return beam crosses the first beam. Both receivers stay lit.'}),
  18:copy({hook:'WHICH SHUTTER LEADS TO VIOLET?',question:'Can you open a passage for violet and guide it around the next corner?',success:'Violet clears the open passage and reaches the receiver.'}),
@@ -363,6 +364,12 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const names=['RED','GREEN','VIOLET'];
   return result('color',names.filter((_,j)=>flags[j]).join(' + ')+' LIT',
    names.filter((_,j)=>!flags[j]).join(' + ')+' STILL DARK · '+targets);
+ }
+ if(source===238&&room?.length===1&&!targetLit&&controls[0]?.id==='slot-shutter')
+  return result('ready',room[0]===1?'RETURN SLOT OPEN · RECEIVER DARK':'RETURN SLOT BLOCKED',targets);
+ if((source===82||source===85||source===86)&&flags?.length===2&&targetLit===1){
+  const leftLit=flags[source===82?1:0];
+  return result('progress',leftLit?'LEFT ROUTE LIT · RIGHT STILL DARK':'RIGHT ROUTE LIT · LEFT STILL DARK',targets);
  }
  if((source===123||source===83)&&flags?.length===2&&targetLit===1){
   const color=source===123?'RED':'GREEN';

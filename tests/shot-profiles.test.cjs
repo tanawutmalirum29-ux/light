@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 237 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 238 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -583,5 +583,40 @@ test('the two opening rooms label the dark side only from receiver flags and por
   assert.ok(stages.some(s=>s.text==='LEFT '+color+' LIT · RIGHT STILL DARK'));
   assert.equal(S.textForState({scene,hits:[false,true]}).text,'RIGHT '+color+' LIT · LEFT STILL DARK');
   assert.equal(S.textForState({scene,hits:1}).text,'RECEIVERS 1/2');
+ }
+});
+
+test('the nominal blue beam crosses the same slot in both directions without merging at its center',()=>{
+ const scene=sourceAt(238),states=[];
+ const solved=X.replay(scene,{onStep(p){states.push(caption(scene,p));}});
+ assert.equal(states[0].text,'RETURN SLOT BLOCKED');
+ assert.equal(states[1].text,'RETURN SLOT OPEN · RECEIVER DARK');
+ assert.deepEqual(solved.result.bundle.hits,[true]);
+ const x=385,slot=scene.controls[0].doors[1].wall;
+ const segments=solved.result.bundle.samples.filter(s=>s.nm===470&&s.offset===0).flatMap(s=>s.segments);
+ const crossings=segments.filter(s=>(s.a.x-x)*(s.b.x-x)<0)
+  .map(s=>[Math.sign(s.b.x-s.a.x),s.a.y+(s.b.y-s.a.y)*(x-s.a.x)/(s.b.x-s.a.x)]);
+ assert.deepEqual(crossings.map(([direction])=>direction),[1,-1]);
+ assert.ok(crossings.every(([,y])=>y>slot.y&&y<slot.y+slot.h));
+ assert.ok(Math.abs(crossings[0][1]-crossings[1][1])>=15,'two visually separated strokes');
+ const closed=R.resolve(scene,[0],solved.tools);
+ assert.deepEqual(closed.bundle.hits,[false]);
+ for(let j=0;j<scene.actions.length;j++){
+  assert.deepEqual(X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==j)}).result.bundle.hits,[false]);
+ }
+});
+
+test('three Chain Reaction rooms identify the dark side in actual portrait coordinates during either partial solve',()=>{
+ const P=require('../src/portrait-layout.js');
+ const left='LEFT ROUTE LIT · RIGHT STILL DARK',right='RIGHT ROUTE LIT · LEFT STILL DARK';
+ for(const [source,leftIndex,authored] of [[82,1,right],[85,0,left],[86,0,right]]){
+  const scene=sourceAt(source),stages=[];
+  assert.ok(P.project(scene.targets[leftIndex],scene.puzzle.levelId).x<P.project(scene.targets[1-leftIndex],scene.puzzle.levelId).x);
+  X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
+  assert.ok(stages.some(s=>s.text===authored));
+  assert.equal(S.textForState({scene,hits:[leftIndex===0,leftIndex===1]}).text,left);
+  assert.equal(S.textForState({scene,hits:[leftIndex===1,leftIndex===0]}).text,right);
+  assert.equal(S.textForState({scene,hits:1}).text,'RECEIVERS 1/2');
+  assert.equal(stages.at(-1).targetLit,2);
  }
 });
