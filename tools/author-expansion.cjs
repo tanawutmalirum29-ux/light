@@ -8642,4 +8642,170 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Let the Other Color Through",
+    "source": {
+      "x": 122,
+      "y": 287,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 846,
+        "y": 313,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "left-cap",
+        "x": 230,
+        "y": 192,
+        "w": 18,
+        "h": 61
+      },
+      {
+        "id": "red-guide",
+        "x": 479,
+        "y": 351,
+        "w": 17,
+        "h": 91
+      },
+      {
+        "id": "far-cap",
+        "x": 636,
+        "y": 409,
+        "w": 74,
+        "h": 17
+      },
+      {
+        "id": "lower-cap",
+        "x": 339,
+        "y": 541,
+        "w": 91,
+        "h": 17
+      }
+    ],
+    "controls": [],
+    "solution": [
+      {
+        "id": "red-coat",
+        "type": "redDichroic",
+        "x": 548,
+        "y": 287,
+        "a": -0.7853981633974483,
+        "halfLength": 44,
+        "placed": true
+      },
+      {
+        "id": "blue-coat",
+        "type": "blueDichroic",
+        "x": 350,
+        "y": 287,
+        "a": -0.7853981633974483,
+        "halfLength": 44,
+        "placed": true
+      },
+      {
+        "id": "red-return",
+        "type": "mirror",
+        "x": 548,
+        "y": 499,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "blue-branch",
+        "x": 376,
+        "y": 152,
+        "i": 3,
+        "r": 20,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "red-return-end",
+        "x": 232,
+        "y": 499,
+        "i": 0,
+        "r": 20,
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "blue-coat",
+        "x": 350,
+        "y": 287,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-coat",
+        "x": 548,
+        "y": 287,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-return",
+        "x": 548,
+        "y": 499,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 260,
+    "puzzleSourceNumber": 260,
+    "nameTh": "ให้สีอีกฝั่งผ่านกระจก",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "opposed-beams-each-cross-one-coating-and-reflect-from-the-other",
+      "return-red-after-a-second-reflection-without-blocking-blue"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

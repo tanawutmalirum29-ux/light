@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 260:copy({hook:'CAN A MIRROR LET THE OTHER COLOR THROUGH?',question:'Can each coated mirror turn one color and let the other through?',success:'Each color passes one coating and reflects from the other.'}),
  259:copy({hook:'WHICH KEY NEEDS TO STAY LIT?',question:'Can you store red, then keep the live gate open for amber?',success:'Red stayed stored. The live gate stayed lit and amber got through.'}),
  258:copy({hook:'CAN ONE GREEN BEAM SERVE TWO RECIPES?',question:'Can you add the right amount of green to both mixes?',success:'Both recipes get just enough green.'}),
  257:copy({hook:'CAN ONE SCREEN PASS THE BEAM TWICE?',question:'Can blue get out and back through the screen to join red?',success:'Blue passes both openings and joins red at the receiver.'}),
@@ -231,6 +232,14 @@ function dualRecipeHint(scene,measurements,visuals,names){
  return missing.length?missing[0][0]+' NEEDS '+missing[0][1]:'';
 }
 function mixHint(scene,measurements,visuals){
+ if(sourceFor(scene)===29){
+  const t=scene.targets?.[1],q=measurements?.[1],v=visuals?.[1],blue=q?.bands?.[3]??0,limits=q?.thresholds;
+  if(t?.minReflections>=2&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&
+    q.focus>=.6&&limits&&q.purity>=limits.purity&&blue>=limits.minEnergy&&q.guided?.[3]<.1*blue)
+   return 'BLUE ARRIVES · RETURN PATH NEEDED';
+  return '';
+ }
+
  if(sourceFor(scene)===200){
   const q=measurements?.[1],v=visuals?.[1],limits=q?.thresholds,guided=q?.guided?.[2]??0;
   if(!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||!limits)return '';
@@ -414,6 +423,19 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===260&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'BLUE BRANCH LIT · RED RETURN DARK':'RED RETURN LIT · BLUE BRANCH DARK',targets);
+ if(source===29&&flags?.length===2&&targetLit===1){
+  if(receiverCue&&flags[0])return result('color',receiverCue,'RED RECEIVER LIT');
+  return result('progress',flags[0]?'RED LIT · BLUE RETURN STILL DARK':'BLUE RETURN LIT · RED STILL DARK',targets);
+ }
+ if(source===31&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'RED LIT · GREEN STILL DARK':'GREEN LIT · RED STILL DARK',targets);
+ if(source===35&&flags?.length===2&&targetLit===1&&room?.length===1){
+  const open=room[0]===controls[0]?.answer;
+  return result('progress',flags[0]?'GREEN LIT · VIOLET STILL DARK':'VIOLET LIT · GREEN STILL DARK',
+   flags[0]?(open?'VIOLET SLOT OPEN':'VIOLET SLOT CLOSED'):targets,{gateOpen:open});
  }
  if(source===259&&room?.length===3&&!targetLit){
   if(!room[0])return result('ready','RED KEY NOT STORED','AMBER ROUTE CLOSED',{gateOpen:false});

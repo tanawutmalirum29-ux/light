@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 259 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 260 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1402,6 +1402,36 @@ test('older green routes report actual dark locations or extra colors at the cor
   const l=sourceAt(source),seen=[];
   const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}).text);}});
   for(const label of labels)assert.ok(seen.includes(label),JSON.stringify(seen));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('each beam passes the other coating and replacing either coating with a flat mirror blocks the opposite color',()=>{
+ const l=sourceAt(260),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.result.bundle.hits,caption(l,p)]);}});
+ assert.deepEqual(stages.map(([h])=>h),[[false,false],[true,false],[true,false],[true,true]]);
+ assert.equal(stages[1][1].text,'BLUE BRANCH LIT · RED RETURN DARK');
+ const reverse=[];const other=X.replay({...l,actions:[l.actions[1],l.actions[2],l.actions[0]]},{onStep(p){reverse.push(caption(l,p).text);}});
+ assert.equal(reverse[2],'RED RETURN LIT · BLUE BRANCH DARK');
+ assert.equal(other.result.bundle.count,2);
+ assert.deepEqual(R.resolve(l,[],f.tools.map(o=>o.id==='red-coat'?{...o,type:'mirror'}:o)).bundle.hits,[false,true]);
+ assert.deepEqual(R.resolve(l,[],f.tools.map(o=>o.id==='blue-coat'?{...o,type:'mirror'}:o)).bundle.hits,[true,false]);
+ for(const [id,flags] of [['blue-coat',[false,true]],['red-coat',[true,false]],['red-return',[true,false]]])
+  assert.deepEqual(X.replay(l,{omitTool:id}).result.bundle.hits,flags);
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older spectrum rooms separate missing routes, slot position, and blue contact without the required return',()=>{
+ for(const [source,labels] of [
+  [29,['BLUE ARRIVES · RETURN PATH NEEDED','RED LIT · BLUE RETURN STILL DARK']],
+  [31,['RED LIT · GREEN STILL DARK']],
+  [35,['GREEN LIT · VIOLET STILL DARK']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}));}});
+  for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
+  if(source===35)for(const d of ['VIOLET SLOT OPEN','VIOLET SLOT CLOSED'])
+   assert.ok(seen.some(c=>c.text===labels[0]&&c.detail===d));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
