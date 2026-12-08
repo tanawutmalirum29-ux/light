@@ -4342,4 +4342,173 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Send Blue Aside, Add Green",
+    "source": {
+      "x": 105,
+      "y": 340,
+      "a": 0,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 132,
+        "y": 340,
+        "a": 0,
+        "bandpass": 470,
+        "power": 0.85
+      },
+      {
+        "x": 515,
+        "y": 163,
+        "a": 1.5707963267948966,
+        "bandpass": 530,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "between-blue-and-green",
+        "x": 405,
+        "y": 80,
+        "w": 18,
+        "h": 214
+      },
+      {
+        "id": "right-separator",
+        "x": 610,
+        "y": 425,
+        "w": 19,
+        "h": 195
+      }
+    ],
+    "solution": [
+      {
+        "id": "blue-diversion",
+        "type": "blueDichroic",
+        "x": 330,
+        "y": 340,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 38
+      },
+      {
+        "id": "green-injection",
+        "type": "greenDichroic",
+        "x": 515,
+        "y": 340,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 38
+      },
+      {
+        "id": "mix-output-turn",
+        "type": "mirror",
+        "x": 730,
+        "y": 340,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 38
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "blue-output",
+        "x": 330,
+        "y": 143,
+        "i": 3,
+        "r": 19,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 14,
+          "purity": 0.86,
+          "minEnergy": 4,
+          "minBandEnergy": 3
+        }
+      },
+      {
+        "id": "red-green-output",
+        "x": 730,
+        "y": 528,
+        "i": 0,
+        "r": 20,
+        "minReflections": 1,
+        "mode": "mixed",
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 6
+          },
+          {
+            "nm": 530,
+            "halfWidth": 12,
+            "minEnergy": 6
+          }
+        ],
+        "ratio": [
+          0.82,
+          1.22
+        ],
+        "componentPurity": 0.88,
+        "precision": {
+          "coreRadius": 15
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "mix-output-turn",
+        "x": 730,
+        "y": 340,
+        "a": -0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "green-injection",
+        "x": 515,
+        "y": 340,
+        "a": -0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "blue-diversion",
+        "x": 330,
+        "y": 340,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 239,
+    "puzzleSourceNumber": 239,
+    "nameTh": "แยกน้ำเงินเติมเขียว",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "controls": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [],
+    "designChanges": [
+      "green-coating-adds-green-to-the-shared-route",
+      "blue-coating-cleans-the-mix-and-lights-a-second-receiver"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1
+    ]
+  }
 ];

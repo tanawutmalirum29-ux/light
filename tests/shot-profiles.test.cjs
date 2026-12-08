@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 238 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 239 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -619,4 +619,43 @@ test('three Chain Reaction rooms identify the dark side in actual portrait coord
   assert.equal(S.textForState({scene,hits:1}).text,'RECEIVERS 1/2');
   assert.equal(stages.at(-1).targetLit,2);
  }
+});
+
+test('blue diversion creates two working receivers and distinguishes missing green from contamination',()=>{
+ const scene=sourceAt(239),stages=[],ratios=[];
+ const solved=X.replay(scene,{onStep(p){
+  stages.push(S.mixHint(scene,p.result.bundle.receivers));
+  ratios.push(p.result.bundle.receivers[1].mixRatio);
+ }});
+ assert.deepEqual(stages,['','MORE GREEN NEEDED','BLUE IN THE RED-GREEN MIX','']);
+ assert.equal(ratios[2],1);
+ assert.deepEqual(solved.result.bundle.hits,[true,true]);
+ assert.ok(solved.result.bundle.receivers[0].guided[3]>0);
+ assert.equal(solved.result.bundle.receivers[1].guided[3],0);
+ for(const tool of scene.solution)assert.ok(X.replay(scene,{omitTool:tool.id}).result.bundle.count<2);
+});
+
+test('single recipes name the missing measured component only until the mix qualifies',()=>{
+ for(const [source,color] of [[161,'GREEN'],[165,'BLUE']]){
+  const scene=sourceAt(source),stages=[];
+  X.replay(scene,{onStep(p){stages.push(S.mixHint(scene,p.result.bundle.receivers));}});
+  assert.deepEqual(stages,['','','MORE '+color+' NEEDED','']);
+ }
+});
+
+test('the printworks separates missing blue from green contamination and preserves live first-recipe status',()=>{
+ const scene=sourceAt(180),stages=[];
+ X.replay(scene,{onStep(p){
+  const q=p.result.bundle.receivers,cue=S.mixHint(scene,q);
+  stages.push(caption(scene,p,{receiverCue:cue}));
+  if(cue==='GREEN IN THE SECOND MIX'){
+   assert.equal(S.mixHint(scene,[q[0],{...q[1],mixRatio:10}]),'');
+   assert.equal(S.mixHint(scene,[q[0],{...q[1],focus:.12}]),'');
+  }
+ }});
+ assert.equal(stages[1].text,'SECOND MIX NEEDS BLUE');
+ assert.equal(stages[2].text,'GREEN IN THE SECOND MIX');
+ assert.ok(stages[1].detail.startsWith('FIRST MIX LIT'));
+ assert.ok(stages[2].detail.startsWith('FIRST MIX LIT'));
+ assert.equal(stages.at(-1).targetLit,2);
 });

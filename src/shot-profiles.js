@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 239:copy({hook:'CAN BLUE LEAVE THE MIX AND STILL DO A JOB?',question:'Can red and green share one receiver while blue reaches its own?',success:'Red and green arrive without blue, and blue powers the other receiver.'}),
+ 161:copy({hook:'BLUE ARRIVES. WHERE IS GREEN?',question:'Can green join the blue signal already at the core?',success:'Green and blue meet at the core.'}),
+ 165:copy({hook:'CAN BLUE JOIN RED AT THE CORE?',question:'Can you bring blue to the core without cutting the red signal?',success:'Red and blue stay together at the core.'}),
+ 180:copy({hook:'CAN TWO RECIPES SHARE THE SAME LIGHT?',question:'Can you keep the first mix lit and clean up the second?',success:'Red and green power one recipe, and red and blue power the other.'}),
  238:copy({hook:'CAN BLUE COME BACK THROUGH THE SAME SLOT?',question:'Can you send blue through the opening and return it through that same slot?',success:'Blue uses the same opening twice and reaches the receiver back on the starting side.'}),
  237:copy({hook:'IS ONE GREEN BEAM ENOUGH TO OPEN THE DOOR?',question:'Can you power the green eye, keep the red eye lit and send amber through the door?',success:'Both eyes keep the door open, and amber reaches the receiver.'}),
  236:copy({hook:'CAN LIGHT CROSS ITS OWN PATH?',question:'Can you carry the return branch through the floor slot and keep the straight receiver lit?',success:'The return beam crosses the first beam. Both receivers stay lit.'}),
@@ -126,7 +130,7 @@ function forLevel(scene){
 }
 
 // These rooms diagnose real color signals, never incidental contact or glow.
-const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE'],195:['RED','GREEN'],205:['RED','GREEN'],175:['RED','GREEN']});
+const mixColors=freeze({160:['RED','GREEN'],167:['GREEN','BLUE'],170:['GREEN','BLUE'],168:['RED','BLUE'],166:['RED','GREEN'],171:['RED','BLUE'],169:['RED','GREEN'],162:['RED','BLUE'],195:['RED','GREEN'],205:['RED','GREEN'],175:['RED','GREEN'],161:['GREEN','BLUE'],165:['RED','BLUE'],180:['RED','BLUE'],239:['RED','GREEN']});
 const powerColors=freeze({133:'GREEN',134:'RED',135:'GREEN',227:'RED',230:'GREEN',202:'YELLOW',37:'GREEN',47:'GREEN'});
 function powerHint(t,q,color,includeWeakBand=false){
  const limits=q.thresholds,band=q.bands?.[t.i],guided=q.guided?.[t.i];
@@ -139,7 +143,7 @@ function powerHint(t,q,color,includeWeakBand=false){
  return color+' SIGNAL TOO WEAK';
 }
 function mixHint(scene,measurements,visuals){
- const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205?1:0;
+ const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205||source===180||source===239?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
  if(source===1){
   const band=t?.i,qBand=q?.bands?.[band]??0,guided=q?.guided?.[band]??0;
@@ -182,6 +186,16 @@ function mixHint(scene,measurements,visuals){
  }
  if(t.mode!=='mixed'||!q.mixedCore)return '';
  const [a,b]=q.mixedCore,thresholds=t.components.map(c=>c.minEnergy);
+ if(source===180||source===239){
+  if(q.focus<.75)return '';
+  if(a>=thresholds[0]&&b<thresholds[1])return source===180?'SECOND MIX NEEDS BLUE':'MORE GREEN NEEDED';
+  const impurity=q.guided?.[source===180?2:3]??0;
+  if(a>=thresholds[0]&&b>=thresholds[1]&&q.mixRatio>=t.ratio[0]&&q.mixRatio<=t.ratio[1]&&
+   a+b<q.coreEnergy*t.componentPurity&&impurity>=.2*q.coreEnergy&&a+b>=(q.coreEnergy-impurity)*t.componentPurity){
+   return source===180?'GREEN IN THE SECOND MIX':'BLUE IN THE RED-GREEN MIX';
+  }
+  return '';
+ }
  if(source===171&&a>=thresholds[0]&&b>=thresholds[1]&&a+b<q.coreEnergy*t.componentPurity&&
   q.mixRatio>=t.ratio[0]&&q.mixRatio<=t.ratio[1]&&(q.bands?.[2]??0)>=.2*q.energy){
   return 'GREEN POLLUTES THE RED-BLUE MIX';
@@ -430,6 +444,10 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  if((source===193||source===194)&&flags?.length===2&&targetLit===1&&!receiverCue){
   return result('color',flags[0]?'RED LIT · GREEN STILL DARK':'GREEN LIT · RED STILL DARK',targets);
  }
+ if(source===180&&receiverCue&&targetLit<targetTotal)
+  return result('color',receiverCue,flags?.[0]?'FIRST MIX LIT · '+targets:targets);
+ if(source===239&&receiverCue&&targetLit<targetTotal)
+  return result('color',receiverCue,flags?.[0]?'BLUE ROUTE LIT · '+targets:targets);
  if(receiverCue&&targetLit<targetTotal){
   if(source===230&&receiverCue==='GREEN ARRIVES · MORE POWER NEEDED')return result('power',receiverCue,'BRING BOTH BRANCHES TOGETHER');
   if(powerColors[source]&&receiverCue===powerColors[source]+' SIGNAL TOO WEAK'){
