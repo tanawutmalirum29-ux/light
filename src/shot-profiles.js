@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 240:copy({hook:'WHICH DOOR STAYS OPEN WHEN THE LIGHT GOES DARK?',question:'Can you store the red key, switch off the live gate and still send amber to the receiver?',success:'The live gate closes, but the latch remembers the red key and amber reaches the receiver.'}),
+ 183:copy({hook:'CAN ONE LAMP OPEN A DOOR AND REACH THE BUOY?',question:'Can you store the key and steer green to the buoy without losing the open door?',success:'The door remembers the key. Green reaches the buoy.'}),
+ 184:copy({hook:'WHERE DOES THE INSPECTION LIGHT NEED TO GO?',question:'Can you reach the key first, then return the lamp to the exit route?',success:'The key goes dark but the latch stays open for the exit beam.'}),
+ 185:copy({hook:'CAN THE KEY STAY STORED WHEN THE LAMP TURNS?',question:'Can you guide the lamp to the key without losing the route to the exit?',success:'The lamp returns to the exit and the latch stays open.'}),
  239:copy({hook:'CAN BLUE LEAVE THE MIX AND STILL DO A JOB?',question:'Can red and green share one receiver while blue reaches its own?',success:'Red and green arrive without blue, and blue powers the other receiver.'}),
  161:copy({hook:'BLUE ARRIVES. WHERE IS GREEN?',question:'Can green join the blue signal already at the core?',success:'Green and blue meet at the core.'}),
  165:copy({hook:'CAN BLUE JOIN RED AT THE CORE?',question:'Can you bring blue to the core without cutting the red signal?',success:'Red and blue stay together at the core.'}),
@@ -279,6 +283,26 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  }
  const duals=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='dual'&&c.sensors?.length);
  const observed=(i,j)=>list.some(s=>s?.controlIndex===i&&s.sensorIndex===j&&typeof s.lit==='boolean');
+ if((source===183||source===184||source===185)&&latches.length===1&&!targetLit){
+  const index=controls.findIndex(c=>c.id==='emitter'&&c.kind==='source'),key=latches[0].index;
+  if(index>=0&&observed(key,0)&&Number.isInteger(room[index])){
+   const exitAimed=room[index]===1,stored=room[key]===1,on=sensorLit(key,0);
+   if(!stored)return result('ready',exitAimed?'EXIT ROUTE AIMED · LATCH LOCKED':
+    on?'KEY LIT · LATCH LOCKED':'KEY ROUTE AIMED · KEY STILL DARK',targets,{gateOpen:false});
+   return result(on?'gate':'memory',exitAimed?'KEY STORED · EXIT STILL DARK':'KEY STORED · EXIT ROUTE NOT AIMED',
+    on?'LATCH OPEN':'KEY DARK · LATCH STILL OPEN',{gateOpen:true});
+  }
+ }
+ if(source===240&&duals.length===1&&latches.length===1){
+  const live=duals[0].index,key=latches[0].index;
+  if(observed(key,0)&&duals[0].c.sensors.every((_,j)=>observed(live,j))){
+   const open=room[live]===1,stored=room[key]===1,lit=[0,1].filter(j=>sensorLit(live,j)).length;
+   if(stored&&open)return result('gate','LIVE GATE OPEN · RED KEY STORED',targets,{gateOpen:true});
+   if(stored)return result('memory','LIVE GATE CLOSED · LATCH STILL OPEN',
+    sensorLit(key,0)?targets:'RED KEY DARK · '+targets,{gateOpen:true});
+   if(lit===1)return result('sensors',sensorLit(live,0)?'BLUE EYE STILL DARK':'GREEN EYE STILL DARK',targets,{lit,total:2,gateOpen:false});
+  }
+ }
  if(source===233&&latches.length===1&&observed(latches[0].index,0)){
   const key=latches[0].index,blueMode=room?.[0]===0;
   const dark=!sensorLit(key,0);

@@ -4511,4 +4511,228 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "The Gate Goes Dark",
+    "source": {
+      "x": 103,
+      "y": 215,
+      "a": 0,
+      "bandpass": 530,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 115,
+        "y": 323,
+        "a": 0,
+        "bandpass": 470,
+        "power": 1
+      },
+      {
+        "x": 119,
+        "y": 403,
+        "a": 0,
+        "bandpass": 650,
+        "power": 1
+      },
+      {
+        "x": 116,
+        "y": 497,
+        "a": 0,
+        "bandpass": 590,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "wall-a",
+        "x": 320,
+        "y": 265,
+        "w": 185,
+        "h": 16
+      },
+      {
+        "id": "wall-b",
+        "x": 625,
+        "y": 444,
+        "w": 187,
+        "h": 16
+      }
+    ],
+    "controls": [
+      {
+        "kind": "rail",
+        "id": "signal-shutter",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 420,
+            "y": 497
+          },
+          {
+            "x": 420,
+            "y": 215
+          }
+        ],
+        "size": {
+          "w": 22,
+          "h": 92
+        }
+      },
+      {
+        "kind": "dual",
+        "id": "live-eyes",
+        "initial": 0,
+        "answer": 0,
+        "sensors": [
+          {
+            "x": 738,
+            "y": 215,
+            "r": 16,
+            "i": 2,
+            "label": "GREEN EYE"
+          },
+          {
+            "x": 565,
+            "y": 139,
+            "r": 16,
+            "i": 3,
+            "minReflections": 1,
+            "label": "BLUE EYE"
+          }
+        ],
+        "door": {
+          "id": "live-red-door",
+          "x": 655,
+          "y": 375,
+          "w": 18,
+          "h": 56
+        },
+        "doorLabel": "LIVE GATE"
+      },
+      {
+        "kind": "latch",
+        "id": "memory-key",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "x": 800,
+          "y": 403,
+          "r": 16,
+          "i": 0,
+          "label": "RED KEY"
+        },
+        "door": {
+          "id": "remembered-amber-door",
+          "x": 650,
+          "y": 465,
+          "w": 18,
+          "h": 64
+        },
+        "doorLabel": "LATCH"
+      }
+    ],
+    "solution": [
+      {
+        "id": "blue-eye-turn",
+        "type": "mirror",
+        "x": 565,
+        "y": 323,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "halfLength": 38
+      },
+      {
+        "id": "amber-down",
+        "type": "mirror",
+        "x": 725,
+        "y": 497,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "halfLength": 38
+      }
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "amber-end",
+        "x": 725,
+        "y": 580,
+        "r": 20,
+        "i": 1,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 15,
+          "purity": 0.85,
+          "minEnergy": 2,
+          "minBandEnergy": 1.3
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "blue-eye-turn",
+        "x": 565,
+        "y": 323,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "signal-shutter",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "amber-down",
+        "x": 725,
+        "y": 497,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "revision": "cinematic-216-1",
+    "displayNumber": 240,
+    "puzzleSourceNumber": 240,
+    "nameTh": "ประตูหนึ่งดับอีกบานจำแสง",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "requiredControlIds": [
+      "signal-shutter",
+      "live-eyes",
+      "memory-key"
+    ],
+    "designChanges": [
+      "a-shutter-turns-a-live-gate-off-after-storing-the-key",
+      "stored-key-keeps-the-amber-route-open"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "live-eyes",
+          "memory-key"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "handoff",
+        "receivers": 0,
+        "controls": [
+          "memory-key"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ]
+  }
 ];

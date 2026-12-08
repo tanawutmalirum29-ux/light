@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 239 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 240 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -658,4 +658,35 @@ test('the printworks separates missing blue from green contamination and preserv
  assert.ok(stages[1].detail.startsWith('FIRST MIX LIT'));
  assert.ok(stages[2].detail.startsWith('FIRST MIX LIT'));
  assert.equal(stages.at(-1).targetLit,2);
+});
+
+test('the shutter closes the live gate without clearing the latched amber door',()=>{
+ const scene=sourceAt(240),stages=[],sensorStates=[];
+ const solved=X.replay(scene,{onStep(p){stages.push(caption(scene,p));sensorStates.push(p.result.sensors.map(s=>s.lit));}});
+ assert.equal(stages[0].text,'BLUE EYE STILL DARK');
+ assert.equal(stages[1].text,'LIVE GATE OPEN · RED KEY STORED');
+ assert.equal(stages[2].text,'LIVE GATE CLOSED · LATCH STILL OPEN');
+ assert.ok(stages[2].detail.startsWith('RED KEY DARK'));
+ assert.deepEqual(sensorStates,[[true,false,false],[true,true,true],[false,true,false],[false,true,false]]);
+ assert.deepEqual(solved.room,[1,0,1]);
+ assert.deepEqual(solved.result.bundle.hits,[true]);
+ for(let j=0;j<scene.actions.length;j++)assert.deepEqual(
+  X.replay({...scene,actions:scene.actions.filter((_,i)=>i!==j)}).result.bundle.hits,[false]);
+});
+
+test('the lamp rooms distinguish the key aim and the exit aim without assuming mirror order',()=>{
+ for(const source of [183,184,185]){
+  const scene=sourceAt(source),pose=X.initial(scene);
+  X.resolve(scene,pose);
+  assert.equal(caption(scene,pose).text,'EXIT ROUTE AIMED · LATCH LOCKED');
+  X.apply(scene,pose,{kind:'control',id:'emitter',value:0});
+  assert.equal(caption(scene,pose).text,source===183?'KEY STORED · EXIT ROUTE NOT AIMED':'KEY ROUTE AIMED · KEY STILL DARK');
+  if(source!==183)X.apply(scene,pose,scene.actions[0]);
+  assert.equal(caption(scene,pose).text,'KEY STORED · EXIT ROUTE NOT AIMED');
+  if(source!==183)pose.tools.forEach(t=>{t.placed=false;});
+  X.apply(scene,pose,{kind:'control',id:'emitter',value:1});
+  if(source===183)assert.equal(caption(scene,pose).text,'KEY STORED · EXIT STILL DARK');
+  const done=X.replay(scene);
+  assert.equal(caption(scene,done,{complete:true}).kind,'success');
+ }
 });
