@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 262 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 263 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1490,6 +1490,33 @@ test('old tunnel rooms report a measured missing return, dark receiver, or conta
   const l=sourceAt(source),seen=[];
   const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}).text);}});
   for(const label of labels)assert.ok(seen.includes(label),JSON.stringify(seen));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one weight stores red, then opens blue independently of the red window',()=>{
+ const l=sourceAt(263),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.bundle.hits,p.result.sensors.map(q=>q.lit),caption(l,p)]);}});
+ assert.deepEqual(stages.map(([,h])=>h),[[false,false],[false,false],[false,false],[false,true],[true,true]]);
+ assert.match(stages[2][3].text,/KEY STORED/);assert.equal(stages[3][3].detail,'KEY DARK · LATCH STILL OPEN');
+ function perms(a){return a.length?a.flatMap((v,i)=>perms(a.filter((_,j)=>j!==i)).map(t=>[v,...t])):[[]];}
+ assert.equal(perms(l.actions).filter(actions=>X.replay({...l,actions}).result.bundle.count===2).length,8);
+ for(let i=0;i<4;i++)assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,2);
+ for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+  const actions=l.actions.map((a,i)=>i!==1?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+  assert.equal(X.replay({...l,actions}).result.bundle.count,2);
+ }
+ assert.deepEqual(R.resolve(l,[1,1,1],f.tools).bundle.hits,[true,false]);
+ assert.deepEqual(R.resolve(l,[2,1,0],f.tools).bundle.hits,[false,true]);
+ assert.deepEqual(R.resolve(l,[2,1,1],[]).bundle.hits,[true,true]);
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older weight handoffs distinguish red latch memory from the actual missing routes',()=>{
+ for(const [source,labels] of [[118,['KEY STORED · EXIT DARK']],[119,['KEY STORED · BOTH ROUTES DARK','KEY STORED · RETURN STILL DARK']],[144,['TWO RED ROUTES LIT · THIRD DARK']]]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

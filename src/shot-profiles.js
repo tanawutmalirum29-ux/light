@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 263:copy({hook:'CAN ONE WEIGHT WORK TWO DOORS?',question:'Can red keep its key while the same weight opens the blue route?',success:'Red keeps its key. The weight opens blue, and red clears the window.'}),
  262:copy({hook:'CAN TWO TUNNELS SHARE ONE RAINBOW?',question:'Can red travel straight while violet reaches the upper receiver?',success:'Red goes straight through. Violet turns upward to its receiver.'}),
  261:copy({hook:'CAN BOTH LAMPS KEEP TWO ROUTES ALIVE?',question:'Can each lamp keep its receiver lit and help amber through?',success:'Red and blue keep both eyes lit. Amber gets through.'}),
  260:copy({hook:'CAN A MIRROR LET THE OTHER COLOR THROUGH?',question:'Can each coated mirror turn one color and let the other through?',success:'Each color passes one coating and reflects from the other.'}),
@@ -533,6 +534,30 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
    return result(eye.lit?'gate':'memory',receiverCue||status,receiverCue?status:targets,{gateOpen:true});
   }
   if(eye?.lit===false&&room[index]===0)return result('ready','RED KEY STILL DARK',receiverCue||targets,{gateOpen:false});
+ }
+ if((source===118||source===119||source===144||source===263)&&latches.length===1&&targetLit<targetTotal){
+  const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0),open=room[index]===1;
+  const dark=eye?.lit===false,kind=dark?'memory':'gate',status=dark?'KEY DARK · LATCH STILL OPEN':'KEY STORED';
+  if(source===263&&flags?.length===2){
+   const weight=controls.findIndex(c=>c.id==='one-weight'),rail=controls.findIndex(c=>c.id==='red-window');
+   if(weight>=0&&rail>=0){
+    if(!open)return result('ready',flags[1]?'BLUE LIT · RED KEY NOT STORED':'RED KEY NOT STORED',targets,{gateOpen:false});
+    if(flags[0])return result(kind,'RED LIT · BLUE STILL DARK',status,{gateOpen:true});
+    if(flags[1])return result(kind,room[rail]===controls[rail].answer?'BLUE LIT · RED STILL DARK':'BLUE LIT · RED WINDOW CLOSED',status,{gateOpen:true});
+    if(room[rail]!==controls[rail].answer)
+     return result(kind,'KEY STORED · RED WINDOW CLOSED',room[weight]===controls[weight].answer?targets:'BLUE PLATE NOT PRESSED',{gateOpen:true});
+   }
+  }
+  if(open&&source===118)return result(kind,dark?'KEY DARK · LATCH STILL OPEN':'KEY STORED · EXIT DARK',dark?'EXIT STILL DARK':targets,{gateOpen:true});
+  if(open&&source===119&&flags?.length===2){
+   const cue=flags[0]?'KEY STORED · RETURN STILL DARK':flags[1]?'KEY STORED · DIRECT STILL DARK':'KEY STORED · BOTH ROUTES DARK';
+   return result(kind,cue,dark?status:targets,{gateOpen:true});
+  }
+  if(open&&source===144&&flags?.length===3&&targetLit>0){
+   const names=['FIRST','SECOND','THIRD'],missing=names.filter((_,i)=>!flags[i]);
+   const cue=targetLit===2?'TWO RED ROUTES LIT · '+missing[0]+' DARK':'ONE RED ROUTE LIT · '+missing.join(' + ')+' DARK';
+   return result(kind,cue,status,{gateOpen:true});
+  }
  }
  if(source===253&&targetLit<targetTotal&&flags?.length===3){
   const a=controls.findIndex(c=>c.id==='feed-weight'&&c.kind==='weight'),b=controls.findIndex(c=>c.id==='exit-weight'&&c.kind==='weight');

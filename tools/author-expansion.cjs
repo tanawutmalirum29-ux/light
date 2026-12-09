@@ -9239,4 +9239,284 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "The Weight Has Another Job",
+    "source": {
+      "x": 102,
+      "y": 300,
+      "bandpass": 650,
+      "a": 0
+    },
+    "extraSources": [
+      {
+        "x": 104,
+        "y": 508,
+        "bandpass": 470,
+        "a": 0
+      }
+    ],
+    "walls": [
+      {
+        "id": "red-key-left-guide",
+        "x": 35,
+        "y": 212,
+        "w": 304,
+        "h": 18
+      },
+      {
+        "id": "red-key-right-guide",
+        "x": 391,
+        "y": 212,
+        "w": 534,
+        "h": 18
+      },
+      {
+        "id": "red-latch-top",
+        "x": 688,
+        "y": 227,
+        "w": 18,
+        "h": 46
+      },
+      {
+        "id": "red-latch-bottom",
+        "x": 688,
+        "y": 327,
+        "w": 18,
+        "h": 52
+      }
+    ],
+    "controls": [
+      {
+        "id": "one-weight",
+        "kind": "weight",
+        "stops": [
+          {
+            "x": 188,
+            "y": 413
+          },
+          {
+            "x": 289,
+            "y": 413
+          },
+          {
+            "x": 388,
+            "y": 413
+          }
+        ],
+        "initial": 1,
+        "answer": 2,
+        "plates": [
+          {
+            "stop": 0,
+            "door": {
+              "wall": {
+                "id": "key-supply-door",
+                "x": 339,
+                "y": 212,
+                "w": 52,
+                "h": 18
+              },
+              "center": {
+                "x": 365,
+                "y": 221
+              }
+            }
+          },
+          {
+            "stop": 2,
+            "door": {
+              "wall": {
+                "id": "blue-plate-door",
+                "x": 505,
+                "y": 484,
+                "w": 18,
+                "h": 48
+              },
+              "center": {
+                "x": 514,
+                "y": 508
+              }
+            }
+          }
+        ],
+        "label": "COUNTERWEIGHT"
+      },
+      {
+        "id": "remember-red",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "door": {
+          "wall": {
+            "id": "latched-red-door",
+            "x": 688,
+            "y": 273,
+            "w": 18,
+            "h": 54
+          },
+          "center": {
+            "x": 697,
+            "y": 300
+          }
+        },
+        "sensor": {
+          "id": "red-key",
+          "x": 365,
+          "y": 152,
+          "i": 0,
+          "r": 22,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 18,
+            "purity": 0.88,
+            "minEnergy": 3,
+            "minBandEnergy": 2
+          }
+        },
+        "label": "RED LATCH"
+      },
+      {
+        "id": "red-window",
+        "kind": "rail",
+        "stops": [
+          {
+            "x": 540,
+            "y": 300
+          },
+          {
+            "x": 540,
+            "y": 363
+          }
+        ],
+        "initial": 0,
+        "answer": 1,
+        "size": {
+          "w": 24,
+          "h": 160
+        },
+        "holes": [
+          {
+            "x": -12,
+            "y": -76,
+            "w": 24,
+            "h": 26
+          }
+        ],
+        "label": "RED WINDOW"
+      }
+    ],
+    "solution": [
+      {
+        "id": "return-proof-split",
+        "type": "beamSplitter",
+        "x": 365,
+        "y": 300,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredControlIds": [
+      "one-weight",
+      "remember-red",
+      "red-window"
+    ],
+    "requiredTypes": [],
+    "targets": [
+      {
+        "id": "latched-red-exit",
+        "x": 824,
+        "y": 300,
+        "i": 0,
+        "r": 22,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "blue-exit",
+        "x": 805,
+        "y": 508,
+        "i": 3,
+        "r": 22,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.88,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "one-weight",
+        "value": 0
+      },
+      {
+        "kind": "optic",
+        "id": "return-proof-split",
+        "x": 365,
+        "y": 300,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "one-weight",
+        "value": 2
+      },
+      {
+        "kind": "control",
+        "id": "red-window",
+        "value": 1
+      }
+    ],
+    "displayNumber": 263,
+    "puzzleSourceNumber": 263,
+    "revision": "cinematic-216-1",
+    "nameTh": "ตุ้มน้ำหนักทำงานสองหน้าที่",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "use-the-red-key-plate-before-reusing-weight-for-blue",
+      "open-an-independent-red-shutter-with-no-required-timing"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "remember-red"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": [
+          "one-weight"
+        ]
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": [
+          "red-window"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      3
+    ]
+  }
 ];
