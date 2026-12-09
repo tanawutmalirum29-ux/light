@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 272:copy({hook:'WHICH EYE NEEDS THE STRONGER BEAM?',question:'Can one green lamp keep both eyes on and still light the exit?',success:'Two green eyes hold the gate open. The last branch reaches the exit.'}),
  271:copy({hook:'WHERE CAN THE EXTRA GREEN GO?',question:'Can you focus a red–green mix and send the excess green to another receiver?',success:'The mix is in balance. The spare green has its own path.'}),
  270:copy({hook:'CAN THE MIRROR LEAVE THE KEY BEHIND?',question:'Can red and blue store a key before the same mirror sends blue out?',success:'The latch remembered the mix. Blue reached the exit.'}),
  269:copy({hook:'WHICH BEAM TAKES THE DETOUR?',question:'Which door will you hold open, and how will the other beam get around?',success:'One beam goes through its door. The other goes around.'}),
@@ -392,6 +393,17 @@ function mixHint(scene,measurements,visuals){
  }
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205||source===180||source===239?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+ if(source===38||source===53){
+  const limit=q?.thresholds,green=q?.guided?.[2]??0;
+  if(!q?.contact||!limit||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.purity<limit.purity||green<1||
+   q.bandEnergy>=limit.minBandEnergy)return '';
+  if(source===38){
+   if(green>=limit.minBandEnergy&&q.focus<.75)return 'GREEN AT THE RIM · CENTER IT';
+   if(green<limit.minBandEnergy&&q.focus>=.45)return 'GREEN REACHES · MORE POWER NEEDED';
+   return '';
+  }
+  return powerHint(t,q,'GREEN',true)?'FOCUSED GREEN · NEEDS MORE POWER':'';
+ }
  if(source===91){
   const green=q?.bands?.[2]??0,limits=q?.thresholds;
   return t?.minReflections>=2&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&limits&&
@@ -506,6 +518,17 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===272&&targetLit===0){
+  const gate=controls.findIndex(c=>c.id==='green-eyes'),rail=controls.findIndex(c=>c.id==='quarter-shutter');
+  if(gate>=0&&rail>=0){
+   const strong=sensorLit(gate,0),small=sensorLit(gate,1),blocked=room[rail]===controls[rail].initial;
+   if(strong&&small&&room[gate]===1)return result('gate','BOTH EYES LIT · EXIT STILL DARK',targets,{gateOpen:true});
+   if(strong&&!small)return result('progress',blocked?'STRONG EYE LIT · SHUTTER CLOSED':'STRONG EYE LIT · SMALL EYE DARK',blocked?'SMALL EYE DARK':'BOTH EYES MUST STAY ON',{gateOpen:false});
+   if(small&&!strong)return result('progress','SMALL EYE LIT · STRONG EYE DARK','GATE STILL CLOSED',{gateOpen:false});
+  }
+ }
+ if(source===80&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[1]?'LOWER LEFT LIT · UPPER RIGHT DARK':'UPPER RIGHT LIT · LOWER LEFT DARK',targets);
  if(source===271&&flags?.length===2&&targetLit<2){
   if(receiverCue)return result('color',receiverCue,flags[1]?'SPARE GREEN PATH LIT':'SPARE GREEN PATH DARK');
   if(flags[0])return result('progress','MIX READY · SPARE GREEN PATH DARK',targets);

@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 271 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 272 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1841,4 +1841,44 @@ test('old optical paths distinguish real portrait exits from tunnel and key stat
   if(source===211)assert.equal(seen.find(x=>x.text===events[1]).detail,'SCREEN OPEN');
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
+});
+
+test('a strong green branch opens one eye and two smaller branches supply the second eye and the exit',()=>{
+ const l=sourceAt(272),seen=[];
+ const f=X.replay(l,{onStep(p){seen.push([p.room.slice(),p.result.sensors.map(s=>s.lit),p.result.bundle.count,caption(l,p).text]);}});
+ assert.deepEqual(seen.map(s=>s.slice(0,3)),[
+  [[0,0],[false,false],0],[[0,0],[false,false],0],[[0,0],[true,false],0],[[0,0],[true,false],0],[[1,1],[true,true],1]
+ ]);
+ assert.equal(seen[2][3],'STRONG EYE LIT · SHUTTER CLOSED');
+ const energy=f.result.sensors.map(s=>s.receiver.bandEnergy),exit=f.result.bundle.receivers[0].bandEnergy;
+ assert.ok(energy[0]>1.8*energy[1]&&Math.abs(exit-energy[1])<.01);
+ for(let j=0;j<4;j++)assert.equal(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,0);
+ const reverse=X.replay({...l,actions:[3,0,2,1].map(i=>l.actions[i])},{onStep(p,a,i){
+  if(i===2)assert.equal(caption(l,p).text,'SMALL EYE LIT · STRONG EYE DARK');
+ }});
+ assert.equal(reverse.result.bundle.count,1);
+ for(const [closed,expected] of [[0,[true,false]],[1,[true,true]]]){
+  const p=R.resolve(l,[closed,1],f.tools);
+  assert.deepEqual(p.sensors.map(s=>s.lit),expected);
+  assert.equal(p.bundle.count,closed);
+  assert.equal(p.state[1],closed,'live gate follows the small eye instead of remembering it');
+ }
+ for(let j=0;j<3;j++)for(const dx of [-2,0,2])for(const dy of [-2,0,2])for(const da of [-.01,0,.01]){
+  const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+  assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('the mezzanine names the unlit portrait receiver and two green focus rooms distinguish contact from meeting power',()=>{
+ for(const [source,want] of [[80,'LOWER LEFT LIT · UPPER RIGHT DARK'],[38,'GREEN REACHES · MORE POWER NEEDED'],[53,'FOCUSED GREEN · NEEDS MORE POWER']]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){const cue=S.mixHint(l,p.result.bundle.receivers);seen.push(caption(l,p,{receiverCue:cue}).text);}});
+  assert.equal(seen[0].includes(want),false);
+  assert.ok(seen.includes(want),JSON.stringify([source,seen]));
+  assert.equal(S.mixHint(l,f.result.bundle.receivers),'');
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+ const l=sourceAt(38),p=X.replay({...l,actions:l.actions.slice(0,1)}),q=p.result.bundle.receivers[0];
+ assert.equal(S.mixHint(l,[q],[{status:'locked',qualifiesNow:true}]),'');
 });

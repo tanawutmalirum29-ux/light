@@ -11193,4 +11193,233 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Save the Strong Branch",
+    "nameTh": "เก็บลำแรงไว้เปิดประตู",
+    "source": {
+      "x": 105,
+      "y": 335,
+      "a": 0,
+      "bandpass": 530
+    },
+    "extraSources": [],
+    "walls": [
+      {
+        "id": "fork-upper-sill",
+        "x": 354,
+        "y": 229,
+        "w": 165,
+        "h": 15
+      },
+      {
+        "id": "fork-lower-sill",
+        "x": 310,
+        "y": 427,
+        "w": 154,
+        "h": 15
+      },
+      {
+        "id": "gate-top",
+        "x": 710,
+        "y": 254,
+        "w": 18,
+        "h": 52
+      },
+      {
+        "id": "gate-bottom",
+        "x": 710,
+        "y": 364,
+        "w": 18,
+        "h": 56
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "quarter-shutter",
+      "green-eyes"
+    ],
+    "displayNumber": 272,
+    "puzzleSourceNumber": 272,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "quarter-shutter",
+        "kind": "rail",
+        "label": "QUARTER SHUTTER",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 554,
+            "y": 435
+          },
+          {
+            "x": 646,
+            "y": 435
+          }
+        ],
+        "size": {
+          "w": 35,
+          "h": 22
+        }
+      },
+      {
+        "id": "green-eyes",
+        "label": "TWO GREEN EYES",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "strong-eye",
+            "label": "STRONG EYE",
+            "x": 471,
+            "y": 150,
+            "i": 2,
+            "r": 23,
+            "minReflections": 1,
+            "minSplits": 1,
+            "precision": {
+              "coreRadius": 17,
+              "purity": 0.86,
+              "minEnergy": 7.7,
+              "minBandEnergy": 7.7
+            }
+          },
+          {
+            "id": "low-eye",
+            "label": "SMALL EYE",
+            "x": 554,
+            "y": 558,
+            "i": 2,
+            "r": 22,
+            "minReflections": 1,
+            "minSplits": 2,
+            "precision": {
+              "coreRadius": 17,
+              "purity": 0.86,
+              "minEnergy": 3.2,
+              "minBandEnergy": 3.2
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "two-eyes-door",
+            "x": 710,
+            "y": 306,
+            "w": 18,
+            "h": 58
+          },
+          "center": {
+            "x": 719,
+            "y": 335
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "One green beam divides into a half-power key, a quarter-power key and a quarter-power exit.",
+      "A moving shutter blocks only the weak key. Both keys must stay lit while the remainder reaches the exit."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "high-branch",
+        "type": "beamSplitter",
+        "x": 275,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "high-turn",
+        "type": "mirror",
+        "x": 275,
+        "y": 150,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "low-branch",
+        "type": "beamSplitter",
+        "x": 554,
+        "y": 335,
+        "a": -0.7853981633974483,
+        "halfLength": 33,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "quarter-exit",
+        "x": 824,
+        "y": 335,
+        "r": 22,
+        "i": 2,
+        "minSplits": 2,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "minEnergy": 3.2,
+          "minBandEnergy": 3.2,
+          "purity": 0.86
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "high-branch",
+        "x": 275,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "high-turn",
+        "x": 275,
+        "y": 150,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "low-branch",
+        "x": 554,
+        "y": 335,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "quarter-shutter",
+        "value": 1
+      }
+    ]
+  }
 ];

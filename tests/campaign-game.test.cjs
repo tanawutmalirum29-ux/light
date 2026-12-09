@@ -54,7 +54,7 @@ for(const id of g.LightCampaignOrder){
 }
 
 test('a dark latched key survives save/restore and undo restores the previous move',()=>{
- const id=271,l=g.LightLevels[id];selectLevel(id,false); // Original v3 latch room remains a snapshot-compatible fixture.
+ const id=272,l=g.LightLevels[id];selectLevel(id,false); // Original v3 latch room remains a snapshot-compatible fixture.
  const actions=g.LightCampaignReplay.actionsFor(l);manualAction(actions[0],l);step(3);
  const latch=l.controls.findIndex(c=>c.kind==='latch');assert.equal(get().room[latch],1);
  const keyTool=get().objects[0];tap(keyTool);set('toola',O.angleDiff(0,keyTool.a+.15+P.angleFor(id))*180/Math.PI);step();
@@ -67,12 +67,12 @@ test('a dark latched key survives save/restore and undo restores the previous mo
  assert.ok(!registration.scene.controls.some(c=>c.id==='hint'),'no instructional hint control is exposed');
 });
 
-test('puzzle navigation reaches 201 and stops at 271 without exposing legacy teaching scenes',()=>{
+test('puzzle navigation reaches 201 and stops at 272 without exposing legacy teaching scenes',()=>{
  selectLevel(g.LightCampaignOrder[199],true);step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightCampaignOrder[199]))+1)/.24));
  set('next');assert.equal(get().level,g.LightCampaignOrder[200]);
  selectLevel(g.LightCampaignOrder.at(-1),true);step(Math.ceil(((get().openingRoute?.duration??g.LightChoreography.durationFor(g.LightCampaignOrder.at(-1)))+1)/.24));
  assert.ok(get().complete);set('next');assert.equal(get().level,g.LightCampaignOrder.at(-1));
- assert.equal(g.LightLevelOrder.length,271);assert.ok(!registration.scene.controls.some(c=>c.id==='area'));
+ assert.equal(g.LightLevelOrder.length,272);assert.ok(!registration.scene.controls.some(c=>c.id==='area'));
  selectLevel(g.LightCampaignOrder[0],false);set('next');assert.equal(get().level,g.LightCampaignOrder[1],'recording navigation does not require solving');
 });
 
