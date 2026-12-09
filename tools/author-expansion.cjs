@@ -10801,4 +10801,224 @@ module.exports = [
       3
     ]
   }
+,
+  {
+    "name": "Release the Mirror After the Mix",
+    "nameTh": "ย้ายกระจกหลังผสมแสง",
+    "source": {
+      "x": 114,
+      "y": 323,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 849,
+        "y": 377,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "west-divider",
+        "x": 135,
+        "y": 345,
+        "w": 65,
+        "h": 10
+      },
+      {
+        "id": "east-divider",
+        "x": 650,
+        "y": 345,
+        "w": 102,
+        "h": 10
+      }
+    ],
+    "fixed": [],
+    "controls": [
+      {
+        "id": "mixed-memory",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "shared-mix",
+          "x": 487,
+          "y": 173,
+          "r": 35,
+          "i": 0,
+          "mode": "mixed",
+          "minReflections": 0,
+          "minSplits": 1,
+          "precision": {
+            "coreRadius": 31
+          },
+          "components": [
+            {
+              "nm": 650,
+              "halfWidth": 12,
+              "minEnergy": 5
+            },
+            {
+              "nm": 470,
+              "halfWidth": 12,
+              "minEnergy": 5
+            }
+          ],
+          "ratio": [
+            0.8,
+            1.26
+          ],
+          "componentPurity": 0.91,
+          "label": "RED + BLUE KEY"
+        },
+        "door": {
+          "wall": {
+            "id": "memory-gate",
+            "x": 300,
+            "y": 356,
+            "w": 17,
+            "h": 41
+          },
+          "center": {
+            "x": 308.5,
+            "y": 376.5
+          }
+        },
+        "doorLabel": "MIX LATCH"
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": ["mixed-memory"],
+    "displayNumber": 270,
+    "puzzleSourceNumber": 270,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "Counter-propagating, offset beams share one two-sided splitter without interrupting direct output.",
+      "The blue return first completes a two-color latch, then the same mirror moves beyond the gate to turn blue into the exit."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "new-path",
+        "receivers": 2,
+        "controls": []
+      },
+      {
+        "actionIndex": 2,
+        "kind": "gate-opened",
+        "receivers": 1,
+        "controls": [
+          "mixed-memory"
+        ]
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2,
+      3
+    ],
+    "solution": [
+      {
+        "id": "two-sided",
+        "x": 460,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "type": "beamSplitter",
+        "halfLength": 54,
+        "placed": true
+      },
+      {
+        "id": "blue-turn",
+        "x": 433,
+        "y": 515,
+        "a": 2.356194490192345,
+        "type": "mirror",
+        "halfLength": 33,
+        "placed": true
+      },
+      {
+        "id": "blue-rise",
+        "x": 236,
+        "y": 377,
+        "a": 0.7853981633974483,
+        "type": "mirror",
+        "halfLength": 36,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-direct",
+        "x": 792,
+        "y": 323,
+        "i": 0,
+        "r": 24,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 21,
+          "minEnergy": 4,
+          "minBandEnergy": 3,
+          "purity": 0.9
+        }
+      },
+      {
+        "id": "blue-exit",
+        "x": 236,
+        "y": 530,
+        "i": 3,
+        "r": 24,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 21,
+          "minEnergy": 4,
+          "minBandEnergy": 3,
+          "purity": 0.9
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "two-sided",
+        "x": 460,
+        "y": 350,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "blue-turn",
+        "x": 433,
+        "y": 515,
+        "a": 2.356194490192345,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "blue-rise",
+        "x": 627,
+        "y": 515,
+        "a": 0.5911249609616342,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "blue-rise",
+        "x": 236,
+        "y": 377,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      }
+    ]
+  }
 ];

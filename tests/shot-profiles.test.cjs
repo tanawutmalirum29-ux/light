@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 269 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 270 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1762,6 +1762,45 @@ test('weight handoffs show the missing portrait exit and separate red contaminat
   assert.ok(label,JSON.stringify(seen));
   assert.equal(label?.detail,source===215?'KEY STORED · TUNNEL NOT ALIGNED':'KEY DARK · LATCH STILL OPEN');
   if(source===220){assert.equal(cues.filter(Boolean).length,1);assert.equal(cues.at(-2),expected);}
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('the same mirror first mixes the key and then carries blue past the remembered gate',()=>{
+ const l=sourceAt(270),seen=[];
+ const f=X.replay(l,{onStep(p){seen.push({
+  room:p.room.slice(),hits:p.result.bundle.hits,eye:p.result.sensors[0].lit,
+  core:p.result.sensors[0].receiver.mixedCore,text:caption(l,p).text
+ });}});
+ assert.deepEqual(seen.map(p=>[p.room,p.hits,p.eye]),[
+  [[0],[true,false],false],[[0],[true,false],false],[[0],[true,false],false],
+  [[1],[true,false],true],[[1],[true,true],false]
+ ]);
+ assert.deepEqual(seen.slice(0,4).map(p=>p.text),['MIX KEY STILL DARK','KEY HAS RED · NEEDS BLUE','KEY HAS RED · NEEDS BLUE','MIX STORED · BLUE EXIT DARK']);
+ assert.ok(seen[3].core.every(x=>x>9));assert.equal(seen[4].core[1],0);
+ assert.equal(l.actions[2].id,l.actions[3].id);
+ const withoutMemory=R.resolve(l,[0],f.tools);
+ assert.deepEqual(withoutMemory.bundle.hits,[true,false]);
+ const retained=R.resolve(l,[1],f.tools.map(t=>t.id==='blue-rise'?{...t,placed:false}:t));
+ assert.equal(caption(l,{room:retained.state,result:retained}).text,'MIX NO LONGER MATCHES · LATCH OPEN');
+ for(let j=0;j<4;j++)assert.deepEqual(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.hits,[true,false]);
+ for(let j=0;j<4;j++)for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+  const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+  assert.equal(X.replay({...l,actions}).result.bundle.count,2);
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older rooms report lit receiver positions or whether one or both gates stored their keys',()=>{
+ for(const [source,events] of [[74,['UPPER LEFT LIT · LOWER RIGHT DARK']],[131,['UPPER RED + VIOLET LIT']],[212,['FIRST KEY STORED · SECOND NOT STORED','BOTH KEYS STORED · EXITS NOT READY']]]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  for(const text of events)assert.ok(seen.some(x=>x.text===text),JSON.stringify(seen));
+  if(source===131)assert.equal(seen.find(x=>x.text===events[0]).detail,'LOWER RED STILL DARK');
+  if(source===212){
+   assert.equal(seen.find(x=>x.text===events[0]).gateOpen,false);
+   assert.equal(seen.find(x=>x.text===events[1]).detail,'BOTH EXITS DARK');
+  }
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
