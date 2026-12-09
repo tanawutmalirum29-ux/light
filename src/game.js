@@ -466,7 +466,8 @@ function renderBoard({scene=level,index=state.level,placed=objects,walls=activeW
  // Only the optical field is confined to the board. Confirmation rings may
  // breathe into its margin, so edge receivers never lose their success cue.
  for(let i=0;i<scene.targets.length;i++)renderReceiver(i,scene,values,visuals,hits);
- if(scene.revision&&scene.targets.length>1)for(const label of receiverLabels(scene,index))roomText(label.text,label.point,index,9,label.color);
+ if(scene.revision&&(scene.targets.length>1||scene.targets[0]?.recipeLabel))
+  for(const label of receiverLabels(scene,index))roomText(label.text,label.point,index,9,label.color);
  if(state.reactiveScene)feedback.drawForeground(ctx,feedbackOptions);
  for(const p of particles){ctx.globalAlpha=Math.max(0,1-p.age/.65)*.8;circle(p.x,p.y,1.25,p.hex);ctx.globalAlpha=1;}
 }

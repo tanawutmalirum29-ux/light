@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 273 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 274 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1919,6 +1919,45 @@ test('older rooms show the aligned slot, the centered weak green signal, and whi
   assert.notEqual(seen[0],want);
   assert.ok(seen.includes(want),JSON.stringify([source,seen]));
   assert.equal(S.mixHint(l,final.result.bundle.receivers),'');
+  assert.equal(caption(l,final,{complete:true}).kind,'success');
+ }
+});
+
+test('the first lens separates two blocked feeds before the second lens and a mirror combine them',()=>{
+ const l=sourceAt(274),stages=[];
+ const final=X.replay(l,{onStep(p){stages.push(p.result.bundle.count);}});
+ assert.deepEqual(stages,[0,0,0,1]);
+ assert.ok(final.result.bundle.receivers[0].mixedCore.every(n=>n>16));
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+ for(let j=0;j<3;j++){
+  assert.equal(X.replay(l,{omitTool:l.solution[j].id}).result.bundle.count,0);
+  for(const dx of [-2,0,2])for(const dy of [-2,0,2])for(const da of [-.01,0,.01]){
+   const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
+  }
+ }
+ for(const [y,cue] of [[280,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
+  const p=R.resolve({...l,walls:[...l.walls,{id:'blocked-slot',x:377,y,w:15,h:27}]},final.room,final.tools);
+  assert.equal(p.bundle.count,0);
+  assert.equal(S.mixHint(l,p.bundle.receivers),cue);
+ }
+ const actions=l.actions.map((a,i)=>i===2?{...a,a:a.a+.15}:a),
+   crooked=X.replay({...l,actions}).result.bundle;
+ assert.equal(S.mixHint(l,crooked.receivers),'RED REACHES · BLUE STILL MISSING');
+ assert.equal(S.mixHint(l,final.result.bundle.receivers),'');
+});
+
+test('the old handoffs show route readiness separately from a stored key, and the bay labels the dark exit',()=>{
+ for(const source of [62,63,114]){
+  const l=sourceAt(source),seen=[];
+  const final=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  if(source===114)assert.ok(seen.some(s=>s.text==='UPPER BLUE LIT · LOWER DARK'));
+  else {
+   assert.ok(seen.some(s=>s.text==='KEY STORED · EXIT ROUTE CLOSED'));
+   const open=seen.find(s=>s.text==='EXIT ROUTE READY · KEY STILL STORED');
+   assert.ok(open);
+   assert.equal(open.detail,source===63?'LENS CAN LEAVE THE KEY':'RECEIVER STILL DARK');
+  }
   assert.equal(caption(l,final,{complete:true}).kind,'success');
  }
 });

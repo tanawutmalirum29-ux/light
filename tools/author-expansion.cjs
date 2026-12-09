@@ -11698,4 +11698,162 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Separate Before You Mix",
+    "nameTh": "แยกทางก่อนผสมแสง",
+    "source": {
+      "x": 120,
+      "y": 314,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 120,
+        "y": 356,
+        "a": 0,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "slot-divider",
+        "x": 377,
+        "y": 307,
+        "w": 15,
+        "h": 56
+      },
+      {
+        "id": "slot-top",
+        "x": 377,
+        "y": 240,
+        "w": 15,
+        "h": 47
+      },
+      {
+        "id": "slot-bottom",
+        "x": 377,
+        "y": 383,
+        "w": 15,
+        "h": 47
+      }
+    ],
+    "fixed": [],
+    "controls": [],
+    "requiredTypes": [],
+    "requiredControlIds": [],
+    "displayNumber": 274,
+    "puzzleSourceNumber": 274,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "Straight parallel red and blue feeds are blocked by the center wall. A concave lens separates them through two slots.",
+      "A convex lens brings the separated feeds back together. A mirror folds both before they converge at the shared receiver."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "spread",
+        "x": 315,
+        "y": 335,
+        "a": 0,
+        "type": "concaveLens",
+        "placed": true
+      },
+      {
+        "id": "focus",
+        "x": 437,
+        "y": 335,
+        "a": 0,
+        "type": "convexLens",
+        "placed": true
+      },
+      {
+        "id": "turn",
+        "x": 557,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "type": "mirror",
+        "halfLength": 47,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "folded-mix",
+        "x": 557,
+        "y": 270,
+        "r": 26,
+        "i": 0,
+        "mode": "mixed",
+        "recipeLabel": "1 RED : 1 BLUE",
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 21
+        },
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 8
+          },
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 8
+          }
+        ],
+        "ratio": [
+          0.75,
+          1.33
+        ],
+        "componentPurity": 0.93
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "spread",
+        "x": 315,
+        "y": 335,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "focus",
+        "x": 437,
+        "y": 335,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "turn",
+        "x": 557,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ]
+  }
 ];

@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 274:copy({hook:'CAN THEY MIX AFTER TAKING SEPARATE PATHS?',question:'Can red and blue go through different slots and meet around the corner?',success:'Separate slots. One reflected mix reaches the receiver.'}),
  273:copy({hook:'CAN TWO COLORS SHARE ONE EYE?',question:'Can red and blue feed one eye while green keeps the other on?',success:'The mix and green hold both eyes open. Amber reaches the exit.'}),
  272:copy({hook:'WHICH EYE NEEDS THE STRONGER BEAM?',question:'Can one green lamp keep both eyes on and still light the exit?',success:'Two green eyes hold the gate open. The last branch reaches the exit.'}),
  271:copy({hook:'WHERE CAN THE EXTRA GREEN GO?',question:'Can you focus a red–green mix and send the excess green to another receiver?',success:'The mix is in balance. The spare green has its own path.'}),
@@ -394,6 +395,13 @@ function mixHint(scene,measurements,visuals){
  }
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205||source===180||source===239?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+ if(source===274){
+  if(!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||!q.mixedCore)return '';
+  const [red,blue]=q.mixedCore,parts=t?.components??[];
+  if(parts.length===2&&red>=parts[0].minEnergy&&blue<parts[1].minEnergy)return 'RED REACHES · BLUE STILL MISSING';
+  if(parts.length===2&&blue>=parts[1].minEnergy&&red<parts[0].minEnergy)return 'BLUE REACHES · RED STILL MISSING';
+  return '';
+ }
  if(source===45){
   return t&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&powerHint(t,q,'GREEN',true)?
    'GREEN CENTERED · POWER TOO LOW':'';
@@ -523,6 +531,16 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if((source===62||source===63)&&latches.length===1&&targetLit===0){
+  const gate=controls.findIndex(c=>c.id===(source===62?'bypass':'loan-shutter'));
+  const key=latches[0].index,stored=room[key]===1,exitRoute=gate>=0&&room[gate]===controls[gate].answer;
+  if(stored&&gate>=0){
+   if(!exitRoute)return result('gate','KEY STORED · EXIT ROUTE CLOSED','SWITCH STILL ON THE KEY SIDE',{gateOpen:true});
+   if(!sensorLit(key,0))return result('memory','EXIT ROUTE READY · KEY STILL STORED',source===63?'LENS CAN LEAVE THE KEY':'RECEIVER STILL DARK',{gateOpen:true});
+  }
+ }
+ if(source===114&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'UPPER BLUE LIT · LOWER DARK':'LOWER BLUE LIT · UPPER DARK',targets);
  if(source===273&&targetLit<targetTotal){
   const gate=controls.findIndex(c=>c.id==='mix-live'),rail=controls.findIndex(c=>c.id==='green-shutter');
   if(gate>=0&&rail>=0){
