@@ -13499,4 +13499,271 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Keep Both Recipes Alive",
+    "nameTh": "รักษาสองสูตรให้ติดพร้อมกัน",
+    "source": {
+      "x": 113,
+      "y": 336,
+      "a": 0,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 113,
+        "y": 336,
+        "a": 0,
+        "bandpass": 470,
+        "power": 1
+      },
+      {
+        "x": 481,
+        "y": 336,
+        "a": 0,
+        "bandpass": 650,
+        "power": 0.5
+      },
+      {
+        "x": 363,
+        "y": 270,
+        "a": -1.5707963267948966,
+        "bandpass": 470,
+        "power": 0.5
+      },
+      {
+        "x": 112,
+        "y": 515,
+        "a": 0,
+        "bandpass": 590,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "mix-bank",
+        "x": 146,
+        "y": 372,
+        "w": 154,
+        "h": 14
+      },
+      {
+        "id": "blue-feed-bank",
+        "x": 268,
+        "y": 159,
+        "w": 18,
+        "h": 98
+      },
+      {
+        "id": "red-feed-shelf",
+        "x": 506,
+        "y": 394,
+        "w": 141,
+        "h": 13
+      },
+      {
+        "id": "exit-bank",
+        "x": 637,
+        "y": 444,
+        "w": 18,
+        "h": 43
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "red-dose",
+      "blue-dose",
+      "recipe-gate"
+    ],
+    "displayNumber": 283,
+    "puzzleSourceNumber": 283,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "red-dose",
+        "label": "RED BOOST",
+        "kind": "source",
+        "sourceIndex": 2,
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 481,
+          "y": 336
+        },
+        "angles": [
+          1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "blue-dose",
+        "label": "BLUE BOOST",
+        "kind": "source",
+        "sourceIndex": 3,
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 363,
+          "y": 270
+        },
+        "angles": [
+          0,
+          -1.5707963267948966
+        ]
+      },
+      {
+        "id": "recipe-gate",
+        "kind": "dual",
+        "label": "RECIPE GATE",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "red-rich-eye",
+            "label": "2 RED : 1 BLUE",
+            "recipeLabel": "2 RED : 1 BLUE",
+            "x": 748,
+            "y": 336,
+            "r": 26,
+            "i": 0,
+            "mode": "mixed",
+            "minReflections": 0,
+            "precision": {
+              "coreRadius": 20
+            },
+            "components": [
+              {
+                "nm": 650,
+                "halfWidth": 12,
+                "minEnergy": 7
+              },
+              {
+                "nm": 470,
+                "halfWidth": 12,
+                "minEnergy": 7
+              }
+            ],
+            "ratio": [
+              1.8,
+              2.21
+            ],
+            "componentPurity": 0.94
+          },
+          {
+            "id": "blue-rich-eye",
+            "label": "1 RED : 2 BLUE",
+            "recipeLabel": "1 RED : 2 BLUE",
+            "x": 363,
+            "y": 138,
+            "r": 26,
+            "i": 0,
+            "mode": "mixed",
+            "minReflections": 0,
+            "precision": {
+              "coreRadius": 20
+            },
+            "components": [
+              {
+                "nm": 650,
+                "halfWidth": 12,
+                "minEnergy": 7
+              },
+              {
+                "nm": 470,
+                "halfWidth": 12,
+                "minEnergy": 7
+              }
+            ],
+            "ratio": [
+              0.45,
+              0.555
+            ],
+            "componentPurity": 0.94
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "recipe-door",
+            "x": 637,
+            "y": 487,
+            "w": 18,
+            "h": 56
+          },
+          "center": {
+            "x": 646,
+            "y": 515
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "A shared 1:1 red-blue input feeds both eyes; neither eye accepts the base ratio.",
+      "Independent lamps add a matching half-strength color to each branch. Both opposite recipes must stay in range simultaneously to keep the amber exit open."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "common-mix",
+        "type": "beamSplitter",
+        "x": 363,
+        "y": 336,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "amber-exit",
+        "x": 808,
+        "y": 515,
+        "r": 24,
+        "i": 1,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.91,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "common-mix",
+        "type": "beamSplitter",
+        "x": 363,
+        "y": 336,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "red-dose",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "blue-dose",
+        "value": 1
+      }
+    ]
+  }
 ];

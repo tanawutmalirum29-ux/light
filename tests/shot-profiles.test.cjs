@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 282 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 283 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1936,7 +1936,7 @@ test('the first lens separates two blocked feeds before the second lens and a mi
    assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
   }
  }
- for(const [y,cue] of [[282,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
+ for(const [y,cue] of [[283,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
   const p=R.resolve({...l,walls:[...l.walls,{id:'blocked-slot',x:377,y,w:15,h:27}]},final.room,final.tools);
   assert.equal(p.bundle.count,0);
   assert.equal(S.mixHint(l,p.bundle.receivers),cue);
@@ -2294,5 +2294,45 @@ test('three green focus rooms name measured rim contact, spread, and centered lo
   assert.equal(S.mixHint(l,qs,[{status:'locked',qualifiesNow:true}]),'');
   assert.equal(caption(l,p,{receiverCue:expected}).kind,'power');
   assert.equal(S.mixHint(l,f.result.bundle.receivers,[]),'');
+ }
+});
+
+test('two opposite recipes use half-power boosters to hold a gate only while both mixes qualify',()=>{
+ const l=sourceAt(283),states=[];
+ const f=X.replay(l,{onStep(p){states.push([p.room.slice(),p.result.bundle.hits,p.result.sensors.map(s=>s.receiver.mixRatio),caption(l,p).text]);}});
+ assert.deepEqual(states.map(s=>s.slice(0,3)),[[[0,0,0],[false],[1,null]],[[0,0,0],[false],[1,1]],[[1,0,0],[false],[2,1]],[[1,1,1],[true],[2,.5]]]);
+ assert.equal(states[1][3],'BOTH MIXES EVEN · GATE CLOSED');
+ assert.equal(states[2][3],'RED-RICH READY · BLUE MIX EVEN');
+ const [split,red,blue]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[split,blue,red]},{onStep(p,a,i){
+  if(i===1)assert.equal(caption(l,p).text,'BLUE-RICH READY · RED MIX EVEN');
+ }}).result.bundle.hits,[true]);
+ for(let j=0;j<3;j++)assert.equal(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,0);
+ for(const [room,want] of [[[0,1,1],[false,true]],[[1,0,1],[true,false]]]){
+  const q=R.resolve(l,room,f.tools);
+  assert.equal(q.state[2],0);
+  assert.deepEqual(q.sensors.map(s=>s.lit),want);
+  assert.equal(q.bundle.count,0);
+ }
+ for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.013,0,.013]){
+  const a={...split,x:split.x+dx,y:split.y+dy,a:split.a+da};
+  assert.deepEqual(X.replay({...l,actions:[a,red,blue]}).result.bundle.hits,[true],JSON.stringify({dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('three older rooms separate switch or stored-key state from the tunnel and the exit',()=>{
+ for(const [src,want] of [[15,'SWITCH SET · RED EXIT DARK'],[104,'GREEN KEY STORED · TUNNEL ON KEY PATH'],[105,'RED KEY STORED · TUNNEL ON KEY PATH']]){
+  const l=sourceAt(src),seen=[];
+  const f=X.replay(l,{onStep(p){const receivers=p.result.bundle.receivers.map(q=>({contact:q.contact,qualifiesNow:q.eligible}));seen.push(caption(l,p,{receivers}).text);}});
+  assert.ok(seen.includes(want),JSON.stringify([src,seen]));
+  if(src!==15){
+   const q=R.resolve(l,f.room,f.tools.map(p=>({...p,placed:false})));
+   assert.deepEqual(q.state,f.room);
+   assert.equal(q.bundle.count,0);
+   const expected='TUNNEL ALIGNED · '+(src===104?'GREEN':'VIOLET')+' EXIT DARK';
+   assert.equal(caption(l,{room:q.state,result:q}).text,expected);
+  }
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

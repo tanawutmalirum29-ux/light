@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 283:copy({hook:'CAN TWO OPPOSITE MIXES HOLD ONE GATE?',question:'Can one shared beam feed a red-rich eye and a blue-rich eye at the same time?',success:'Two opposite recipes stay live. Amber gets through.'}),
  282:copy({hook:'CAN TWO COLORS SHARE ONE TUNNEL?',question:'Can red and blue turn in from different sides and pass each other?',success:'Both colors turn in, pass through, and reach opposite sides.'}),
  281:copy({hook:'ONE WINDOW. CAN TWO RAYS MAKE IT?',question:'Can both blue rays cross at one small window, then reach different exits?',success:'Together at the window. Separate at the exits.'}),
  280:copy({hook:'CAN BOTH EYES STAY ON?',question:'Can two branches from a mixed beam keep a red eye and a blue eye lit at the same time?',success:'Both eyes stay clean. Green gets through.'}),
@@ -567,6 +568,32 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const names=source===28?['RED','VIOLET']:source===121?['UPPER GREEN','LOWER GREEN']:['LOWER AMBER','UPPER AMBER'];
   const lit=flags[0]?0:1,other=1-lit,v=receivers[other];
   if(!v?.qualifiesNow)return result('progress',names[lit]+' LIT · '+names[other]+(v?.contact?' NOT READY':' DARK'),targets);
+ }
+ if(source===283&&targetLit===0){
+  const gate=controls.findIndex(c=>c.id==='recipe-gate');
+  if(gate>=0){
+   const [red,blue]=[0,1].map(j=>sensorLit(gate,j));
+   const even=j=>{
+    const q=list.find(e=>e.controlIndex===gate&&e.sensorIndex===j)?.receiver;
+    const t=controls[gate].sensors[j];
+    return q?.contact&&Number.isFinite(q.mixRatio)&&Math.abs(q.mixRatio-1)<.08&&
+     t.components.every((c,i)=>(q.mixedCore?.[i]??0)>=c.minEnergy);
+   };
+   if(red&&blue)return result('gate','BOTH RECIPES READY · GATE OPEN',targets,{gateOpen:true});
+   if(red)return result('progress',even(1)?'RED-RICH READY · BLUE MIX EVEN':'RED-RICH READY · BLUE MIX NOT READY','LIVE GATE CLOSED',{gateOpen:false});
+   if(blue)return result('progress',even(0)?'BLUE-RICH READY · RED MIX EVEN':'BLUE-RICH READY · RED MIX NOT READY','LIVE GATE CLOSED',{gateOpen:false});
+   if(even(0)&&even(1))return result('color','BOTH MIXES EVEN · GATE CLOSED',targets,{gateOpen:false});
+  }
+ }
+ if(source===15&&targetLit===0&&!receivers?.[0]?.qualifiesNow){
+  const gate=controls.findIndex(c=>c.id==='switch-a');
+  if(gate>=0&&room[gate]===controls[gate].answer)return result('ready','SWITCH SET · RED EXIT'+(receivers?.[0]?.contact?' NOT READY':' DARK'),targets);
+ }
+ if((source===104||source===105)&&targetLit===0&&unlocked.length===1&&!receivers?.[0]?.qualifiesNow){
+  const tunnel=controls.findIndex(c=>c.id===(source===104?'shared-axis':'color-crossing'));
+  const color=source===104?'GREEN':'RED',exit=source===104?'GREEN':'VIOLET';
+  if(tunnel>=0&&room[tunnel]!==controls[tunnel].answer)return result('memory',color+' KEY STORED · TUNNEL ON KEY PATH','LATCH STAYS OPEN',{gateOpen:true});
+  if(tunnel>=0)return result('memory','TUNNEL ALIGNED · '+exit+' EXIT'+(receivers?.[0]?.contact?' NOT READY':' DARK'),'LATCH STAYS OPEN',{gateOpen:true});
  }
  if(source===282&&flags?.length===2&&targetLit<2){
   const tunnel=controls.findIndex(c=>c.id==='shared-tunnel');
