@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 265:copy({hook:'CAN THE TUNNEL DO TWO JOBS?',question:'Can green leave a key before two red beams share the tunnel?',success:'The latch remembers green. Both red beams reach the exit.'}),
  264:copy({hook:'CAN TWO COOL KEYS FREE THE RED BEAM?',question:'Can blue and green hold the gate while red finds its exit?',success:'Blue and green hold the gate. Red reaches the exit.'}),
  263:copy({hook:'CAN ONE WEIGHT WORK TWO DOORS?',question:'Can red keep its key while the same weight opens the blue route?',success:'Red keeps its key. The weight opens blue, and red clears the window.'}),
  262:copy({hook:'CAN TWO TUNNELS SHARE ONE RAINBOW?',question:'Can red travel straight while violet reaches the upper receiver?',success:'Red goes straight through. Violet turns upward to its receiver.'}),
@@ -237,6 +238,13 @@ function dualRecipeHint(scene,measurements,visuals,names){
 }
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
+ if(n===65||n===265){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(t&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&lim&&q.focus>=.75&&q.purity>=lim.purity&&
+   q.coreEnergy>=.25*lim.minEnergy&&q.coreEnergy<lim.minEnergy&&(q.guided?.[t.i]??0)>=.75*q.energy)
+   return n===65?'GREEN CENTERED · NOT ENOUGH POWER':'RED CENTERED · NOT ENOUGH POWER';
+  return '';
+ }
  if(n===147||n===149){
   for(let i=0;i<(scene.targets?.length||0);i++){
    const t=scene.targets[i],q=measurements?.[i],v=visuals?.[i],limits=q?.thresholds,color=t.i===3?'BLUE':'GREEN';
@@ -546,6 +554,24 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
    return result(eye.lit?'gate':'memory',receiverCue||status,receiverCue?status:targets,{gateOpen:true});
   }
   if(eye?.lit===false&&room[index]===0)return result('ready','RED KEY STILL DARK',receiverCue||targets,{gateOpen:false});
+ }
+ if((source===65||source===106||source===210||source===265)&&latches.length===1&&targetLit<targetTotal){
+  const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
+  const tunnel=controls.findIndex(c=>c.kind==='tunnel'),aligned=tunnel>=0&&room[tunnel]===controls[tunnel].answer;
+  const open=room[index]===1,dark=eye?.lit===false,kind=dark?'memory':'gate',status=dark?'KEY DARK · LATCH STILL OPEN':'KEY STORED';
+  if(source===265){
+   if(!open&&aligned)return result('ready','GREEN KEY NOT STORED','TUNNEL ALIGNED ACROSS',{gateOpen:false});
+   if(open&&!aligned)return result(kind,'GREEN KEY STORED · TUNNEL STILL UP',targets,{gateOpen:true});
+   if(open&&aligned)return result(kind,receiverCue||'TUNNEL ALIGNED · RED EXIT DARK',status,{gateOpen:true});
+  }
+  if(open&&source===65)return result(kind,receiverCue||'KEY STORED · EXIT DARK',status,{gateOpen:true});
+  if(open&&source===106){
+   const missing=targetTotal-targetLit;
+   return result(kind,missing===2?'KEY STORED · BOTH EXITS DARK':'KEY STORED · ONE EXIT STILL DARK',
+    dark?status:aligned?'TUNNEL ALIGNED':'TUNNEL STILL AIMED AT KEY',{gateOpen:true});
+  }
+  if(open&&source===210)return result(kind,'KEY STORED · EXIT STILL DARK',
+   dark?status:aligned?'TUNNEL ALREADY ALIGNED':targets,{gateOpen:true});
  }
  if((source===118||source===119||source===144||source===263)&&latches.length===1&&targetLit<targetTotal){
   const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0),open=room[index]===1;

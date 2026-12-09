@@ -9723,4 +9723,202 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "Remember Up, Focus Across",
+    "source": {
+      "x": 110,
+      "y": 325,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 110,
+        "y": 375,
+        "a": 0,
+        "bandpass": 650
+      },
+      {
+        "x": 112,
+        "y": 512,
+        "a": 0,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-key-guide-left",
+        "x": 35,
+        "y": 262,
+        "w": 487,
+        "h": 18
+      },
+      {
+        "id": "upper-key-guide-right",
+        "x": 568,
+        "y": 262,
+        "w": 357,
+        "h": 18
+      },
+      {
+        "id": "red-lock-upper",
+        "x": 585,
+        "y": 302,
+        "w": 18,
+        "h": 18
+      },
+      {
+        "id": "red-lock-lower",
+        "x": 585,
+        "y": 380,
+        "w": 18,
+        "h": 109
+      }
+    ],
+    "controls": [
+      {
+        "id": "turning-channel",
+        "kind": "tunnel",
+        "anchor": {
+          "x": 545,
+          "y": 350
+        },
+        "initial": 0,
+        "answer": 1,
+        "length": 76,
+        "width": 72,
+        "aperture": 46,
+        "a": 1.5707963267948966,
+        "label": "TURNING TUNNEL"
+      },
+      {
+        "id": "green-store",
+        "kind": "latch",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "green-key",
+          "x": 545,
+          "y": 180,
+          "i": 2,
+          "r": 24,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 21,
+            "minEnergy": 3,
+            "minBandEnergy": 2,
+            "purity": 0.9
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "red-lock",
+            "x": 585,
+            "y": 320,
+            "w": 18,
+            "h": 60
+          },
+          "center": {
+            "x": 594,
+            "y": 350
+          }
+        },
+        "label": "GREEN LATCH"
+      }
+    ],
+    "solution": [
+      {
+        "id": "key-mirror",
+        "type": "mirror",
+        "x": 545,
+        "y": 512,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "red-lens",
+        "type": "convexLens",
+        "x": 420,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-exit",
+        "x": 668,
+        "y": 350,
+        "i": 0,
+        "r": 40,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 37,
+          "minEnergy": 27,
+          "minBandEnergy": 24,
+          "purity": 0.9
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "turning-channel",
+      "green-store"
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "key-mirror",
+        "x": 545,
+        "y": 512,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "turning-channel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "red-lens",
+        "x": 420,
+        "y": 350,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "displayNumber": 265,
+    "puzzleSourceNumber": 265,
+    "revision": "cinematic-216-1",
+    "nameTh": "จำกุญแจด้านบน รวมแสงข้ามช่อง",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "save-green-through-one-vertical-tunnel-then-rotate-it-across",
+      "focus-two-red-beams-through-the-same-aperture"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "green-store"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2
+    ]
+  }
 ];

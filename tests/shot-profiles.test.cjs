@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 264 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 265 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1562,4 +1562,46 @@ test('guided edge contact differs from a dark receiver, and open sensors differ 
  const open=X.replay({...l,actions:l.actions.slice(0,2)});
  assert.equal(caption(l,open).text,'GATE OPEN · EXIT STILL DARK');
  assert.equal(caption(l,X.replay(l),{complete:true}).kind,'success');
+});
+
+test('the vertical tunnel stores green, then the lens focuses both reds through the horizontal tunnel',()=>{
+ const l=sourceAt(265),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.sensors.map(q=>q.lit),p.result.bundle.hits,caption(l,p)]);}});
+ assert.deepEqual(stages.map(([r,e,h])=>[r,e,h]),[[[0,0],[false],[false]],[[0,1],[true],[false]],[[1,1],[false],[false]],[[1,1],[false],[true]]]);
+ assert.equal(stages[1][3].text,'GREEN KEY STORED · TUNNEL STILL UP');
+ assert.equal(stages[2][3].detail,'KEY DARK · LATCH STILL OPEN');
+ for(const ids of [[0,1,2],[0,2,1],[2,0,1]])assert.equal(X.replay({...l,actions:ids.map(i=>l.actions[i])}).result.bundle.count,1);
+ for(let j=0;j<3;j++)assert.equal(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,0);
+ const early=X.replay({...l,actions:[l.actions[1],l.actions[0],l.actions[2]]});
+ assert.equal(early.result.bundle.count,0);assert.equal(caption(l,early).text,'GREEN KEY NOT STORED');
+ const recovered=X.replay({...l,actions:[l.actions[1],l.actions[0],l.actions[2],{...l.actions[1],value:0},l.actions[1]]});
+ assert.equal(recovered.result.bundle.count,1);
+ for(const j of [0,2])for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+  const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+  assert.equal(X.replay({...l,actions}).result.bundle.count,1);
+ }
+ for(const one of [{...l,source:{...l.source,power:0}},{...l,extraSources:l.extraSources.slice(1)}]){
+  const p=R.resolve(one,f.room,f.tools),q=p.bundle.receivers[0];
+  assert.equal(p.bundle.count,0);assert.ok(q.coreEnergy>19&&q.coreEnergy<20);
+ }
+ assert.ok(f.result.bundle.receivers[0].coreEnergy>38);
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older latch rooms distinguish a stored key from an unlit or underpowered exit',()=>{
+ for(const [source,labels] of [[65,['KEY STORED · EXIT DARK']],[106,['KEY STORED · BOTH EXITS DARK']],[210,['KEY STORED · EXIT STILL DARK']]]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  for(const label of labels)assert.ok(seen.some(x=>x.text===label),JSON.stringify(seen));
+  if(source===106)assert.ok(seen.some(x=>x.detail==='KEY DARK · LATCH STILL OPEN'&&x.text===labels[0]));
+  if(source===210)assert.ok(seen.some(x=>x.detail==='TUNNEL ALREADY ALIGNED'&&x.text===labels[0]));
+  if(source===65){
+   const shifted=R.resolve(l,f.room,f.tools.map(o=>({...o,x:o.x-20,y:o.y+30,a:o.a+.176})));
+   assert.equal(shifted.bundle.count,0);
+   const text=S.mixHint(l,shifted.bundle.receivers);
+   assert.equal(text,'GREEN CENTERED · NOT ENOUGH POWER');
+   assert.equal(caption(l,{room:shifted.state,result:shifted},{receiverCue:text}).text,text);
+  }
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
 });
