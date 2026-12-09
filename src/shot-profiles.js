@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 278:copy({hook:'CAN ONE LENS FOCUS BOTH WAYS?',question:'Can red and blue come from opposite sides and each reach full power?',success:'One lens. Two directions. Both receivers get full power.'}),
  277:copy({hook:'CAN RED GET BACK HOME?',question:'Can green open the door so red can travel out and back?',success:'Green opens the way. Red passes the same coating twice.'}),
  276:copy({hook:'THREE JOBS. ONE MIRROR.',question:'Can you store both keys before moving the same mirror to the green exit?',success:'Both doors remember. One mirror finishes the green route.'}),
  275:copy({hook:'CAN GREEN PASS WITHOUT THE OTHER COLORS?',question:'Can you split red and blue away from green, then bring them back together?',success:'Clean green goes straight. Red and blue meet on the return.'}),
@@ -251,6 +252,15 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===278){
+  const weak=['RED','BLUE'].filter((color,i)=>{
+   const t=scene.targets?.[i],q=measurements?.[i],v=visuals?.[i];
+   return t&&q?.contact&&unsettled(q,v)&&powerHint(t,q,color,true);
+  });
+  if(weak.length===2)return 'BOTH COLORS FOCUSED · POWER LOW';
+  if(weak.length===1)return weak[0]+' CENTERED · NEEDS MORE POWER';
+  return '';
+ }
  if(n===271){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0];
   if(t?.mode!=='mixed'||!unsettled(q,v)||!q.contact||!q.mixedCore||q.focus<.8||
@@ -541,6 +551,11 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if([28,121,122].includes(source)&&flags?.length===2&&targetLit===1){
+  const names=source===28?['RED','VIOLET']:source===121?['UPPER GREEN','LOWER GREEN']:['LOWER AMBER','UPPER AMBER'];
+  const lit=flags[0]?0:1,other=1-lit,v=receivers[other];
+  if(!v?.qualifiesNow)return result('progress',names[lit]+' LIT · '+names[other]+(v?.contact?' NOT READY':' DARK'),targets);
+ }
  if(source===277&&latches.length===1&&targetLit===0&&unlocked.length===1)
   return result('memory','GREEN KEY STORED · RED RETURN DARK','RETURN DOOR OPEN',{gateOpen:true});
  if([58,59,60].includes(source)&&latches.length===2&&targetLit===0){

@@ -12453,4 +12453,203 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "One Lens, Two Directions",
+    "nameTh": "เลนส์เดียวรวมแสงสองทิศ",
+    "source": {
+      "x": 110,
+      "y": 312,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 110,
+        "y": 376,
+        "a": 0,
+        "bandpass": 650
+      },
+      {
+        "x": 838,
+        "y": 304,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      },
+      {
+        "x": 838,
+        "y": 384,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "left-lamp-spine",
+        "x": 111,
+        "y": 334,
+        "w": 102,
+        "h": 17
+      },
+      {
+        "id": "right-lamp-spine",
+        "x": 736,
+        "y": 334,
+        "w": 102,
+        "h": 17
+      },
+      {
+        "id": "left-top-trim",
+        "x": 247,
+        "y": 253,
+        "w": 87,
+        "h": 13
+      },
+      {
+        "id": "right-bottom-trim",
+        "x": 620,
+        "y": 421,
+        "w": 89,
+        "h": 13
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "red-feed",
+      "blue-feed"
+    ],
+    "displayNumber": 278,
+    "puzzleSourceNumber": 278,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "red-feed",
+        "label": "RED FEED",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 226,
+            "y": 312
+          },
+          {
+            "x": 226,
+            "y": 223
+          }
+        ],
+        "size": {
+          "w": 23,
+          "h": 26
+        }
+      },
+      {
+        "id": "blue-feed",
+        "label": "BLUE FEED",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 770,
+            "y": 384
+          },
+          {
+            "x": 770,
+            "y": 473
+          }
+        ],
+        "size": {
+          "w": 23,
+          "h": 26
+        }
+      }
+    ],
+    "designChanges": [
+      "Red and blue each bring two opposing beams through the same lens from different sides. The single lens focuses them on opposite receivers without mixing.",
+      "Each slider frees one additional beam. A focused single beam still falls short at either exit. Players can open either feed first."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "shared-lens",
+        "type": "convexLens",
+        "x": 475,
+        "y": 344,
+        "a": 0,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-focus",
+        "x": 584,
+        "y": 344,
+        "r": 23,
+        "i": 0,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.92,
+          "minEnergy": 25,
+          "minBandEnergy": 22
+        }
+      },
+      {
+        "id": "blue-focus",
+        "x": 377,
+        "y": 344,
+        "r": 23,
+        "i": 3,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.92,
+          "minEnergy": 25,
+          "minBandEnergy": 22
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "shared-lens",
+        "type": "convexLens",
+        "x": 475,
+        "y": 344,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "red-feed",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "blue-feed",
+        "value": 1
+      }
+    ]
+  }
 ];

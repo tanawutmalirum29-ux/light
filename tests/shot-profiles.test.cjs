@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 277 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 278 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2073,6 +2073,58 @@ test('three old two-key rooms show which stage remains without mistaking a store
   assert.equal(pending?.gateOpen,false);
   assert.equal(opened?.gateOpen,true);
   assert.equal(opened.detail,'BEAM STILL ON THE SECOND KEY');
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one lens focuses two independently adjustable opposing feeds without mixing',()=>{
+ const l=sourceAt(278),stages=[];
+ const weak=p=>S.mixHint(l,p.result.bundle.receivers,[]);
+ const f=X.replay(l,{onStep(p,a,i){stages.push([p.room.slice(),p.result.bundle.hits,weak(p)]);}});
+ assert.deepEqual(stages,[
+  [[0,0],[false,false],''],
+  [[0,0],[false,false],'BOTH COLORS FOCUSED · POWER LOW'],
+  [[1,0],[true,false],'BLUE CENTERED · NEEDS MORE POWER'],
+  [[1,1],[true,true],'']
+ ]);
+ const [lens,red,blue]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[lens,blue,red]},{onStep(p,a,i){
+  if(i===1){assert.deepEqual(p.result.bundle.hits,[false,true]);assert.equal(weak(p),'RED CENTERED · NEEDS MORE POWER');}
+ }}).result.bundle.hits,[true,true]);
+ for(let j=0;j<3;j++)assert.ok(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count<2);
+ assert.ok(f.result.bundle.receivers.every(q=>q.purity>.99&&q.coreEnergy>=37));
+ for(const source of O.sourcesFor(l)){
+  const ray=O.traceTree(source,f.tools,source.bandpass,0,f.result.walls);
+  assert.deepEqual(ray.path.slice(0,2),['convexLens','convexLens']);
+  const inside=ray.segments.find(s=>s.medium==='shared-lens'||s.startSurface==='optic:shared-lens:side-1'||s.startSurface==='optic:shared-lens:side1');
+  assert.ok(inside&&Math.sign(inside.b.x-inside.a.x)===Math.sign(Math.cos(source.a)));
+ }
+ for(const dx of [-5,0,5])for(const dy of [-4,0,4])for(const da of [-.025,0,.025]){
+  const actions=[{...lens,x:lens.x+dx,y:lens.y+dy,a:lens.a+da},red,blue];
+  assert.deepEqual(X.replay({...l,actions}).result.bundle.hits,[true,true],JSON.stringify({dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('three older rooms distinguish a dark branch from actual contact that has not locked',()=>{
+ for(const [source,dark,weak,tool,dx,dy,da] of [
+  [28,'VIOLET LIT · RED DARK','VIOLET LIT · RED NOT READY','route-1',0,0,-.12],
+  [121,'UPPER GREEN LIT · LOWER GREEN DARK','UPPER GREEN LIT · LOWER GREEN NOT READY','feed',30,0,.014],
+  [122,'UPPER AMBER LIT · LOWER AMBER DARK','UPPER AMBER LIT · LOWER AMBER NOT READY','route-1',0,-10,-.028]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const visual=b=>b.receivers.map(q=>({contact:q.contact}));
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receivers:visual(p.result.bundle)}).text);}});
+  assert.ok(seen.includes(dark),JSON.stringify([source,seen]));
+  const shifted=f.tools.map(t=>t.id===tool?{...t,x:t.x+dx,y:t.y+dy,a:t.a+da}:t);
+  assert.ok(O.toolFits(shifted.find(t=>t.id===tool),R.placementWalls(l,f.room)));
+  const p={room:f.room,result:R.resolve(l,f.room,shifted)},b=p.result.bundle,others=visual(b);
+  const missing=b.hits.indexOf(false);
+  assert.equal(b.count,1);
+  assert.equal(others[missing].contact,true);
+  assert.equal(caption(l,p,{receivers:others}).text,weak);
+  const acquiring=others.map((v,i)=>i===missing?{...v,qualifiesNow:true}:v);
+  assert.notEqual(caption(l,p,{receivers:acquiring}).text,weak);
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
