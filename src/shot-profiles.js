@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 277:copy({hook:'CAN RED GET BACK HOME?',question:'Can green open the door so red can travel out and back?',success:'Green opens the way. Red passes the same coating twice.'}),
  276:copy({hook:'THREE JOBS. ONE MIRROR.',question:'Can you store both keys before moving the same mirror to the green exit?',success:'Both doors remember. One mirror finishes the green route.'}),
  275:copy({hook:'CAN GREEN PASS WITHOUT THE OTHER COLORS?',question:'Can you split red and blue away from green, then bring them back together?',success:'Clean green goes straight. Red and blue meet on the return.'}),
  274:copy({hook:'CAN THEY MIX AFTER TAKING SEPARATE PATHS?',question:'Can red and blue go through different slots and meet around the corner?',success:'Separate slots. One reflected mix reaches the receiver.'}),
@@ -540,6 +541,15 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===277&&latches.length===1&&targetLit===0&&unlocked.length===1)
+  return result('memory','GREEN KEY STORED · RED RETURN DARK','RETURN DOOR OPEN',{gateOpen:true});
+ if([58,59,60].includes(source)&&latches.length===2&&targetLit===0){
+  const first=room[latches[0].index]===1,second=room[latches[1].index]===1;
+  if(first&&second)return result('memory',source===60?'BOTH DOORS OPEN · RECEIVER DARK':'TWO KEYS STORED · EXIT DARK',
+   sensorLit(latches[1].index,0)?'BEAM STILL ON THE SECOND KEY':'EXIT NOT LIT YET',{gateOpen:true});
+  if(first&&!second)return result('memory',source===58?'FIRST DOOR OPEN · SECOND KEY DARK':source===59?'UPPER KEY STORED · LOWER KEY DARK':'FIRST KEY STORED · SECOND DOOR CLOSED',
+   'ONE KEY STILL MISSING',{gateOpen:false});
+ }
  if(source===276&&latches.length===2&&targetLit===0){
   const red=room[latches[0].index]===1,blue=room[latches[1].index]===1;
   if(red&&blue)return result('memory','BOTH KEYS STORED · GREEN EXIT DARK','BOTH DOORS OPEN',{gateOpen:true});

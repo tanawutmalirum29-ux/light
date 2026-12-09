@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 276 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 277 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2031,6 +2031,48 @@ test('older layouts identify the dark upper or lower exit, or a screen still fac
   assert.ok(match,JSON.stringify([source,seen]));
   if(source===71)assert.equal(match.detail,'KEY STILL STORED');
   if(source===100)assert.equal(match.detail,'LATCH STILL OPEN');
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one green coating reflects the latch color and transmits the returning red beam twice',()=>{
+ const l=sourceAt(277),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(stages.map(t=>t.slice(0,2)),[[[0],[false]],[[1],[false]],[[1],[false]],[[1],[true]]]);
+ assert.equal(stages[1][2],'GREEN KEY STORED · RED RETURN DARK');
+ const [coating,out,back]=l.actions;
+ const late=X.replay({...l,actions:[out,back,coating]},{onStep(p,a,i){
+  if(i===1){
+   assert.deepEqual(p.result.bundle.hits,[false]);
+   const blocked=O.traceTree(l.source,p.tools,650,0,p.result.walls);
+   assert.equal(blocked.blockedBy,'return-door');
+  }
+ }});
+ assert.deepEqual(late.result.bundle.hits,[true]);
+ const trace=O.traceTree(l.source,f.tools,650,0,f.result.walls);
+ assert.deepEqual(trace.path,['greenDichroic','mirror','mirror','greenDichroic']);
+ for(let j=0;j<3;j++){
+  assert.deepEqual(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.hits,[false]);
+  for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.012,0,.012]){
+   const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
+  }
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('three old two-key rooms show which stage remains without mistaking a stored key for live light',()=>{
+ for(const [source,partial,open] of [
+  [58,'FIRST DOOR OPEN · SECOND KEY DARK','TWO KEYS STORED · EXIT DARK'],
+  [59,'UPPER KEY STORED · LOWER KEY DARK','TWO KEYS STORED · EXIT DARK'],
+  [60,'FIRST KEY STORED · SECOND DOOR CLOSED','BOTH DOORS OPEN · RECEIVER DARK']
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  const pending=seen.find(s=>s.text===partial),opened=seen.find(s=>s.text===open);
+  assert.equal(pending?.gateOpen,false);
+  assert.equal(opened?.gateOpen,true);
+  assert.equal(opened.detail,'BEAM STILL ON THE SECOND KEY');
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

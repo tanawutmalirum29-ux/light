@@ -12268,4 +12268,189 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Red Takes the Round Trip",
+    "nameTh": "แดงไปกลับผ่านกระจกเดิม",
+    "source": {
+      "x": 109,
+      "y": 288,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 109,
+        "y": 288,
+        "a": 0,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "near-divider",
+        "x": 91,
+        "y": 324,
+        "w": 248,
+        "h": 13
+      },
+      {
+        "id": "far-divider",
+        "x": 510,
+        "y": 324,
+        "w": 171,
+        "h": 13
+      },
+      {
+        "id": "return-stop",
+        "x": 124,
+        "y": 343,
+        "w": 13,
+        "h": 58
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "green-memory"
+    ],
+    "displayNumber": 277,
+    "puzzleSourceNumber": 277,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "green-memory",
+        "kind": "latch",
+        "label": "GREEN LATCH",
+        "doorLabel": "RETURN",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "green-key",
+          "label": "GREEN KEY",
+          "x": 465,
+          "y": 178,
+          "i": 2,
+          "r": 25,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 20,
+            "purity": 0.88,
+            "minEnergy": 4,
+            "minBandEnergy": 3
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "return-door",
+            "x": 235,
+            "y": 338,
+            "w": 17,
+            "h": 61
+          },
+          "center": {
+            "x": 243,
+            "y": 369
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "The return door blocks the two-mirror U-turn until green reaches its memory key.",
+      "A single green dichroic reflects green into the latch and lets red pass through on both the outward and the return legs."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "green-memory"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "turn-out",
+        "type": "mirror",
+        "x": 754,
+        "y": 288,
+        "a": -0.7853981633974483,
+        "halfLength": 29,
+        "placed": true
+      },
+      {
+        "id": "turn-back",
+        "type": "mirror",
+        "x": 754,
+        "y": 370,
+        "a": 0.7853981633974483,
+        "halfLength": 29,
+        "placed": true
+      },
+      {
+        "id": "green-coating",
+        "type": "greenDichroic",
+        "x": 424,
+        "y": 329,
+        "a": 0.7853981633974483,
+        "halfLength": 78,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-back",
+        "x": 170,
+        "y": 370,
+        "i": 0,
+        "r": 28,
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 24,
+          "purity": 0.88,
+          "minEnergy": 4,
+          "minBandEnergy": 3
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "green-coating",
+        "x": 424,
+        "y": 329,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "turn-out",
+        "x": 754,
+        "y": 288,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "turn-back",
+        "x": 754,
+        "y": 370,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ]
+  }
 ];
