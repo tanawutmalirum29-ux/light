@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 267:copy({hook:'CAN ONE SCREEN PASS THREE ROUTES?',question:'Can both red returns get through while blue comes the other way?',success:'Both reds return. Blue makes it through.'}),
  266:copy({hook:'CAN ONE EYE NEED TWO BEAMS?',question:'Can two blue beams power one eye while amber keeps the other lit?',success:'Two blue beams keep their eye lit. Amber holds the other, and green gets through.'}),
  265:copy({hook:'CAN THE TUNNEL DO TWO JOBS?',question:'Can green leave a key before two red beams share the tunnel?',success:'The latch remembers green. Both red beams reach the exit.'}),
  264:copy({hook:'CAN TWO COOL KEYS FREE THE RED BEAM?',question:'Can blue and green hold the gate while red finds its exit?',success:'Blue and green hold the gate. Red reaches the exit.'}),
@@ -567,6 +568,24 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
    return result(eye.lit?'gate':'memory',receiverCue||status,receiverCue?status:targets,{gateOpen:true});
   }
   if(eye?.lit===false&&room[index]===0)return result('ready','RED KEY STILL DARK',receiverCue||targets,{gateOpen:false});
+ }
+ if(source===267&&flags?.length===3&&targetLit<3){
+  const aligned=room[0]===controls[0]?.answer;
+  if(!aligned&&flags[0]&&!flags[1]&&!flags[2])return result('progress','ONE RED PASSES · TWO ROUTES DARK','SCREEN AT FIRST STOP');
+  if(aligned&&flags[0]&&flags[1]&&!flags[2])return result('progress','BOTH RED RETURNS LIT · BLUE DARK',targets);
+  if(flags[2]&&targetLit===1)return result('progress','BLUE LIT · BOTH RED RETURNS DARK',targets);
+  if(flags[2]&&targetLit===2)return result('progress','BLUE LIT · ONE RED RETURN DARK',targets);
+ }
+ if(source===75&&flags?.length===3&&targetLit>0&&targetLit<3){
+  const sides=['LEFT','MIDDLE','RIGHT'],lit=sides.filter((_,i)=>flags[i]),dark=sides.filter((_,i)=>!flags[i]);
+  return result('progress',lit.join(' + ')+' GREEN LIT',dark.join(' + ')+' STILL DARK');
+ }
+ if(source===77&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'LOWER GREEN LIT · UPPER DARK':'UPPER GREEN LIT · LOWER DARK',targets);
+ if(source===101&&latches.length===1&&!targetLit){
+  const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
+  if(room[index]===1)return result(eye?.lit===false?'memory':'gate','GREEN KEY STORED · EXIT DARK',
+   eye?.lit===false?'KEY DARK · LATCH STILL OPEN':targets,{gateOpen:true});
  }
  if((source===65||source===106||source===210||source===265)&&latches.length===1&&targetLit<targetTotal){
   const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);

@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 266 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 267 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1646,4 +1646,35 @@ test('older energy rooms distinguish centered low power from an off-center stron
   assert.equal(p.result.bundle.count,0);assert.equal(S.mixHint(l,p.result.bundle.receivers),text);
  }
  assert.equal(caption(l,X.replay(l),{complete:true}).kind,'success');
+});
+
+test('a spare slot keeps one red alive while the shared screen opens the other red return and blue',()=>{
+ const l=sourceAt(267),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.bundle.hits,caption(l,p)]);}});
+ assert.deepEqual(stages.map(([r,h])=>[r,h]),[[[0],[false,false,false]],[[0],[true,false,false]],[[1],[true,true,false]],[[1],[true,true,true]]]);
+ assert.equal(stages[1][2].text,'ONE RED PASSES · TWO ROUTES DARK');
+ assert.equal(stages[2][2].text,'BOTH RED RETURNS LIT · BLUE DARK');
+ for(const a of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])
+  assert.equal(X.replay({...l,actions:a.map(i=>l.actions[i])}).result.bundle.count,3);
+ for(let j=0;j<3;j++)assert.notEqual(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,3);
+ for(const j of [0,2])for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+  const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+  assert.equal(X.replay({...l,actions}).result.bundle.count,3);
+ }
+ const straight=R.resolve(l,f.room,f.tools.map((o,i)=>i===0?{...o,type:'mirror'}:o));
+ assert.deepEqual(straight.bundle.hits,[false,false,true]);
+ assert.deepEqual(R.resolve(l,[0],f.tools).bundle.hits,[true,false,false]);
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('old spreading paths report real receiver sides and distinguish the stored key from the exit',()=>{
+ for(const [source,text,detail] of [
+  [75,'LEFT GREEN LIT','MIDDLE + RIGHT STILL DARK'],[77,'LOWER GREEN LIT · UPPER DARK','RECEIVERS 1/2'],
+  [101,'GREEN KEY STORED · EXIT DARK','RECEIVERS 0/1']
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  assert.ok(seen.some(x=>x.text===text&&x.detail===detail),JSON.stringify(seen));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
 });

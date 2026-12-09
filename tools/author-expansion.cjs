@@ -10148,4 +10148,212 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "One Screen, Three Journeys",
+    "source": {
+      "x": 455,
+      "y": 294,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 455,
+        "y": 331,
+        "a": 0,
+        "bandpass": 650
+      },
+      {
+        "x": 110,
+        "y": 505,
+        "a": 0,
+        "bandpass": 470
+      }
+    ],
+    "controls": [
+      {
+        "id": "shared-screen",
+        "kind": "rail",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 385,
+            "y": 317
+          },
+          {
+            "x": 385,
+            "y": 365
+          }
+        ],
+        "size": {
+          "w": 22,
+          "h": 400
+        },
+        "holes": [
+          {
+            "x": -11,
+            "y": -164,
+            "w": 22,
+            "h": 44
+          },
+          {
+            "x": -11,
+            "y": -109,
+            "w": 22,
+            "h": 30
+          },
+          {
+            "x": -11,
+            "y": -5,
+            "w": 22,
+            "h": 48
+          },
+          {
+            "x": -11,
+            "y": 125,
+            "w": 22,
+            "h": 30
+          }
+        ],
+        "label": "THREE-LANE SCREEN"
+      }
+    ],
+    "walls": [
+      {
+        "id": "blue-backstop",
+        "x": 550,
+        "y": 408,
+        "w": 50,
+        "h": 15
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-spread",
+        "type": "convexMirror",
+        "x": 646,
+        "y": 315,
+        "a": 3.141592653589793,
+        "placed": true
+      },
+      {
+        "id": "blue-fold",
+        "type": "mirror",
+        "x": 575,
+        "y": 505,
+        "a": 0.7853981633974483,
+        "halfLength": 32,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "upper-red",
+        "x": 205,
+        "y": 175,
+        "i": 0,
+        "r": 32,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 26,
+          "minEnergy": 3,
+          "minBandEnergy": 2,
+          "purity": 0.9
+        }
+      },
+      {
+        "id": "lower-red",
+        "x": 205,
+        "y": 421,
+        "i": 0,
+        "r": 32,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 26,
+          "minEnergy": 3,
+          "minBandEnergy": 2,
+          "purity": 0.9
+        }
+      },
+      {
+        "id": "blue-end",
+        "x": 575,
+        "y": 455,
+        "i": 3,
+        "r": 18,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 14,
+          "minEnergy": 3,
+          "minBandEnergy": 2,
+          "purity": 0.9
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "shared-screen"
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-spread",
+        "x": 646,
+        "y": 315,
+        "a": 3.141592653589793,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "shared-screen",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "blue-fold",
+        "x": 575,
+        "y": 505,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "displayNumber": 267,
+    "puzzleSourceNumber": 267,
+    "revision": "cinematic-216-1",
+    "nameTh": "ม่านเดียว สามเส้นทาง",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "keep-upper-red-lit-at-either-detent",
+      "release-lower-red-and-opposing-blue-at-the-full-detent"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": [
+          "shared-screen"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 3,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2
+    ]
+  }
 ];
