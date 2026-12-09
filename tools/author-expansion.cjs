@@ -9066,4 +9066,177 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "Two Channels for One Rainbow",
+    "source": {
+      "x": 65,
+      "y": 128,
+      "a": 0.7806588623879818
+    },
+    "controls": [
+      {
+        "id": "red-channel",
+        "kind": "tunnel",
+        "anchor": {
+          "x": 701,
+          "y": 366.29461332439496
+        },
+        "a": 1.5987063267948967,
+        "initial": 0,
+        "answer": 1,
+        "length": 59,
+        "width": 52,
+        "aperture": 25,
+        "label": "WARM TUNNEL"
+      },
+      {
+        "id": "violet-channel",
+        "kind": "tunnel",
+        "anchor": {
+          "x": 741,
+          "y": 292.6535588689207
+        },
+        "a": 1.4263963267948965,
+        "initial": 0,
+        "answer": 1,
+        "length": 59,
+        "width": 52,
+        "aperture": 25,
+        "label": "VIOLET TUNNEL"
+      }
+    ],
+    "fixed": [
+      {
+        "id": "fan-prism",
+        "type": "prism",
+        "x": 277,
+        "y": 338,
+        "a": 0.7806588623879818,
+        "placed": true,
+        "mounted": true
+      }
+    ],
+    "solution": [
+      {
+        "id": "violet-rise",
+        "type": "mirror",
+        "x": 826,
+        "y": 280.2935314176551,
+        "a": 0.7131981633974482,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "requiredFixedIds": [
+      "fan-prism"
+    ],
+    "requiredControlIds": [
+      "red-channel",
+      "violet-channel"
+    ],
+    "requiredTypes": [],
+    "walls": [
+      {
+        "id": "middle-sill",
+        "x": 787,
+        "y": 317,
+        "w": 43,
+        "h": 10
+      },
+      {
+        "id": "cool-backstop",
+        "x": 879,
+        "y": 253,
+        "w": 16,
+        "h": 54
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-straight",
+        "x": 872,
+        "y": 371.0684629476284,
+        "i": 0,
+        "r": 12,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 9,
+          "purity": 0.55,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 1.2,
+          "minBandEnergy": 0.42
+        }
+      },
+      {
+        "id": "violet-rise-exit",
+        "x": 826,
+        "y": 147,
+        "i": 4,
+        "r": 12,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 9,
+          "purity": 0.55,
+          "nominalWindow": 14,
+          "centroidTolerance": 12,
+          "minEnergy": 1.2,
+          "minBandEnergy": 0.42
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "red-channel",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "violet-channel",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "violet-rise",
+        "x": 826,
+        "y": 280.2935314176551,
+        "a": 0.7131981633974482,
+        "placed": true
+      }
+    ],
+    "displayNumber": 262,
+    "puzzleSourceNumber": 262,
+    "revision": "cinematic-216-1",
+    "nameTh": "สองอุโมงค์จากรุ้งเดียว",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "route-two-parts-of-one-fixed-prism-fan-through-independent-turning-tunnels",
+      "use-a-separate-turn-to-send-violet-to-a-raised-receiver"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": [
+          "red-channel"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": [
+          "violet-channel"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2
+    ]
+  }
 ];

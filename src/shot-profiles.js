@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 262:copy({hook:'CAN TWO TUNNELS SHARE ONE RAINBOW?',question:'Can red travel straight while violet reaches the upper receiver?',success:'Red goes straight through. Violet turns upward to its receiver.'}),
  261:copy({hook:'CAN BOTH LAMPS KEEP TWO ROUTES ALIVE?',question:'Can each lamp keep its receiver lit and help amber through?',success:'Red and blue keep both eyes lit. Amber gets through.'}),
  260:copy({hook:'CAN A MIRROR LET THE OTHER COLOR THROUGH?',question:'Can each coated mirror turn one color and let the other through?',success:'Each color passes one coating and reflects from the other.'}),
  259:copy({hook:'WHICH KEY NEEDS TO STAY LIT?',question:'Can you store red, then keep the live gate open for amber?',success:'Red stayed stored. The live gate stayed lit and amber got through.'}),
@@ -298,6 +299,11 @@ function mixHint(scene,measurements,visuals){
  }
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205||source===180||source===239?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+ if(source===91){
+  const green=q?.bands?.[2]??0,limits=q?.thresholds;
+  return t?.minReflections>=2&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&limits&&
+   q.purity>=limits.purity&&green>=limits.minEnergy&&(q.guided?.[2]??0)<.1*green?'GREEN ARRIVES · REFLECTED ROUTE REQUIRED':'';
+ }
  if(source===1){
   const band=t?.i,qBand=q?.bands?.[band]??0,guided=q?.guided?.[band]??0;
   return t?.minReflections>0&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&
@@ -579,6 +585,21 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
    }
    if(open&&source===69)return result(eye.lit?'gate':'memory',eye.lit?'GREEN KEY STORED':'KEY DARK · LATCH STILL OPEN',
     'AMBER EXIT STILL DARK',{gateOpen:true});
+  }
+ }
+ if(source===262&&flags?.length===2&&targetLit<2&&room.length===2){
+  if(flags[0])return result('progress','RED LIT · VIOLET STILL DARK',room[1]===controls[1].answer?'VIOLET TUNNEL ALIGNED':'VIOLET TUNNEL ACROSS LANE');
+  if(flags[1])return result('progress','VIOLET LIT · RED STILL DARK',targets);
+  if(room[1]===controls[1].answer)return result('progress','VIOLET TUNNEL ALIGNED · EXIT DARK',targets);
+ }
+ if((source===91||source===92||source===94)&&targetLit<targetTotal){
+  const i=controls.findIndex(c=>c.kind==='tunnel');
+  if(source===94&&flags?.length===2&&targetLit===1)
+   return result('progress',flags[1]?'DIRECT LIT · RETURN DARK':'RETURN LIT · DIRECT DARK',targets);
+  if(i>=0&&room[i]===controls[i].answer&&!targetLit){
+   if(source===91&&receiverCue)return result('progress',receiverCue,'GREEN TUNNEL ALIGNED');
+   return result('progress',source===91?'GREEN TUNNEL ALIGNED · RECEIVER DARK':
+    source===92?'TUNNEL ALIGNED · FAR RECEIVER DARK':'TUNNEL ALIGNED · BOTH RECEIVERS DARK',targets);
   }
  }
  if(source===251&&targetLit<targetTotal){

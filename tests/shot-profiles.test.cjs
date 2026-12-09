@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 261 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 262 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1466,6 +1466,30 @@ test('older lamp rooms explain changed aim separately from a measured exit or li
    const early=X.replay({...l,actions:[l.actions.find(x=>x.kind==='control')]});
    assert.equal(caption(l,early).text,'EYE 2 DARK · GATE CLOSED');
   }
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('independent tunnels route red and violet from one prism, with only violet needing a turn',()=>{
+ const l=sourceAt(262),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.result.bundle.hits,caption(l,p)]);}});
+ assert.deepEqual(stages.map(([h])=>h),[[false,false],[true,false],[true,false],[true,true]]);
+ assert.equal(stages[2][1].detail,'VIOLET TUNNEL ALIGNED');
+ for(const indices of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])
+  assert.equal(X.replay({...l,actions:indices.map(i=>l.actions[i])}).result.bundle.count,2);
+ for(let i=0;i<3;i++)assert.deepEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.hits,i===0?[false,true]:[true,false]);
+ assert.equal(R.resolve({...l,fixed:[]},f.room,f.tools).bundle.count,0);
+ for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015])
+  assert.equal(R.resolve(l,f.room,f.tools.map(o=>({...o,x:o.x+dx,y:o.y+dy,a:o.a+da}))).bundle.count,2);
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('old tunnel rooms report a measured missing return, dark receiver, or contact without a valid reflected path',()=>{
+ for(const [source,labels] of [[91,['GREEN ARRIVES · REFLECTED ROUTE REQUIRED','GREEN TUNNEL ALIGNED · RECEIVER DARK']],
+  [92,['TUNNEL ALIGNED · FAR RECEIVER DARK']],[94,['TUNNEL ALIGNED · BOTH RECEIVERS DARK','DIRECT LIT · RETURN DARK']]]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)}).text);}});
+  for(const label of labels)assert.ok(seen.includes(label),JSON.stringify(seen));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
