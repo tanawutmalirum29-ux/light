@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 263 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 264 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -85,7 +85,7 @@ test('level 8 reports its real 1/2 opening and 2/2 gate separately from the fina
 test('level 9 names a reached color only when its actual receiver is lit',()=>{
  const scene=sceneAt(9),states=[];
  X.replay(scene,{onStep(pose){states.push(caption(scene,pose));}});
- assert.ok(states.some(s=>s.kind==='color'&&s.text.includes('GREEN ARRIVES')&&s.targetLit===1));
+ assert.ok(states.some(s=>s.kind==='color'&&s.text==='GREEN LIT · BLUE STILL DARK'&&s.targetLit===1));
  assert.equal(states.at(-1).targetLit,2);assert.notEqual(states.at(-1).kind,'success');
  const numeric=S.textForState({scene,hits:1,language:'en'});
  assert.equal(numeric.kind,'progress');assert.doesNotMatch(numeric.text,/GREEN|BLUE/);
@@ -1519,4 +1519,47 @@ test('older weight handoffs distinguish red latch memory from the actual missing
   for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
+});
+
+test('blue and green coatings hold a live gate without consuming the other color',()=>{
+ const l=sourceAt(264),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.sensors.map(q=>q.lit),p.result.bundle.hits,caption(l,p)]);}});
+ assert.deepEqual(stages.map(([r,e,h])=>[r,e,h]),[[[0],[false,false],[false]],[[0],[true,false],[false]],[[1],[true,true],[false]],[[1],[true,true],[true]]]);
+ assert.equal(stages[1][3].text,'GREEN EYE STILL DARK');assert.equal(stages[2][3].text,'GATE OPEN · RED EXIT DARK');
+ for(const a of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])assert.equal(X.replay({...l,actions:a.map(i=>l.actions[i])}).result.bundle.count,1);
+ for(let j=0;j<3;j++){
+  assert.equal(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,0);
+  for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+   const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.equal(X.replay({...l,actions}).result.bundle.count,1);
+  }
+ }
+ for(let j=0;j<2;j++){
+  const change=fn=>R.resolve(l,f.room,f.tools.map((o,i)=>i!==j?o:fn(o)));
+  assert.equal(change(o=>({...o,type:'mirror'})).bundle.count,0);
+  const off=change(o=>({...o,placed:false}));
+  assert.deepEqual(off.state,[0]);assert.deepEqual(off.sensors.map(x=>x.lit),j===0?[false,true]:[true,false]);
+  assert.equal(caption(l,{room:off.state,result:off}).text,j===0?'BLUE EYE STILL DARK':'GREEN EYE STILL DARK');
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('guided edge contact differs from a dark receiver, and open sensors differ from a dark exit',()=>{
+ function changed(l,id,d){return X.replay({...l,actions:l.actions.map(a=>a.id===id?{...a,a:a.a+d}:a)});}
+ const cue=(l,p)=>caption(l,p,{receiverCue:S.mixHint(l,p.result.bundle.receivers)});
+ for(const [source,id,delta,label,detail] of [
+  [147,'coating',.02,'BLUE REACHES EDGE · CENTER STILL DARK','RECEIVERS 0/1'],
+  [147,'coating',.026,'BLUE RECEIVER DARK','RECEIVERS 0/1'],
+  [149,'route-1',-.09,'BLUE REACHES EDGE · CENTER STILL DARK','GREEN LIT'],
+  [149,'coating',-.038,'GREEN REACHES EDGE · CENTER STILL DARK','BLUE LIT'],
+ ]){
+  const l=sourceAt(source),q=cue(l,changed(l,id,delta));
+  assert.equal(q.text,label);assert.equal(q.detail,detail);
+  const f=X.replay(l);assert.equal(S.mixHint(l,f.result.bundle.receivers),'');
+ }
+ const l=sourceAt(190),first=X.replay({...l,actions:[l.actions[1]]});
+ assert.match(caption(l,first).text,/^EYE [12] STILL DARK$/);
+ const open=X.replay({...l,actions:l.actions.slice(0,2)});
+ assert.equal(caption(l,open).text,'GATE OPEN · EXIT STILL DARK');
+ assert.equal(caption(l,X.replay(l),{complete:true}).kind,'success');
 });

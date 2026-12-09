@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 264:copy({hook:'CAN TWO COOL KEYS FREE THE RED BEAM?',question:'Can blue and green hold the gate while red finds its exit?',success:'Blue and green hold the gate. Red reaches the exit.'}),
  263:copy({hook:'CAN ONE WEIGHT WORK TWO DOORS?',question:'Can red keep its key while the same weight opens the blue route?',success:'Red keeps its key. The weight opens blue, and red clears the window.'}),
  262:copy({hook:'CAN TWO TUNNELS SHARE ONE RAINBOW?',question:'Can red travel straight while violet reaches the upper receiver?',success:'Red goes straight through. Violet turns upward to its receiver.'}),
  261:copy({hook:'CAN BOTH LAMPS KEEP TWO ROUTES ALIVE?',question:'Can each lamp keep its receiver lit and help amber through?',success:'Red and blue keep both eyes lit. Amber gets through.'}),
@@ -235,6 +236,17 @@ function dualRecipeHint(scene,measurements,visuals,names){
  return missing.length?missing[0][0]+' NEEDS '+missing[0][1]:'';
 }
 function mixHint(scene,measurements,visuals){
+ const n=sourceFor(scene);
+ if(n===147||n===149){
+  for(let i=0;i<(scene.targets?.length||0);i++){
+   const t=scene.targets[i],q=measurements?.[i],v=visuals?.[i],limits=q?.thresholds,color=t.i===3?'BLUE':'GREEN';
+   if(!limits||q.eligible||v?.qualifiesNow||v?.status==='locked')continue;
+   if(q.contact&&q.purity>=limits.purity&&(q.guided?.[t.i]??0)>=limits.minEnergy&&q.coreEnergy<.25*limits.minEnergy)
+    return color+' REACHES EDGE · CENTER STILL DARK';
+   if(n===147&&!q.contact)return 'BLUE RECEIVER DARK';
+  }
+  return '';
+ }
  if(sourceFor(scene)===29){
   const t=scene.targets?.[1],q=measurements?.[1],v=visuals?.[1],blue=q?.bands?.[3]??0,limits=q?.thresholds;
   if(t?.minReflections>=2&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&
@@ -914,6 +926,15 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   // These boards display the same eye numbers, even if a player finds
   // a route that lights the opposite eye first. Never infer it from 1/2.
+  if((source===190||source===264)&&duals.length===1&&total===2){
+   const {index}=duals[0],names=source===264?['BLUE','GREEN']:['EYE 1','EYE 2'];
+   if(lit===1){
+    const missing=names[sensorLit(index,0)?1:0]+(source===264?' EYE':'');
+    return result('sensors',missing+' STILL DARK',gate+' · '+targets,{lit,total,gateOpen});
+   }
+   if(gateOpen&&targetLit===0)
+    return result('gate',source===264?'GATE OPEN · RED EXIT DARK':'GATE OPEN · EXIT STILL DARK','EYES LIT 2/2 · '+targets,{lit,total,gateOpen});
+  }
   if((source===188||source===191||source===199)&&duals.length===1&&total===2){
    const {index}=duals[0];
    if(lit===1){
@@ -987,9 +1008,12 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
    return result('color',lit.join(' + ')+' LIT',dark.join(' + ')+' STILL MISSING · '+targets);
   }
  }
- if(source===149&&flags){
-  if(flags[0]===true&&flags[1]!==true)return result('color','GREEN ARRIVES · BLUE STILL MISSING',targets);
-  if(flags[1]===true&&flags[0]!==true)return result('color','BLUE ARRIVES · GREEN STILL MISSING',targets);
+ if(source===147&&targetLit===0&&receiverCue)return result('color',receiverCue,targets);
+ if(source===149&&flags?.length===2&&targetLit<2){
+  const other=flags[0]?'GREEN LIT':flags[1]?'BLUE LIT':targets;
+  if(receiverCue)return result('color',receiverCue,other);
+  if(flags[0])return result('color','GREEN LIT · BLUE STILL DARK',targets);
+  if(flags[1])return result('color','BLUE LIT · GREEN STILL DARK',targets);
  }
  if(source===234&&room?.length===1&&targetLit===0)
   return result('ready',room[0]===1?'WINDOW CENTERED · FAR RECEIVER DARK':'WINDOW OFFSET · FAR RECEIVER DARK',targets);

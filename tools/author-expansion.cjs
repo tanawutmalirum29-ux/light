@@ -9519,4 +9519,208 @@ module.exports = [
       3
     ]
   }
+,
+  {
+    "name": "Cool Keys, Warm Exit",
+    "source": {
+      "x": 105,
+      "y": 305,
+      "a": 0
+    },
+    "extraSources": [
+      {
+        "x": 641,
+        "y": 550,
+        "a": -1.5707963267948966,
+        "bandpass": 650
+      }
+    ],
+    "walls": [
+      {
+        "id": "white-backstop",
+        "x": 673,
+        "y": 258,
+        "w": 20,
+        "h": 83
+      },
+      {
+        "id": "red-upper-guide",
+        "x": 738,
+        "y": 340,
+        "w": 18,
+        "h": 41
+      },
+      {
+        "id": "red-lower-guide",
+        "x": 738,
+        "y": 429,
+        "w": 18,
+        "h": 89
+      },
+      {
+        "id": "red-upward-stop",
+        "x": 600,
+        "y": 347,
+        "w": 86,
+        "h": 15
+      }
+    ],
+    "controls": [
+      {
+        "kind": "dual",
+        "id": "cool-keys",
+        "label": "BLUE + GREEN",
+        "initial": 0,
+        "answer": 1,
+        "door": {
+          "wall": {
+            "id": "red-exit-door",
+            "x": 738,
+            "y": 381,
+            "w": 18,
+            "h": 48
+          },
+          "center": {
+            "x": 747,
+            "y": 405
+          }
+        },
+        "sensors": [
+          {
+            "id": "blue-eye",
+            "x": 310,
+            "y": 148,
+            "i": 3,
+            "r": 22,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 17,
+              "minEnergy": 2,
+              "minBandEnergy": 1.4,
+              "purity": 0.91
+            }
+          },
+          {
+            "id": "green-eye",
+            "x": 520,
+            "y": 480,
+            "i": 2,
+            "r": 22,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 17,
+              "minEnergy": 2,
+              "minBandEnergy": 1.4,
+              "purity": 0.91
+            }
+          }
+        ]
+      }
+    ],
+    "solution": [
+      {
+        "id": "blue-picker",
+        "type": "blueDichroic",
+        "x": 310,
+        "y": 305,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "green-picker",
+        "type": "greenDichroic",
+        "x": 520,
+        "y": 305,
+        "a": -0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "red-exit-mirror",
+        "type": "mirror",
+        "x": 641,
+        "y": 405,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-exit",
+        "x": 844,
+        "y": 405,
+        "i": 0,
+        "r": 22,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 17,
+          "minEnergy": 2,
+          "minBandEnergy": 1.4,
+          "purity": 0.91
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "cool-keys"
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "blue-picker",
+        "x": 310,
+        "y": 305,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "green-picker",
+        "x": 520,
+        "y": 305,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-exit-mirror",
+        "x": 641,
+        "y": 405,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "displayNumber": 264,
+    "puzzleSourceNumber": 264,
+    "revision": "cinematic-216-1",
+    "nameTh": "กุญแจสีเย็น ทางออกสีแดง",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "extract-blue-and-green-from-one-white-beam-with-coatings",
+      "keep-both-cool-eyes-live-for-a-separate-red-exit"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "cool-keys"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      2
+    ]
+  }
 ];
