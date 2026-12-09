@@ -54,7 +54,9 @@ for(const id of g.LightCampaignOrder){
 }
 
 test('a dark latched key survives save/restore and undo restores the previous move',()=>{
- const id=276,l=g.LightLevels[id];selectLevel(id,false); // Original v3 latch room remains a snapshot-compatible fixture.
+ const archiveLatchId=275; // Fixed v3 storage ID, not the rolling campaign length.
+ assert.ok(!g.LightCampaignOrder.includes(archiveLatchId));
+ const id=archiveLatchId,l=g.LightLevels[id];selectLevel(id,false);
  const actions=g.LightCampaignReplay.actionsFor(l);manualAction(actions[0],l);step(3);
  const latch=l.controls.findIndex(c=>c.kind==='latch');assert.equal(get().room[latch],1);
  const keyTool=get().objects[0];tap(keyTool);set('toola',O.angleDiff(0,keyTool.a+.15+P.angleFor(id))*180/Math.PI);step();
