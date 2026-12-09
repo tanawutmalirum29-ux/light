@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 260 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 261 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1432,6 +1432,40 @@ test('older spectrum rooms separate missing routes, slot position, and blue cont
   for(const label of labels)assert.ok(seen.some(c=>c.text===label),JSON.stringify(seen));
   if(source===35)for(const d of ['VIOLET SLOT OPEN','VIOLET SLOT CLOSED'])
    assert.ok(seen.some(c=>c.text===labels[0]&&c.detail===d));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('two aimed lamps both feed straight receivers and keep separate live eyes lit',()=>{
+ const l=sourceAt(261),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.result.bundle.hits,p.result.sensors.map(q=>q.lit),caption(l,p)]);}});
+ assert.deepEqual(stages.map(([h,e])=>[h,e]),[
+  [[false,false,false],[false,false]],[[true,false,false],[false,false]],
+  [[true,false,false],[true,false]],[[true,true,false],[true,false]],[[true,true,true],[true,true]]
+ ]);
+ assert.equal(stages[3][2].text,'RED + BLUE ROUTES LIT');assert.equal(stages[3][2].detail,'BLUE EYE DARK');
+ function orders(items){return items.length?items.flatMap((v,i)=>orders(items.filter((_,j)=>i!==j)).map(t=>[v,...t])):[[]];}
+ for(const actions of orders(l.actions))assert.equal(X.replay({...l,actions}).result.bundle.count,3);
+ for(let i=0;i<4;i++)assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>j!==i)}).result.bundle.count,3);
+ for(let i=0;i<2;i++){
+  const flat=R.resolve(l,f.room,f.tools.map((o,j)=>i===j?{...o,type:'mirror'}:o));
+  assert.deepEqual(flat.bundle.hits,i?[true,false,true]:[false,true,true]);
+  const room=f.room.slice();room[i]=0;const dark=R.resolve(l,room,f.tools);
+  assert.deepEqual(dark.bundle.hits,i?[true,false,false]:[false,true,false]);
+  assert.equal(caption(l,{room:dark.state,result:dark}).detail,i?'BLUE EYE DARK':'RED EYE DARK');
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older lamp rooms explain changed aim separately from a measured exit or live eye',()=>{
+ for(const [source,text] of [[181,'GREEN AIM CHANGED · RECEIVER DARK'],[182,'AMBER AIM CHANGED · RECEIVER DARK'],[189,'BOTH EYES LIT · EXIT DARK']]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p).text);}});
+  assert.ok(seen.includes(text),JSON.stringify(seen));
+  if(source===189){
+   const early=X.replay({...l,actions:[l.actions.find(x=>x.kind==='control')]});
+   assert.equal(caption(l,early).text,'EYE 2 DARK · GATE CLOSED');
+  }
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

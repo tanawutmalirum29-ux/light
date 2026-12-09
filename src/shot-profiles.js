@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 261:copy({hook:'CAN BOTH LAMPS KEEP TWO ROUTES ALIVE?',question:'Can each lamp keep its receiver lit and help amber through?',success:'Red and blue keep both eyes lit. Amber gets through.'}),
  260:copy({hook:'CAN A MIRROR LET THE OTHER COLOR THROUGH?',question:'Can each coated mirror turn one color and let the other through?',success:'Each color passes one coating and reflects from the other.'}),
  259:copy({hook:'WHICH KEY NEEDS TO STAY LIT?',question:'Can you store red, then keep the live gate open for amber?',success:'Red stayed stored. The live gate stayed lit and amber got through.'}),
  258:copy({hook:'CAN ONE GREEN BEAM SERVE TWO RECIPES?',question:'Can you add the right amount of green to both mixes?',success:'Both recipes get just enough green.'}),
@@ -423,6 +424,20 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   if(room[index]===1&&eye?.lit===false)
    return result('memory','RED KEY DARK · LATCH STILL OPEN','WHITE EXIT STILL DARK',{gateOpen:true});
+ }
+ if(source===261&&flags?.length===3&&!flags[2]&&room?.length===3){
+  const red=sensorLit(2,0),blue=sensorLit(2,1),lit=flags[0]&&flags[1]?'RED + BLUE ROUTES LIT':flags[0]?'RED ROUTE LIT':flags[1]?'BLUE ROUTE LIT':'BOTH COLOR ROUTES DARK';
+  const missing=red===blue?(red?'BOTH EYES LIT · AMBER STILL DARK':'BOTH EYES DARK'):red?'BLUE EYE DARK':'RED EYE DARK';
+  return result(red&&blue?'gate':targetLit?'progress':'ready',lit,missing,{gateOpen:room[2]===1});
+ }
+ if((source===181||source===182)&&room?.length===1&&!targetLit&&controls[0]?.kind==='source'){
+  const aimed=room[0]!==controls[0].initial,color=source===181?'GREEN':'AMBER';
+  return result(aimed?'progress':'ready',color+(aimed?' AIM CHANGED · RECEIVER DARK':' LAMP IN STARTING AIM'),targets);
+ }
+ if(source===189&&room?.length===2&&!targetLit&&controls[1]?.kind==='dual'){
+  const a=sensorLit(1,0),b=sensorLit(1,1),open=room[1]===1;
+  if(a&&b)return result('gate','BOTH EYES LIT · EXIT DARK','LIVE GATE OPEN',{gateOpen:open});
+  return result('ready',a?'EYE 2 DARK · GATE CLOSED':b?'EYE 1 DARK · GATE CLOSED':'BOTH EYES DARK · GATE CLOSED',targets,{gateOpen:open});
  }
  if(source===260&&flags?.length===2&&targetLit===1)
   return result('progress',flags[0]?'BLUE BRANCH LIT · RED RETURN DARK':'RED RETURN LIT · BLUE BRANCH DARK',targets);

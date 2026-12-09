@@ -8808,4 +8808,262 @@ module.exports = [
       1
     ]
   }
+,
+  {
+    "name": "Both Lamps Stay on Duty",
+    "source": {
+      "x": 108,
+      "y": 212,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 857,
+        "y": 373,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      },
+      {
+        "x": 106,
+        "y": 540,
+        "a": 0,
+        "bandpass": 590
+      }
+    ],
+    "walls": [
+      {
+        "id": "amber-upper",
+        "x": 689,
+        "y": 454,
+        "w": 18,
+        "h": 60
+      },
+      {
+        "id": "amber-lower",
+        "x": 689,
+        "y": 566,
+        "w": 18,
+        "h": 37
+      },
+      {
+        "id": "red-decoy-stop",
+        "x": 285,
+        "y": 122,
+        "w": 18,
+        "h": 52
+      },
+      {
+        "id": "blue-decoy-stop",
+        "x": 691,
+        "y": 280,
+        "w": 18,
+        "h": 55
+      }
+    ],
+    "controls": [
+      {
+        "id": "red-lamp",
+        "kind": "source",
+        "sourceIndex": 0,
+        "angles": [
+          -0.32,
+          0
+        ],
+        "initial": 0,
+        "answer": 1,
+        "label": "RED LAMP"
+      },
+      {
+        "id": "blue-lamp",
+        "kind": "source",
+        "sourceIndex": 1,
+        "angles": [
+          3.451592653589793,
+          3.141592653589793
+        ],
+        "initial": 0,
+        "answer": 1,
+        "label": "BLUE LAMP"
+      },
+      {
+        "id": "shared-live",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "door": {
+          "wall": {
+            "id": "amber-live-door",
+            "x": 689,
+            "y": 514,
+            "w": 18,
+            "h": 52
+          },
+          "center": {
+            "x": 698,
+            "y": 540
+          }
+        },
+        "sensors": [
+          {
+            "id": "red-eye",
+            "x": 352,
+            "y": 310,
+            "i": 0,
+            "r": 21,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 16,
+              "purity": 0.86,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            }
+          },
+          {
+            "id": "blue-eye",
+            "x": 567,
+            "y": 477,
+            "i": 3,
+            "r": 21,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 16,
+              "purity": 0.86,
+              "minEnergy": 3,
+              "minBandEnergy": 2
+            }
+          }
+        ],
+        "label": "RED + BLUE GATE"
+      }
+    ],
+    "solution": [
+      {
+        "id": "red-branch",
+        "type": "beamSplitter",
+        "x": 352,
+        "y": 212,
+        "a": -0.7853981633974483,
+        "halfLength": 35,
+        "placed": true
+      },
+      {
+        "id": "blue-branch",
+        "type": "beamSplitter",
+        "x": 567,
+        "y": 373,
+        "a": 0.7853981633974483,
+        "halfLength": 35,
+        "placed": true
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "red-lamp",
+      "blue-lamp",
+      "shared-live"
+    ],
+    "targets": [
+      {
+        "id": "red-through",
+        "x": 798,
+        "y": 212,
+        "i": 0,
+        "r": 21,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.86,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "blue-through",
+        "x": 173,
+        "y": 373,
+        "i": 3,
+        "r": 21,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.86,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "amber-exit",
+        "x": 807,
+        "y": 540,
+        "i": 1,
+        "r": 21,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 16,
+          "purity": 0.86,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "red-lamp",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "red-branch",
+        "x": 352,
+        "y": 212,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "blue-lamp",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "blue-branch",
+        "x": 567,
+        "y": 373,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "displayNumber": 261,
+    "puzzleSourceNumber": 261,
+    "revision": "cinematic-216-1",
+    "nameTh": "โคมทั้งสองต้องทำงานต่อ",
+    "limit": 600,
+    "training": false,
+    "fixed": [],
+    "requiredFixedIds": [],
+    "designChanges": [
+      "aim-two-lamps-to-feed-straight-receivers-and-independent-live-eyes",
+      "keep-both-live-eyes-powered-to-release-amber"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2
+    ]
+  }
 ];
