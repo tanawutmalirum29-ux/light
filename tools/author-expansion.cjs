@@ -11422,4 +11422,280 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "One Eye Needs a Mix",
+    "nameTh": "ตาหนึ่งต้องการสองสี",
+    "source": {
+      "x": 126,
+      "y": 227,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 126,
+        "y": 460,
+        "a": 0,
+        "bandpass": 470
+      },
+      {
+        "x": 126,
+        "y": 120,
+        "a": 0,
+        "bandpass": 530
+      },
+      {
+        "x": 126,
+        "y": 562,
+        "a": 0,
+        "bandpass": 590
+      }
+    ],
+    "walls": [
+      {
+        "id": "upper-mix-post",
+        "x": 497,
+        "y": 273,
+        "w": 19,
+        "h": 120
+      },
+      {
+        "id": "lower-mix-post",
+        "x": 218,
+        "y": 273,
+        "w": 19,
+        "h": 120
+      },
+      {
+        "id": "amber-door-upper",
+        "x": 669,
+        "y": 493,
+        "w": 18,
+        "h": 41
+      },
+      {
+        "id": "amber-door-lower",
+        "x": 669,
+        "y": 590,
+        "w": 18,
+        "h": 40
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "green-shutter",
+      "mix-live"
+    ],
+    "displayNumber": 273,
+    "puzzleSourceNumber": 273,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "green-shutter",
+        "kind": "rail",
+        "label": "GREEN SHUTTER",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 474,
+            "y": 120
+          },
+          {
+            "x": 474,
+            "y": 167
+          }
+        ],
+        "size": {
+          "w": 18,
+          "h": 30
+        }
+      },
+      {
+        "id": "mix-live",
+        "label": "MIX + GREEN GATE",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "mix-eye",
+            "label": "1 RED : 1 BLUE",
+            "x": 367,
+            "y": 343,
+            "r": 29,
+            "i": 0,
+            "mode": "mixed",
+            "minReflections": 1,
+            "minSplits": 1,
+            "precision": {
+              "coreRadius": 23
+            },
+            "components": [
+              {
+                "nm": 650,
+                "halfWidth": 12,
+                "minEnergy": 6
+              },
+              {
+                "nm": 470,
+                "halfWidth": 12,
+                "minEnergy": 6
+              }
+            ],
+            "ratio": [
+              0.8,
+              1.25
+            ],
+            "componentPurity": 0.91
+          },
+          {
+            "id": "green-eye",
+            "x": 720,
+            "y": 120,
+            "r": 21,
+            "i": 2,
+            "minSplits": 0,
+            "minReflections": 0,
+            "precision": {
+              "coreRadius": 16,
+              "minBandEnergy": 3,
+              "minEnergy": 4,
+              "purity": 0.9
+            },
+            "label": "GREEN EYE"
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "warm-exit-door",
+            "x": 669,
+            "y": 534,
+            "w": 18,
+            "h": 56
+          },
+          "center": {
+            "x": 678,
+            "y": 562
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "Two opposing splitter reflections mix red and blue at one live eye while both straight branches remain in service.",
+      "The second live eye sees only green and is controlled separately by a shutter. Amber can reach its own exit only while both eyes stay on."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "red-branch",
+        "type": "beamSplitter",
+        "x": 367,
+        "y": 227,
+        "a": -0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "id": "blue-branch",
+        "type": "beamSplitter",
+        "x": 367,
+        "y": 460,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-exit",
+        "x": 810,
+        "y": 227,
+        "r": 23,
+        "i": 0,
+        "minSplits": 1,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "minBandEnergy": 3,
+          "minEnergy": 4,
+          "purity": 0.9
+        }
+      },
+      {
+        "id": "blue-exit",
+        "x": 810,
+        "y": 460,
+        "r": 23,
+        "i": 3,
+        "minSplits": 1,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "minBandEnergy": 3,
+          "minEnergy": 4,
+          "purity": 0.9
+        }
+      },
+      {
+        "id": "amber-exit",
+        "x": 810,
+        "y": 562,
+        "r": 23,
+        "i": 1,
+        "minSplits": 0,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "minBandEnergy": 3,
+          "minEnergy": 4,
+          "purity": 0.9
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-branch",
+        "x": 367,
+        "y": 227,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-branch",
+        "x": 367,
+        "y": 460,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "green-shutter",
+        "value": 1
+      }
+    ]
+  }
 ];

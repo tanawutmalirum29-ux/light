@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 272 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 273 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1881,4 +1881,44 @@ test('the mezzanine names the unlit portrait receiver and two green focus rooms 
  }
  const l=sourceAt(38),p=X.replay({...l,actions:l.actions.slice(0,1)}),q=p.result.bundle.receivers[0];
  assert.equal(S.mixHint(l,[q],[{status:'locked',qualifiesNow:true}]),'');
+});
+
+test('one live eye needs opposing red and blue while the other independently needs green',()=>{
+ const l=sourceAt(273),trace=[];
+ const final=X.replay(l,{onStep(p){trace.push([p.room.slice(),p.result.sensors.map(s=>s.lit),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(trace.map(s=>s.slice(0,3)),[
+  [[0,0],[false,false],[false,false,false]], [[0,0],[false,false],[true,false,false]],
+  [[0,0],[true,false],[true,true,false]], [[1,1],[true,true],[true,true,true]]
+ ]);
+ assert.equal(trace[1][3],'MIX EYE HAS RED · NEEDS BLUE');
+ assert.equal(trace[2][3],'MIX EYE LIT · GREEN EYE DARK');
+ assert.equal(final.result.sensors[0].receiver.mixRatio,1);
+ const early=X.replay({...l,actions:[2,1,0].map(i=>l.actions[i])},{onStep(p,a,i){
+  if(i===0)assert.equal(caption(l,p).text,'GREEN EYE LIT · MIX EYE NOT READY');
+  if(i===1)assert.equal(caption(l,p).text,'MIX EYE HAS BLUE · NEEDS RED');
+ }});
+ assert.equal(early.result.bundle.count,3);
+ const closed=R.resolve(l,[0,1],final.tools);
+ assert.deepEqual(closed.state,[0,0]);assert.deepEqual(closed.bundle.hits,[true,true,false]);
+ for(const t of final.tools){
+  const broken=R.resolve(l,[1,1],final.tools.map(q=>q===t?{...q,placed:false}:q));
+  assert.deepEqual(broken.sensors.map(s=>s.lit),[false,true]);
+  assert.deepEqual(broken.state,[1,0]);assert.equal(broken.bundle.hits[2],false);
+ }
+ for(let j=0;j<2;j++)for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+  const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+  assert.equal(X.replay({...l,actions}).result.bundle.count,3,JSON.stringify({j,dx,dy,da}));
+ }
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+});
+
+test('older rooms show the aligned slot, the centered weak green signal, and which fork exit is still dark',()=>{
+ for(const [source,want] of [[51,'SLOT ALIGNED · RECEIVER NOT READY'],[45,'GREEN CENTERED · POWER TOO LOW'],[110,'UPPER LEFT LIT · LOWER RIGHT DARK']]){
+  const l=sourceAt(source),seen=[];
+  const final=X.replay(l,{onStep(p){const cue=S.mixHint(l,p.result.bundle.receivers);seen.push(caption(l,p,{receiverCue:cue}).text);}});
+  assert.notEqual(seen[0],want);
+  assert.ok(seen.includes(want),JSON.stringify([source,seen]));
+  assert.equal(S.mixHint(l,final.result.bundle.receivers),'');
+  assert.equal(caption(l,final,{complete:true}).kind,'success');
+ }
 });
