@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 265 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 266 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1604,4 +1604,46 @@ test('older latch rooms distinguish a stored key from an unlit or underpowered e
   }
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
+});
+
+test('two blue beams power one live eye while the amber shutter controls the second',()=>{
+ const l=sourceAt(266),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.sensors.map(q=>q.lit),p.result.bundle.hits,caption(l,p)]);}});
+ assert.deepEqual(stages.map(([r,e,h])=>[r,e,h]),[[[0,0],[false,false],[false]],[[0,0],[true,false],[false]],[[1,1],[true,true],[false]],[[1,1],[true,true],[true]]]);
+ assert.equal(stages[1][3].text,'AMBER EYE STILL DARK');assert.equal(stages[2][3].text,'GATE OPEN · GREEN EXIT DARK');
+ for(const a of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])
+  assert.equal(X.replay({...l,actions:a.map(i=>l.actions[i])}).result.bundle.count,1);
+ for(let j=0;j<3;j++)assert.equal(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,0);
+ for(const j of [0,2])for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+  const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+  assert.equal(X.replay({...l,actions}).result.bundle.count,1);
+ }
+ const straight=R.resolve(l,f.room,f.tools.map((o,i)=>i===0?{...o,type:'mirror'}:o));
+ assert.deepEqual(straight.sensors.map(q=>q.lit),[false,true]);assert.equal(straight.bundle.count,0);
+ assert.equal(R.resolve(l,[0,1],f.tools).bundle.count,0);
+ for(const one of [{...l,source:l.extraSources[0],extraSources:l.extraSources.slice(1)},{...l,extraSources:l.extraSources.slice(1)}]){
+  const r=R.resolve(one,f.room,f.tools),q=r.sensors[0].receiver;
+  assert.equal(r.bundle.count,0);assert.ok(q.coreEnergy>20&&q.coreEnergy<21);
+  assert.equal(caption(l,{room:r.state,result:r}).text,'BLUE EYE · POWER LOW');
+ }
+ const weak=R.resolve(l,[1,1],f.tools.map((o,i)=>i?o:{...o,x:o.x-20,y:o.y-15,a:o.a-.25}));
+ assert.deepEqual(weak.sensors.map(q=>q.lit),[false,true]);assert.equal(weak.bundle.count,0);
+ assert.equal(caption(l,{room:weak.state,result:weak}).text,'BLUE EYE · POWER LOW');
+ assert.ok(f.result.sensors[0].receiver.coreEnergy>40);
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older energy rooms distinguish centered low power from an off-center strong delivery',()=>{
+ for(const source of [41,42]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(S.mixHint(l,p.result.bundle.receivers));}});
+  assert.ok(seen.includes('GREEN CENTERED · POWER LOW'),JSON.stringify(seen));
+  assert.equal(S.mixHint(l,f.result.bundle.receivers),'');
+ }
+ const l=sourceAt(52);
+ for(const [d,text] of [[.02,'GREEN OFF CENTER · POWER SPREAD'],[.025,'GREEN REACHES EDGE · CENTER DARK']]){
+  const p=X.replay({...l,actions:l.actions.map(a=>a.id==='curve'?{...a,a:a.a+d}:a)});
+  assert.equal(p.result.bundle.count,0);assert.equal(S.mixHint(l,p.result.bundle.receivers),text);
+ }
+ assert.equal(caption(l,X.replay(l),{complete:true}).kind,'success');
 });

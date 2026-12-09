@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 266:copy({hook:'CAN ONE EYE NEED TWO BEAMS?',question:'Can two blue beams power one eye while amber keeps the other lit?',success:'Two blue beams keep their eye lit. Amber holds the other, and green gets through.'}),
  265:copy({hook:'CAN THE TUNNEL DO TWO JOBS?',question:'Can green leave a key before two red beams share the tunnel?',success:'The latch remembers green. Both red beams reach the exit.'}),
  264:copy({hook:'CAN TWO COOL KEYS FREE THE RED BEAM?',question:'Can blue and green hold the gate while red finds its exit?',success:'Blue and green hold the gate. Red reaches the exit.'}),
  263:copy({hook:'CAN ONE WEIGHT WORK TWO DOORS?',question:'Can red keep its key while the same weight opens the blue route?',success:'Red keeps its key. The weight opens blue, and red clears the window.'}),
@@ -238,6 +239,18 @@ function dualRecipeHint(scene,measurements,visuals,names){
 }
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
+ if(n===41||n===42||n===52){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||!lim||q.purity<lim.purity||
+   (q.guided?.[t.i]??0)<.8*q.energy)return '';
+  if(n===52&&q.energy>=lim.minEnergy&&q.focus<.45&&q.coreEnergy<.5*lim.minEnergy)
+   return 'GREEN OFF CENTER · POWER SPREAD';
+  if(n===52&&q.energy>=.12*lim.minEnergy&&q.coreEnergy===0)
+   return 'GREEN REACHES EDGE · CENTER DARK';
+  if(q.focus>=.75&&q.coreEnergy>=.25*lim.minEnergy&&q.coreEnergy<lim.minEnergy)
+   return 'GREEN CENTERED · POWER LOW';
+  return '';
+ }
  if(n===65||n===265){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
   if(t&&q?.contact&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked'&&lim&&q.focus>=.75&&q.purity>=lim.purity&&
@@ -952,6 +965,16 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   }
   // These boards display the same eye numbers, even if a player finds
   // a route that lights the opposite eye first. Never infer it from 1/2.
+  if(source===266&&duals.length===1&&total===2){
+   const {index}=duals[0],blue=sensorLit(index,0),amber=sensorLit(index,1);
+   const q=list.find(s=>s.controlIndex===index&&s.sensorIndex===0)?.receiver,lim=q?.thresholds;
+   if(!blue&&q?.contact&&lim&&q.focus>=.75&&q.purity>=lim.purity&&
+     q.coreEnergy>=.3*lim.minEnergy&&q.coreEnergy<lim.minEnergy&&(q.guided?.[3]??0)>=.8*q.energy)
+    return result('sensors','BLUE EYE · POWER LOW',amber?'AMBER EYE LIT · GATE CLOSED':'AMBER EYE DARK · GATE CLOSED',{lit,total,gateOpen});
+   if(blue!==amber)return result('sensors',blue?'AMBER EYE STILL DARK':'BLUE EYE STILL DARK',gate+' · '+targets,{lit,total,gateOpen});
+   if(gateOpen&&targetLit===0)
+    return result('gate','GATE OPEN · GREEN EXIT DARK','EYES LIT 2/2 · '+targets,{lit,total,gateOpen});
+  }
   if((source===190||source===264)&&duals.length===1&&total===2){
    const {index}=duals[0],names=source===264?['BLUE','GREEN']:['EYE 1','EYE 2'];
    if(lit===1){

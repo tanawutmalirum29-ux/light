@@ -9921,4 +9921,231 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "One Eye Needs Two",
+    "source": {
+      "x": 110,
+      "y": 186,
+      "a": 0,
+      "bandpass": 470
+    },
+    "extraSources": [
+      {
+        "x": 110,
+        "y": 244,
+        "a": 0,
+        "bandpass": 470
+      },
+      {
+        "x": 112,
+        "y": 380,
+        "a": 0,
+        "bandpass": 590
+      },
+      {
+        "x": 640,
+        "y": 570,
+        "a": -1.5707963267948966,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "green-upper-guide",
+        "x": 733,
+        "y": 449,
+        "w": 18,
+        "h": 29
+      },
+      {
+        "id": "green-lower-guide",
+        "x": 733,
+        "y": 532,
+        "w": 18,
+        "h": 62
+      },
+      {
+        "id": "green-backstop",
+        "x": 604,
+        "y": 439,
+        "w": 76,
+        "h": 15
+      }
+    ],
+    "controls": [
+      {
+        "id": "amber-slot",
+        "kind": "rail",
+        "stops": [
+          {
+            "x": 380,
+            "y": 395
+          },
+          {
+            "x": 380,
+            "y": 445
+          }
+        ],
+        "initial": 0,
+        "answer": 1,
+        "size": {
+          "w": 22,
+          "h": 180
+        },
+        "holes": [
+          {
+            "x": -11,
+            "y": -80,
+            "w": 22,
+            "h": 30
+          }
+        ],
+        "label": "AMBER SHUTTER"
+      },
+      {
+        "id": "two-live-keys",
+        "kind": "dual",
+        "initial": 0,
+        "answer": 1,
+        "label": "BLUE + AMBER",
+        "door": {
+          "wall": {
+            "id": "green-door",
+            "x": 733,
+            "y": 478,
+            "w": 18,
+            "h": 54
+          },
+          "center": {
+            "x": 742,
+            "y": 505
+          }
+        },
+        "sensors": [
+          {
+            "id": "blue-focus",
+            "x": 576,
+            "y": 215,
+            "i": 3,
+            "r": 21,
+            "minReflections": 1,
+            "precision": {
+              "coreRadius": 16,
+              "minEnergy": 26,
+              "minBandEnergy": 24,
+              "purity": 0.9
+            }
+          },
+          {
+            "id": "amber-eye",
+            "x": 676,
+            "y": 380,
+            "i": 1,
+            "r": 18,
+            "minReflections": 0,
+            "precision": {
+              "coreRadius": 14,
+              "minEnergy": 3,
+              "minBandEnergy": 2,
+              "purity": 0.9
+            }
+          }
+        ]
+      }
+    ],
+    "solution": [
+      {
+        "id": "blue-return",
+        "type": "concaveMirror",
+        "x": 652,
+        "y": 215,
+        "a": 3.141592653589793,
+        "placed": true
+      },
+      {
+        "id": "green-turn",
+        "type": "mirror",
+        "x": 640,
+        "y": 505,
+        "a": 0.7853981633974483,
+        "halfLength": 32,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "green-exit",
+        "x": 850,
+        "y": 505,
+        "i": 2,
+        "r": 21,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 16,
+          "minEnergy": 3,
+          "minBandEnergy": 2,
+          "purity": 0.9
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "amber-slot",
+      "two-live-keys"
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "blue-return",
+        "x": 652,
+        "y": 215,
+        "a": 3.141592653589793,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "amber-slot",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "green-turn",
+        "x": 640,
+        "y": 505,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ],
+    "displayNumber": 266,
+    "puzzleSourceNumber": 266,
+    "revision": "cinematic-216-1",
+    "nameTh": "สองลำแสงเพื่อตาดวงเดียว",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "focus-two-blue-beams-to-power-one-live-eye",
+      "open-a-separate-amber-route-and-turn-green-through-the-live-gate"
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "two-live-keys"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      2
+    ]
+  }
 ];
