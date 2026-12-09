@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 275:copy({hook:'CAN GREEN PASS WITHOUT THE OTHER COLORS?',question:'Can you split red and blue away from green, then bring them back together?',success:'Clean green goes straight. Red and blue meet on the return.'}),
  274:copy({hook:'CAN THEY MIX AFTER TAKING SEPARATE PATHS?',question:'Can red and blue go through different slots and meet around the corner?',success:'Separate slots. One reflected mix reaches the receiver.'}),
  273:copy({hook:'CAN TWO COLORS SHARE ONE EYE?',question:'Can red and blue feed one eye while green keeps the other on?',success:'The mix and green hold both eyes open. Amber reaches the exit.'}),
  272:copy({hook:'WHICH EYE NEEDS THE STRONGER BEAM?',question:'Can one green lamp keep both eyes on and still light the exit?',success:'Two green eyes hold the gate open. The last branch reaches the exit.'}),
@@ -395,6 +396,13 @@ function mixHint(scene,measurements,visuals){
  }
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205||source===180||source===239?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+ if(source===275){
+  const [red,,green,blue]=q?.guided||[],limit=q?.thresholds;
+  if(!limit||!q.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||
+   q.purity>=limit.purity||green<limit.minBandEnergy)return '';
+  const r=red>=limit.minBandEnergy,b=blue>=limit.minBandEnergy;
+  return r&&b?'RED + BLUE STILL IN GREEN':r?'RED STILL MIXED INTO GREEN':b?'BLUE STILL MIXED INTO GREEN':'';
+ }
  if(source===274){
   if(!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||!q.mixedCore)return '';
   const [red,blue]=q.mixedCore,parts=t?.components??[];
@@ -531,6 +539,26 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===275&&flags?.length===2&&targetLit<2){
+  if(receiverCue&&!flags[0])return result('color',receiverCue,targets);
+  if(flags[0])return result('progress','CLEAN GREEN LIT · MIX NOT READY',targets);
+ }
+ if(source===33&&targetLit===0){
+  const rail=controls.findIndex(c=>c.id==='rail-a');
+  if(rail>=0&&room[rail]===controls[rail].answer)return result('ready','SLOT OPEN · THREE COLORS STILL DARK',targets);
+ }
+ if(source===235&&targetLit===0){
+  const gate=controls.findIndex(c=>c.id==='red-eyes'),rail=controls.findIndex(c=>c.id==='white-shutter');
+  if(gate>=0&&rail>=0){
+   const first=sensorLit(gate,0),second=sensorLit(gate,1),closed=room[rail]===controls[rail].initial;
+   if(first!==second)return result('progress',first?'LOWER RED EYE LIT · UPPER DARK':'UPPER RED EYE LIT · LOWER DARK','LIVE GATE CLOSED',{gateOpen:false});
+   if(first&&second&&closed)return result('gate','BOTH RED EYES LIT · SHUTTER CLOSED',targets,{gateOpen:true});
+  }
+ }
+ if(source===245&&flags?.length===2&&flags[0]&&!flags[1]&&unlocked.length===1){
+  const rail=controls.findIndex(c=>c.id==='violet-shutter');
+  if(rail>=0)return result('progress',room[rail]===controls[rail].initial?'RED LIT · VIOLET SHUTTER CLOSED':'RED LIT · VIOLET RECEIVER DARK',remembered.length?'WHITE KEY DARK · LATCH STILL OPEN':'WHITE KEY LIT · LATCH OPEN',{gateOpen:true});
+ }
  if((source===62||source===63)&&latches.length===1&&targetLit===0){
   const gate=controls.findIndex(c=>c.id===(source===62?'bypass':'loan-shutter'));
   const key=latches[0].index,stored=room[key]===1,exitRoute=gate>=0&&room[gate]===controls[gate].answer;

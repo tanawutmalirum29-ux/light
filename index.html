@@ -92,7 +92,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </head>
 <body>
 <main id="stage">
-<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 274 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
+<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 275 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
 <button id="unlock-audio" type="button">Enable live audio</button>
 <audio id="live-audio" playsinline></audio>
 </main>
@@ -105,7 +105,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
 <div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
-<span class="version">LIGHT · v4.2.57 · 274 ด่าน</span>
+<span class="version">LIGHT · v4.2.58 · 275 ด่าน</span>
 <p class="panel-note">เลือกด่านและรูปแบบคลิป ระบบจัดจังหวะและจบคลิปให้<br>กดบันทึกวิดีโอใน SimVerse Studio เมื่อพร้อมถ่าย</p>
 </aside>
 
@@ -680,6 +680,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 275:copy({hook:'CAN GREEN PASS WITHOUT THE OTHER COLORS?',question:'Can you split red and blue away from green, then bring them back together?',success:'Clean green goes straight. Red and blue meet on the return.'}),
  274:copy({hook:'CAN THEY MIX AFTER TAKING SEPARATE PATHS?',question:'Can red and blue go through different slots and meet around the corner?',success:'Separate slots. One reflected mix reaches the receiver.'}),
  273:copy({hook:'CAN TWO COLORS SHARE ONE EYE?',question:'Can red and blue feed one eye while green keeps the other on?',success:'The mix and green hold both eyes open. Amber reaches the exit.'}),
  272:copy({hook:'WHICH EYE NEEDS THE STRONGER BEAM?',question:'Can one green lamp keep both eyes on and still light the exit?',success:'Two green eyes hold the gate open. The last branch reaches the exit.'}),
@@ -1058,6 +1059,13 @@ function mixHint(scene,measurements,visuals){
  }
  const source=sourceFor(scene),names=mixColors[source],index=source===159||source===193||source===205||source===180||source===239?1:0;
  const t=scene?.targets?.[index],q=measurements?.[index],v=visuals?.[index];
+ if(source===275){
+  const [red,,green,blue]=q?.guided||[],limit=q?.thresholds;
+  if(!limit||!q.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||q.focus<.75||
+   q.purity>=limit.purity||green<limit.minBandEnergy)return '';
+  const r=red>=limit.minBandEnergy,b=blue>=limit.minBandEnergy;
+  return r&&b?'RED + BLUE STILL IN GREEN':r?'RED STILL MIXED INTO GREEN':b?'BLUE STILL MIXED INTO GREEN':'';
+ }
  if(source===274){
   if(!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||!q.mixedCore)return '';
   const [red,blue]=q.mixedCore,parts=t?.components??[];
@@ -1194,6 +1202,26 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===275&&flags?.length===2&&targetLit<2){
+  if(receiverCue&&!flags[0])return result('color',receiverCue,targets);
+  if(flags[0])return result('progress','CLEAN GREEN LIT · MIX NOT READY',targets);
+ }
+ if(source===33&&targetLit===0){
+  const rail=controls.findIndex(c=>c.id==='rail-a');
+  if(rail>=0&&room[rail]===controls[rail].answer)return result('ready','SLOT OPEN · THREE COLORS STILL DARK',targets);
+ }
+ if(source===235&&targetLit===0){
+  const gate=controls.findIndex(c=>c.id==='red-eyes'),rail=controls.findIndex(c=>c.id==='white-shutter');
+  if(gate>=0&&rail>=0){
+   const first=sensorLit(gate,0),second=sensorLit(gate,1),closed=room[rail]===controls[rail].initial;
+   if(first!==second)return result('progress',first?'LOWER RED EYE LIT · UPPER DARK':'UPPER RED EYE LIT · LOWER DARK','LIVE GATE CLOSED',{gateOpen:false});
+   if(first&&second&&closed)return result('gate','BOTH RED EYES LIT · SHUTTER CLOSED',targets,{gateOpen:true});
+  }
+ }
+ if(source===245&&flags?.length===2&&flags[0]&&!flags[1]&&unlocked.length===1){
+  const rail=controls.findIndex(c=>c.id==='violet-shutter');
+  if(rail>=0)return result('progress',room[rail]===controls[rail].initial?'RED LIT · VIOLET SHUTTER CLOSED':'RED LIT · VIOLET RECEIVER DARK',remembered.length?'WHITE KEY DARK · LATCH STILL OPEN':'WHITE KEY LIT · LATCH OPEN',{gateOpen:true});
+ }
  if((source===62||source===63)&&latches.length===1&&targetLit===0){
   const gate=controls.findIndex(c=>c.id===(source===62?'bypass':'loan-shutter'));
   const key=latches[0].index,stored=room[key]===1,exitRoute=gate>=0&&room[gate]===controls[gate].answer;
@@ -33072,7 +33100,8 @@ const rooms=[
  {"name":"Use the Extra Green","nameTh":"แบ่งเขียวก่อนรวมแสง","source":{"x":117,"y":313,"a":0,"bandpass":650},"extraSources":[{"x":117,"y":354,"a":0,"bandpass":530},{"x":117,"y":389,"a":0,"bandpass":530}],"walls":[{"id":"focus-screen-upper","x":575,"y":255,"w":18,"h":65},{"id":"focus-screen-lower","x":575,"y":372,"w":18,"h":50}],"fixed":[],"controls":[],"requiredTypes":[],"requiredControlIds":[],"displayNumber":271,"puzzleSourceNumber":271,"revision":"cinematic-216-1","limit":600,"training":false,"designChanges":["Two green feeds are too strong for the red–green recipe before the splitter sends half of one feed away.","A single convex lens combines the separate parallel feeds at one detector."],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":2,"kind":"receiver-lit","receivers":2,"controls":[]}],"cinematicTurningPoints":[0,2],"solution":[{"id":"focus-lens","x":413,"y":343,"a":0,"type":"convexLens","placed":true},{"id":"green-split","x":235,"y":389,"a":0.7853981633974483,"type":"beamSplitter","halfLength":29,"placed":true},{"id":"side-reflector","x":235,"y":204,"a":0.7853981633974483,"type":"mirror","halfLength":30,"placed":true}],"targets":[{"id":"optical-recipe","x":520,"y":343,"r":31,"i":0,"mode":"mixed","recipeLabel":"2 RED : 3 GREEN","minReflections":0,"precision":{"coreRadius":24},"components":[{"nm":650,"halfWidth":12,"minEnergy":9},{"nm":530,"halfWidth":12,"minEnergy":13}],"ratio":[0.58,0.75],"componentPurity":0.92},{"id":"green-branch","x":578,"y":204,"r":26,"i":2,"minReflections":2,"precision":{"coreRadius":23,"minEnergy":4,"minBandEnergy":3,"purity":0.9}}],"actions":[{"id":"focus-lens","x":413,"y":343,"a":0,"kind":"optic","placed":true},{"id":"green-split","x":235,"y":389,"a":0.7853981633974483,"kind":"optic","placed":true},{"id":"side-reflector","x":235,"y":204,"a":0.7853981633974483,"kind":"optic","placed":true}]},
  {"name":"Save the Strong Branch","nameTh":"เก็บลำแรงไว้เปิดประตู","source":{"x":105,"y":335,"a":0,"bandpass":530},"extraSources":[],"walls":[{"id":"fork-upper-sill","x":354,"y":229,"w":165,"h":15},{"id":"fork-lower-sill","x":310,"y":427,"w":154,"h":15},{"id":"gate-top","x":710,"y":254,"w":18,"h":52},{"id":"gate-bottom","x":710,"y":364,"w":18,"h":56}],"fixed":[],"requiredTypes":[],"requiredControlIds":["quarter-shutter","green-eyes"],"displayNumber":272,"puzzleSourceNumber":272,"revision":"cinematic-216-1","limit":600,"training":false,"controls":[{"id":"quarter-shutter","kind":"rail","label":"QUARTER SHUTTER","initial":0,"answer":1,"stops":[{"x":554,"y":435},{"x":646,"y":435}],"size":{"w":35,"h":22}},{"id":"green-eyes","label":"TWO GREEN EYES","kind":"dual","initial":0,"answer":1,"sensors":[{"id":"strong-eye","label":"STRONG EYE","x":471,"y":150,"i":2,"r":23,"minReflections":1,"minSplits":1,"precision":{"coreRadius":17,"purity":0.86,"minEnergy":7.7,"minBandEnergy":7.7}},{"id":"low-eye","label":"SMALL EYE","x":554,"y":558,"i":2,"r":22,"minReflections":1,"minSplits":2,"precision":{"coreRadius":17,"purity":0.86,"minEnergy":3.2,"minBandEnergy":3.2}}],"door":{"wall":{"id":"two-eyes-door","x":710,"y":306,"w":18,"h":58},"center":{"x":719,"y":335}}}],"designChanges":["One green beam divides into a half-power key, a quarter-power key and a quarter-power exit.","A moving shutter blocks only the weak key. Both keys must stay lit while the remainder reaches the exit."],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":1,"kind":"route-extended","receivers":0,"controls":[]}],"cinematicTurningPoints":[0,1],"solution":[{"id":"high-branch","type":"beamSplitter","x":275,"y":335,"a":0.7853981633974483,"halfLength":34,"placed":true},{"id":"high-turn","type":"mirror","x":275,"y":150,"a":0.7853981633974483,"halfLength":34,"placed":true},{"id":"low-branch","type":"beamSplitter","x":554,"y":335,"a":-0.7853981633974483,"halfLength":33,"placed":true}],"targets":[{"id":"quarter-exit","x":824,"y":335,"r":22,"i":2,"minSplits":2,"minReflections":0,"precision":{"coreRadius":17,"minEnergy":3.2,"minBandEnergy":3.2,"purity":0.86}}],"actions":[{"kind":"optic","id":"high-branch","x":275,"y":335,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"high-turn","x":275,"y":150,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"low-branch","x":554,"y":335,"a":-0.7853981633974483,"placed":true},{"kind":"control","id":"quarter-shutter","value":1}]},
  {"name":"One Eye Needs a Mix","nameTh":"ตาหนึ่งต้องการสองสี","source":{"x":126,"y":227,"a":0,"bandpass":650},"extraSources":[{"x":126,"y":460,"a":0,"bandpass":470},{"x":126,"y":120,"a":0,"bandpass":530},{"x":126,"y":562,"a":0,"bandpass":590}],"walls":[{"id":"upper-mix-post","x":497,"y":273,"w":19,"h":120},{"id":"lower-mix-post","x":218,"y":273,"w":19,"h":120},{"id":"amber-door-upper","x":669,"y":493,"w":18,"h":41},{"id":"amber-door-lower","x":669,"y":590,"w":18,"h":40}],"fixed":[],"requiredTypes":[],"requiredControlIds":["green-shutter","mix-live"],"displayNumber":273,"puzzleSourceNumber":273,"revision":"cinematic-216-1","limit":600,"training":false,"controls":[{"id":"green-shutter","kind":"rail","label":"GREEN SHUTTER","initial":0,"answer":1,"stops":[{"x":474,"y":120},{"x":474,"y":167}],"size":{"w":18,"h":30}},{"id":"mix-live","label":"MIX + GREEN GATE","kind":"dual","initial":0,"answer":1,"sensors":[{"id":"mix-eye","label":"1 RED : 1 BLUE","x":367,"y":343,"r":29,"i":0,"mode":"mixed","minReflections":1,"minSplits":1,"precision":{"coreRadius":23},"components":[{"nm":650,"halfWidth":12,"minEnergy":6},{"nm":470,"halfWidth":12,"minEnergy":6}],"ratio":[0.8,1.25],"componentPurity":0.91},{"id":"green-eye","x":720,"y":120,"r":21,"i":2,"minSplits":0,"minReflections":0,"precision":{"coreRadius":16,"minBandEnergy":3,"minEnergy":4,"purity":0.9},"label":"GREEN EYE"}],"door":{"wall":{"id":"warm-exit-door","x":669,"y":534,"w":18,"h":56},"center":{"x":678,"y":562}}}],"designChanges":["Two opposing splitter reflections mix red and blue at one live eye while both straight branches remain in service.","The second live eye sees only green and is controlled separately by a shutter. Amber can reach its own exit only while both eyes stay on."],"physicalBeats":[{"actionIndex":0,"kind":"receiver-lit","receivers":1,"controls":[]},{"actionIndex":1,"kind":"receiver-lit","receivers":2,"controls":[]}],"cinematicTurningPoints":[0,1],"solution":[{"id":"red-branch","type":"beamSplitter","x":367,"y":227,"a":-0.7853981633974483,"halfLength":34,"placed":true},{"id":"blue-branch","type":"beamSplitter","x":367,"y":460,"a":0.7853981633974483,"halfLength":34,"placed":true}],"targets":[{"id":"red-exit","x":810,"y":227,"r":23,"i":0,"minSplits":1,"minReflections":0,"precision":{"coreRadius":18,"minBandEnergy":3,"minEnergy":4,"purity":0.9}},{"id":"blue-exit","x":810,"y":460,"r":23,"i":3,"minSplits":1,"minReflections":0,"precision":{"coreRadius":18,"minBandEnergy":3,"minEnergy":4,"purity":0.9}},{"id":"amber-exit","x":810,"y":562,"r":23,"i":1,"minSplits":0,"minReflections":0,"precision":{"coreRadius":18,"minBandEnergy":3,"minEnergy":4,"purity":0.9}}],"actions":[{"kind":"optic","id":"red-branch","x":367,"y":227,"a":-0.7853981633974483,"placed":true},{"kind":"optic","id":"blue-branch","x":367,"y":460,"a":0.7853981633974483,"placed":true},{"kind":"control","id":"green-shutter","value":1}]},
- {"name":"Separate Before You Mix","nameTh":"แยกทางก่อนผสมแสง","source":{"x":120,"y":314,"a":0,"bandpass":650},"extraSources":[{"x":120,"y":356,"a":0,"bandpass":470}],"walls":[{"id":"slot-divider","x":377,"y":307,"w":15,"h":56},{"id":"slot-top","x":377,"y":240,"w":15,"h":47},{"id":"slot-bottom","x":377,"y":383,"w":15,"h":47}],"fixed":[],"controls":[],"requiredTypes":[],"requiredControlIds":[],"displayNumber":274,"puzzleSourceNumber":274,"revision":"cinematic-216-1","limit":600,"training":false,"designChanges":["Straight parallel red and blue feeds are blocked by the center wall. A concave lens separates them through two slots.","A convex lens brings the separated feeds back together. A mirror folds both before they converge at the shared receiver."],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":1,"kind":"route-extended","receivers":0,"controls":[]}],"cinematicTurningPoints":[0,1],"solution":[{"id":"spread","x":315,"y":335,"a":0,"type":"concaveLens","placed":true},{"id":"focus","x":437,"y":335,"a":0,"type":"convexLens","placed":true},{"id":"turn","x":557,"y":335,"a":0.7853981633974483,"type":"mirror","halfLength":47,"placed":true}],"targets":[{"id":"folded-mix","x":557,"y":270,"r":26,"i":0,"mode":"mixed","recipeLabel":"1 RED : 1 BLUE","minReflections":1,"precision":{"coreRadius":21},"components":[{"nm":650,"halfWidth":12,"minEnergy":8},{"nm":470,"halfWidth":12,"minEnergy":8}],"ratio":[0.75,1.33],"componentPurity":0.93}],"actions":[{"kind":"optic","id":"spread","x":315,"y":335,"a":0,"placed":true},{"kind":"optic","id":"focus","x":437,"y":335,"a":0,"placed":true},{"kind":"optic","id":"turn","x":557,"y":335,"a":0.7853981633974483,"placed":true}]}
+ {"name":"Separate Before You Mix","nameTh":"แยกทางก่อนผสมแสง","source":{"x":120,"y":314,"a":0,"bandpass":650},"extraSources":[{"x":120,"y":356,"a":0,"bandpass":470}],"walls":[{"id":"slot-divider","x":377,"y":307,"w":15,"h":56},{"id":"slot-top","x":377,"y":240,"w":15,"h":47},{"id":"slot-bottom","x":377,"y":383,"w":15,"h":47}],"fixed":[],"controls":[],"requiredTypes":[],"requiredControlIds":[],"displayNumber":274,"puzzleSourceNumber":274,"revision":"cinematic-216-1","limit":600,"training":false,"designChanges":["Straight parallel red and blue feeds are blocked by the center wall. A concave lens separates them through two slots.","A convex lens brings the separated feeds back together. A mirror folds both before they converge at the shared receiver."],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":1,"kind":"route-extended","receivers":0,"controls":[]}],"cinematicTurningPoints":[0,1],"solution":[{"id":"spread","x":315,"y":335,"a":0,"type":"concaveLens","placed":true},{"id":"focus","x":437,"y":335,"a":0,"type":"convexLens","placed":true},{"id":"turn","x":557,"y":335,"a":0.7853981633974483,"type":"mirror","halfLength":47,"placed":true}],"targets":[{"id":"folded-mix","x":557,"y":270,"r":26,"i":0,"mode":"mixed","recipeLabel":"1 RED : 1 BLUE","minReflections":1,"precision":{"coreRadius":21},"components":[{"nm":650,"halfWidth":12,"minEnergy":8},{"nm":470,"halfWidth":12,"minEnergy":8}],"ratio":[0.75,1.33],"componentPurity":0.93}],"actions":[{"kind":"optic","id":"spread","x":315,"y":335,"a":0,"placed":true},{"kind":"optic","id":"focus","x":437,"y":335,"a":0,"placed":true},{"kind":"optic","id":"turn","x":557,"y":335,"a":0.7853981633974483,"placed":true}]},
+ {"name":"Keep Green Out of the Mix","nameTh":"แยกเขียวไว้ก่อนผสม","source":{"x":115,"y":335,"a":0,"bandpass":650},"extraSources":[{"x":115,"y":335,"a":0,"bandpass":470},{"x":115,"y":335,"a":0,"bandpass":530}],"walls":[{"id":"center-sill","x":352,"y":246,"w":195,"h":14},{"id":"outer-left","x":215,"y":224,"w":58,"h":17},{"id":"outer-right","x":640,"y":224,"w":63,"h":17}],"fixed":[],"controls":[],"requiredTypes":[],"requiredControlIds":[],"displayNumber":275,"puzzleSourceNumber":275,"revision":"cinematic-216-1","limit":600,"training":false,"designChanges":["Red and blue coatings extract two colors from the same three-color feed, leaving pure green for the straight receiver.","Four reflections join the extracted colors at a separate equal-parts receiver without bringing any green."],"physicalBeats":[{"actionIndex":0,"kind":"route-extended","receivers":0,"controls":[]},{"actionIndex":1,"kind":"receiver-lit","receivers":1,"controls":[]}],"cinematicTurningPoints":[0,1],"solution":[{"id":"red-pickup","type":"redDichroic","x":314,"y":335,"a":0.7853981633974483,"placed":true},{"id":"blue-pickup","type":"blueDichroic","x":609,"y":335,"a":0.7853981633974483,"placed":true},{"id":"red-in","type":"mirror","x":314,"y":158,"a":0.7853981633974483,"halfLength":32,"placed":true},{"id":"blue-in","type":"mirror","x":609,"y":158,"a":-0.7853981633974483,"halfLength":32,"placed":true}],"targets":[{"id":"clean-green","x":817,"y":335,"r":23,"i":2,"minReflections":0,"precision":{"coreRadius":18,"purity":0.94,"minEnergy":6,"minBandEnergy":6}},{"id":"two-color-return","x":462,"y":158,"r":25,"i":0,"mode":"mixed","recipeLabel":"1 RED : 1 BLUE","minReflections":2,"precision":{"coreRadius":19},"components":[{"nm":650,"halfWidth":12,"minEnergy":9},{"nm":470,"halfWidth":12,"minEnergy":9}],"ratio":[0.8,1.25],"componentPurity":0.93}],"actions":[{"kind":"optic","id":"red-pickup","x":314,"y":335,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"blue-pickup","x":609,"y":335,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"red-in","x":314,"y":158,"a":0.7853981633974483,"placed":true},{"kind":"optic","id":"blue-in","x":609,"y":158,"a":-0.7853981633974483,"placed":true}]}
 ];
 root.LightCinematicPuzzles=rooms;if(typeof module!=='undefined')module.exports=rooms;
 })(globalThis);
@@ -33084,7 +33113,7 @@ root.LightCinematicPuzzles=rooms;if(typeof module!=='undefined')module.exports=r
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
 const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
-if(!levels||!authored||authored.length!==274)throw Error('The cinematic collection requires exactly 274 authored puzzles');
+if(!levels||!authored||authored.length!==275)throw Error('The cinematic collection requires exactly 275 authored puzzles');
 const families=Object.freeze([
  ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
  ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
@@ -33108,7 +33137,7 @@ const families=Object.freeze([
 const packDefinitions=[
  ['awakening','คืนแสง','Awakening','harbor',[36,123,58,173,94,69,118,187,149,83,214,62,131,101,179,192,221,72,212]],
  ['maze','เขาวงกตแสง','Light Maze','observatory',[12,3,78,7,16,217,2,79,10,5,18,8,236,14,238,4,9,15,6,1,11]],
- ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,232,260,130,245,247,218,222,252,226,235,33]],
+ ['spectrum','ความลับของรุ้ง','Spectrum','harbor',[30,34,25,132,28,67,32,209,26,143,31,70,27,35,68,29,232,260,275,130,245,247,218,222,252,226,235,33]],
  ['locks','ห้องหลังกลอน','Locked Chambers','dock',[61,73,244,64,56,75,66,17,102,60,74,71,76,55,65,77,57,59,255,259,63]],
  ['crossfire','แสงสวนทาง','Crossfire','beamworks',[126,148,121,153,81,145,128,152,122,189,261,147,264,273,125,256,150,129,224,270,146,124,272,151,80]],
  ['energy','แกนรวมแสง','Energy Core','focus',[49,37,227,52,41,266,47,44,50,234,274,242,271,38,54,42,46,39,53,40,48,43,51,230,45]],
@@ -33123,7 +33152,7 @@ const sourceOrder=packDefinitions.flatMap(p=>p[4]);
 if(sourceOrder.length!==authored.length||new Set(sourceOrder).size!==authored.length||sourceOrder.some(n=>n<1||n>authored.length))throw Error('Every physical puzzle must appear once in the collection');
 // Keep the first 216 v4 storage IDs in their original display order. New rooms
 // receive appended IDs; display ordinals and pack ranges are independent of storage.
-const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274];
+const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275];
 const groups={
  diagnosis:[201,202,203,207,209],
  mega:[72,108,144,180,200,215,216,220],
@@ -33138,7 +33167,7 @@ const groups={
  balance:[253,246,124,125,127,133,134,135,166,167,168,172,173,174],
  crossfire:[270,267,256,236,224,123,126,128,129,148,151,152,153,171,178,179],
  energy:[271,242,230,227,109,110,111,112,113,114,115,116,117,130,131,136,139,140,208],
- mix:[274,268,258,254,248,239,145,146,147,154,155,156,157,158,159,160,161,162,163,164,165,169,170,193,194,195,219]
+ mix:[275,274,268,258,254,248,239,145,146,147,154,155,156,157,158,159,160,161,162,163,164,165,169,170,193,194,195,219]
 };
 function categoryFor(l){
  const n=l.puzzleSourceNumber;
@@ -33169,6 +33198,7 @@ function difficultyFor(l,category){
  return category==='mega'?'mega':score>=6.1?'hard':score<=3.2&&!passive?'easy':'medium';
 }
 function openingFor(level,category){
+ if(level.puzzleSourceNumber===275)return "แยกแดงกับน้ำเงินออกจากลำร่วม ให้เขียวผ่านตรง แล้วนำสองสีที่แยกไปผสมอีกทาง";
  if(level.puzzleSourceNumber===274)return "แยกแสงแดงกับน้ำเงินให้ลอดคนละช่อง ก่อนรวมและหักเข้าตัวรับเดียว";
  if(level.puzzleSourceNumber===273)return "ผสมแดงกับน้ำเงินให้ตาผสม และส่งเขียวให้ตาอีกข้างพร้อมกัน";
  if(level.puzzleSourceNumber===272)return "แบ่งแสงเขียวให้ตาที่ต้องการกำลังไม่เท่ากัน แล้วพาแสงที่เหลือผ่านประตู";
@@ -33433,7 +33463,7 @@ function forLevel(id){return metadata.get(Number(id))||null;}
 function filter(query={}){
  return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
 }
-const api=Object.freeze({version:'cinematic-274-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+const api=Object.freeze({version:'cinematic-275-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
 root.LightPuzzleCatalog=api;root.LightCampaignLength=frozenOrder.length;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
 // The creator chooses a collection, not a lesson or an unlock state.
 root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));

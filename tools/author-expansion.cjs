@@ -11856,4 +11856,199 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Keep Green Out of the Mix",
+    "nameTh": "แยกเขียวไว้ก่อนผสม",
+    "source": {
+      "x": 115,
+      "y": 335,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 115,
+        "y": 335,
+        "a": 0,
+        "bandpass": 470
+      },
+      {
+        "x": 115,
+        "y": 335,
+        "a": 0,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "center-sill",
+        "x": 352,
+        "y": 246,
+        "w": 195,
+        "h": 14
+      },
+      {
+        "id": "outer-left",
+        "x": 215,
+        "y": 224,
+        "w": 58,
+        "h": 17
+      },
+      {
+        "id": "outer-right",
+        "x": 640,
+        "y": 224,
+        "w": 63,
+        "h": 17
+      }
+    ],
+    "fixed": [],
+    "controls": [],
+    "requiredTypes": [],
+    "requiredControlIds": [],
+    "displayNumber": 275,
+    "puzzleSourceNumber": 275,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "Red and blue coatings extract two colors from the same three-color feed, leaving pure green for the straight receiver.",
+      "Four reflections join the extracted colors at a separate equal-parts receiver without bringing any green."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "red-pickup",
+        "type": "redDichroic",
+        "x": 314,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "blue-pickup",
+        "type": "blueDichroic",
+        "x": 609,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "id": "red-in",
+        "type": "mirror",
+        "x": 314,
+        "y": 158,
+        "a": 0.7853981633974483,
+        "halfLength": 32,
+        "placed": true
+      },
+      {
+        "id": "blue-in",
+        "type": "mirror",
+        "x": 609,
+        "y": 158,
+        "a": -0.7853981633974483,
+        "halfLength": 32,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "clean-green",
+        "x": 817,
+        "y": 335,
+        "r": 23,
+        "i": 2,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.94,
+          "minEnergy": 6,
+          "minBandEnergy": 6
+        }
+      },
+      {
+        "id": "two-color-return",
+        "x": 462,
+        "y": 158,
+        "r": 25,
+        "i": 0,
+        "mode": "mixed",
+        "recipeLabel": "1 RED : 1 BLUE",
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 19
+        },
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 9
+          },
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 9
+          }
+        ],
+        "ratio": [
+          0.8,
+          1.25
+        ],
+        "componentPurity": 0.93
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-pickup",
+        "x": 314,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-pickup",
+        "x": 609,
+        "y": 335,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "red-in",
+        "x": 314,
+        "y": 158,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-in",
+        "x": 609,
+        "y": 158,
+        "a": -0.7853981633974483,
+        "placed": true
+      }
+    ]
+  }
 ];

@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 274 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 275 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -466,8 +466,8 @@ test('twin halls names the physical route that still needs light',()=>{
 test('the two-sided red junction needs both lamps before the white shutter can finish the room',()=>{
  const scene=sourceAt(235),stages=[];
  X.replay(scene,{onStep(p){stages.push(caption(scene,p));}});
- assert.equal(stages[2].text,'RED EYE 2 STILL DARK');
- assert.equal(stages[3].text,'BOTH EYES LIT · SHUTTER CLOSED');
+ assert.equal(stages[2].text,'LOWER RED EYE LIT · UPPER DARK');
+ assert.equal(stages[3].text,'BOTH RED EYES LIT · SHUTTER CLOSED');
  assert.equal(stages[3].targetLit,0);
  const done=X.replay(scene);
  assert.deepEqual(done.result.bundle.hits,[true]);
@@ -875,7 +875,7 @@ test('white must be reflected to the key before separating the red and violet ro
  const key=scene.controls[0].sensor;
  assert.equal(states[1].bands.filter(x=>x>=key.precision.minBandEnergy).length,5);
  assert.equal(states[1].caption.text,'WHITE KEY STORED');
- assert.equal(states[2].caption.text,'RED LIT · VIOLET STILL DARK');
+ assert.equal(states[2].caption.text,'RED LIT · VIOLET SHUTTER CLOSED');
  assert.equal(states[2].caption.detail,'WHITE KEY DARK · LATCH STILL OPEN');
  assert.equal(caption(scene,done,{complete:true}).kind,'success');
  for(let skip=0;skip<3;skip++)
@@ -1959,5 +1959,40 @@ test('the old handoffs show route readiness separately from a stored key, and th
    assert.equal(open.detail,source===63?'LENS CAN LEAVE THE KEY':'RECEIVER STILL DARK');
   }
   assert.equal(caption(l,final,{complete:true}).kind,'success');
+ }
+});
+
+test('coatings clean the green path while the removed red and blue meet back at a different detector',()=>{
+ const l=sourceAt(275),stages=[];
+ const final=X.replay(l,{onStep(p){const receiverCue=S.mixHint(l,p.result.bundle.receivers);stages.push([p.result.bundle.hits,receiverCue,caption(l,p,{receiverCue}).text]);}});
+ assert.deepEqual(stages.map(s=>s[0]),[[false,false],[false,false],[true,false],[true,false],[true,true]]);
+ assert.deepEqual(stages.map(s=>s[1]),['RED + BLUE STILL IN GREEN','BLUE STILL MIXED INTO GREEN','','','']);
+ assert.equal(stages[2][2],'CLEAN GREEN LIT · MIX NOT READY');
+ assert.equal(final.result.bundle.receivers[0].purity,1);
+ assert.ok(final.result.bundle.receivers[1].mixedCore.every(n=>n>20));
+ const alternate=X.replay({...l,actions:[1,0,3,2].map(i=>l.actions[i])},{onStep(p,a,i){
+  if(i===0)assert.equal(S.mixHint(l,p.result.bundle.receivers),'RED STILL MIXED INTO GREEN');
+ }});
+ assert.equal(alternate.result.bundle.count,2);
+ for(let j=0;j<4;j++){
+  assert.notEqual(X.replay(l,{omitTool:l.solution[j].id}).result.bundle.count,2);
+  for(const dx of [-2,0,2])for(const dy of [-2,0,2])for(const da of [-.01,0,.01]){
+   const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.equal(X.replay({...l,actions}).result.bundle.count,2,JSON.stringify({j,dx,dy,da}));
+  }
+ }
+ assert.equal(caption(l,final,{complete:true}).kind,'success');
+});
+
+test('older Spectrum rooms distinguish a prepared slot, live eye positions, and the still-closed violet shutter',()=>{
+ for(const [source,want] of [
+  [33,['SLOT OPEN · THREE COLORS STILL DARK']],
+  [235,['LOWER RED EYE LIT · UPPER DARK','BOTH RED EYES LIT · SHUTTER CLOSED']],
+  [245,['RED LIT · VIOLET SHUTTER CLOSED']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  for(const label of want)assert.ok(seen.some(s=>s.text===label),JSON.stringify([source,seen]));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
