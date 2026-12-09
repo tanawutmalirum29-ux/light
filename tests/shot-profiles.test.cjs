@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 281 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 282 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1936,7 +1936,7 @@ test('the first lens separates two blocked feeds before the second lens and a mi
    assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
   }
  }
- for(const [y,cue] of [[281,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
+ for(const [y,cue] of [[282,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
   const p=R.resolve({...l,walls:[...l.walls,{id:'blocked-slot',x:377,y,w:15,h:27}]},final.room,final.tools);
   assert.equal(p.bundle.count,0);
   assert.equal(S.mixHint(l,p.bundle.receivers),cue);
@@ -2250,5 +2250,49 @@ test('three older green layouts distinguish a working branch or a parked screen 
   }});
   assert.ok(seen.includes(text),JSON.stringify([src,seen]));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('opposing feeds turn into the same tunnel through one another’s coating',()=>{
+ const l=sourceAt(282),states=[],sources=O.sourcesFor(l);
+ const f=X.replay(l,{onStep(p,a,i){
+  states.push([p.room.slice(),p.result.bundle.hits,caption(l,p).text]);
+  if(i===1){
+   assert.match(O.traceTree(sources[0],p.tools,650,0,p.result.walls).blockedBy,/shared-tunnel-rim/);
+   assert.match(O.traceTree(sources[1],p.tools,470,0,p.result.walls).blockedBy,/shared-tunnel-rim/);
+  }
+ }});
+ assert.deepEqual(states.map(s=>s.slice(0,2)),[[[0],[false,false]],[[0],[false,false]],[[0],[false,false]],[[1],[true,true]]]);
+ assert.equal(states[2][2],'TUNNEL BLOCKS THE CROSSING');
+ const [red,blue,turn]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[turn,blue,red]},{onStep(p,a,i){
+  if(i===1){assert.deepEqual(p.result.bundle.hits,[false,true]);assert.equal(caption(l,p).text,'BLUE THROUGH · RED NOT AT EXIT');}
+ }}).result.bundle.hits,[true,true]);
+ const rays=sources.map(s=>O.traceTree(s,f.tools,s.bandpass,0,f.result.walls));
+ assert.deepEqual(rays.map(r=>r.path),[['redDichroic','blueDichroic'],['blueDichroic','redDichroic']]);
+ for(const r of rays){const s=r.segments[1];assert.ok(Math.min(s.a.x,s.b.x)<400&&Math.max(s.a.x,s.b.x)>560);assert.ok(Math.abs(s.a.y-350)<1&&Math.abs(s.b.y-350)<1);}
+ for(let j=0;j<3;j++)assert.ok(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count<2);
+ for(const j of [0,1])for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.012,0,.012]){
+  const a=l.actions[j],actions=l.actions.map((b,i)=>i===j?{...a,x:a.x+dx,y:a.y+dy,a:a.a+da}:b);
+  assert.deepEqual(X.replay({...l,actions}).result.bundle.hits,[true,true],JSON.stringify({j,dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('three green focus rooms name measured rim contact, spread, and centered low power',()=>{
+ for(const [src,dx,dy,da,expected] of [
+  [46,0,0,-.055,'GREEN CENTERED · POWER LOW'],
+  [48,0,-6,-.10,'GREEN HITS THE RIM · CORE DARK'],
+  [50,6,-6,-.025,'GREEN SPREADS OUTSIDE THE CORE']
+ ]){
+  const l=sourceAt(src),f=X.replay(l),ts=f.tools.map(t=>t.id==='feed-1'?{...t,x:t.x+dx,y:t.y+dy,a:t.a+da}:t);
+  assert.ok(O.toolFits(ts.find(t=>t.id==='feed-1'),R.placementWalls(l,f.room)));
+  const p={room:f.room,result:R.resolve(l,f.room,ts)},qs=p.result.bundle.receivers;
+  assert.equal(qs[0].contact,true);
+  assert.equal(qs[0].eligible,false);
+  assert.equal(S.mixHint(l,qs,[]),expected);
+  assert.equal(S.mixHint(l,qs,[{status:'locked',qualifiesNow:true}]),'');
+  assert.equal(caption(l,p,{receiverCue:expected}).kind,'power');
+  assert.equal(S.mixHint(l,f.result.bundle.receivers,[]),'');
  }
 });

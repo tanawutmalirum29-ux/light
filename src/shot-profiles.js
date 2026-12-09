@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 282:copy({hook:'CAN TWO COLORS SHARE ONE TUNNEL?',question:'Can red and blue turn in from different sides and pass each other?',success:'Both colors turn in, pass through, and reach opposite sides.'}),
  281:copy({hook:'ONE WINDOW. CAN TWO RAYS MAKE IT?',question:'Can both blue rays cross at one small window, then reach different exits?',success:'Together at the window. Separate at the exits.'}),
  280:copy({hook:'CAN BOTH EYES STAY ON?',question:'Can two branches from a mixed beam keep a red eye and a blue eye lit at the same time?',success:'Both eyes stay clean. Green gets through.'}),
  279:copy({hook:'ONE SLOT. WHICH COLOR FIRST?',question:'Can one opening store two keys and still let green through?',success:'Both keys stay stored. The same opening sends green to the exit.'}),
@@ -255,6 +256,14 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if([46,48,50].includes(n)){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(!t||!q?.contact||!unsettled(q,v)||!lim||q.purity<lim.purity||
+   (q.guided?.[t.i]??0)<.8*q.energy||q.energy<.1*lim.minEnergy)return '';
+  if(q.coreEnergy<.04*lim.minEnergy)return 'GREEN HITS THE RIM · CORE DARK';
+  if(q.focus<.65&&q.coreEnergy<lim.minEnergy)return 'GREEN SPREADS OUTSIDE THE CORE';
+  return powerHint(t,q,'GREEN',true)?'GREEN CENTERED · POWER LOW':'';
+ }
  if(n===278){
   const weak=['RED','BLUE'].filter((color,i)=>{
    const t=scene.targets?.[i],q=measurements?.[i],v=visuals?.[i];
@@ -559,6 +568,15 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const lit=flags[0]?0:1,other=1-lit,v=receivers[other];
   if(!v?.qualifiesNow)return result('progress',names[lit]+' LIT · '+names[other]+(v?.contact?' NOT READY':' DARK'),targets);
  }
+ if(source===282&&flags?.length===2&&targetLit<2){
+  const tunnel=controls.findIndex(c=>c.id==='shared-tunnel');
+  if(tunnel>=0){
+   if(room[tunnel]!==controls[tunnel].answer)return result('ready','TUNNEL BLOCKS THE CROSSING',targets);
+   if(targetLit===1&&!receivers[flags[0]?1:0]?.qualifiesNow)return result('progress',flags[0]?'RED THROUGH · BLUE NOT AT EXIT':'BLUE THROUGH · RED NOT AT EXIT',targets);
+   if(!targetLit&&!receivers.some(v=>v?.qualifiesNow))return result('ready','TUNNEL ALIGNED · BOTH EXITS WAITING',targets);
+  }
+ }
+ if([46,48,50].includes(source)&&receiverCue&&targetLit===0)return result('power',receiverCue,targets);
  if(source===281&&flags?.length===2&&targetLit<2){
   const rail=controls.findIndex(c=>c.id==='focus-slot');
   if(rail>=0){

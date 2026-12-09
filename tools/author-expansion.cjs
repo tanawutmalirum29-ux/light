@@ -13324,4 +13324,179 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Turn In, Pass Each Other",
+    "nameTh": "เลี้ยวเข้าช่องแล้วสวนกัน",
+    "source": {
+      "x": 281,
+      "y": 147,
+      "a": 1.5707963267948966,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 677,
+        "y": 531,
+        "a": -1.5707963267948966,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "red-feed-rib",
+        "x": 303,
+        "y": 149,
+        "w": 14,
+        "h": 106
+      },
+      {
+        "id": "blue-feed-rib",
+        "x": 637,
+        "y": 442,
+        "w": 14,
+        "h": 87
+      },
+      {
+        "id": "central-keel",
+        "x": 415,
+        "y": 243,
+        "w": 149,
+        "h": 13
+      },
+      {
+        "id": "central-bank",
+        "x": 415,
+        "y": 447,
+        "w": 149,
+        "h": 13
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "shared-tunnel"
+    ],
+    "displayNumber": 282,
+    "puzzleSourceNumber": 282,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "shared-tunnel",
+        "kind": "tunnel",
+        "label": "CROSSING",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 479,
+          "y": 350
+        },
+        "a": 1.5707963267948966,
+        "length": 113,
+        "width": 84,
+        "aperture": 32
+      }
+    ],
+    "designChanges": [
+      "Red and blue start on offset cross streets. Each coated mirror reflects its own color into the shared tunnel without obstructing the other arriving color.",
+      "Both rays travel through the same narrow tunnel in opposite directions. They continue directly to opposite receivers, each through the other color’s entry mirror."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "red-entry",
+        "type": "redDichroic",
+        "x": 281,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "halfLength": 39,
+        "placed": true
+      },
+      {
+        "id": "blue-entry",
+        "type": "blueDichroic",
+        "x": 677,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "halfLength": 39,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-arrival",
+        "x": 816,
+        "y": 350,
+        "r": 24,
+        "i": 0,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.92,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      },
+      {
+        "id": "blue-arrival",
+        "x": 132,
+        "y": 350,
+        "r": 24,
+        "i": 3,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.92,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "red-entry",
+        "type": "redDichroic",
+        "x": 281,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "halfLength": 39,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-entry",
+        "type": "blueDichroic",
+        "x": 677,
+        "y": 350,
+        "a": -0.7853981633974483,
+        "halfLength": 39,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "shared-tunnel",
+        "value": 1
+      }
+    ]
+  }
 ];
