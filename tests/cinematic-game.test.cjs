@@ -57,11 +57,11 @@ test('the classic stopwatch is visible and independent of simulation speed and f
  select(order[0],{speed:1});set('start');
 });
 
-test('creator entry exposes exactly 270 puzzles and no instructional mode or archive selector',()=>{
- assert.equal(order.length,270);assert.equal(g.LightLevelOrder.length,270);
- assert.equal(new Set(order).size,270);assert.ok(order.every(id=>id>=432));
- assert.equal(g.LightLevels.length,702,'legacy scenes retain their original storage IDs');
- assert.equal(control('level').options.length,270);
+test('creator entry exposes exactly 271 puzzles and no instructional mode or archive selector',()=>{
+ assert.equal(order.length,271);assert.equal(g.LightLevelOrder.length,271);
+ assert.equal(new Set(order).size,271);assert.ok(order.every(id=>id>=432));
+ assert.equal(g.LightLevels.length,703,'legacy scenes retain their original storage IDs');
+ assert.equal(control('level').options.length,271);
  for(const id of ['hint','hintText','lessonNumber','lessonFocus','chapter','area'])assert.equal(control(id),undefined,`removed teaching control: ${id}`);
  const visibleText=registration.scene.controls.map(c=>`${c.group} ${c.label}`).join('\n');
  assert.doesNotMatch(visibleText,/what to practice|บทเรียน|โหมดฝึก|tutorial/i);
@@ -258,9 +258,9 @@ test('concise decision holds are shorter than both prior paces without changing 
   }
  }
 });
-test('brisk decision holds shorten idle gaps in all 270 creator puzzles without changing motion or dependencies',()=>{
+test('brisk decision holds shorten idle gaps in all 271 creator puzzles without changing motion or dependencies',()=>{
  const C=g.LightChoreography;
- assert.equal(order.length,270);
+ assert.equal(order.length,271);
  let shortened=0;
  for(const id of order){
   const origin={x:320,y:717},classic=C.openingFrom(id,origin),thoughtful=C.openingFrom(id,origin,false,'thoughtful'),concise=C.openingFrom(id,origin,false,'concise'),brisk=C.openingFrom(id,origin,false,'brisk');
@@ -276,11 +276,11 @@ test('brisk decision holds shorten idle gaps in all 270 creator puzzles without 
   const before=C.sample(concise.duration+.01,id,false,concise),after=C.sample(brisk.duration+.01,id,false,brisk);
   assert.deepEqual(after.tools,before.tools);assert.deepEqual(after.room,before.room);
  }
- assert.ok(shortened>270);
+ assert.ok(shortened>271);
 });
-test('cinematic cursor rests without twitching and joins every next action continuously across all 270 puzzles',()=>{
+test('cinematic cursor rests without twitching and joins every next action continuously across all 271 puzzles',()=>{
  const C=g.LightChoreography,P=g.LightPortrait;
- assert.equal(order.length,270);
+ assert.equal(order.length,271);
  let holds=0,boundaries=0;
  for(const id of order){
   for(const [origin,pacing] of [[{x:320,y:717},'brisk'],[{x:320,y:1028},'brisk'],[{x:320,y:717},'concise'],[{x:320,y:717},'thoughtful'],[{x:320,y:717},'classic']]){
@@ -341,7 +341,7 @@ test('a two-puzzle take has no tray-center waypoint and resumes opening snapshot
 });
 test('every solved result has Next including one-puzzle takes, the last take puzzle and the campaign finale',()=>{
  for(const endCard of [true,false]){
-  for(const [start,count] of [[0,1],[0,2],[268,3],[269,1]]){
+  for(const [start,count] of [[0,1],[0,2],[269,3],[270,1]]){
    clearFilters();select(order[start],{speed:4});set('endCard',endCard);set('clipCount',count);set('autoNext',true);set('finalHold',2);
    queueLegacyTake();registration.recording.launch();
    let stops=0,finalVisible=false,intermediatePressed=false;const last=order[Math.min(order.length-1,start+count-1)];
@@ -426,19 +426,19 @@ test('v3 snapshots preserve legacy room identity and v4 saves retain creator set
 
 test('hosted creator number selection reaches every puzzle without 20-option truncation',()=>{
  clearFilters();registration.scene.setHostedUI(true);
- assert.equal(control('level'),undefined);assert.equal(control('levelNumber').max,270);
- for(const ordinal of [1,18,19,24,55,108,124,200,201,219,270]){
+ assert.equal(control('level'),undefined);assert.equal(control('levelNumber').max,271);
+ for(const ordinal of [1,18,19,24,55,108,124,200,201,219,271]){
   set('levelNumber',ordinal);assert.equal(get().level,order[ordinal-1]);
   assert.equal(control('levelNumber').read(),ordinal);
  }
- set('levelNumber',271);assert.equal(get().level,order.at(-1));
+ set('levelNumber',272);assert.equal(get().level,order.at(-1));
  set('next');assert.equal(get().level,order.at(-1));
  assert.ok(control('next').disabled());
  registration.scene.setHostedUI(false);
 });
 
 test('each inserted puzzle participates in a finite three-puzzle recording and the existing finale remains last',()=>{
- for(const ordinal of [17,25,32,34,57,58,60,61,62,63,64,65,66,70,86,87,99,101,103,106,107,114,117,121,122,133,136,149,150,152,155,157,160,163,164,166,171,175,177,178,183,184,188,189,193,196,198,205,230,235,236,257,264,269]){
+ for(const ordinal of [17,25,32,34,57,58,60,61,62,63,64,65,66,70,86,87,99,101,103,106,107,114,117,121,122,123,134,137,150,151,153,156,158,161,164,165,167,172,176,178,179,184,185,189,190,194,197,199,206,231,236,237,258,265,270]){
   clearFilters();select(order[ordinal-2],{speed:4});set('finalHold',2);set('clipCount',3);
   queueLegacyTake();registration.recording.launch();
   let stops=0;registration.recording.onCaptureStart({requestStop(){stops++;return true;}});

@@ -11021,4 +11021,176 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Use the Extra Green",
+    "nameTh": "แบ่งเขียวก่อนรวมแสง",
+    "source": {
+      "x": 117,
+      "y": 313,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 117,
+        "y": 354,
+        "a": 0,
+        "bandpass": 530
+      },
+      {
+        "x": 117,
+        "y": 389,
+        "a": 0,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "focus-screen-upper",
+        "x": 575,
+        "y": 255,
+        "w": 18,
+        "h": 65
+      },
+      {
+        "id": "focus-screen-lower",
+        "x": 575,
+        "y": 372,
+        "w": 18,
+        "h": 50
+      }
+    ],
+    "fixed": [],
+    "controls": [],
+    "requiredTypes": [],
+    "requiredControlIds": [],
+    "displayNumber": 271,
+    "puzzleSourceNumber": 271,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "Two green feeds are too strong for the red–green recipe before the splitter sends half of one feed away.",
+      "A single convex lens combines the separate parallel feeds at one detector."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2
+    ],
+    "solution": [
+      {
+        "id": "focus-lens",
+        "x": 413,
+        "y": 343,
+        "a": 0,
+        "type": "convexLens",
+        "placed": true
+      },
+      {
+        "id": "green-split",
+        "x": 235,
+        "y": 389,
+        "a": 0.7853981633974483,
+        "type": "beamSplitter",
+        "halfLength": 29,
+        "placed": true
+      },
+      {
+        "id": "side-reflector",
+        "x": 235,
+        "y": 204,
+        "a": 0.7853981633974483,
+        "type": "mirror",
+        "halfLength": 30,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "optical-recipe",
+        "x": 520,
+        "y": 343,
+        "r": 31,
+        "i": 0,
+        "mode": "mixed",
+        "recipeLabel": "2 RED : 3 GREEN",
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 24
+        },
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 9
+          },
+          {
+            "nm": 530,
+            "halfWidth": 12,
+            "minEnergy": 13
+          }
+        ],
+        "ratio": [
+          0.58,
+          0.75
+        ],
+        "componentPurity": 0.92
+      },
+      {
+        "id": "green-branch",
+        "x": 578,
+        "y": 204,
+        "r": 26,
+        "i": 2,
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 23,
+          "minEnergy": 4,
+          "minBandEnergy": 3,
+          "purity": 0.9
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "focus-lens",
+        "x": 413,
+        "y": 343,
+        "a": 0,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "green-split",
+        "x": 235,
+        "y": 389,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "side-reflector",
+        "x": 235,
+        "y": 204,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      }
+    ]
+  }
 ];

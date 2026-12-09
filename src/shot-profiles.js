@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 271:copy({hook:'WHERE CAN THE EXTRA GREEN GO?',question:'Can you focus a red–green mix and send the excess green to another receiver?',success:'The mix is in balance. The spare green has its own path.'}),
  270:copy({hook:'CAN THE MIRROR LEAVE THE KEY BEHIND?',question:'Can red and blue store a key before the same mirror sends blue out?',success:'The latch remembered the mix. Blue reached the exit.'}),
  269:copy({hook:'WHICH BEAM TAKES THE DETOUR?',question:'Which door will you hold open, and how will the other beam get around?',success:'One beam goes through its door. The other goes around.'}),
  268:copy({hook:'SAME COLORS. DIFFERENT PROPORTIONS.',question:'Can one receiver get twice as much red and the other twice as much blue?',success:'One mix is red-rich. The other is blue-rich.'}),
@@ -244,6 +245,15 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===271){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0];
+  if(t?.mode!=='mixed'||!unsettled(q,v)||!q.contact||!q.mixedCore||q.focus<.8||
+   q.mixedCore.some((p,i)=>p<t.components[i].minEnergy)||
+   q.mixedCore[0]+q.mixedCore[1]<q.coreEnergy*t.componentPurity)return '';
+  if(q.mixRatio<t.ratio[0])return 'MIX HAS TOO MUCH GREEN';
+  if(q.mixRatio>t.ratio[1])return 'MIX HAS TOO MUCH RED';
+  return '';
+ }
  if(n===220){
   const t=scene.targets?.[1],q=measurements?.[1],v=visuals?.[1],lim=q?.thresholds;
   if(t?.i===3&&unsettled(q,v)&&q.contact&&lim&&q.focus>=.75&&
@@ -496,6 +506,27 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===271&&flags?.length===2&&targetLit<2){
+  if(receiverCue)return result('color',receiverCue,flags[1]?'SPARE GREEN PATH LIT':'SPARE GREEN PATH DARK');
+  if(flags[0])return result('progress','MIX READY · SPARE GREEN PATH DARK',targets);
+  if(flags[1])return result('progress','SPARE GREEN PATH LIT · MIX NOT READY',targets);
+ }
+ if(source===76&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[1]?'LOWER LEFT LIT · UPPER RIGHT DARK':'UPPER RIGHT LIT · LOWER LEFT DARK',targets);
+ if((source===137||source===211)&&latches.length===1&&targetLit===0){
+  const {index}=latches[0],tunnel=controls.findIndex(c=>c.kind==='tunnel'),screen=controls.findIndex(c=>c.kind==='rail');
+  const stored=room[index]===1,exitAligned=tunnel>=0&&room[tunnel]===controls[tunnel].answer;
+  const eye=list.find(s=>s?.controlIndex===index&&s.sensorIndex===0);
+  if(source===137){
+   if(exitAligned&&!stored)return result('ready','EXIT ALIGNED · KEY NOT STORED','LATCH STILL CLOSED',{gateOpen:false});
+   if(stored&&!exitAligned)return result('gate','KEY STORED · TUNNEL STILL ON KEY','EXIT STILL DARK',{gateOpen:true});
+  }
+  if(source===211&&screen>=0){
+   const shut=room[screen]===controls[screen].initial;
+   if(!stored&&eye?.lit===false)return result('ready',shut?'SCREEN CLOSED · KEY STILL DARK':'SCREEN OPEN · KEY STILL DARK','LATCH STILL CLOSED',{gateOpen:false});
+   if(stored&&!exitAligned)return result(eye?.lit?'gate':'memory','KEY STORED · TUNNEL NOT ON EXIT',shut?'SCREEN CLOSED':'SCREEN OPEN',{gateOpen:true});
+  }
+ }
  if(source===270&&latches.length===1&&targetLit<targetTotal){
   const {index,c}=latches[0],eye=list.find(s=>s?.controlIndex===index&&s.sensorIndex===0);
   const [red,blue]=eye?.receiver?.mixedCore||[],minBlue=c.sensor.components[1].minEnergy;

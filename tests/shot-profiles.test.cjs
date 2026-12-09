@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 270 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 271 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1801,6 +1801,44 @@ test('older rooms report lit receiver positions or whether one or both gates sto
    assert.equal(seen.find(x=>x.text===events[0]).gateOpen,false);
    assert.equal(seen.find(x=>x.text===events[1]).detail,'BOTH EXITS DARK');
   }
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('a lens combines three feeds but the right mix needs some green routed to a separate receiver',()=>{
+ const l=sourceAt(271),stages=[];
+ const f=X.replay(l,{onStep(p){
+  const {receivers,hits}=p.result.bundle,q=receivers[0],receiverCue=S.mixHint(l,receivers);
+  stages.push({hits,core:q.mixedCore,ratio:q.mixRatio,caption:caption(l,p,{receiverCue})});
+ }});
+ assert.deepEqual(stages.map(p=>p.hits),[[false,false],[false,false],[true,false],[true,true]]);
+ assert.equal(stages[1].caption.text,'MIX HAS TOO MUCH GREEN');
+ assert.equal(stages[2].caption.text,'MIX READY · SPARE GREEN PATH DARK');
+ assert.ok(stages[1].core[1]>37&&stages[2].core[1]>28&&stages[2].core[1]<30);
+ assert.ok(Math.abs(stages[1].core[0]-stages[2].core[0])<.01);
+ assert.ok(stages[1].ratio<.52&&stages[2].ratio>.64&&stages[2].ratio<.70);
+ for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])
+  assert.equal(X.replay({...l,actions:order.map(i=>l.actions[i])}).result.bundle.count,2);
+ for(let j=0;j<3;j++){
+  assert.notEqual(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,2);
+  for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+   const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.equal(X.replay({...l,actions}).result.bundle.count,2);
+  }
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('old optical paths distinguish real portrait exits from tunnel and key state',()=>{
+ for(const [source,events] of [
+  [76,['LOWER LEFT LIT · UPPER RIGHT DARK']],
+  [137,['EXIT ALIGNED · KEY NOT STORED','KEY STORED · TUNNEL STILL ON KEY']],
+  [211,['SCREEN CLOSED · KEY STILL DARK','KEY STORED · TUNNEL NOT ON EXIT']]
+ ]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  for(const text of events)assert.ok(seen.some(x=>x.text===text),JSON.stringify(seen));
+  if(source===211)assert.equal(seen.find(x=>x.text===events[1]).detail,'SCREEN OPEN');
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });
