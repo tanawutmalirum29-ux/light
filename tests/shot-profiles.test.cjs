@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 275 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 276 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1993,6 +1993,44 @@ test('older Spectrum rooms distinguish a prepared slot, live eye positions, and 
   const l=sourceAt(source),seen=[];
   const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
   for(const label of want)assert.ok(seen.some(s=>s.text===label),JSON.stringify([source,seen]));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one relocated mirror stores two independently ordered colors before turning a third through both doors',()=>{
+ const l=sourceAt(276),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.sensors.map(s=>s.lit),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(stages.map(s=>s.slice(0,3)),[
+  [[0,0],[false,false],[false]],[[1,0],[true,false],[false]],[[1,1],[false,true],[false]],[[1,1],[false,false],[true]]
+ ]);
+ assert.equal(stages[1][3],'RED KEY STORED · BLUE KEY MISSING');
+ assert.equal(stages[2][3],'BOTH KEYS STORED · GREEN EXIT DARK');
+ assert.equal(l.solution.length,1);
+ assert.equal(new Set(l.actions.map(a=>a.id)).size,1);
+ assert.equal(new Set(l.actions.map(a=>a.x+','+a.y)).size,3);
+ const alternate=X.replay({...l,actions:[l.actions[1],l.actions[0],l.actions[2]]},{onStep(p,a,i){
+  if(i===0)assert.equal(caption(l,p).text,'BLUE KEY STORED · RED KEY MISSING');
+ }});
+ assert.deepEqual(alternate.result.bundle.hits,[true]);
+ for(let j=0;j<3;j++){
+  assert.deepEqual(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.hits,[false]);
+  for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+   const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
+  }
+ }
+ for(const room of [[0,0],[1,0],[0,1]])assert.deepEqual(R.resolve(l,room,f.tools).bundle.hits,[false]);
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older layouts identify the dark upper or lower exit, or a screen still facing the key',()=>{
+ for(const [source,want] of [[71,'UPPER EXIT LIT · LOWER EXIT DARK'],[100,'KEY STORED · SCREEN STILL ON KEY ROUTE'],[112,'LOWER EXIT LIT · UPPER EXIT DARK']]){
+  const l=sourceAt(source),seen=[];
+  const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
+  const match=seen.find(s=>s.text===want);
+  assert.ok(match,JSON.stringify([source,seen]));
+  if(source===71)assert.equal(match.detail,'KEY STILL STORED');
+  if(source===100)assert.equal(match.detail,'LATCH STILL OPEN');
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

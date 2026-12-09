@@ -12051,4 +12051,221 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Three Jobs for One Mirror",
+    "nameTh": "กระจกเดียวทำสามอย่าง",
+    "source": {
+      "x": 108,
+      "y": 218,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 108,
+        "y": 352,
+        "a": 0,
+        "bandpass": 470
+      },
+      {
+        "x": 108,
+        "y": 545,
+        "a": 0,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "red-bank",
+        "x": 385,
+        "y": 170,
+        "w": 92,
+        "h": 15
+      },
+      {
+        "id": "blue-bank",
+        "x": 542,
+        "y": 403,
+        "w": 84,
+        "h": 15
+      },
+      {
+        "id": "red-sill",
+        "x": 403,
+        "y": 474,
+        "w": 18,
+        "h": 41
+      },
+      {
+        "id": "blue-sill",
+        "x": 568,
+        "y": 474,
+        "w": 18,
+        "h": 41
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "red-memory",
+      "blue-memory"
+    ],
+    "displayNumber": 276,
+    "puzzleSourceNumber": 276,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "red-memory",
+        "kind": "latch",
+        "label": "RED LATCH",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "red-key",
+          "label": "RED KEY",
+          "x": 294,
+          "y": 123,
+          "i": 0,
+          "r": 22,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 18,
+            "purity": 0.89,
+            "minEnergy": 4,
+            "minBandEnergy": 3
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "red-route-door",
+            "x": 403,
+            "y": 515,
+            "w": 18,
+            "h": 60
+          },
+          "center": {
+            "x": 412,
+            "y": 545
+          }
+        }
+      },
+      {
+        "id": "blue-memory",
+        "kind": "latch",
+        "label": "BLUE LATCH",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "blue-key",
+          "label": "BLUE KEY",
+          "x": 507,
+          "y": 448,
+          "i": 3,
+          "r": 22,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 18,
+            "purity": 0.89,
+            "minEnergy": 4,
+            "minBandEnergy": 3
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "blue-route-door",
+            "x": 568,
+            "y": 515,
+            "w": 18,
+            "h": 60
+          },
+          "center": {
+            "x": 577,
+            "y": 545
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "One movable mirror alternates between differently colored independent memory keys at separate stations; either key can be stored first.",
+      "Once both keys are dark but remembered, move the same mirror again to turn green from behind the two memory doors into its receiver."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-memory"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "blue-memory"
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "one-mirror",
+        "type": "mirror",
+        "x": 737,
+        "y": 545,
+        "a": 0.7853981633974483,
+        "halfLength": 38,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "green-exit",
+        "x": 737,
+        "y": 425,
+        "r": 23,
+        "i": 2,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.89,
+          "minEnergy": 4,
+          "minBandEnergy": 3
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "one-mirror",
+        "x": 294,
+        "y": 218,
+        "a": 0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "one-mirror",
+        "x": 507,
+        "y": 352,
+        "a": -0.7853981633974483,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "one-mirror",
+        "x": 737,
+        "y": 545,
+        "a": 0.7853981633974483,
+        "placed": true
+      }
+    ]
+  }
 ];

@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 276:copy({hook:'THREE JOBS. ONE MIRROR.',question:'Can you store both keys before moving the same mirror to the green exit?',success:'Both doors remember. One mirror finishes the green route.'}),
  275:copy({hook:'CAN GREEN PASS WITHOUT THE OTHER COLORS?',question:'Can you split red and blue away from green, then bring them back together?',success:'Clean green goes straight. Red and blue meet on the return.'}),
  274:copy({hook:'CAN THEY MIX AFTER TAKING SEPARATE PATHS?',question:'Can red and blue go through different slots and meet around the corner?',success:'Separate slots. One reflected mix reaches the receiver.'}),
  273:copy({hook:'CAN TWO COLORS SHARE ONE EYE?',question:'Can red and blue feed one eye while green keeps the other on?',success:'The mix and green hold both eyes open. Amber reaches the exit.'}),
@@ -539,6 +540,19 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===276&&latches.length===2&&targetLit===0){
+  const red=room[latches[0].index]===1,blue=room[latches[1].index]===1;
+  if(red&&blue)return result('memory','BOTH KEYS STORED · GREEN EXIT DARK','BOTH DOORS OPEN',{gateOpen:true});
+  if(red||blue)return result('memory',red?'RED KEY STORED · BLUE KEY MISSING':'BLUE KEY STORED · RED KEY MISSING','ONE DOOR STILL CLOSED',{gateOpen:false});
+ }
+ if(source===71&&latches.length===1&&unlocked.length===1&&flags?.length===2&&targetLit===1)
+  return result('memory',flags[0]?'UPPER EXIT LIT · LOWER EXIT DARK':'LOWER EXIT LIT · UPPER EXIT DARK','KEY STILL STORED',{gateOpen:true});
+ if(source===100&&unlocked.length===1&&targetLit===0){
+  const rail=controls.findIndex(c=>c.id==='screen');
+  if(rail>=0)return result('memory',room[rail]===controls[rail].answer?'SCREEN BACK · RECEIVER NOT READY':'KEY STORED · SCREEN STILL ON KEY ROUTE','LATCH STILL OPEN',{gateOpen:true});
+ }
+ if(source===112&&flags?.length===2&&targetLit===1)
+  return result('progress',flags[0]?'LOWER EXIT LIT · UPPER EXIT DARK':'UPPER EXIT LIT · LOWER EXIT DARK',targets);
  if(source===275&&flags?.length===2&&targetLit<2){
   if(receiverCue&&!flags[0])return result('color',receiverCue,targets);
   if(flags[0])return result('progress','CLEAN GREEN LIT · MIX NOT READY',targets);
