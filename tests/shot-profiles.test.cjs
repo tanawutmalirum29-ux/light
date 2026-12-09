@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 280 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 281 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1936,7 +1936,7 @@ test('the first lens separates two blocked feeds before the second lens and a mi
    assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
   }
  }
- for(const [y,cue] of [[280,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
+ for(const [y,cue] of [[281,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
   const p=R.resolve({...l,walls:[...l.walls,{id:'blocked-slot',x:377,y,w:15,h:27}]},final.room,final.tools);
   assert.equal(p.bundle.count,0);
   assert.equal(S.mixHint(l,p.bundle.receivers),cue);
@@ -2213,6 +2213,42 @@ test('three old latches distinguish a lit key from a dark stored key while the g
   assert.equal(result.sensors[0].lit,false);
   assert.equal(result.bundle.count,0);
   assert.equal(caption(l,{room:result.state,result}).text,name+' STORED · GREEN EXIT DARK');
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('blue rays cross at the same narrow opening and diverge to separate exits',()=>{
+ const l=sourceAt(281),states=[];
+ const f=X.replay(l,{onStep(p){states.push([p.room.slice(),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(states.map(a=>a.slice(0,2)),[[[0],[false,false]],[[0],[false,false]],[[1],[true,false]],[[1],[true,true]]]);
+ assert.equal(states[2][2],'DIRECT BLUE LIT · FOLDED EXIT DARK');
+ const [lens,slot,turn]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[turn,slot,lens]},{onStep(p,a,i){
+  if(i===1)assert.equal(caption(l,p).text,'WINDOW ALIGNED · BLUE NOT AT EXITS');
+ }}).result.bundle.hits,[true,true]);
+ for(let j=0;j<3;j++)assert.ok(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count<2);
+ const rays=O.sourcesFor(l).map(s=>O.traceTree(s,f.tools,s.bandpass,0,f.result.walls));
+ const ys=x=>rays.map(r=>{const {a,b}=r.segments[2];return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);});
+ assert.ok(ys(460)[0]<ys(460)[1]);
+ assert.ok(Math.abs(ys(519)[0]-ys(519)[1])<5);
+ assert.ok(ys(610)[0]-ys(610)[1]>70);
+ assert.deepEqual(rays.map(r=>r.path.slice(0,2)),[['convexLens','convexLens'],['convexLens','convexLens']]);
+ assert.deepEqual(rays[1].path.slice(2),['mirror']);
+ for(const j of [0,2])for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.012,0,.012]){
+  const a=l.actions[j],actions=l.actions.map((b,i)=>i===j?{...a,x:a.x+dx,y:a.y+dy,a:a.a+da}:b);
+  assert.deepEqual(X.replay({...l,actions}).result.bundle.hits,[true,true],JSON.stringify({j,dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('three older green layouts distinguish a working branch or a parked screen from an unlit exit',()=>{
+ for(const [src,text] of [[109,'LOWER GREEN LIT · UPPER DARK'],[113,'UPPER GREEN LIT · LOWER DARK'],[208,'SCREEN PARKED · GREEN EXIT DARK']]){
+  const l=sourceAt(src),seen=[];
+  const f=X.replay(l,{onStep(p){
+   const receivers=p.result.bundle.receivers.map(q=>({contact:q.contact,qualifiesNow:q.eligible}));
+   seen.push(caption(l,p,{receivers}).text);
+  }});
+  assert.ok(seen.includes(text),JSON.stringify([src,seen]));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

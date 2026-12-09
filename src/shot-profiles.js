@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 281:copy({hook:'ONE WINDOW. CAN TWO RAYS MAKE IT?',question:'Can both blue rays cross at one small window, then reach different exits?',success:'Together at the window. Separate at the exits.'}),
  280:copy({hook:'CAN BOTH EYES STAY ON?',question:'Can two branches from a mixed beam keep a red eye and a blue eye lit at the same time?',success:'Both eyes stay clean. Green gets through.'}),
  279:copy({hook:'ONE SLOT. WHICH COLOR FIRST?',question:'Can one opening store two keys and still let green through?',success:'Both keys stay stored. The same opening sends green to the exit.'}),
  278:copy({hook:'CAN ONE LENS FOCUS BOTH WAYS?',question:'Can red and blue come from opposite sides and each reach full power?',success:'One lens. Two directions. Both receivers get full power.'}),
@@ -557,6 +558,24 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const names=source===28?['RED','VIOLET']:source===121?['UPPER GREEN','LOWER GREEN']:['LOWER AMBER','UPPER AMBER'];
   const lit=flags[0]?0:1,other=1-lit,v=receivers[other];
   if(!v?.qualifiesNow)return result('progress',names[lit]+' LIT · '+names[other]+(v?.contact?' NOT READY':' DARK'),targets);
+ }
+ if(source===281&&flags?.length===2&&targetLit<2){
+  const rail=controls.findIndex(c=>c.id==='focus-slot');
+  if(rail>=0){
+   if(flags[0]&&!receivers?.[1]?.qualifiesNow)return result('progress','DIRECT BLUE LIT · FOLDED EXIT'+(receivers?.[1]?.contact?' NOT READY':' DARK'),targets);
+   if(flags[1]&&!receivers?.[0]?.qualifiesNow)return result('progress','FOLDED BLUE LIT · DIRECT EXIT'+(receivers?.[0]?.contact?' NOT READY':' DARK'),targets);
+   if(!targetLit&&room[rail]===controls[rail].answer&&!receivers.some(v=>v?.qualifiesNow))
+    return result('ready','WINDOW ALIGNED · BLUE NOT AT EXITS',targets);
+  }
+ }
+ if((source===109||source===113)&&flags?.length===2&&targetLit===1){
+  const lit=flags[0]?'LOWER':'UPPER',i=flags[0]?1:0,dark=i?'UPPER':'LOWER',v=receivers?.[i];
+  if(!v?.qualifiesNow)return result('progress',lit+' GREEN LIT · '+dark+(v?.contact?' NOT READY':' DARK'),targets);
+ }
+ if(source===208&&targetLit===0&&!receivers?.[0]?.qualifiesNow){
+  const rail=controls.findIndex(c=>c.id==='screen');
+  if(rail>=0&&room[rail]===controls[rail].answer)
+   return result('ready','SCREEN PARKED · GREEN EXIT'+(receivers?.[0]?.contact?' NOT READY':' DARK'),targets);
  }
  if(source===280&&targetLit===0){
   const gate=controls.findIndex(c=>c.id==='live-color-pair');

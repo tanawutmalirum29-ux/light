@@ -13130,4 +13130,198 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Meet at the Window, Then Split",
+    "nameTh": "พบที่หน้าต่างแล้วแยกทาง",
+    "source": {
+      "x": 111,
+      "y": 302,
+      "a": 0,
+      "bandpass": 470
+    },
+    "extraSources": [
+      {
+        "x": 111,
+        "y": 378,
+        "a": 0,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "input-divider",
+        "x": 133,
+        "y": 334,
+        "w": 164,
+        "h": 12
+      },
+      {
+        "id": "window-cap-top",
+        "x": 510,
+        "y": 110,
+        "w": 19,
+        "h": 48
+      },
+      {
+        "id": "window-cap-bottom",
+        "x": 510,
+        "y": 451,
+        "w": 19,
+        "h": 84
+      },
+      {
+        "id": "exit-lip",
+        "x": 646,
+        "y": 126,
+        "w": 105,
+        "h": 11
+      },
+      {
+        "id": "far-divider",
+        "x": 709,
+        "y": 332,
+        "w": 99,
+        "h": 14
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "focus-slot"
+    ],
+    "displayNumber": 281,
+    "puzzleSourceNumber": 281,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "focus-slot",
+        "kind": "rail",
+        "label": "FOCUS SLOT",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 519,
+            "y": 279
+          },
+          {
+            "x": 519,
+            "y": 340
+          }
+        ],
+        "size": {
+          "w": 18,
+          "h": 224
+        },
+        "holes": [
+          {
+            "x": -10,
+            "y": -15,
+            "w": 20,
+            "h": 30
+          }
+        ]
+      }
+    ],
+    "designChanges": [
+      "Two blue rays start apart and cross only near the narrow sliding window. Neither unrefracted source can pass the aligned window.",
+      "The same colors separate again after their focal point. One exit uses the diverging path directly; the other folds to a distinct receiver."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      },
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "slit-focus",
+        "type": "convexLens",
+        "x": 414,
+        "y": 340,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "id": "exit-turn",
+        "type": "mirror",
+        "x": 676,
+        "y": 274,
+        "a": 0.5903489403335616,
+        "halfLength": 31,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "far-blue",
+        "x": 779,
+        "y": 449,
+        "r": 25,
+        "i": 3,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.9,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      },
+      {
+        "id": "folded-blue",
+        "x": 676,
+        "y": 165,
+        "r": 24,
+        "i": 3,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.9,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "slit-focus",
+        "type": "convexLens",
+        "x": 414,
+        "y": 340,
+        "a": 0,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "focus-slot",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "exit-turn",
+        "type": "mirror",
+        "x": 676,
+        "y": 274,
+        "a": 0.5903489403335616,
+        "halfLength": 31,
+        "placed": true
+      }
+    ]
+  }
 ];
