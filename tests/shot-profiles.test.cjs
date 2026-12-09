@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 278 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 279 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2125,6 +2125,53 @@ test('three older rooms distinguish a dark branch from actual contact that has n
   assert.equal(caption(l,p,{receivers:others}).text,weak);
   const acquiring=others.map((v,i)=>i===missing?{...v,qualifiesNow:true}:v);
   assert.notEqual(caption(l,p,{receivers:acquiring}).text,weak);
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one slotted screen selects two independent keys and a third exit without any colored shortcut',()=>{
+ const l=sourceAt(279),stages=[],slot=l.controls[0],colors=O.sourcesFor(l);
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.sensors.map(s=>s.lit),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(stages.map(s=>s.slice(0,3)),[
+  [[1,0,0],[false,false],[false]],[[0,1,0],[true,false],[false]],
+  [[2,1,1],[false,true],[false]],[[1,1,1],[false,false],[false]],[[1,1,1],[false,false],[true]]
+ ]);
+ assert.equal(stages[1][3],'RED KEY STORED · BLUE STILL MISSING');
+ assert.equal(stages[2][3],'BOTH KEYS STORED · GREEN LANE CLOSED');
+ assert.equal(stages[3][3],'GREEN LANE OPEN · EXIT NOT LIT');
+ const [red,blue,green,mirror]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[mirror,blue,red,green]},{onStep(p,a,i){
+  if(i===1)assert.equal(caption(l,p).text,'BLUE KEY STORED · RED STILL MISSING');
+ }}).result.bundle.hits,[true]);
+ for(let i=0;i<4;i++)assert.deepEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.hits,[false]);
+ for(const [index,pass] of [[0,650],[1,530],[2,470]]){
+  const p=R.resolve(l,[index,1,1],f.tools);
+  for(const s of colors){
+   const first=O.traceTree(s,f.tools,s.bandpass,0,p.walls).segments[0];
+   assert.equal(first.b.x>slot.stops[index].x,s.bandpass===pass,JSON.stringify([index,s.bandpass]));
+  }
+  assert.equal(p.bundle.count,+(index===1));
+ }
+ for(const dx of [-4,0,4])for(const dy of [-4,0,4])for(const da of [-.018,0,.018]){
+  const actions=[red,blue,green,{...mirror,x:mirror.x+dx,y:mirror.y+dy,a:mirror.a+da}];
+  assert.deepEqual(X.replay({...l,actions}).result.bundle.hits,[true],JSON.stringify({dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('three old switch rooms identify the remaining screen or exit independently of the door',()=>{
+ for(const [src,expected] of [
+  [20,['SCREEN PARKED · AMBER EXIT DARK']],
+  [23,['LOWER DOOR OPEN · SCREEN NOT PARKED']],
+  [24,['RIGHT DOOR OPEN · SCREEN NOT PARKED','DOOR AND SCREEN SET · GREEN EXIT DARK']]
+ ]){
+  const l=sourceAt(src),seen=[];
+  const f=X.replay(l,{onStep(p,a,i){
+   const receivers=p.result.bundle.receivers.map(q=>({contact:q.contact,qualifiesNow:q.eligible}));
+   seen.push(caption(l,p,{receivers}).text);
+   if(i===l.actions.length-2&&src===23)assert.equal(p.result.bundle.samples.some(s=>s.segments.some(f=>f.termination==='wall'&&f.endSurface?.includes('rail-a'))),true);
+  }});
+  for(const label of expected)assert.ok(seen.includes(label),JSON.stringify([src,seen]));
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

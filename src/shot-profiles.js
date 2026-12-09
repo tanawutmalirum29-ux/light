@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 279:copy({hook:'ONE SLOT. WHICH COLOR FIRST?',question:'Can one opening store two keys and still let green through?',success:'Both keys stay stored. The same opening sends green to the exit.'}),
  278:copy({hook:'CAN ONE LENS FOCUS BOTH WAYS?',question:'Can red and blue come from opposite sides and each reach full power?',success:'One lens. Two directions. Both receivers get full power.'}),
  277:copy({hook:'CAN RED GET BACK HOME?',question:'Can green open the door so red can travel out and back?',success:'Green opens the way. Red passes the same coating twice.'}),
  276:copy({hook:'THREE JOBS. ONE MIRROR.',question:'Can you store both keys before moving the same mirror to the green exit?',success:'Both doors remember. One mirror finishes the green route.'}),
@@ -555,6 +556,26 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const names=source===28?['RED','VIOLET']:source===121?['UPPER GREEN','LOWER GREEN']:['LOWER AMBER','UPPER AMBER'];
   const lit=flags[0]?0:1,other=1-lit,v=receivers[other];
   if(!v?.qualifiesNow)return result('progress',names[lit]+' LIT · '+names[other]+(v?.contact?' NOT READY':' DARK'),targets);
+ }
+ if(source===279&&latches.length===2&&targetLit===0){
+  const rail=controls.findIndex(c=>c.id==='one-slot');
+  if(rail>=0){
+   const red=room[latches[0].index]===1,blue=room[latches[1].index]===1;
+   if(red&&blue)return result('memory',room[rail]===1?'GREEN LANE OPEN · EXIT NOT LIT':'BOTH KEYS STORED · GREEN LANE CLOSED','BOTH GATES REMEMBER',{gateOpen:true});
+   if(red||blue)return result('memory',red?'RED KEY STORED · BLUE STILL MISSING':'BLUE KEY STORED · RED STILL MISSING','ONE GATE STILL CLOSED',{gateOpen:false});
+  }
+ }
+ if([20,23,24].includes(source)&&targetLit===0&&!receivers?.[0]?.qualifiesNow){
+  const rail=controls.findIndex(c=>c.id==='rail-a'),gate=controls.findIndex(c=>c.id==='switch-a');
+  if(rail>=0){
+   const parked=room[rail]===controls[rail].answer,color=source===20?'AMBER':source===23?'RED':'GREEN';
+   const exit=receivers?.[0]?.contact?' NOT READY':' DARK';
+   if(source===20&&parked)return result('ready','SCREEN PARKED · '+color+' EXIT'+exit,targets);
+   if(gate>=0&&room[gate]===controls[gate].answer){
+    if(parked)return result('ready','DOOR AND SCREEN SET · '+color+' EXIT'+exit,targets);
+    return result('progress',(source===23?'LOWER DOOR OPEN':'RIGHT DOOR OPEN')+' · SCREEN NOT PARKED',targets);
+   }
+  }
  }
  if(source===277&&latches.length===1&&targetLit===0&&unlocked.length===1)
   return result('memory','GREEN KEY STORED · RED RETURN DARK','RETURN DOOR OPEN',{gateOpen:true});

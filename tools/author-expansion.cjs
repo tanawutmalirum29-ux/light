@@ -12652,4 +12652,258 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "One Slot, Three Stops",
+    "nameTh": "ช่องเดียวเลื่อนสามจุด",
+    "source": {
+      "x": 117,
+      "y": 264,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 117,
+        "y": 344,
+        "a": 0,
+        "bandpass": 530
+      },
+      {
+        "x": 117,
+        "y": 424,
+        "a": 0,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "red-dock-guide",
+        "x": 125,
+        "y": 285,
+        "w": 128,
+        "h": 12
+      },
+      {
+        "id": "blue-dock-guide",
+        "x": 125,
+        "y": 392,
+        "w": 128,
+        "h": 12
+      },
+      {
+        "id": "exit-bank",
+        "x": 808,
+        "y": 246,
+        "w": 14,
+        "h": 133
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "one-slot",
+      "red-memory",
+      "blue-memory"
+    ],
+    "displayNumber": 279,
+    "puzzleSourceNumber": 279,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "one-slot",
+        "kind": "rail",
+        "label": "LIGHT SLOT",
+        "initial": 1,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 322,
+            "y": 264
+          },
+          {
+            "x": 322,
+            "y": 344
+          },
+          {
+            "x": 322,
+            "y": 424
+          }
+        ],
+        "size": {
+          "w": 22,
+          "h": 354
+        },
+        "holes": [
+          {
+            "x": -12,
+            "y": -19,
+            "w": 24,
+            "h": 38
+          }
+        ]
+      },
+      {
+        "id": "red-memory",
+        "kind": "latch",
+        "label": "RED LATCH",
+        "doorLabel": "RED GATE",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "red-key",
+          "label": "RED KEY",
+          "x": 527,
+          "y": 264,
+          "r": 23,
+          "i": 0,
+          "minReflections": 0,
+          "precision": {
+            "coreRadius": 18,
+            "purity": 0.91,
+            "minEnergy": 5,
+            "minBandEnergy": 4
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "red-gate",
+            "x": 465,
+            "y": 316,
+            "w": 18,
+            "h": 56
+          },
+          "center": {
+            "x": 474,
+            "y": 344
+          }
+        }
+      },
+      {
+        "id": "blue-memory",
+        "kind": "latch",
+        "label": "BLUE LATCH",
+        "doorLabel": "BLUE GATE",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "blue-key",
+          "label": "BLUE KEY",
+          "x": 655,
+          "y": 424,
+          "r": 23,
+          "i": 3,
+          "minReflections": 0,
+          "precision": {
+            "coreRadius": 18,
+            "purity": 0.91,
+            "minEnergy": 5,
+            "minBandEnergy": 4
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "blue-gate",
+            "x": 617,
+            "y": 316,
+            "w": 18,
+            "h": 56
+          },
+          "center": {
+            "x": 626,
+            "y": 344
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "One tall moving screen exposes exactly one of the three color lanes at each of its three stops.",
+      "Red and blue light two independently ordered memory keys. Once both doors remember, move the same opening back to the green lane; the other keys darken as green reaches the exit."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "red-memory"
+        ]
+      },
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          "blue-memory"
+        ]
+      },
+      {
+        "actionIndex": 2,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1,
+      2
+    ],
+    "solution": [
+      {
+        "id": "green-bend",
+        "type": "mirror",
+        "x": 758,
+        "y": 344,
+        "a": 0.7853981633974483,
+        "halfLength": 32,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "green-exit",
+        "x": 758,
+        "y": 201,
+        "r": 24,
+        "i": 2,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 18,
+          "purity": 0.91,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "one-slot",
+        "value": 0
+      },
+      {
+        "kind": "control",
+        "id": "one-slot",
+        "value": 2
+      },
+      {
+        "kind": "control",
+        "id": "one-slot",
+        "value": 1
+      },
+      {
+        "kind": "optic",
+        "id": "green-bend",
+        "type": "mirror",
+        "x": 758,
+        "y": 344,
+        "a": 0.7853981633974483,
+        "halfLength": 32,
+        "placed": true
+      }
+    ]
+  }
 ];
