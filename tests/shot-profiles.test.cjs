@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 279 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 280 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2172,6 +2172,47 @@ test('three old switch rooms identify the remaining screen or exit independently
    if(i===l.actions.length-2&&src===23)assert.equal(p.result.bundle.samples.some(s=>s.segments.some(f=>f.termination==='wall'&&f.endSurface?.includes('rail-a'))),true);
   }});
   for(const label of expected)assert.ok(seen.includes(label),JSON.stringify([src,seen]));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('separate panes clean a shared split feed for two live eyes that can close the exit again',()=>{
+ const l=sourceAt(280),stages=[];
+ const f=X.replay(l,{onStep(p){stages.push([p.room.slice(),p.result.sensors.map(s=>s.lit),p.result.bundle.hits,caption(l,p).text]);}});
+ assert.deepEqual(stages.map(s=>s.slice(0,3)),[
+  [[0,0,0],[false,false],[false]],[[0,0,0],[false,false],[false]],[[1,0,0],[true,false],[false]],[[1,3,1],[true,true],[true]]
+ ]);
+ assert.equal(stages[1][3],'BOTH EYES HAVE MIXED LIGHT');
+ assert.equal(stages[2][3],'RED EYE LIT · BLUE STILL MIXED');
+ assert.ok(f.result.sensors.every(s=>s.receiver.purity>.99));
+ const [split,red,blue]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[split,blue,red]},{onStep(p,a,i){
+  if(i===1)assert.equal(caption(l,p).text,'BLUE EYE LIT · RED STILL MIXED');
+ }}).result.bundle.hits,[true]);
+ for(let j=0;j<3;j++)assert.equal(X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)}).result.bundle.count,0);
+ for(const [room,eye] of [[[0,3,1],[false,true]],[[1,0,1],[true,false]],[[3,1,1],[false,false]]]){
+  const q=R.resolve(l,room,f.tools);
+  assert.equal(q.state[2],0);
+  assert.deepEqual(q.sensors.map(s=>s.lit),eye);
+  assert.equal(q.bundle.count,0);
+ }
+ for(const dx of [-4,0,4])for(const dy of [-4,0,4])for(const da of [-.016,0,.016]){
+  const a={...split,x:split.x+dx,y:split.y+dy,a:split.a+da};
+  assert.deepEqual(X.replay({...l,actions:[a,red,blue]}).result.bundle.hits,[true],JSON.stringify({dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('three old latches distinguish a lit key from a dark stored key while the green exit is unlit',()=>{
+ for(const [src,name] of [[55,'KEY'],[64,'AMBER KEY'],[66,'UPPER KEY']]){
+  const l=sourceAt(src),lit=[];
+  const f=X.replay(l,{onStep(p){const text=caption(l,p).text;if(p.room[0]&&p.result.sensors[0].lit&&p.result.bundle.count===0)lit.push(text);}});
+  assert.ok(lit.includes(name+' LIT · GREEN EXIT DARK'));
+  const result=R.resolve(l,f.room,f.tools.map(t=>({...t,placed:false})));
+  assert.deepEqual(result.state,[1]);
+  assert.equal(result.sensors[0].lit,false);
+  assert.equal(result.bundle.count,0);
+  assert.equal(caption(l,{room:result.state,result}).text,name+' STORED · GREEN EXIT DARK');
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

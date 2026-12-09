@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 280:copy({hook:'CAN BOTH EYES STAY ON?',question:'Can two branches from a mixed beam keep a red eye and a blue eye lit at the same time?',success:'Both eyes stay clean. Green gets through.'}),
  279:copy({hook:'ONE SLOT. WHICH COLOR FIRST?',question:'Can one opening store two keys and still let green through?',success:'Both keys stay stored. The same opening sends green to the exit.'}),
  278:copy({hook:'CAN ONE LENS FOCUS BOTH WAYS?',question:'Can red and blue come from opposite sides and each reach full power?',success:'One lens. Two directions. Both receivers get full power.'}),
  277:copy({hook:'CAN RED GET BACK HOME?',question:'Can green open the door so red can travel out and back?',success:'Green opens the way. Red passes the same coating twice.'}),
@@ -556,6 +557,26 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
   const names=source===28?['RED','VIOLET']:source===121?['UPPER GREEN','LOWER GREEN']:['LOWER AMBER','UPPER AMBER'];
   const lit=flags[0]?0:1,other=1-lit,v=receivers[other];
   if(!v?.qualifiesNow)return result('progress',names[lit]+' LIT · '+names[other]+(v?.contact?' NOT READY':' DARK'),targets);
+ }
+ if(source===280&&targetLit===0){
+  const gate=controls.findIndex(c=>c.id==='live-color-pair');
+  if(gate>=0){
+   const [red,blue]=[0,1].map(j=>sensorLit(gate,j));
+   const mixed=(index,unwanted)=>{
+    const q=list.find(e=>e.controlIndex===gate&&e.sensorIndex===index)?.receiver;
+    return q?.contact&&q.thresholds&&q.purity<q.thresholds.purity&&(q.bands?.[unwanted]??0)>=q.thresholds.minBandEnergy;
+   };
+   const [redMixed,blueMixed]=[mixed(0,3),mixed(1,0)];
+   if(red&&blue)return result('gate','BOTH EYES LIT · GREEN GATE OPEN',targets,{gateOpen:true});
+   if(red)return result('progress',blueMixed?'RED EYE LIT · BLUE STILL MIXED':'RED EYE LIT · BLUE NOT READY','LIVE GATE CLOSED',{gateOpen:false});
+   if(blue)return result('progress',redMixed?'BLUE EYE LIT · RED STILL MIXED':'BLUE EYE LIT · RED NOT READY','LIVE GATE CLOSED',{gateOpen:false});
+   if(redMixed&&blueMixed)return result('color','BOTH EYES HAVE MIXED LIGHT','LIVE GATE CLOSED',{gateOpen:false});
+  }
+ }
+ if([55,64,66].includes(source)&&targetLit===0&&latches.length===1&&unlocked.length===1&&!receivers?.[0]?.qualifiesNow){
+  const key=source===64?'AMBER KEY':source===66?'UPPER KEY':'KEY';
+  return result('memory',key+(sensorLit(latches[0].index,0)?' LIT':' STORED')+' · GREEN EXIT'+(receivers?.[0]?.contact?' NOT READY':' DARK'),
+   'DOOR STAYS OPEN',{gateOpen:true});
  }
  if(source===279&&latches.length===2&&targetLit===0){
   const rail=controls.findIndex(c=>c.id==='one-slot');

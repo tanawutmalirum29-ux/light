@@ -12906,4 +12906,228 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Separate Both Live Eyes",
+    "nameTh": "แยกสีเลี้ยงตาทั้งสอง",
+    "source": {
+      "x": 112,
+      "y": 359,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 112,
+        "y": 359,
+        "a": 0,
+        "bandpass": 470
+      },
+      {
+        "x": 112,
+        "y": 528,
+        "a": 0,
+        "bandpass": 530
+      }
+    ],
+    "walls": [
+      {
+        "id": "trunk-bank",
+        "x": 135,
+        "y": 387,
+        "w": 163,
+        "h": 14
+      },
+      {
+        "id": "red-bank",
+        "x": 614,
+        "y": 396,
+        "w": 163,
+        "h": 14
+      },
+      {
+        "id": "blue-bank",
+        "x": 298,
+        "y": 138,
+        "w": 19,
+        "h": 171
+      },
+      {
+        "id": "exit-bank",
+        "x": 621,
+        "y": 458,
+        "w": 17,
+        "h": 42
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "red-filter",
+      "blue-filter",
+      "live-color-pair"
+    ],
+    "displayNumber": 280,
+    "puzzleSourceNumber": 280,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "red-filter",
+        "label": "RED PANE",
+        "kind": "filter",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 577,
+          "y": 359
+        },
+        "window": {
+          "id": "straight-pane",
+          "x": 570,
+          "y": 329,
+          "w": 14,
+          "h": 60
+        }
+      },
+      {
+        "id": "blue-filter",
+        "label": "BLUE PANE",
+        "kind": "filter",
+        "initial": 0,
+        "answer": 3,
+        "anchor": {
+          "x": 378.5,
+          "y": 250
+        },
+        "window": {
+          "id": "turn-pane",
+          "x": 349,
+          "y": 243,
+          "w": 59,
+          "h": 14
+        }
+      },
+      {
+        "id": "live-color-pair",
+        "kind": "dual",
+        "label": "LIVE GATE",
+        "initial": 0,
+        "answer": 1,
+        "sensors": [
+          {
+            "id": "red-eye",
+            "label": "RED EYE",
+            "x": 725,
+            "y": 359,
+            "r": 23,
+            "i": 0,
+            "minReflections": 0,
+            "minSplits": 1,
+            "precision": {
+              "coreRadius": 17,
+              "purity": 0.9,
+              "minEnergy": 5,
+              "minBandEnergy": 4
+            }
+          },
+          {
+            "id": "blue-eye",
+            "label": "BLUE EYE",
+            "x": 378,
+            "y": 176,
+            "r": 23,
+            "i": 3,
+            "minReflections": 0,
+            "minSplits": 1,
+            "precision": {
+              "coreRadius": 17,
+              "purity": 0.9,
+              "minEnergy": 5,
+              "minBandEnergy": 4
+            }
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "live-door",
+            "x": 621,
+            "y": 500,
+            "w": 17,
+            "h": 56
+          },
+          "center": {
+            "x": 630,
+            "y": 528
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "A splitter sends the shared red–blue feed down both paths. Two independent panes remove opposite unwanted colors.",
+      "The red and blue eyes must stay lit together for the separate green exit; changing either pane can shut the gate again."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "route-extended",
+        "receivers": 0,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1
+    ],
+    "solution": [
+      {
+        "id": "shared-branch",
+        "type": "beamSplitter",
+        "x": 378,
+        "y": 359,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "green-exit",
+        "x": 804,
+        "y": 528,
+        "r": 24,
+        "i": 2,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.9,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "shared-branch",
+        "type": "beamSplitter",
+        "x": 378,
+        "y": 359,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "red-filter",
+        "value": 1
+      },
+      {
+        "kind": "control",
+        "id": "blue-filter",
+        "value": 3
+      }
+    ]
+  }
 ];
