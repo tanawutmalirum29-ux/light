@@ -10555,4 +10555,250 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "Choose the Detour",
+    "source": {
+      "x": 114,
+      "y": 300,
+      "a": 0,
+      "bandpass": 650
+    },
+    "extraSources": [
+      {
+        "x": 829,
+        "y": 500,
+        "a": 3.141592653589793,
+        "bandpass": 470
+      }
+    ],
+    "walls": [
+      {
+        "id": "red-jamb-north",
+        "x": 698,
+        "y": 221,
+        "w": 18,
+        "h": 52
+      },
+      {
+        "id": "red-jamb-south",
+        "x": 698,
+        "y": 327,
+        "w": 18,
+        "h": 40
+      },
+      {
+        "id": "red-upper-dump",
+        "x": 390,
+        "y": 103,
+        "w": 70,
+        "h": 15
+      },
+      {
+        "id": "end-red-drop",
+        "x": 784,
+        "y": 337,
+        "w": 58,
+        "h": 16
+      },
+      {
+        "id": "blue-top-jamb",
+        "x": 320,
+        "y": 442,
+        "w": 18,
+        "h": 34
+      },
+      {
+        "id": "blue-bottom-jamb",
+        "x": 320,
+        "y": 524,
+        "w": 18,
+        "h": 34
+      }
+    ],
+    "controls": [
+      {
+        "id": "one-counterweight",
+        "kind": "weight",
+        "stops": [
+          {
+            "x": 427,
+            "y": 390
+          },
+          {
+            "x": 504,
+            "y": 390
+          },
+          {
+            "x": 581,
+            "y": 390
+          }
+        ],
+        "initial": 1,
+        "answer": 2,
+        "plates": [
+          {
+            "stop": 0,
+            "door": {
+              "wall": {
+                "id": "red-direct-door",
+                "x": 698,
+                "y": 273,
+                "w": 18,
+                "h": 54
+              },
+              "center": {
+                "x": 707,
+                "y": 300
+              }
+            },
+            "label": "RED"
+          },
+          {
+            "stop": 2,
+            "door": {
+              "wall": {
+                "id": "blue-direct-door",
+                "x": 320,
+                "y": 476,
+                "w": 18,
+                "h": 48
+              },
+              "center": {
+                "x": 329,
+                "y": 500
+              }
+            },
+            "label": "BLUE"
+          }
+        ],
+        "label": "WEIGHT",
+        "stopLabels": ["RED PLATE", "NEUTRAL", "BLUE PLATE"]
+      }
+    ],
+    "solution": [
+      {
+        "id": "rise",
+        "x": 425,
+        "y": 300,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "type": "mirror",
+        "halfLength": 43
+      },
+      {
+        "id": "overpass",
+        "x": 425,
+        "y": 167,
+        "a": 0.7853981633974483,
+        "placed": true,
+        "type": "mirror",
+        "halfLength": 43
+      },
+      {
+        "id": "return",
+        "x": 812,
+        "y": 167,
+        "a": -0.7853981633974483,
+        "placed": true,
+        "type": "mirror",
+        "halfLength": 43
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-receiver",
+        "x": 812,
+        "y": 300,
+        "i": 0,
+        "r": 30,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 25,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      },
+      {
+        "id": "blue-receiver",
+        "x": 169,
+        "y": 500,
+        "i": 3,
+        "r": 30,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 25,
+          "purity": 0.9,
+          "minEnergy": 3,
+          "minBandEnergy": 2
+        }
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "one-counterweight"
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "one-counterweight",
+        "value": 2
+      },
+      {
+        "id": "rise",
+        "x": 425,
+        "y": 300,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "overpass",
+        "x": 425,
+        "y": 167,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "return",
+        "x": 812,
+        "y": 167,
+        "a": -0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      }
+    ],
+    "displayNumber": 269,
+    "puzzleSourceNumber": 269,
+    "revision": "cinematic-216-1",
+    "nameTh": "เลือกทางอ้อม",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "Choose one live plate and use three mirrors to build the other route.",
+      "The alternate plate uses spatially distinct placements for the same tool inventory."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": [
+          "one-counterweight"
+        ]
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      3
+    ]
+  }
 ];

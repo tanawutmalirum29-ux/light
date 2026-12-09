@@ -5,7 +5,7 @@
 (function(root){'use strict';
 const levels=root.LightLevels||(typeof require!=='undefined'?require('./levels.js'):null);
 const authored=root.LightCinematicPuzzles||(typeof require!=='undefined'?require('./cinematic-puzzles.js'):null);
-if(!levels||!authored||authored.length!==268)throw Error('The cinematic collection requires exactly 268 authored puzzles');
+if(!levels||!authored||authored.length!==269)throw Error('The cinematic collection requires exactly 269 authored puzzles');
 const families=Object.freeze([
  ['maze','ทางเดินแสง','Light Maze','หาทางเชื่อมแหล่งแสงกับปลายทางผ่านพื้นที่ที่ขวางอยู่'],
  ['spectrum','รหัสรุ้ง','Spectrum','แยกแสงขาวและพาสีแต่ละแขนงถึงตัวรับของมัน'],
@@ -37,20 +37,20 @@ const packDefinitions=[
  ['machinery','เครื่องจักรบนหอ','Moving Machinery','observatory',[95,267,13,115,223,253,20,229,92,127,202,22,249,96,24,91,262,98,233,265,19,117,21,188,237,241,23,100]],
  ['chain','ปฏิกิริยาลูกโซ่','Chain Reaction','dock',[107,228,250,82,175,99,251,85,172,246,103,225,86,176,87,106,93,177,243,104,84,174,105,97]],
  ['repair','ระบบที่ขาดหาย','Broken System','lighthouse',[201,109,203,190,112,88,90,193,139,178,194,89,191,134,207,195,208,120]],
- ['routes','ทางรอดของแสง','Impossible Routes','beamworks',[142,257,110,181,135,119,263,137,114,183,140,133,116,184,138,111,141,182,113,136]],
+ ['routes','ทางรอดของแสง','Impossible Routes','beamworks',[142,257,110,181,135,119,263,269,137,114,183,140,133,116,184,138,111,141,182,113,136]],
  ['finale','แสงสุดท้าย','The Final Light','lighthouse',[108,144,180,185,186,196,197,240,198,199,200,204,205,206,231,210,211,213,215,220,216]]
 ];
 const sourceOrder=packDefinitions.flatMap(p=>p[4]);
 if(sourceOrder.length!==authored.length||new Set(sourceOrder).size!==authored.length||sourceOrder.some(n=>n<1||n>authored.length))throw Error('Every physical puzzle must appear once in the collection');
 // Keep the first 216 v4 storage IDs in their original display order. New rooms
 // receive appended IDs; display ordinals and pack ranges are independent of storage.
-const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268];
+const stableSourceOrder=[...sourceOrder.filter(n=>n<=216),217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269];
 const groups={
  diagnosis:[201,202,203,207,209],
  mega:[72,108,144,180,200,215,216,220],
  timing:[233,231,189,192,204,205,206,214],
  chain:[265,259,240,229,228,225,102,106,107,196,197,198,199],
- reuse:[263,243,55,56,61,62,63,65,69,104,118,119,120,138,142,175,176,177,210,213],
+ reuse:[269,263,243,55,56,61,62,63,65,69,104,118,119,120,138,142,175,176,177,210,213],
  locks:[262,249,223,17,22,23,57,58,59,60,100,101,103,105,137,211,212],
  keys:[255,245,244,221,64,66,67,68,70,71,143,183,184,185,186],
  dual:[266,264,261,252,250,241,237,235,226,222,187,188,190,191],
@@ -90,6 +90,7 @@ function difficultyFor(l,category){
  return category==='mega'?'mega':score>=6.1?'hard':score<=3.2&&!passive?'easy':'medium';
 }
 function openingFor(level,category){
+ if(level.puzzleSourceNumber===269)return "เหลือประตูตรงให้หนึ่งสี แล้วใช้กระจกสร้างทางอ้อมให้อีกสี";
  if(level.puzzleSourceNumber===268)return "ใช้ตัวแยกแสงจัดสัดส่วนแดงกับน้ำเงินให้ตัวรับสองฝั่งต่างกัน";
  if(level.puzzleSourceNumber===267)return "เลื่อนม่านให้ยังรับลำแดงเดิม พร้อมเปิดทางให้แดงอีกลำและน้ำเงินที่สวนมา";
  if(level.puzzleSourceNumber===266)return "รวมแสงน้ำเงินสองลำให้ตาดวงแรก แล้วเปิดทางอำพันไปตาที่สองเพื่อส่งแสงเขียวผ่านประตู";
@@ -348,7 +349,7 @@ function forLevel(id){return metadata.get(Number(id))||null;}
 function filter(query={}){
  return frozenOrder.filter(id=>{const p=metadata.get(id);return (!query.packId||query.packId==='all'||p.packId===query.packId)&&(!query.category||query.category==='all'||p.category===query.category||p.secondaryCategories.includes(query.category))&&(!query.difficulty||query.difficulty==='all'||p.difficulty===query.difficulty)&&(!query.durationClass||query.durationClass==='all'||p.durationClass===query.durationClass);});
 }
-const api=Object.freeze({version:'cinematic-268-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
+const api=Object.freeze({version:'cinematic-269-1',families,packs:frozenPacks,order:frozenOrder,forLevel,filter});
 root.LightPuzzleCatalog=api;root.LightCampaignLength=frozenOrder.length;root.LightCampaignOrder=frozenOrder;root.LightLevelOrder=frozenOrder;
 // The creator chooses a collection, not a lesson or an unlock state.
 root.LightCampaignAreas=Object.freeze(packs.map((p,i)=>Object.freeze({id:i+1,name:p.title,nameEn:p.nameEn,start:p.start,end:p.end,packId:p.id})));

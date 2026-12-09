@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 269:copy({hook:'WHICH BEAM TAKES THE DETOUR?',question:'Which door will you hold open, and how will the other beam get around?',success:'One beam goes through its door. The other goes around.'}),
  268:copy({hook:'SAME COLORS. DIFFERENT PROPORTIONS.',question:'Can one receiver get twice as much red and the other twice as much blue?',success:'One mix is red-rich. The other is blue-rich.'}),
  267:copy({hook:'CAN ONE SCREEN PASS THREE ROUTES?',question:'Can both red returns get through while blue comes the other way?',success:'Both reds return. Blue makes it through.'}),
  266:copy({hook:'CAN ONE EYE NEED TWO BEAMS?',question:'Can two blue beams power one eye while amber keeps the other lit?',success:'Two blue beams keep their eye lit. Amber holds the other, and green gets through.'}),
@@ -242,6 +243,15 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===220){
+  const t=scene.targets?.[1],q=measurements?.[1],v=visuals?.[1],lim=q?.thresholds;
+  if(t?.i===3&&unsettled(q,v)&&q.contact&&lim&&q.focus>=.75&&
+   q.bandEnergy>=lim.minBandEnergy&&q.guided[3]>=lim.minEnergy&&
+   q.centroidError<=lim.centroidTolerance&&q.guided[0]>=.2*q.energy&&
+   q.purity<lim.purity&&q.bands[3]>=(q.energy-q.guided[0])*lim.purity)
+    return 'BLUE REACHES · RED STILL MIXED IN';
+  return '';
+ }
  if(n===145){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
   if(t?.i===0&&unsettled(q,v)&&lim&&q.purity>=lim.purity&&q.bands[0]>=.75*lim.minEnergy){
@@ -485,6 +495,26 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===269&&flags?.length===2&&targetLit<2&&controls[0]?.id==='one-counterweight'){
+  const stop=room[0],red=stop===0,blue=stop===2;
+  const doors=red?'RED DOOR OPEN':blue?'BLUE DOOR OPEN':'BOTH DIRECT DOORS CLOSED';
+  if(targetLit===1)return result('progress',flags[0]?'RED LIT · BLUE STILL DARK':'BLUE LIT · RED STILL DARK',doors);
+  return result('ready',doors,red||blue?targets:'MOVE THE WEIGHT TO EITHER PLATE');
+ }
+ if((source===120||source===215||source===220)&&targetLit<targetTotal&&latches.length===1){
+  const {index}=latches[0],eye=list.find(s=>s.controlIndex===index&&s.sensorIndex===0);
+  if(room[index]===1){
+   const dark=eye?.lit===false,kind=dark?'memory':'gate',status=dark?'KEY DARK · LATCH STILL OPEN':'KEY STORED';
+   if(source===220&&receiverCue)return result('color',receiverCue,status,{gateOpen:true});
+   if(source!==220&&flags?.length===2){
+    const names=source===120?['UPPER RIGHT','LOWER LEFT']:['LOWER','UPPER'];
+    const tunnel=controls.findIndex(c=>c.kind==='tunnel');
+    const tunnelNotAligned=source===215&&tunnel>=0&&room[tunnel]===controls[tunnel].initial;
+    const cue=targetLit===0?'KEY STORED · BOTH EXITS DARK':names[flags[0]?1:0]+' EXIT STILL DARK';
+    return result(kind,cue,tunnelNotAligned&&targetLit===1&&flags[0]?'KEY STORED · TUNNEL NOT ALIGNED':status,{gateOpen:true});
+   }
+  }
+ }
  if(source===268&&flags?.length===2&&targetLit<2){
   const lit=flags[0]?'RED-RICH RECIPE READY':flags[1]?'BLUE-RICH RECIPE READY':'';
   if(receiverCue)return result('color',receiverCue,lit||'TWO DIFFERENT RED–BLUE RATIOS');

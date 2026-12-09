@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 268 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 269 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1722,6 +1722,46 @@ test('older receivers distinguish guided edge light, an uncounted shortcut, and 
    for(const v of [{qualifiesNow:true},{status:'locked'}])assert.equal(S.mixHint(l,q,[v]),'');
   }
   assert.equal(S.mixHint(l,f.result.bundle.receivers),'');
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one live counterweight gives two spatially distinct real routes for the same mirror inventory',()=>{
+ const l=sourceAt(269),moves=l.actions.slice(1),alt=moves.map((o,i)=>({...o,x:[583,583,169][i],y:[500,411,411][i],a:[-Math.PI/4,-Math.PI/4,Math.PI/4][i]}));
+ const layouts=[[2,moves,[true,false]],[0,alt,[false,true]]];
+ const permutations=items=>items.length===1?[items]:items.flatMap((o,i)=>permutations(items.filter((_,j)=>j!==i)).map(r=>[o,...r]));
+ for(const [stop,mirrors,neutral] of layouts){
+  const lever={...l.actions[0],value:stop},actions=[lever,...mirrors],seen=[];
+  const f=X.replay({...l,actions},{onStep(p){seen.push(caption(l,p));}});
+  assert.deepEqual(f.result.bundle.hits,[true,true]);
+  assert.equal(seen[0].text,'BOTH DIRECT DOORS CLOSED');
+  assert.equal(seen[1].text,stop===0?'RED LIT · BLUE STILL DARK':'BLUE LIT · RED STILL DARK');
+  assert.equal(seen[1].detail,stop===0?'RED DOOR OPEN':'BLUE DOOR OPEN');
+  assert.deepEqual(R.resolve(l,[1],f.tools).bundle.hits,neutral);
+  assert.deepEqual(R.resolve(l,[2-stop],f.tools).bundle.hits,neutral);
+  for(const p of permutations(actions))assert.equal(X.replay({...l,actions:p}).result.bundle.count,2);
+  for(let j=0;j<4;j++)assert.equal(X.replay({...l,actions:actions.filter((_,i)=>i!==j)}).result.bundle.count,1);
+  for(let j=0;j<3;j++)for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+   const tests=mirrors.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.ok(tests.every(o=>O.toolFits({...l.solution[0],...o},R.placementWalls(l,[stop]))));
+   assert.equal(X.replay({...l,actions:[lever,...tests]}).result.bundle.count,2);
+  }
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('weight handoffs show the missing portrait exit and separate red contamination from a dark blue path',()=>{
+ for(const [source,expected] of [[120,'LOWER LEFT EXIT STILL DARK'],[215,'UPPER EXIT STILL DARK'],[220,'BLUE REACHES · RED STILL MIXED IN']]){
+  const l=sourceAt(source),seen=[],cues=[];
+  const f=X.replay(l,{onStep(p){
+   const hint=S.mixHint(l,p.result.bundle.receivers);
+   seen.push(caption(l,p,{receiverCue:hint}));cues.push(hint);
+  }});
+  if(source!==220)assert.ok(seen.some(p=>p.text==='KEY STORED · BOTH EXITS DARK'&&p.gateOpen));
+  const label=seen.find(p=>p.text===expected);
+  assert.ok(label,JSON.stringify(seen));
+  assert.equal(label?.detail,source===215?'KEY STORED · TUNNEL NOT ALIGNED':'KEY DARK · LATCH STILL OPEN');
+  if(source===220){assert.equal(cues.filter(Boolean).length,1);assert.equal(cues.at(-2),expected);}
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

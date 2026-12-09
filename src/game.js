@@ -290,10 +290,15 @@ function renderRoomFurniture(front,scene,index,positions,dragPreview,sensors=[])
   }else if(c.kind==='rail'||c.kind==='weight'){
    if(!front){
     for(let k=1;k<c.stops.length;k++){line(c.stops[k-1],c.stops[k],'#091921',13);line(c.stops[k-1],c.stops[k],'#6299a3',3);}
-    for(const [k,p] of c.stops.entries()){circle(p.x,p.y,18,null,'#8dc9ca77',1.8);roomText(String(k+1),O.add(p,O.rot(V(0,25),-P.angleFor(index))),index,9,'#7eafbd');}
+    for(const [k,p] of c.stops.entries()){
+     const label=c.stopLabels?.[k],ink=label==='RED PLATE'?'#ff9c98':label==='BLUE PLATE'?'#9cc8ff':'#7eafbd';
+     circle(p.x,p.y,18,null,label?ink:'#8dc9ca77',1.8);
+     roomText(label||String(k+1),O.add(p,O.rot(label?V(60,0):V(0,25),-P.angleFor(index))),index,label?11:9,ink);
+    }
     if(c.kind==='weight')for(const plate of c.plates||[{stop:c.plateStop??1,door:c.door}]){
      const p=c.stops[plate.stop],w=plate.door?.wall||plate.door;if(!w)continue;const b=O.wallBounds(w),center=plate.door.center||V(b.x+b.w/2,b.y+b.h/2),on=Math.abs(v-plate.stop)<.001;
-     roomWire(p,center,tint);doorFrame(plate.door,tint,label,index);box(p.x-21,p.y-15,42,30,5,on?'#345848':'#172b35',on?'#91e5af':'#7d9caa');
+     const edge=plate.label==='RED'?'#ff9c98':plate.label==='BLUE'?'#9cc8ff':tint;
+     roomWire(p,center,edge);doorFrame(plate.door,edge,plate.label?plate.label+' DOOR':label,index);box(p.x-21,p.y-15,42,30,5,on?'#345848':'#172b35',on?'#91e5af':'#7d9caa');
     }
    }else if(c.kind==='weight'){
     circle(a.x,a.y,15,'#323545','#d1cadb',2);circle(a.x,a.y,7,'#777887','#dedbe4',1);roomText(label,a,index,10,'#fff');
