@@ -404,6 +404,11 @@ function receiverLabel(scene,index,i,label,previous,walls,placed){
  const receiver=scene.targets[i],center=P.project(receiver,index),radius=receiver.r+17;
  ctx.font='700 9px system-ui, sans-serif';const width=ctx.measureText(label).width+6,height=13;
  const candidates=[V(center.x,center.y+radius),V(center.x,center.y-radius),V(center.x+receiver.r+12+width/2,center.y),V(center.x-receiver.r-12-width/2,center.y)];
+ if(receiver.recipeLabel){
+  const insideX=clamp(center.x,P.board.x+5+width/2,P.board.x+P.board.w-5-width/2);
+  // Keep the longer recipe text above the detector and clear of its incoming beam.
+  candidates.unshift(V(insideX,center.y-radius),V(insideX,center.y+radius));
+ }
  const circleOverlaps=(rect,p,r)=>{const x=clamp(p.x,rect.x,rect.x+rect.w),y=clamp(p.y,rect.y,rect.y+rect.h);return Math.hypot(p.x-x,p.y-y)<r;};
  const rectOverlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
  let best=null;
@@ -423,7 +428,7 @@ function receiverLabels(scene,index){
  if(receiverLabelCache.has(index))return receiverLabelCache.get(index);
  const previous=[],walls=R.walls(scene,R.initial(scene));
  const labels=scene.targets.map((t,i)=>{
-  const band=colors[bandAt(i,scene)],text=t.mode==='mixed'?t.components.map(m=>colors[O.bandFor(m.nm)].name[0]).join('+'):t.mode==='broadband'?'WHITE':band.name;
+  const band=colors[bandAt(i,scene)],text=t.recipeLabel||(t.mode==='mixed'?t.components.map(m=>colors[O.bandFor(m.nm)].name[0]).join('+'):t.mode==='broadband'?'WHITE':band.name);
   return {text,point:receiverLabel(scene,index,i,text,previous,walls,scene.solution),color:t.mode==='mixed'?'#ffe88b':band.hex};
  });
  receiverLabelCache.set(index,labels);return labels;

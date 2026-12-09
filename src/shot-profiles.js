@@ -17,6 +17,7 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 268:copy({hook:'SAME COLORS. DIFFERENT PROPORTIONS.',question:'Can one receiver get twice as much red and the other twice as much blue?',success:'One mix is red-rich. The other is blue-rich.'}),
  267:copy({hook:'CAN ONE SCREEN PASS THREE ROUTES?',question:'Can both red returns get through while blue comes the other way?',success:'Both reds return. Blue makes it through.'}),
  266:copy({hook:'CAN ONE EYE NEED TWO BEAMS?',question:'Can two blue beams power one eye while amber keeps the other lit?',success:'Two blue beams keep their eye lit. Amber holds the other, and green gets through.'}),
  265:copy({hook:'CAN THE TUNNEL DO TWO JOBS?',question:'Can green leave a key before two red beams share the tunnel?',success:'The latch remembers green. Both red beams reach the exit.'}),
@@ -240,6 +241,42 @@ function dualRecipeHint(scene,measurements,visuals,names){
 }
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
+ const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===145){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(t?.i===0&&unsettled(q,v)&&lim&&q.purity>=lim.purity&&q.bands[0]>=.75*lim.minEnergy){
+   if(q.guided[0]>=.75*lim.minEnergy&&q.coreEnergy===0)return 'RED TOUCHES EDGE · CORE DARK';
+   if(q.guided[0]<.15*q.bands[0])return 'RED ARRIVES · RETURN PATH NOT COUNTED';
+  }
+  return '';
+ }
+ if(n===163||n===164){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0];
+  if(t?.mode!=='mixed'||!unsettled(q,v)||!q.contact||!q.mixedCore)return '';
+  const bands=n===163?[0,2]:[2,3],names=n===163?['RED','GREEN']:['GREEN','BLUE'];
+  const guided=bands.map(i=>q.guided[i]),core=q.mixedCore,lo=t.ratio[0],hi=t.ratio[1];
+  if(guided.some((p,j)=>p<t.components[j].minEnergy)||guided[0]+guided[1]<q.energy*t.componentPurity||
+   guided[0]/guided[1]<lo||guided[0]/guided[1]>hi)return '';
+  if(core[0]===0&&core[1]===0)return 'BOTH COLORS TOUCH EDGE · CORE DARK';
+  const side=(q.mixRatio===null||q.mixRatio>hi)?1:q.mixRatio<lo?0:-1;
+  if(side>=0&&core[side]<.8*guided[side]&&core[1-side]>=.94*guided[1-side]&&
+   core[0]+core[1]>=q.coreEnergy*t.componentPurity)return names[side]+' HITS OFF CENTER';
+  return '';
+ }
+ if(n===268){
+  const bad=[];
+  for(let i=0;i<2;i++){
+   const t=scene.targets?.[i],q=measurements?.[i],v=visuals?.[i];
+   if(t?.mode!=='mixed'||!unsettled(q,v)||!q.contact||!q.mixedCore||q.focus<.8||
+    q.mixedCore.some((p,j)=>p<t.components[j].minEnergy)||
+    q.mixedCore[0]+q.mixedCore[1]<q.coreEnergy*t.componentPurity)continue;
+   if(q.mixRatio<t.ratio[0])bad.push([i,'RED']);
+   else if(q.mixRatio>t.ratio[1])bad.push([i,'BLUE']);
+  }
+  if(bad.length===2&&bad[0][1]==='RED'&&bad[1][1]==='BLUE')return 'SAME MIX · BOTH RATIOS OFF';
+  if(bad.length){const [i,color]=bad[0];return (i===0?'RED-RICH':'BLUE-RICH')+' MIX LEANS TOO '+(color==='RED'?'BLUE':'RED');}
+  return '';
+ }
  if(n===41||n===42||n===52){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
   if(!t||!q?.contact||q.eligible||v?.qualifiesNow||v?.status==='locked'||!lim||q.purity<lim.purity||
@@ -448,6 +485,11 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===268&&flags?.length===2&&targetLit<2){
+  const lit=flags[0]?'RED-RICH RECIPE READY':flags[1]?'BLUE-RICH RECIPE READY':'';
+  if(receiverCue)return result('color',receiverCue,lit||'TWO DIFFERENT RED–BLUE RATIOS');
+  if(lit)return result('progress',lit,flags[0]?'BLUE-RICH RECIPE NOT READY':'RED-RICH RECIPE NOT READY');
+ }
  if((source===130||source===218)&&flags?.length===3&&targetLit>0&&targetLit<3){
   const names=['WHITE','RED','VIOLET'];
   const lit=names.filter((_,i)=>flags[i]===true),dark=names.filter((_,i)=>flags[i]!==true);

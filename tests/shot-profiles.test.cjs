@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 267 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 268 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1675,6 +1675,53 @@ test('old spreading paths report real receiver sides and distinguish the stored 
   const l=sourceAt(source),seen=[];
   const f=X.replay(l,{onStep(p){seen.push(caption(l,p));}});
   assert.ok(seen.some(x=>x.text===text&&x.detail===detail),JSON.stringify(seen));
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('opposite recipes make equal red and blue insufficient even when both outputs are brighter',()=>{
+ const l=sourceAt(268),stages=[];
+ const f=X.replay(l,{onStep(p){
+  const {receivers,hits}=p.result.bundle,cue=S.mixHint(l,receivers);
+  stages.push({hits,core:receivers.map(r=>r.mixedCore.map(v=>+v.toFixed(2))),hint:caption(l,p,{receiverCue:cue})});
+ }});
+ assert.deepEqual(stages.map(p=>p.hits),[[false,false],[false,false],[true,false],[true,true]]);
+ assert.deepEqual(stages[1].core,[[10.50,10.50],[10.50,10.50]]);
+ assert.deepEqual(stages[3].core,[[10.50,5.25],[5.25,10.50]]);
+ assert.equal(stages[1].hint.text,'SAME MIX · BOTH RATIOS OFF');
+ assert.equal(stages[2].hint.text,'BLUE-RICH MIX LEANS TOO RED');
+ assert.equal(stages[2].hint.detail,'RED-RICH RECIPE READY');
+ for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
+  assert.equal(X.replay({...l,actions:order.map(i=>l.actions[i])}).result.bundle.count,2);
+ }
+ for(let j=0;j<3;j++){
+  const missing=X.replay({...l,actions:l.actions.filter((_,i)=>i!==j)});
+  assert.deepEqual(missing.result.bundle.hits,j===0?[false,false]:j===1?[false,true]:[true,false]);
+  assert.notEqual(R.resolve(l,f.room,f.tools.map((o,i)=>i===j?{...o,type:'mirror'}:o)).bundle.count,2);
+  for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.015,0,.015]){
+   const actions=l.actions.map((a,i)=>i!==j?a:{...a,x:a.x+dx,y:a.y+dy,a:a.a+da});
+   assert.equal(X.replay({...l,actions}).result.bundle.count,2);
+  }
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older receivers distinguish guided edge light, an uncounted shortcut, and one mixed color off center',()=>{
+ for(const [source,poses] of [
+  [145,[['coating',.02,'RED TOUCHES EDGE · CORE DARK'],['coating',.05,'RED ARRIVES · RETURN PATH NOT COUNTED']]],
+  [163,[['feed-1',-.014,'GREEN HITS OFF CENTER'],['route-1',-.07,'BOTH COLORS TOUCH EDGE · CORE DARK'],['feed-1',-.07,'']]],
+  [164,[['green',.014,'GREEN HITS OFF CENTER'],['route-1',.07,'BOTH COLORS TOUCH EDGE · CORE DARK'],['green',.07,'']]]
+ ]){
+  const l=sourceAt(source),f=X.replay(l);
+  for(const [id,d,text] of poses){
+   const p=R.resolve(l,f.room.slice(),f.tools.map(a=>a.id===id?{...a,a:a.a+d}:a));
+   const q=p.bundle.receivers;
+   assert.equal(p.bundle.count,0);
+   assert.equal(S.mixHint(l,q),text,'source '+source+', '+id+'/'+d);
+   if(text)assert.equal(caption(l,{room:p.state,result:p},{receiverCue:text}).text,text);
+   for(const v of [{qualifiesNow:true},{status:'locked'}])assert.equal(S.mixHint(l,q,[v]),'');
+  }
+  assert.equal(S.mixHint(l,f.result.bundle.receivers),'');
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

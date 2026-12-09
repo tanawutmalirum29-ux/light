@@ -10356,4 +10356,203 @@ module.exports = [
       2
     ]
   }
+,
+  {
+    "name": "Same Colors, Opposite Recipes",
+    "source": {
+      "x": 118,
+      "y": 330,
+      "a": 0,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 420,
+        "y": 553,
+        "a": -1.5707963267948966,
+        "bandpass": 470,
+        "power": 1
+      },
+      {
+        "x": 650,
+        "y": 549,
+        "a": -1.5707963267948966,
+        "bandpass": 650,
+        "power": 0.5
+      },
+      {
+        "x": 704,
+        "y": 202,
+        "a": 3.141592653589793,
+        "bandpass": 470,
+        "power": 0.5
+      }
+    ],
+    "fixed": [],
+    "controls": [],
+    "walls": [
+      {
+        "id": "upper-spare-absorber",
+        "x": 285,
+        "y": 176,
+        "w": 24,
+        "h": 52
+      },
+      {
+        "id": "right-spare-absorber",
+        "x": 628,
+        "y": 239,
+        "w": 44,
+        "h": 17
+      }
+    ],
+    "solution": [
+      {
+        "id": "base-share",
+        "x": 420,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "type": "beamSplitter",
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "red-extra",
+        "x": 650,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "type": "beamSplitter",
+        "placed": true,
+        "halfLength": 34
+      },
+      {
+        "id": "blue-extra",
+        "x": 420,
+        "y": 202,
+        "a": -0.7853981633974483,
+        "type": "beamSplitter",
+        "placed": true,
+        "halfLength": 34
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-heavy",
+        "x": 793,
+        "y": 330,
+        "r": 29,
+        "mode": "mixed",
+        "i": 0,
+        "minReflections": 0,
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 3
+          },
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 3
+          }
+        ],
+        "ratio": [
+          1.72,
+          2.28
+        ],
+        "componentPurity": 0.91,
+        "precision": {
+          "coreRadius": 23
+        },
+        "recipeLabel": "2 RED : 1 BLUE"
+      },
+      {
+        "id": "blue-heavy",
+        "x": 420,
+        "y": 112,
+        "r": 24,
+        "mode": "mixed",
+        "i": 0,
+        "minReflections": 0,
+        "components": [
+          {
+            "nm": 650,
+            "halfWidth": 12,
+            "minEnergy": 3
+          },
+          {
+            "nm": 470,
+            "halfWidth": 12,
+            "minEnergy": 3
+          }
+        ],
+        "ratio": [
+          0.44,
+          0.59
+        ],
+        "componentPurity": 0.91,
+        "precision": {
+          "coreRadius": 18
+        },
+        "recipeLabel": "1 RED : 2 BLUE"
+      }
+    ],
+    "requiredTypes": [],
+    "requiredControlIds": [],
+    "actions": [
+      {
+        "id": "base-share",
+        "x": 420,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "red-extra",
+        "x": 650,
+        "y": 330,
+        "a": 0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      },
+      {
+        "id": "blue-extra",
+        "x": 420,
+        "y": 202,
+        "a": -0.7853981633974483,
+        "kind": "optic",
+        "placed": true
+      }
+    ],
+    "displayNumber": 268,
+    "puzzleSourceNumber": 268,
+    "revision": "cinematic-216-1",
+    "nameTh": "สีเดิม สองสัดส่วน",
+    "limit": 600,
+    "training": false,
+    "designChanges": [
+      "Run ordinary splitters in both directions for two opposing ratios."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      1,
+      2
+    ]
+  }
 ];
