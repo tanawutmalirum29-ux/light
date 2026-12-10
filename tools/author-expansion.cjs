@@ -14617,4 +14617,234 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "The Shared Slot Test",
+    "nameTh": "ทดสอบทีละช่อง แล้วเปิดคู่",
+    "source": {
+      "x": 110,
+      "y": 388,
+      "a": 0,
+      "bandpass": 530,
+      "power": 1
+    },
+    "walls": [
+      {
+        "id": "low-floor",
+        "x": 172,
+        "y": 476,
+        "w": 163,
+        "h": 15
+      },
+      {
+        "id": "between-routes",
+        "x": 372,
+        "y": 296,
+        "w": 67,
+        "h": 17
+      },
+      {
+        "id": "upper-eave",
+        "x": 551,
+        "y": 122,
+        "w": 163,
+        "h": 13
+      },
+      {
+        "id": "exit-shelf",
+        "x": 564,
+        "y": 301,
+        "w": 169,
+        "h": 15
+      }
+    ],
+    "fixed": [],
+    "displayNumber": 288,
+    "puzzleSourceNumber": 288,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "requiredTypes": [
+      "beamSplitter",
+      "mirror"
+    ],
+    "requiredControlIds": [
+      "test-panel"
+    ],
+    "solution": [
+      {
+        "id": "divide",
+        "type": "beamSplitter",
+        "x": 296,
+        "y": 388,
+        "a": 0.7853981633974483,
+        "halfLength": 52,
+        "placed": true
+      },
+      {
+        "id": "top-turn",
+        "type": "mirror",
+        "x": 296,
+        "y": 220,
+        "a": 0.7853981633974483,
+        "halfLength": 48,
+        "placed": true
+      }
+    ],
+    "controls": [
+      {
+        "id": "test-panel",
+        "kind": "rail",
+        "label": "SLOTS",
+        "initial": 0,
+        "answer": 1,
+        "stops": [
+          {
+            "x": 490,
+            "y": 220
+          },
+          {
+            "x": 490,
+            "y": 292
+          },
+          {
+            "x": 490,
+            "y": 388
+          }
+        ],
+        "size": {
+          "w": 28,
+          "h": 390
+        },
+        "holes": [
+          {
+            "x": -15,
+            "y": -85,
+            "w": 30,
+            "h": 26
+          },
+          {
+            "x": -15,
+            "y": -13,
+            "w": 30,
+            "h": 26
+          },
+          {
+            "x": -15,
+            "y": 83,
+            "w": 30,
+            "h": 26
+          }
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "id": "upper-exit",
+        "x": 691,
+        "y": 220,
+        "r": 24,
+        "mode": "band",
+        "i": 2,
+        "nm": 530,
+        "requiredTypes": [
+          "beamSplitter"
+        ],
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 15,
+          "minEnergy": 8.2,
+          "minBandEnergy": 7.38,
+          "purity": 0.88
+        }
+      },
+      {
+        "id": "lower-exit",
+        "x": 661,
+        "y": 388,
+        "r": 24,
+        "mode": "band",
+        "i": 2,
+        "nm": 530,
+        "requiredTypes": [
+          "beamSplitter"
+        ],
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 15,
+          "minEnergy": 8.5,
+          "minBandEnergy": 7.65,
+          "purity": 0.88
+        }
+      }
+    ],
+    "designChanges": [
+      "One panel window can test the upper or lower branch on its own. Its separate pair of windows aligns at the middle stop so both receivers stay on.",
+      "The splitter feeds the straight route while the mirror turns the other half into the upper slot."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": [
+          0
+        ]
+      },
+      {
+        "actionIndex": 5,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": [
+          1
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      5
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "divide",
+        "type": "beamSplitter",
+        "x": 296,
+        "y": 388,
+        "a": 0.7853981633974483,
+        "halfLength": 52,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "top-turn",
+        "type": "mirror",
+        "x": 296,
+        "y": 220,
+        "a": 0.7853981633974483,
+        "halfLength": 48,
+        "placed": true
+      },
+      {
+        "kind": "wait",
+        "duration": 1,
+        "label": "ทดสอบช่องบน"
+      },
+      {
+        "kind": "control",
+        "id": "test-panel",
+        "value": 2
+      },
+      {
+        "kind": "wait",
+        "duration": 1,
+        "label": "สลับมาทดสอบช่องล่าง"
+      },
+      {
+        "kind": "control",
+        "id": "test-panel",
+        "value": 1
+      }
+    ]
+  }
 ];

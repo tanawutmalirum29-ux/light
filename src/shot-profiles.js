@@ -273,6 +273,14 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===2||n===7){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(!t||!q?.contact||!unsettled(q,v)||!lim||q.purity<lim.purity||q.energy<lim.minEnergy)return '';
+  const guided=q.guided?.[t.i]||0;
+  if(n===2&&guided>.9*q.energy&&q.coreEnergy<.04*q.energy)return 'AMBER SKIMS THE RIM';
+  if(n===7&&guided<.1*q.energy&&q.coreEnergy>=lim.minEnergy)return 'GREEN CENTERED · RELAY INCOMPLETE';
+  return '';
+ }
  if(n===287){
   const q=measurements?.[1],v=visuals?.[1],lim=q?.thresholds;
   if(q?.contact&&unsettled(q,v)&&lim&&q.coreEnergy>=lim.minEnergy&&q.whiteCore?.every(v=>v<lim.minBandEnergy))
@@ -628,6 +636,23 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===288&&flags?.length===2&&targetLit===1){
+  const i=controls.findIndex(c=>c.id==='test-panel'&&c.kind==='rail'),v=room[i];
+  if(i>=0&&v===0&&flags[0]&&!receivers?.[1]?.contact)
+   return result('progress','TEST 1 LIT · OTHER PATH DARK',targets);
+  if(i>=0&&v===2&&flags[1]&&!receivers?.[0]?.contact)
+   return result('progress','TEST 3 LIT · OTHER PATH DARK',targets);
+ }
+ if((source===2||source===7)&&!targetLit&&receiverCue&&!receivers?.[0]?.qualifiesNow)
+  return result('progress',receiverCue,targets);
+ if(source===17&&!targetLit&&!receivers?.[0]?.contact&&!receivers?.[0]?.qualifiesNow){
+  const a=controls.findIndex(c=>c.id==='switch-a'&&c.kind==='gate'),b=controls.findIndex(c=>c.id==='switch-b'&&c.kind==='gate');
+  if(a>=0&&b>=0){
+   const near=room[a]===controls[a].answer,far=room[b]===controls[b].answer;
+   if(near&&!far)return result('gate','FIRST SHUTTER OPEN · SECOND STILL CLOSED',targets);
+   if(!near&&far)return result('gate','SECOND SHUTTER OPEN · FIRST STILL CLOSED',targets);
+  }
+ }
  if(source===287&&flags?.length===2&&targetLit<2){
   const i=controls.findIndex(c=>c.id==='return-shutter'&&c.kind==='gate'),open=i>=0&&room[i]===controls[i].answer;
   if(flags[1]&&!receivers?.[0]?.qualifiesNow)

@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 287 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 288 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2550,4 +2550,32 @@ test('older rooms report actual amber contamination, remembered keys and green h
   }
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
+});
+
+test('the shared slot tests report only real measured light on each selected path',()=>{
+ const l=sourceAt(288),p=X.replay(l);
+ for(const [v,text] of [[0,'TEST 1 LIT · OTHER PATH DARK'],[2,'TEST 3 LIT · OTHER PATH DARK']]){
+  const r=R.resolve(l,[v],p.tools);
+  assert.equal(caption(l,{room:[v],result:r},{receivers:r.bundle.receivers}).text,text);
+  const absent=R.resolve(l,[v],[]);
+  assert.notEqual(caption(l,{room:[v],result:absent},{receivers:absent.bundle.receivers}).text,text);
+ }
+});
+
+test('old amber rim, incomplete green relay and mismatched shutters have distinct diagnostics',()=>{
+ for(const [src,idx,delta,text] of [[2,2,-.18,'AMBER SKIMS THE RIM'],[7,1,.054,'GREEN CENTERED · RELAY INCOMPLETE']]){
+  const l=sourceAt(src),p=X.replay(l),ts=p.tools.map((t,j)=>idx===j?{...t,a:t.a+delta}:t);
+  const r=R.resolve(l,p.room,ts),q=r.bundle.receivers;
+  assert.ok(q[0].contact&&!q[0].eligible);
+  assert.equal(S.mixHint(l,q),text);
+  assert.equal(S.mixHint(l,p.result.bundle.receivers),'');
+  assert.equal(caption(l,{room:p.room,result:r},{receivers:q,receiverCue:text}).text,text);
+ }
+ const l=sourceAt(17),p=X.replay(l);
+ for(const [room,text] of [[[0,0],'FIRST SHUTTER OPEN · SECOND STILL CLOSED'],[[1,1],'SECOND SHUTTER OPEN · FIRST STILL CLOSED']]){
+  const r=R.resolve(l,room,p.tools);
+  assert.equal(r.bundle.count,0);
+  assert.equal(caption(l,{room,result:r},{receivers:r.bundle.receivers}).text,text);
+ }
+ assert.equal(p.result.bundle.count,1);
 });
