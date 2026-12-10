@@ -71,7 +71,7 @@ function assertReveal(trace,channel='SimVerse'){
  }
 }
 
-for(const number of [7,8,9,220])test(`puzzle ${number}: no credit text or glow is painted before its reveal`,()=>{
+for(const number of [7,8,9,289])test(`puzzle ${number}: no credit text or glow is painted before its reveal`,()=>{
  const h=create({defaults:true}),channel=number===9?'BeamLab':'SimVerse';
  h.set('level',String(h.g.LightLevelOrder[number-1]));h.set('outroName',channel);
  const trace=observeCredit(h,channel);
@@ -79,4 +79,14 @@ for(const number of [7,8,9,220])test(`puzzle ${number}: no credit text or glow i
  assert.equal(h.get().level,h.g.LightLevelOrder[number-1]);
  assert.equal(h.get().finish.reason,'solved');
  h.step(20);assert.equal(trace.stops.length,1,'accepted stops are not repeated');
+});
+
+test('an explicit recipe is painted even in a room with a single receiver',()=>{
+ const h=create(),context=h.canvas.getContext('2d'),original=context.fillText,labels=[];
+ context.fillText=(value,...args)=>{labels.push(value);return original(value,...args);};
+ const id=705;// Stable ID of Separate Before You Mix.
+ const scene=h.g.LightLevels[id];
+ assert.equal(scene.targets.length,1);
+ h.set('audio',false);h.set('level',String(id));h.set('start');h.step();
+ assert.ok(labels.includes('1 RED : 1 BLUE'));
 });

@@ -8,7 +8,8 @@ const h=create(),{g,get,set,step,registration}=h;
 const O=g.LightOptics,P=g.LightPortrait,R=g.LightRoomControls,C=g.LightChoreography;
 const order=Array.from(g.LightCampaignOrder),origin={x:320,y:717};
 const referencePoses=new Map();
-const stagedCompletionRegressions=new Set([89,121,129,143,154,178,209,214]);
+// Geometry fixtures use storage IDs so catalog insertions cannot retarget them.
+const stagedCompletionRegressions=new Set([518,550,557,571,582,606,637,642]);
 const copy=value=>JSON.parse(JSON.stringify(value));
 const close=(a,b,message,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<=tolerance,`${message}: ${a} != ${b}`);
 const sameAngle=(a,b,message)=>close(O.angleDiff(a,b),0,message);
@@ -165,7 +166,7 @@ for(const speed of [.5,1,4])for(const id of order){
   });
   if(displaced.length)t.diagnostic('Solved before final mirror position: '+JSON.stringify({number:level.displayNumber,speed,
    elapsed:solved.elapsed,kind:sample(id,route,solved.elapsed).kind,displaced}));
-  if(stagedCompletionRegressions.has(level.displayNumber))assert.equal(displaced.length,0,
+  if(stagedCompletionRegressions.has(id))assert.equal(displaced.length,0,
    'the new staging position must be released at its authored destination before completion');
   const pendingTurns=[],timeline=beats(route);
   for(const beat of timeline){
@@ -181,7 +182,7 @@ for(const speed of [.5,1,4])for(const id of order){
 }
 
 test('qualified staged light remains live through save and restore until the mirror placement releases',()=>{
- const id=order[128];select(id,4);
+ const id=557;select(id,4); // The Vertical Pipe has a qualified staging window.
  const route=currentRoute();let window=null;
  for(let frame=0;frame<2000&&!get().finish;frame++){
   step();const s=get(),active=route.placements.find(p=>s.elapsed>=p.start&&s.elapsed<p.end);
@@ -220,10 +221,14 @@ test('each creator preset and a prepared recording select the upright route',()=
  assert.deepEqual(physical(get()),first);
 });
 
+// Use the published room identities so inserting a puzzle cannot swap the
+// intended mirror pickup fixture for a different room.
+const snapshotMirrorFixtures = [432, 438, 440, 501, 557, 631, 642];
+
 test('new snapshots resume pickup and handle-turn poses without changing the timeline',()=>{
  let checked=0;
- for(const number of [1,7,9,72,129,203,214])for(const kind of ['lift','rotate']){
-  const id=order[number-1];select(id,1);
+ for(const id of snapshotMirrorFixtures)for(const kind of ['lift','rotate']){
+  const number=order.indexOf(id)+1;select(id,1);
   const route=currentRoute(),beat=beats(route).find(b=>b.step[0]===kind&&O.isMirror(g.LightLevels[id].solution.find(p=>p.id===b.step[3])?.type));
   assert.ok(beat,`${number} has a mirror ${kind} fixture`);
   const target=beat.start+beat.step[1]*.45;
@@ -244,8 +249,8 @@ test('new snapshots resume pickup and handle-turn poses without changing the tim
 });
 
 test('unmarked older snapshots retain their exact legacy pickup and resave the legacy placement mode',()=>{
- for(const number of [1,7,9,72,129,203,214]){
-  const id=order[number-1];select(id,1);
+ for(const id of snapshotMirrorFixtures){
+  const number=order.indexOf(id)+1;select(id,1);
   const saved=registration.snapshot.save(),route=C.openingFrom(id,saved.openingOrigin,false,saved.openingPace);
   const beat=beats(route).find(b=>b.step[0]==='lift'&&O.isMirror(g.LightLevels[id].solution.find(p=>p.id===b.step[3])?.type));
   assert.ok(beat);

@@ -13,7 +13,7 @@ button,input,select{font:inherit}
 #stage{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#050b14;overflow:hidden}
 /* Keep the element itself at 9:16 so pointer coordinates match its pixels. */
 #game{display:block;width:min(100%,calc(var(--stage-height) * .5625));height:auto;aspect-ratio:9/16;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
-#controls-bar{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:#0b1522;border-top:1px solid #223547}
+#controls-bar{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:#0b1522;border-top:1px solid #226547}
 #controls-toggle{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:8px 18px;border-radius:12px;background:#182b3c;border:1px solid #49677d;color:#e6f4ff;font-size:14px;font-weight:650;cursor:pointer}
 #controls-toggle svg{width:18px;height:18px;flex:none}
 #controls-bar .format{font-size:13px;color:#8fa9bd;font-variant-numeric:tabular-nums}
@@ -92,7 +92,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </head>
 <body>
 <main id="stage">
-<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 220 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
+<canvas id="game" width="1080" height="1920" aria-label="LIGHT: 289 light puzzles. Drag tools, rotate handles, tap switches, and use Ctrl or Command Z to undo." tabindex="0"></canvas>
 <button id="unlock-audio" type="button">Enable live audio</button>
 <audio id="live-audio" playsinline></audio>
 </main>
@@ -105,7 +105,7 @@ body.level-preview-open #ui, body.level-preview-open #controls-bar{display:none!
 </nav>
 <aside id="ui" lang="th" aria-label="แผงควบคุมสำหรับผู้สร้าง" aria-hidden="true" inert>
 <div class="panel-heading"><h1>ควบคุมเกม</h1><button id="controls-close" type="button" aria-label="ปิดแผงควบคุม">ปิด</button></div>
-<span class="version">LIGHT · v4.2.3 · 220 ด่าน</span>
+<span class="version">LIGHT · v4.2.72 · 289 ด่าน</span>
 <p class="panel-note">เลือกด่านและรูปแบบคลิป ระบบจัดจังหวะและจบคลิปให้<br>กดบันทึกวิดีโอใน SimVerse Studio เมื่อพร้อมถ่าย</p>
 </aside>
 
