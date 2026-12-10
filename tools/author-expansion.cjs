@@ -13766,4 +13766,220 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Close the Door After the Key",
+    "nameTh": "ปิดทางกุญแจหลังเปิดกลอน",
+    "source": {
+      "x": 102,
+      "y": 337,
+      "a": 0,
+      "bandpass": 530,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 544,
+        "y": 337,
+        "a": 0,
+        "bandpass": 650,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "west-upper-bank",
+        "x": 223,
+        "y": 205,
+        "w": 18,
+        "h": 106
+      },
+      {
+        "id": "west-lower-bank",
+        "x": 223,
+        "y": 363,
+        "w": 18,
+        "h": 80
+      },
+      {
+        "id": "red-upper-bank",
+        "x": 659,
+        "y": 221,
+        "w": 18,
+        "h": 90
+      },
+      {
+        "id": "red-lower-bank",
+        "x": 659,
+        "y": 363,
+        "w": 18,
+        "h": 109
+      },
+      {
+        "id": "under-key-shelf",
+        "x": 305,
+        "y": 436,
+        "w": 226,
+        "h": 13
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "green-weight",
+      "green-latch"
+    ],
+    "displayNumber": 284,
+    "puzzleSourceNumber": 284,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "green-weight",
+        "kind": "weight",
+        "label": "GREEN FEED",
+        "initial": 0,
+        "answer": 0,
+        "plateStop": 1,
+        "stops": [
+          {
+            "x": 147,
+            "y": 505
+          },
+          {
+            "x": 280,
+            "y": 505
+          }
+        ],
+        "door": {
+          "wall": {
+            "id": "green-door",
+            "x": 223,
+            "y": 311,
+            "w": 18,
+            "h": 52
+          },
+          "center": {
+            "x": 232,
+            "y": 337
+          }
+        }
+      },
+      {
+        "id": "green-latch",
+        "kind": "latch",
+        "label": "GREEN KEY",
+        "initial": 0,
+        "answer": 1,
+        "sensor": {
+          "id": "green-key",
+          "x": 395,
+          "y": 141,
+          "r": 25,
+          "i": 2,
+          "minReflections": 1,
+          "precision": {
+            "coreRadius": 18,
+            "minEnergy": 5,
+            "minBandEnergy": 4,
+            "purity": 0.9
+          }
+        },
+        "door": {
+          "wall": {
+            "id": "red-door",
+            "x": 659,
+            "y": 311,
+            "w": 18,
+            "h": 52
+          },
+          "center": {
+            "x": 668,
+            "y": 337
+          }
+        }
+      }
+    ],
+    "designChanges": [
+      "The weight lets green reach a splitter: the reflected branch stores a key while the transmitted branch contaminates red.",
+      "Return the weight to park: blocking green clears the red exit without resetting the latch."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "gate-open",
+        "receivers": 0,
+        "controls": [
+          1
+        ]
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": [
+          1
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      3
+    ],
+    "solution": [
+      {
+        "id": "key-split",
+        "type": "beamSplitter",
+        "x": 395,
+        "y": 337,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "clean-red-exit",
+        "x": 801,
+        "y": 337,
+        "r": 23,
+        "i": 0,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.89,
+          "minEnergy": 7,
+          "minBandEnergy": 6
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "key-split",
+        "type": "beamSplitter",
+        "x": 395,
+        "y": 337,
+        "a": 0.7853981633974483,
+        "halfLength": 34,
+        "placed": true
+      },
+      {
+        "kind": "control",
+        "id": "green-weight",
+        "value": 1
+      },
+      {
+        "kind": "wait",
+        "duration": 1,
+        "label": "ดูแสงเขียวที่ปนในทางแดงหลังเปิดกลอน"
+      },
+      {
+        "kind": "control",
+        "id": "green-weight",
+        "value": 0
+      }
+    ]
+  }
 ];

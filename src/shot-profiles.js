@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 284:copy({hook:'WHY CLOSE A DOOR YOU JUST OPENED?',question:'Can green store the key without spoiling the red exit?',success:'The latch remembers green. Only red reaches the exit.'}),
+ 13:copy({hook:'AN OPEN WINDOW IS JUST THE START',question:'Can you get green through a window and around the last corner?',success:'Green clears the open window and reaches the receiver.'}),
+ 57:copy({hook:'CAN THE KEY GO DARK BEFORE GREEN GETS OUT?',question:'Can you refocus green into the exit after storing the key?',success:'The key goes dark, the latch stays open, and green reaches the exit.'}),
+ 79:copy({hook:'CAN YOU KEEP THE UPPER LANDING LIT?',question:'Can green reach the lower landing while the upper one stays lit?',success:'Green reaches both landings.'}),
  283:copy({hook:'CAN TWO OPPOSITE MIXES HOLD ONE GATE?',question:'Can one shared beam feed a red-rich eye and a blue-rich eye at the same time?',success:'Two opposite recipes stay live. Amber gets through.'}),
  282:copy({hook:'CAN TWO COLORS SHARE ONE TUNNEL?',question:'Can red and blue turn in from different sides and pass each other?',success:'Both colors turn in, pass through, and reach opposite sides.'}),
  281:copy({hook:'ONE WINDOW. CAN TWO RAYS MAKE IT?',question:'Can both blue rays cross at one small window, then reach different exits?',success:'Together at the window. Separate at the exits.'}),
@@ -257,6 +261,14 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===284){
+  const q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(q?.contact&&unsettled(q,v)&&lim&&q.purity<lim.purity&&q.focus>=.8&&
+   q.bandEnergy>=lim.minBandEnergy&&q.guided?.[0]>=lim.minEnergy&&
+   q.guided?.[2]>=.18*q.energy&&q.bands[0]>=(q.energy-q.guided[2])*lim.purity)
+   return 'GREEN IS MIXED INTO RED';
+  return '';
+ }
  if([46,48,50].includes(n)){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
   if(!t||!q?.contact||!unsettled(q,v)||!lim||q.purity<lim.purity||
@@ -564,6 +576,28 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===284&&targetLit===0&&!receivers?.[0]?.qualifiesNow){
+  const w=controls.findIndex(c=>c.id==='green-weight'),l=controls.findIndex(c=>c.id==='green-latch');
+  if(w>=0&&l>=0){
+   const onPlate=room[w]===controls[w].plateStop,stored=room[l]===1;
+   if(stored&&receiverCue==='GREEN IS MIXED INTO RED')
+    return result('color',receiverCue,'GREEN KEY STORED · RED DOOR OPEN',{gateOpen:true});
+   if(!stored)return result('ready',onPlate?'GREEN FEED OPEN · KEY STILL DARK':'GREEN FEED CLOSED · KEY NOT STORED',targets,{gateOpen:false});
+  }
+ }
+ if(source===13&&targetLit===0&&!receivers?.[0]?.qualifiesNow){
+  const i=controls.findIndex(c=>c.id==='switch-a'&&c.kind==='gate');
+  if(i>=0&&room[i]===controls[i].answer)return result('progress','WINDOW OPEN · GREEN EXIT'+(receivers?.[0]?.contact?' NOT READY':' DARK'),receiverCue||targets,{gateOpen:true});
+ }
+ if(source===57&&targetLit===0&&unlocked.some(({c})=>c.id==='focus-key')&&!receivers?.[0]?.qualifiesNow){
+  const dark=remembered.length>0;
+  return result(dark?'memory':'gate',dark?'KEY DARK · DOOR STILL OPEN':'KEY LIT · DOOR OPEN',
+   receiverCue||('GREEN EXIT'+(receivers?.[0]?.contact?' NOT READY':' DARK')),{gateOpen:true});
+ }
+ if(source===79&&flags?.length===2&&targetLit===1){
+  const i=flags[0]?1:0, names=['UPPER','LOWER'],v=receivers[i];
+  if(!v?.qualifiesNow)return result('progress',names[1-i]+' LANDING LIT · '+names[i]+(v?.contact?' NOT READY':' DARK'),receiverCue||targets);
+ }
  if([28,121,122].includes(source)&&flags?.length===2&&targetLit===1){
   const names=source===28?['RED','VIOLET']:source===121?['UPPER GREEN','LOWER GREEN']:['LOWER AMBER','UPPER AMBER'];
   const lit=flags[0]?0:1,other=1-lit,v=receivers[other];

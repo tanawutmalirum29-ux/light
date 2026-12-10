@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 283 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 284 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1936,7 +1936,7 @@ test('the first lens separates two blocked feeds before the second lens and a mi
    assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
   }
  }
- for(const [y,cue] of [[283,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
+ for(const [y,cue] of [[284,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
   const p=R.resolve({...l,walls:[...l.walls,{id:'blocked-slot',x:377,y,w:15,h:27}]},final.room,final.tools);
   assert.equal(p.bundle.count,0);
   assert.equal(S.mixHint(l,p.bundle.receivers),cue);
@@ -2335,4 +2335,64 @@ test('three older rooms separate switch or stored-key state from the tunnel and 
   }
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
+});
+
+test('park the weight after storing green so the already-open red door passes a pure signal',()=>{
+ const l=sourceAt(284),stages=[];
+ const f=X.replay(l,{onStep(p,a,i){
+  const qs=p.result.bundle.receivers, cue=S.mixHint(l,qs,[]);
+  if(a?.kind!=='wait')stages.push([p.room.slice(),p.result.bundle.hits[0],p.result.sensors[0].lit,cue,caption(l,p,{receiverCue:cue}).text]);
+  if(i===1){
+   assert.equal(qs[0].purity,2/3);
+   assert.ok(qs[0].guided[2]>0);
+   assert.equal(S.mixHint(l,qs,[{status:'locked',qualifiesNow:true}]),'');
+  }
+  if(i===3){assert.equal(qs[0].purity,1); assert.equal(qs[0].guided[2],0);}
+ }});
+ assert.deepEqual(stages.map(p=>p.slice(0,4)),[
+  [[0,0],false,false,''],[[0,0],false,false,''],[[1,1],false,true,'GREEN IS MIXED INTO RED'],[[0,1],true,false,''],
+ ]);
+ assert.equal(stages[2][4],'GREEN IS MIXED INTO RED');
+ const [split,press,wait,park]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[press,split,wait,park]}).result.bundle.hits,[true]);
+ for(const i of [0,1,3])assert.equal(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,0);
+ for(const dx of [-3,0,3])for(const dy of [-3,0,3])for(const da of [-.013,0,.013]){
+  const a={...split,x:split.x+dx,y:split.y+dy,a:split.a+da};
+  assert.deepEqual(X.replay({...l,actions:[a,press,park]}).result.bundle.hits,[true],JSON.stringify({dx,dy,da}));
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+const captionForRoute=(l,p)=>caption(l,p,{receivers:p.result.bundle.receivers.map(q=>({contact:q.contact,qualifiesNow:q.eligible}))});
+test('the window and remembered focus key stay open even if the exits are still dark',()=>{
+ for(const [source,phases] of [[13,[[1,'WINDOW OPEN · GREEN EXIT DARK']]],[57,[[1,'KEY LIT · DOOR OPEN'],[3,'KEY DARK · DOOR STILL OPEN']]]]){
+  const l=sourceAt(source);
+  for(const [phase,want] of phases){
+   const p=X.replay({...l,actions:l.actions.slice(0,phase)}),cue=captionForRoute(l,p);
+   assert.equal(p.result.bundle.count,0);
+   assert.equal(cue.gateOpen,true);
+   assert.equal(cue.text,want);
+  }
+  const f=X.replay(l);
+  assert.notEqual(captionForRoute(l,f).text,phases.at(-1)[1]);
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+ const l=sourceAt(13),f=X.replay(l),p=R.resolve(l,f.room,f.tools.map(t=>t.id==='route-1'?{...t,a:t.a+.08}:t));
+ assert.equal(p.bundle.receivers[0].contact,true);
+ assert.equal(p.bundle.count,0);
+ assert.equal(captionForRoute(l,{room:p.state,result:p}).text,'WINDOW OPEN · GREEN EXIT NOT READY');
+});
+test('landing feedback distinguishes upper and lower and detects a grazing branch',()=>{
+ const l=sourceAt(79),f=X.replay(l);
+ const first=X.replay({...l,actions:l.actions.slice(0,1)});
+ assert.deepEqual(first.result.bundle.hits,[true,false]);
+ assert.equal(captionForRoute(l,first).text,'UPPER LANDING LIT · LOWER DARK');
+ for(const [id,angle,want,hits] of [['branch',.03,'UPPER LANDING LIT · LOWER NOT READY',[true,false]],['curve',.05,'LOWER LANDING LIT · UPPER NOT READY',[false,true]]]){
+  const t=f.tools.find(t=>t.id===id),altered={...t,a:t.a+angle};
+  assert.ok(O.toolFits(altered,R.placementWalls(l,f.room)));
+  const p=R.resolve(l,f.room,f.tools.map(t=>t.id===id?altered:t));
+  assert.deepEqual(p.bundle.hits,hits);
+  assert.equal(captionForRoute(l,{room:p.state,result:p}).text,want);
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
 });
