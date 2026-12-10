@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 288 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 289 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2578,4 +2578,23 @@ test('old amber rim, incomplete green relay and mismatched shutters have distinc
   assert.equal(caption(l,{room,result:r},{receivers:r.bundle.receivers}).text,text);
  }
  assert.equal(p.result.bundle.count,1);
+});
+
+test('route feedback distinguishes blocked rays, off-center contact and a separate clear blue route',()=>{
+ const diagnostic=(l,p)=>S.mixHint(l,p.bundle.receivers,[],p.bundle.samples);
+ const slit=sourceAt(5),bare=R.resolve(slit,[],[]);
+ assert.equal(diagnostic(slit,bare),'AMBER STOPS AT THE SLIT WALL');
+ assert.equal(diagnostic(slit,X.replay(slit).result),'');
+ assert.equal(diagnostic(slit,{...bare,bundle:{...bare.bundle,samples:[]}}),'');
+ const stair=sourceAt(10),p=X.replay(stair),offset=p.tools.map((t,i)=>i===0?{...t,a:t.a-.014}:t);
+ assert.equal(diagnostic(stair,R.resolve(stair,[],offset)),'AMBER AT THE EDGE · CORE DARK');
+ assert.equal(diagnostic(stair,p.result),'');
+ const turn=sourceAt(16),t=X.replay(turn);
+ assert.equal(diagnostic(turn,R.resolve(turn,[0],[])),'','direct light is not called turned');
+ assert.equal(diagnostic(turn,R.resolve(turn,[0],t.tools)),'GREEN TURNED · SHUTTER BLOCKS IT');
+ assert.equal(diagnostic(turn,t.result),'');
+ const shared=sourceAt(289),s=X.replay(shared),mixed=R.resolve(shared,[0],s.tools);
+ assert.equal(diagnostic(shared,mixed),'OTHER COLORS REACH RED');
+ assert.equal(caption(shared,{room:[0],result:mixed},{receivers:mixed.bundle.receivers,receiverCue:diagnostic(shared,mixed)}).text,'BLUE LIT · RED STILL MIXED');
+ assert.equal(diagnostic(shared,s.result),'');
 });

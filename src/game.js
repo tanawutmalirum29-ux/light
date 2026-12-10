@@ -130,7 +130,7 @@ function recalc(){
  uiDirty=true;
 }
 function advanceReceivers(dt,qualificationDt=dt){
- const events=receiverFeedback.advance(dt,qualificationDt);syncReceiverResult();receiverMixCue.advance(S.mixHint(level,receivers,receiverVisuals),dt);visualFeedback.sync(level,room,roomSensors,result.hits);
+ const events=receiverFeedback.advance(dt,qualificationDt);syncReceiverResult();receiverMixCue.advance(S.mixHint(level,receivers,receiverVisuals,spectralRays),dt);visualFeedback.sync(level,room,roomSensors,result.hits);
  if(finish||waiting)return;
  for(const i of events.locked){
   sfx('hit',[1,1.122,1.26,1.498,1.682][i],.8);
@@ -510,7 +510,7 @@ function drawStoryHeader(scene=level,index=state.level,solved=complete){
 }
 function drawStoryFooter(){
  if(!state.captions||waiting)return;
- const theme=palette(level),text=story(),status=S.textForState({scene:level,room,sensors:roomSensors,hits:result.hits,receivers:receiverVisuals,receiverCue:receiverMixCue.read(S.mixHint(level,receivers,receiverVisuals)),complete,language:state.captionLanguage});
+ const theme=palette(level),text=story(),status=S.textForState({scene:level,room,sensors:roomSensors,hits:result.hits,receivers:receiverVisuals,receiverCue:receiverMixCue.read(S.mixHint(level,receivers,receiverVisuals,spectralRays)),complete,language:state.captionLanguage});
  const remaining=predictionLeft+openingLook,guessing=state.shotPreset==='predict'&&state.bot&&remaining>0;
  storyText(guessing?text.question:status.text,320,1098,16,530,complete?theme.accent:'#d0e5eb');
  const detail=guessing?'STARTS IN '+Math.ceil(remaining):(status.detail||'');

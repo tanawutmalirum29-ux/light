@@ -14847,4 +14847,197 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Opposite Light, Shared Glass",
+    "nameTh": "สวนแสงผ่านกระจกร่วม",
+    "source": {
+      "id": "white-lamp",
+      "x": 109,
+      "y": 320,
+      "a": 0,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "id": "blue-lamp",
+        "x": 797,
+        "y": 360,
+        "a": 3.141592653589793,
+        "bandpass": 470,
+        "power": 1
+      }
+    ],
+    "fixed": [],
+    "walls": [
+      {
+        "id": "far-blue-corner",
+        "x": 291,
+        "y": 416,
+        "w": 81,
+        "h": 16
+      },
+      {
+        "id": "high-red-shelf",
+        "x": 354,
+        "y": 184,
+        "w": 65,
+        "h": 15
+      },
+      {
+        "id": "right-divider",
+        "x": 564,
+        "y": 334,
+        "w": 156,
+        "h": 12
+      },
+      {
+        "id": "blue-foot",
+        "x": 492,
+        "y": 503,
+        "w": 161,
+        "h": 17
+      }
+    ],
+    "requiredTypes": [
+      "mirror"
+    ],
+    "requiredControlIds": [
+      "red-wheel"
+    ],
+    "displayNumber": 289,
+    "puzzleSourceNumber": 289,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "red-wheel",
+        "kind": "filter",
+        "label": "FILTER",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 460,
+          "y": 229
+        },
+        "window": {
+          "id": "red-filter",
+          "x": 442,
+          "y": 220,
+          "w": 36,
+          "h": 18
+        }
+      }
+    ],
+    "solution": [
+      {
+        "id": "shared-turn",
+        "type": "mirror",
+        "x": 440,
+        "y": 340,
+        "a": 0.7853981633974483,
+        "halfLength": 52,
+        "placed": true
+      },
+      {
+        "id": "blue-turn",
+        "type": "mirror",
+        "x": 420,
+        "y": 484,
+        "a": 0.7853981633974483,
+        "halfLength": 52,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-exit",
+        "x": 460,
+        "y": 145,
+        "r": 25,
+        "nm": 650,
+        "i": 0,
+        "minReflections": 1,
+        "minFilters": 1,
+        "precision": {
+          "coreRadius": 16,
+          "minEnergy": 9,
+          "minBandEnergy": 7,
+          "purity": 0.91
+        }
+      },
+      {
+        "id": "blue-exit",
+        "x": 185,
+        "y": 484,
+        "r": 23,
+        "nm": 470,
+        "i": 3,
+        "minReflections": 2,
+        "precision": {
+          "coreRadius": 15,
+          "minEnergy": 8,
+          "minBandEnergy": 7,
+          "purity": 0.92
+        }
+      }
+    ],
+    "designChanges": [
+      "Opposite rays hit separate points on one plane mirror. Its white branch heads to a color wheel; its blue branch bends the other way and needs a second turn.",
+      "Switching the wheel clears contamination from red without dimming the blue receiver."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": [
+          0
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      3
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "shared-turn",
+        "type": "mirror",
+        "x": 440,
+        "y": 340,
+        "a": 0.7853981633974483,
+        "halfLength": 52,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-turn",
+        "type": "mirror",
+        "x": 420,
+        "y": 484,
+        "a": 0.7853981633974483,
+        "halfLength": 52,
+        "placed": true
+      },
+      {
+        "kind": "wait",
+        "duration": 1,
+        "label": "ดูน้ำเงินถึงตัวรับแม้ทางแดงยังปนสี"
+      },
+      {
+        "kind": "control",
+        "id": "red-wheel",
+        "value": 1
+      }
+    ]
+  }
 ];

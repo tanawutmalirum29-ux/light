@@ -270,9 +270,31 @@ function dualRecipeHint(scene,measurements,visuals,names){
  if(shared&&missing.length===2&&missing.every(([,color])=>color==='GREEN'))return 'BOTH MIXES NEED GREEN';
  return missing.length?missing[0][0]+' NEEDS '+missing[0][1]:'';
 }
-function mixHint(scene,measurements,visuals){
+function mixHint(scene,measurements,visuals,rays){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===5||n===10||n===16){
+  const q=measurements?.[0],v=visuals?.[0],t=scene.targets?.[0],lim=q?.thresholds;
+  if(!t||!lim||!unsettled(q,v))return '';
+  if(n===10&&q.contact&&q.purity>=lim.purity&&q.guided[t.i]>=lim.minEnergy&&q.coreEnergy<.04*q.energy)
+   return 'AMBER AT THE EDGE · CORE DARK';
+  if(!q.contact&&n!==10){
+   const blocked=rays?.some(ray=>{
+    const last=ray.segments?.at(-1);
+    return last?.termination==='wall'&&Math.abs(ray.nm-lim.nominalNm)<=lim.nominalWindow&&last.power>0&&
+     (n===5?last.pathLength===0&&/^wall:high-window-(left|right):/.test(last.endSurface):
+       last.pathLength>0&&last.endSurface.startsWith('wall:switch-a-door-1:'));
+   });
+   if(blocked)return n===5?'AMBER STOPS AT THE SLIT WALL':'GREEN TURNED · SHUTTER BLOCKS IT';
+  }
+  return '';
+ }
+ if(n===289){
+  const q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(q?.contact&&unsettled(q,v)&&lim&&q.coreEnergy>=lim.minEnergy&&q.purity<lim.purity&&q.bands[0]>.12*q.energy&&q.bands[2]>.12*q.energy)
+   return 'OTHER COLORS REACH RED';
+  return '';
+ }
  if(n===2||n===7){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
   if(!t||!q?.contact||!unsettled(q,v)||!lim||q.purity<lim.purity||q.energy<lim.minEnergy)return '';
@@ -636,6 +658,12 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===289&&!flags?.[0]&&!receivers?.[0]?.qualifiesNow&&receiverCue==='OTHER COLORS REACH RED'){
+  const i=controls.findIndex(c=>c.id==='red-wheel'&&c.kind==='filter');
+  if(i>=0&&room[i]===0)return result('color',flags?.[1]?'BLUE LIT · RED STILL MIXED':receiverCue,targets);
+ }
+ if((source===5||source===10||source===16)&&!targetLit&&receiverCue&&!receivers?.[0]?.qualifiesNow)
+  return result('progress',receiverCue,targets);
  if(source===288&&flags?.length===2&&targetLit===1){
   const i=controls.findIndex(c=>c.id==='test-panel'&&c.kind==='rail'),v=room[i];
   if(i>=0&&v===0&&flags[0]&&!receivers?.[1]?.contact)
