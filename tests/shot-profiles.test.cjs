@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 286 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 287 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2503,6 +2503,51 @@ test('old green receivers distinguish both landings and rim, spread, or centered
   const cue=S.mixHint(l,qs,v);
   assert.equal(caption(l,{room:result.state,result},{receiverCue:cue,receivers:v}).text,expected);
   assert.equal(S.mixHint(l,f.result.bundle.receivers,[]),'');
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('the coated mirror sends red through the prism twice while the fan keeps going',()=>{
+ const l=sourceAt(287),stages=[],read=p=>{const rs=p.result.bundle.receivers;return caption(l,p,{receiverCue:S.mixHint(l,rs,[]),receivers:rs.map(q=>({contact:q.contact,qualifiesNow:q.eligible}))});};
+ const f=X.replay(l,{onStep(p,a,i){if(a?.kind!=='wait')stages.push([p.room[0],p.result.bundle.hits,read(p).text]);
+  if(i===1){
+   assert.equal(O.traceTree(l.source,p.tools,650,0,p.result.walls).blockedBy,'return-shutter-closed');
+   assert.ok(p.result.bundle.receivers[1].whiteCore.filter(v=>v>=2.5).length>=3);
+  }
+ }});
+ assert.deepEqual(stages.map(s=>s.slice(0,2)),[[0,[false,false]],[0,[false,false]],[0,[false,true]],[1,[true,true]]]);
+ assert.equal(stages[1][2],'FAN ARRIVES · ROUTE INCOMPLETE');
+ assert.equal(stages[2][2],'FAN LIT · RETURN SHUTTER CLOSED');
+ assert.deepEqual(O.traceTree(l.source,f.tools,650,0,f.result.walls).path,['prism','prism','redDichroic','prism','prism']);
+ assert.deepEqual(O.traceTree(l.source,f.tools,530,0,f.result.walls).path,['prism','prism','redDichroic']);
+ assert.ok(f.result.bundle.receivers[0].purity>=.89);
+ const [prism,mirror,wait,open]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[open,prism,mirror]}).result.bundle.hits,[true,true]);
+ for(const i of [0,1,3])assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,2);
+ for(const j of [0,1])for(const dx of [-2,0,2])for(const dy of [-2,0,2])for(const da of [-.008,0,.008]){
+  const actions=[prism,mirror,wait,open],a=actions[j];
+  actions[j]={...a,x:a.x+dx,y:a.y+dy,a:a.a+da};
+  assert.deepEqual(X.replay({...l,actions}).result.bundle.hits,[true,true]);
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older rooms report actual amber contamination, remembered keys and green hitting only the rim',()=>{
+ for(const [src,phase,text,detail] of [
+  [30,3,'RED + VIOLET LIT','AMBER MIXED WITH GREEN'],
+  [56,2,'KEY LIT · GREEN EXIT STILL DARK','GREEN EXIT NOT LIT'],
+  [90,1,'LOWER RECEIVER · RIM ONLY','UPPER RECEIVER STILL DARK'],
+ ]){
+  const l=sourceAt(src),p=X.replay({...l,actions:l.actions.slice(0,phase)}),f=X.replay(l);
+  const result=src!==30?p.result:R.resolve(l,p.room,p.tools.map(t=>t.id==='p'?{...t,a:t.a+.012}:t));
+  const rs=result.bundle.receivers,v=rs.map(q=>({contact:q.contact,qualifiesNow:q.eligible}));
+  const cue=S.mixHint(l,rs,v),c=caption(l,{room:result.state,result},{receiverCue:cue,receivers:v});
+  assert.equal(c.text,text);assert.equal(c.detail,detail);
+  if(src===56){
+   const dark=R.resolve(l,f.room,f.tools.map(t=>({...t,placed:false})));
+   assert.equal(dark.sensors[0].lit,false);assert.deepEqual(dark.state,[1]);assert.equal(dark.bundle.count,0);
+   assert.equal(caption(l,{room:dark.state,result:dark}).text,'KEY DARK · DOOR STILL OPEN');
+  }
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

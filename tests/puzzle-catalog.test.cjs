@@ -18,13 +18,13 @@ function suppressed(level,id){
 }
 const inside=p=>p.x>=O.B.x-1e-6&&p.x<=O.B.x+O.B.w+1e-6&&p.y>=O.B.y-1e-6&&p.y<=O.B.y+O.B.h+1e-6;
 
-test('the cinematic collection exposes 286 rooms and preserves all earlier storage identities',()=>{
- assert.equal(L.length,718);assert.equal(digest(L.slice(0,432)),legacyDigest);
+test('the cinematic collection exposes 287 rooms and preserves all earlier storage identities',()=>{
+ assert.equal(L.length,719);assert.equal(digest(L.slice(0,432)),legacyDigest);
  assert.deepEqual(catalog.order.filter(id=>id<648),Array.from({length:216},(_,i)=>432+i));
- assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,667,669,663,691,713,706,676,678,649,653,683,657,666,675,686,707,690,708,710,692,709,695,704,711,714,687,655,701,703,658,697,717,665,705,712,673,702,661,699,716,650,679,670,689,685,698,654,684,715,660,680,693,664,696,668,672,659,681,682,677,656,674,688,694,700,671,662,651]);
- assert.equal(globalThis.LightCampaignLength,286);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,286);
- assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,286);
+ assert.deepEqual(catalog.order.filter(id=>id>=648),[652,648,667,669,663,691,713,706,676,718,678,649,653,683,657,666,675,686,707,690,708,710,692,709,695,704,711,714,687,655,701,703,658,697,717,665,705,712,673,702,661,699,716,650,679,670,689,685,698,654,684,715,660,680,693,664,696,668,672,659,681,682,677,656,674,688,694,700,671,662,651]);
+ assert.equal(globalThis.LightCampaignLength,287);assert.deepEqual(globalThis.LightLevelOrder,catalog.order);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.sourceNumber)).size,287);
+ assert.equal(new Set(catalog.order.map(id=>L[id].nameTh)).size,287);
  assert.equal(catalog.packs.length,12);assert.equal(catalog.families.length,18);
  for(const family of catalog.families)assert.ok(catalog.order.some(id=>L[id].puzzle.category===family.id),family.id+' is a real represented puzzle family');
  for(const pack of catalog.packs){
@@ -92,8 +92,8 @@ for(const id of catalog.order){const l=L[id];
  });
 }
 
-test('the sixty-six additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
- const neighbors=[[131,717,50,234],[160,716,155,168],[180,715,253,20],[110,714,280,125],[59,713,260,275],[134,712,274,242],[109,711,273,283],[92,710,277,63],[105,709,261,147],[91,708,259,279],[89,707,255,259],[60,706,282,130],[133,705,234,281],[108,704,264,280],[119,703,124,151],[136,702,242,38],[116,701,224,146],[252,700,263,137],[150,699,163,156],[175,698,95,13],[127,697,41,47],[17,652,192,72],[25,648,16,2],[32,667,8,14],[34,669,14,4],[57,663,29,260],[58,691,232,282],[62,676,130,247],[63,678,245,218],[64,649,247,222],[65,653,218,252],[66,683,222,226],[67,657,252,235],[68,666,226,33],[72,675,73,64],[88,686,59,276],[90,690,276,277],[104,692,189,278],[107,695,147,273],[112,687,125,150],[115,655,129,270],[124,658,37,52],[132,665,286,274],[135,673,281,271],[147,661,51,45],[164,650,157,248],[165,679,219,171],[167,670,171,165],[178,654,115,253],[179,684,223,284],[170,689,158,166],[172,685,166,164],[182,660,20,92],[187,680,22,96],[191,693,91,98],[193,664,98,265],[194,696,233,19],[199,668,188,241],[200,672,237,23],[204,659,107,250],[205,681,228,82],[209,682,99,85],[212,677,172,103],[214,656,103,86],[221,674,177,104],[246,688,142,110],[251,694,119,269],[273,671,197,198],[280,662,206,210],[285,651,215,216]];
+test('the sixty-seven additions sit between their intended neighboring puzzles and preserve stable IDs',()=>{
+ const neighbors=[[63,718,245,247],[132,717,50,234],[161,716,155,168],[181,715,253,20],[111,714,280,125],[59,713,260,275],[135,712,274,242],[110,711,273,283],[93,710,277,63],[106,709,261,147],[92,708,259,279],[90,707,255,259],[60,706,282,130],[134,705,234,281],[109,704,264,280],[120,703,124,151],[137,702,242,38],[117,701,224,146],[253,700,263,137],[151,699,163,156],[176,698,95,13],[128,697,41,47],[17,652,192,72],[25,648,16,2],[32,667,8,14],[34,669,14,4],[57,663,29,260],[58,691,232,282],[62,676,130,287],[64,678,287,218],[65,649,247,222],[66,653,218,252],[67,683,222,226],[68,657,252,235],[69,666,226,33],[73,675,73,64],[89,686,59,276],[91,690,276,277],[105,692,189,278],[108,695,147,273],[113,687,125,150],[116,655,129,270],[125,658,37,52],[133,665,286,274],[136,673,281,271],[148,661,51,45],[165,650,157,248],[166,679,219,171],[168,670,171,165],[179,654,115,253],[180,684,223,284],[171,689,158,166],[173,685,166,164],[183,660,20,92],[188,680,22,96],[192,693,91,98],[194,664,98,265],[195,696,233,19],[200,668,188,241],[201,672,237,23],[205,659,107,250],[206,681,228,82],[210,682,99,85],[213,677,172,103],[215,656,103,86],[222,674,177,104],[247,688,142,110],[252,694,119,269],[274,671,197,198],[281,662,206,210],[286,651,215,216]];
  for(const [n,id,previous,next] of neighbors){
   assert.equal(catalog.order[n-1],id);assert.equal(L[id].displayNumber,n);
   assert.equal(L[catalog.order[n-2]].puzzle.sourceNumber,previous);
@@ -102,7 +102,7 @@ test('the sixty-six additions sit between their intended neighboring puzzles and
   assert.equal(L[id].puzzle.packId,L[catalog.order[n]].puzzle.packId);
  }
  assert.equal(catalog.order.at(-1),647);assert.equal(L[647].puzzle.sourceNumber,216);
- assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,286);
+ assert.equal(new Set(catalog.order.map(id=>L[id].puzzle.id)).size,287);
 });
 test('the machinery pack contains actual moving controls in every room',()=>{
  const ids=catalog.filter({packId:'machinery'}),kinds=new Set();

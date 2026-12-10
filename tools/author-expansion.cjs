@@ -14410,4 +14410,211 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Send Red Back, Keep the Fan",
+    "nameTh": "ส่งแดงย้อนกลับ ให้พัดแสงไปต่อ",
+    "source": {
+      "x": 110,
+      "y": 350,
+      "a": 0,
+      "power": 1
+    },
+    "walls": [
+      {
+        "id": "upper-shelf",
+        "x": 211,
+        "y": 237,
+        "w": 174,
+        "h": 14
+      },
+      {
+        "id": "glass-bay-floor",
+        "x": 293,
+        "y": 445,
+        "w": 123,
+        "h": 14
+      },
+      {
+        "id": "fan-right-post",
+        "x": 675,
+        "y": 208,
+        "w": 17,
+        "h": 143
+      },
+      {
+        "id": "return-foot",
+        "x": 153,
+        "y": 511,
+        "w": 101,
+        "h": 14
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "return-shutter"
+    ],
+    "displayNumber": 287,
+    "puzzleSourceNumber": 287,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "return-shutter",
+        "kind": "gate",
+        "label": "RETURN",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 278,
+          "y": 515
+        },
+        "doors": [
+          {
+            "wall": {
+              "id": "return-shutter-park",
+              "x": 210,
+              "y": 478,
+              "w": 18,
+              "h": 30
+            },
+            "center": {
+              "x": 219,
+              "y": 493
+            }
+          },
+          {
+            "wall": {
+              "id": "return-shutter-closed",
+              "x": 210,
+              "y": 365,
+              "w": 18,
+              "h": 98
+            },
+            "center": {
+              "x": 219,
+              "y": 414
+            }
+          }
+        ]
+      }
+    ],
+    "designChanges": [
+      "The prism spreads the white lamp. The coated mirror sends red back through the same prism and transmits the rest into the forward receiver.",
+      "The red shutter crosses only the return lane. The fan can qualify while red is still stopped."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 1,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": [
+          0
+        ]
+      }
+    ],
+    "cinematicTurningPoints": [
+      1,
+      3
+    ],
+    "solution": [
+      {
+        "id": "glass",
+        "type": "prism",
+        "x": 330,
+        "y": 320,
+        "a": -0.2,
+        "placed": true
+      },
+      {
+        "x": 483.733179695257,
+        "y": 240.6182033817397,
+        "id": "red-return",
+        "type": "redDichroic",
+        "a": -0.7366070753910234,
+        "halfLength": 30,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-return-exit",
+        "x": 114.54938966338639,
+        "y": 415.7066169145968,
+        "i": 0,
+        "r": 27,
+        "minReflections": 1,
+        "requiredTypes": [
+          "prism",
+          "redDichroic"
+        ],
+        "precision": {
+          "coreRadius": 22,
+          "nominalWindow": 18,
+          "centroidTolerance": 15,
+          "purity": 0.89,
+          "minEnergy": 14,
+          "minBandEnergy": 4
+        }
+      },
+      {
+        "id": "forward-fan",
+        "x": 616.742834767038,
+        "y": 125,
+        "i": 2,
+        "r": 33,
+        "mode": "broadband",
+        "minBands": 3,
+        "minReflections": 0,
+        "requiredTypes": [
+          "prism",
+          "redDichroic"
+        ],
+        "precision": {
+          "coreRadius": 27,
+          "minEnergy": 15,
+          "minBandEnergy": 2.5
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "glass",
+        "type": "prism",
+        "x": 330,
+        "y": 320,
+        "a": -0.2,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "x": 483.733179695257,
+        "y": 240.6182033817397,
+        "id": "red-return",
+        "type": "redDichroic",
+        "a": -0.7366070753910234,
+        "halfLength": 30,
+        "placed": true
+      },
+      {
+        "kind": "wait",
+        "duration": 1,
+        "label": "ดูพัดแสงไปต่อแม้ทางกลับสีแดงยังปิด"
+      },
+      {
+        "kind": "control",
+        "id": "return-shutter",
+        "value": 1
+      }
+    ]
+  }
 ];

@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 287:copy({hook:'CAN RED GO BACK THROUGH THE SAME PRISM?',question:'Can red return through the glass while the rest of the fan keeps going?',success:'Red returns through the prism. The fan keeps going.'}),
+ 30:copy({hook:'RED AND VIOLET ARE ONLY TWO OF THE THREE',question:'Can you keep red and violet lit while green reaches the inner receiver?',success:'All three receivers have the light they need.'}),
+ 56:copy({hook:'CAN GREEN LEAVE THE KEY BEHIND?',question:'Can you store the key, then send green through the door?',success:'The door remembers the key. Green reaches the exit.'}),
+ 90:copy({hook:'CAN BOTH LANDINGS GET GREEN AT THE CORE?',question:'Can you bring green to the center of both receivers?',success:'Both cores stay lit.'}),
  286:copy({hook:'CAN ONE FACE GATHER WHILE THE OTHER SPREADS?',question:'Can the same curved mirror focus red and spread blue to both exits?',success:'One face gathers red. The other sends blue to both exits.'}),
  43:copy({hook:'GREEN ARRIVES. DOES THE CORE HAVE ENOUGH?',question:'Can you give the core enough green light after the final turn?',success:'The folded green beam powers the core.'}),
  44:copy({hook:'A BRIGHT GLOW CAN STILL MISS THE CORE',question:'Can you concentrate green at the center of the far receiver?',success:'Green is concentrated at the core.'}),
@@ -269,6 +273,21 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===287){
+  const q=measurements?.[1],v=visuals?.[1],lim=q?.thresholds;
+  if(q?.contact&&unsettled(q,v)&&lim&&q.coreEnergy>=lim.minEnergy&&q.whiteCore?.every(v=>v<lim.minBandEnergy))
+   return 'FAN ARRIVES · ROUTE INCOMPLETE';
+  return '';
+ }
+ if(n===30||n===90){
+  const i=n===30?1:0,q=measurements?.[i],v=visuals?.[i],lim=q?.thresholds;
+  if(!q?.contact||!unsettled(q,v)||!lim)return '';
+  if(n===30&&q.purity<lim.purity&&q.bandEnergy>=lim.minBandEnergy&&q.guided[1]>.26*q.energy)
+   return 'AMBER MIXED WITH GREEN';
+  if(n===90&&q.purity>=lim.purity&&q.guided[2]>.9*q.energy&&q.energy>=lim.minEnergy&&q.coreEnergy<.04*lim.minEnergy)
+   return 'LOWER RECEIVER · RIM ONLY';
+  return '';
+ }
  if(n===43||n===44){
   const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
   if(!t||!q?.contact||!unsettled(q,v)||!lim||q.purity<lim.purity||
@@ -609,6 +628,21 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===287&&flags?.length===2&&targetLit<2){
+  const i=controls.findIndex(c=>c.id==='return-shutter'&&c.kind==='gate'),open=i>=0&&room[i]===controls[i].answer;
+  if(flags[1]&&!receivers?.[0]?.qualifiesNow)
+   return result('progress',open?'FAN LIT · RED RETURN'+(receivers?.[0]?.contact?' NOT READY':' DARK'):'FAN LIT · RETURN SHUTTER CLOSED',targets,{gateOpen:open});
+  if(!targetLit&&receiverCue==='FAN ARRIVES · ROUTE INCOMPLETE')return result('progress',receiverCue,targets);
+ }
+ if(source===30&&flags?.length===3&&flags[0]&&flags[2]&&!flags[1]&&!receivers?.[1]?.qualifiesNow)
+  return result('progress','RED + VIOLET LIT',receiverCue==='AMBER MIXED WITH GREEN'?receiverCue:'GREEN'+(receivers?.[1]?.contact?' NOT READY':' STILL DARK'));
+ if(source===56&&targetLit===0&&!receivers?.[0]?.qualifiesNow&&unlocked.some(({c})=>c.id==='key-1')){
+  const on=unlocked.some(({index})=>sensorLit(index,0));
+  return result(on?'gate':'memory',on?'KEY LIT · GREEN EXIT'+(receivers?.[0]?.contact?' NOT READY':' STILL DARK'):'KEY DARK · DOOR STILL OPEN',
+   receivers?.[0]?.contact?'GREEN TOUCHES EXIT · NOT READY':'GREEN EXIT NOT LIT',{gateOpen:true});
+ }
+ if(source===90&&flags?.length===2&&targetLit===0&&receiverCue==='LOWER RECEIVER · RIM ONLY')
+  return result('power',receiverCue,receivers?.[1]?.contact?'UPPER ALSO NOT READY':'UPPER RECEIVER STILL DARK');
  if(source===286&&flags?.length===3&&targetLit<3&&targetLit>0){
   const names=['RED FOCUS','LEFT BLUE','RIGHT BLUE'];
   const lit=names.filter((_,i)=>flags[i]);
