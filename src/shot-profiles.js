@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 285:copy({hook:'WHAT HAPPENS TO BLUE IF ONLY RED CAN PASS?',question:'Can you clean up red and still get blue to its receiver?',success:'Red passes the filter. Blue goes around it.'}),
+ 26:copy({hook:'RED TOUCHES THE RECEIVER. WHY DOESN’T IT COUNT?',question:'Can red reach its receiver after turning while violet stays lit?',success:'Violet stays lit. Red reaches its receiver by the reflected route.'}),
+ 27:copy({hook:'THREE COLORS, THREE RECEIVERS',question:'Can the prism send red, green, and violet to the right receivers?',success:'Red, green, and violet reach their own receivers.'}),
+ 32:copy({hook:'AN OPEN SHAFT IS ONLY THE START',question:'Can red and violet both reach their receivers after the shutter opens?',success:'Both colors clear the open shaft and reach their receivers.'}),
  284:copy({hook:'WHY CLOSE A DOOR YOU JUST OPENED?',question:'Can green store the key without spoiling the red exit?',success:'The latch remembers green. Only red reaches the exit.'}),
  13:copy({hook:'AN OPEN WINDOW IS JUST THE START',question:'Can you get green through a window and around the last corner?',success:'Green clears the open window and reaches the receiver.'}),
  57:copy({hook:'CAN THE KEY GO DARK BEFORE GREEN GETS OUT?',question:'Can you refocus green into the exit after storing the key?',success:'The key goes dark, the latch stays open, and green reaches the exit.'}),
@@ -261,6 +265,21 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===26||n===27||n===285){
+  const i=n===27?1:0,q=measurements?.[i],v=visuals?.[i],lim=q?.thresholds;
+  if(!q?.contact||!unsettled(q,v)||!lim)return '';
+  if(n===26){
+   if(q.bands[0]>=lim.minEnergy&&q.purity>=lim.purity&&q.guided[0]<.2*q.bands[0])
+    return 'RED TOUCHES · ROUTE INCOMPLETE';
+  }else if(n===27){
+   if(q.purity<lim.purity&&q.bandEnergy>=lim.minBandEnergy&&q.guided[1]>.25*q.energy)
+    return 'AMBER ON THE GREEN RECEIVER';
+  }else if(q.purity<lim.purity&&q.focus>=.8&&q.bandEnergy>=lim.minBandEnergy&&q.guided[0]>=lim.minEnergy&&
+   q.guided[2]>=.18*q.energy&&q.bands[0]>=(q.energy-q.guided[2])*lim.purity){
+   return 'GREEN IS MIXED INTO RED';
+  }
+  return '';
+ }
  if(n===284){
   const q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
   if(q?.contact&&unsettled(q,v)&&lim&&q.purity<lim.purity&&q.focus>=.8&&
@@ -576,6 +595,30 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===285&&flags?.length===2&&targetLit===1){
+  const i=controls.findIndex(c=>c.id==='crossing-color-window');
+  if(i>=0&&room[i]===1&&flags[0]&&!receivers?.[1]?.qualifiesNow)
+   return result('progress','RED THROUGH · BLUE'+(receivers?.[1]?.contact?' NOT READY':' STILL DARK'),targets);
+  if(i>=0&&room[i]===0&&flags[1]&&receiverCue==='GREEN IS MIXED INTO RED')
+   return result('color','BLUE LIT · GREEN MIXED INTO RED',targets);
+ }
+ if(source===26&&flags?.length===2&&targetLit===1){
+  const i=flags[0]?1:0,names=['RED','VIOLET'];
+  if(!receivers?.[i]?.qualifiesNow)return result('progress',names[1-i]+' LIT · '+(i===0&&receiverCue==='RED TOUCHES · ROUTE INCOMPLETE'?receiverCue:names[i]+(receivers?.[i]?.contact?' NOT READY':' STILL DARK')),targets);
+ }
+ if(source===27&&flags?.length===3&&targetLit>0&&targetLit<3){
+  const names=['RED','GREEN','VIOLET'],lit=names.filter((_,i)=>flags[i]);
+  const missing=names.flatMap((name,i)=>flags[i]||receivers?.[i]?.qualifiesNow?[]:[name+(receivers?.[i]?.contact?' NOT READY':' DARK')]);
+  if(missing.length)return result('progress',lit.join(' + ')+' LIT',!flags[1]&&receiverCue==='AMBER ON THE GREEN RECEIVER'?receiverCue:missing.join(' · '));
+ }
+ if(source===32&&flags?.length===2&&targetLit<2){
+  const i=controls.findIndex(c=>c.kind==='gate'&&c.id==='switch-a'),open=i>=0&&room[i]===controls[i].answer;
+  if(open&&targetLit===0&&!receivers.some(q=>q?.qualifiesNow))return result('progress','SHAFT OPEN · '+(receivers.some(q=>q?.contact)?'COLORS NOT READY':'RED + VIOLET DARK'),targets,{gateOpen:true});
+  if(open&&targetLit===1){
+   const j=flags[0]?1:0,names=['RED','VIOLET'];
+   if(!receivers[j]?.qualifiesNow)return result('progress',names[1-j]+' LIT · '+names[j]+(receivers?.[j]?.contact?' NOT READY':' STILL DARK'),'SHAFT OPEN · '+targets,{gateOpen:true});
+  }
+ }
  if(source===284&&targetLit===0&&!receivers?.[0]?.qualifiesNow){
   const w=controls.findIndex(c=>c.id==='green-weight'),l=controls.findIndex(c=>c.id==='green-latch');
   if(w>=0&&l>=0){

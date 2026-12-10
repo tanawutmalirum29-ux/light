@@ -13982,4 +13982,198 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "Red Through, Blue Around",
+    "nameTh": "แดงผ่านช่อง น้ำเงินอ้อม",
+    "source": {
+      "x": 105,
+      "y": 337,
+      "a": 0,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 105,
+        "y": 337,
+        "a": 0,
+        "bandpass": 530,
+        "power": 1
+      },
+      {
+        "x": 410,
+        "y": 132,
+        "a": 1.5707963267948966,
+        "bandpass": 470,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "window-upper",
+        "x": 482,
+        "y": 129,
+        "w": 16,
+        "h": 157
+      },
+      {
+        "id": "window-lower",
+        "x": 482,
+        "y": 368,
+        "w": 16,
+        "h": 89
+      },
+      {
+        "id": "rear-bay",
+        "x": 684,
+        "y": 401,
+        "w": 18,
+        "h": 103
+      },
+      {
+        "id": "red-shelf",
+        "x": 172,
+        "y": 389,
+        "w": 152,
+        "h": 13
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "crossing-color-window"
+    ],
+    "displayNumber": 285,
+    "puzzleSourceNumber": 285,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "crossing-color-window",
+        "kind": "filter",
+        "label": "CROSSING FILTER",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 310,
+          "y": 294
+        },
+        "window": {
+          "id": "cross-window",
+          "x": 386,
+          "y": 313,
+          "w": 48,
+          "h": 48
+        }
+      }
+    ],
+    "designChanges": [
+      "The clear window passes blue to its own receiver but mixes green into red.",
+      "Red mode cleans the horizontal signal and blocks straight blue. Two mirrors detour blue outside the shared filter footprint."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": [
+          0
+        ]
+      },
+      {
+        "actionIndex": 3,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      3
+    ],
+    "solution": [
+      {
+        "id": "blue-out",
+        "type": "mirror",
+        "x": 410,
+        "y": 236,
+        "a": -0.37187779214943006,
+        "halfLength": 36,
+        "placed": true
+      },
+      {
+        "id": "blue-back",
+        "type": "mirror",
+        "x": 571,
+        "y": 411,
+        "a": 0.05564857641357834,
+        "halfLength": 36,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-exit",
+        "x": 805,
+        "y": 337,
+        "r": 24,
+        "i": 0,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 17,
+          "purity": 0.9,
+          "minEnergy": 6,
+          "minBandEnergy": 5
+        }
+      },
+      {
+        "id": "blue-exit",
+        "x": 410,
+        "y": 551,
+        "r": 27,
+        "i": 3,
+        "minReflections": 0,
+        "precision": {
+          "coreRadius": 21,
+          "purity": 0.89,
+          "minEnergy": 5,
+          "minBandEnergy": 4
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "control",
+        "id": "crossing-color-window",
+        "value": 1
+      },
+      {
+        "kind": "wait",
+        "duration": 1,
+        "label": "ดูแสงแดงผ่านช่องและตัวรับน้ำเงินดับ"
+      },
+      {
+        "kind": "optic",
+        "id": "blue-out",
+        "type": "mirror",
+        "x": 410,
+        "y": 236,
+        "a": -0.37187779214943006,
+        "halfLength": 36,
+        "placed": true
+      },
+      {
+        "kind": "optic",
+        "id": "blue-back",
+        "type": "mirror",
+        "x": 571,
+        "y": 411,
+        "a": 0.05564857641357834,
+        "halfLength": 36,
+        "placed": true
+      }
+    ]
+  }
 ];

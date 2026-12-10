@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 284 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 285 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -1936,7 +1936,9 @@ test('the first lens separates two blocked feeds before the second lens and a mi
    assert.equal(X.replay({...l,actions}).result.bundle.count,1,JSON.stringify({j,dx,dy,da}));
   }
  }
- for(const [y,cue] of [[284,'BLUE REACHES · RED STILL MISSING'],[360,'RED REACHES · BLUE STILL MISSING']]){
+ // Optical coordinates are independent of campaign size.
+ const upperSlotBlockY=280,lowerSlotBlockY=360;
+ for(const [y,cue] of [[upperSlotBlockY,'BLUE REACHES · RED STILL MISSING'],[lowerSlotBlockY,'RED REACHES · BLUE STILL MISSING']]){
   const p=R.resolve({...l,walls:[...l.walls,{id:'blocked-slot',x:377,y,w:15,h:27}]},final.room,final.tools);
   assert.equal(p.bundle.count,0);
   assert.equal(S.mixHint(l,p.bundle.receivers),cue);
@@ -2395,4 +2397,60 @@ test('landing feedback distinguishes upper and lower and detects a grazing branc
   assert.equal(captionForRoute(l,{room:p.state,result:p}).text,want);
  }
  assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('one spectral window trades straight blue for clean red and a two-turn bypass restores blue',()=>{
+ const l=sourceAt(285),stages=[],vis=qs=>qs.map(q=>({contact:q.contact,qualifiesNow:q.eligible}));
+ const f=X.replay(l,{onStep(p,a,i){
+  const qs=p.result.bundle.receivers,cue=S.mixHint(l,qs,[]);
+  const text=caption(l,p,{receiverCue:cue,receivers:vis(qs)}).text;
+  if(a?.kind!=='wait')stages.push([p.room[0],p.result.bundle.hits,text]);
+  if(i===-1){assert.equal(qs[0].purity,.5);assert.equal(qs[0].guided[2],21);}
+  if(i===0){
+   assert.equal(qs[0].purity,1);
+   const [r,g,b]=p.result.sources;
+   assert.equal(O.traceTree(b,p.tools,470,0,p.result.walls).blockedBy,'cross-window');
+   assert.equal(O.traceTree(g,p.tools,530,0,p.result.walls).blockedBy,'cross-window');
+   assert.notEqual(O.traceTree(r,p.tools,650,0,p.result.walls).blockedBy,'cross-window');
+  }
+ }});
+ assert.deepEqual(stages.map(p=>p.slice(0,2)),[[0,[false,true]],[1,[true,false]],[1,[true,false]],[1,[true,true]]]);
+ assert.equal(stages[0][2],'BLUE LIT · GREEN MIXED INTO RED');
+ assert.equal(stages[1][2],'RED THROUGH · BLUE STILL DARK');
+ const [red,wait,out,back]=l.actions;
+ assert.deepEqual(X.replay({...l,actions:[out,back,red]}).result.bundle.hits,[true,true]);
+ assert.equal(O.traceTree(f.result.sources[2],f.tools,470,0,f.result.walls).segments.at(-1).filters,0);
+ for(const i of [0,2,3])assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,2);
+ for(const j of [2,3])for(const dx of [-2,0,2])for(const dy of [-2,0,2])for(const da of [-.01,0,.01]){
+  const actions=[red,wait,out,back],a=actions[j];
+  actions[j]={...a,x:a.x+dx,y:a.y+dy,a:a.a+da};
+  assert.deepEqual(X.replay({...l,actions}).result.bundle.hits,[true,true]);
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('older spectrum rooms distinguish an uncounted turn, amber contamination, and a dark open shaft',()=>{
+ const status=(l,p)=>caption(l,p,{receivers:p.result.bundle.receivers.map(q=>({qualifiesNow:q.eligible,contact:q.contact})),receiverCue:S.mixHint(l,p.result.bundle.receivers,[])});
+ const p26=sourceAt(26),direct=X.replay({...p26,actions:p26.actions.slice(0,1)}),route=X.replay({...p26,actions:p26.actions.slice(0,2)});
+ assert.deepEqual(direct.result.bundle.hits,[false,true]);
+ assert.equal(direct.result.bundle.receivers[0].guided[0],0);
+ assert.equal(status(p26,direct).text,'VIOLET LIT · RED TOUCHES · ROUTE INCOMPLETE');
+ assert.equal(status(p26,route).text,'VIOLET LIT · RED STILL DARK');
+ for(const [src,da,hits,text,detail] of [
+  [27,.015,[true,false,true],'RED + VIOLET LIT','AMBER ON THE GREEN RECEIVER'],
+  [32,.028,[true,false],'RED LIT · VIOLET NOT READY','SHAFT OPEN · RECEIVERS 1/2'],
+ ]){
+  const l=sourceAt(src),f=X.replay(l),ts=f.tools.map(t=>t.type==='prism'?{...t,a:t.a+da}:t);
+  assert.ok(O.toolFits(ts.find(t=>t.type==='prism'),R.placementWalls(l,f.room)));
+  const q=R.resolve(l,f.room,ts);
+  assert.deepEqual(q.bundle.hits,hits);
+  assert.equal(status(l,{room:q.state,result:q}).text,text);
+  assert.equal(status(l,{room:q.state,result:q}).detail,detail);
+  if(src===32){
+   const p=X.replay({...l,actions:l.actions.slice(0,1)});
+   assert.deepEqual(p.result.bundle.hits,[false,false]);
+   assert.equal(status(l,p).text,'SHAFT OPEN · RED + VIOLET DARK');
+  }
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
 });
