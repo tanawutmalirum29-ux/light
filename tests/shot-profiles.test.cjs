@@ -26,7 +26,7 @@ test('classic is opt-in presentation only; explicit presets are immutable and re
  assert.equal(S.presets.short.endCard,false);
 });
 
-test('all 285 rooms have English-only questions without modifying catalog or physical data',()=>{
+test('all 286 rooms have English-only questions without modifying catalog or physical data',()=>{
  const before=JSON.stringify(L);
  for(const id of catalog.order){
   const scene=L[id];
@@ -2451,6 +2451,58 @@ test('older spectrum rooms distinguish an uncounted turn, amber contamination, a
    assert.deepEqual(p.result.bundle.hits,[false,false]);
    assert.equal(status(l,p).text,'SHAFT OPEN · RED + VIOLET DARK');
   }
+  assert.equal(caption(l,f,{complete:true}).kind,'success');
+ }
+});
+
+test('one curved mirror concentrates red on its inward face and spreads opposite blue feeds',()=>{
+ const l=sourceAt(286),stages=[];
+ assert.ok(l.controls[0].doors.every(d=>Number.isFinite(d.center?.x)&&Number.isFinite(d.center?.y)));
+ const f=X.replay(l,{onStep(p,a,i){
+  const rs=p.result.bundle.receivers;
+  if(a?.kind!=='wait')stages.push([p.room.slice(),p.result.bundle.hits,caption(l,p).text]);
+  if(i===0){assert.ok(rs[0].coreEnergy>39);assert.ok(rs[0].eligible);}
+ }});
+ assert.deepEqual(stages.map(p=>p.slice(0,2)),[
+  [[0,0],[false,false,false]],[[0,0],[true,false,false]],[[1,0],[true,true,false]],[[1,1],[true,true,true]],
+ ]);
+ assert.equal(stages[1][2],'RED FOCUS LIT');
+ assert.equal(stages[2][2],'RED FOCUS + LEFT BLUE LIT');
+ const [mirror,wait,shutter,observe,aim]=l.actions;
+ const alt=X.replay({...l,actions:[mirror,wait,aim,observe,shutter]},{onStep(p,a,i){
+  if(i===2){assert.deepEqual(p.result.bundle.hits,[true,false,true]);assert.equal(caption(l,p).text,'RED FOCUS + RIGHT BLUE LIT');}
+ }});
+ assert.deepEqual(alt.result.bundle.hits,[true,true,true]);
+ for(const i of [0,2,4])assert.notEqual(X.replay({...l,actions:l.actions.filter((_,j)=>i!==j)}).result.bundle.count,3);
+ for(const s of [0,1]){
+  const q=R.resolve({...l, ...(s===0?{source:{...l.source,power:0}}:{extraSources:l.extraSources.map((v,i)=>i===0?{...v,power:0}:v)})},f.room,f.tools);
+  assert.deepEqual(q.bundle.hits,[false,true,true]);
+  assert.ok(q.bundle.receivers[0].coreEnergy>18&&q.bundle.receivers[0].coreEnergy<22);
+ }
+ const wrongFace=R.resolve(l,f.room,f.tools.map(o=>({...o,a:o.a+Math.PI})));
+ assert.equal(wrongFace.bundle.count,0);
+ for(const dx of [-2,0,2])for(const dy of [-2,0,2])for(const da of [-.009,0,.009]){
+  const a={...mirror,x:mirror.x+dx,y:mirror.y+dy,a:mirror.a+da};
+  assert.deepEqual(X.replay({...l,actions:[a,wait,shutter,observe,aim]}).result.bundle.hits,[true,true,true]);
+ }
+ assert.equal(caption(l,f,{complete:true}).kind,'success');
+});
+
+test('old green receivers distinguish both landings and rim, spread, or centered low power',()=>{
+ for(const [src,id,dx,dy,da,expected] of [
+  [43,'feed-1',-6,-6,-.035,'GREEN CENTERED · POWER TOO LOW'],
+  [44,'feed-1',0,0,.06,'GREEN SPREADS PAST THE CORE'],
+  [44,'curve',-6,-6,.02,'GREEN ONLY REACHES THE RIM'],
+  [78,'feed-1',-6,-6,-.06,'UPPER LANDING LIT · LOWER DARK'],
+  [78,'feed-2',0,-6,-.02,'LOWER LANDING LIT · UPPER NOT READY'],
+ ]){
+  const l=sourceAt(src),f=X.replay(l),tools=f.tools.map(p=>p.id===id?{...p,x:p.x+dx,y:p.y+dy,a:p.a+da}:p);
+  assert.ok(O.toolFits(tools.find(p=>p.id===id),R.placementWalls(l,f.room)));
+  const result=R.resolve(l,f.room,tools),qs=result.bundle.receivers,v=qs.map(t=>({contact:t.contact,qualifiesNow:t.eligible}));
+  assert.equal(result.bundle.count,src===78?1:0);
+  const cue=S.mixHint(l,qs,v);
+  assert.equal(caption(l,{room:result.state,result},{receiverCue:cue,receivers:v}).text,expected);
+  assert.equal(S.mixHint(l,f.result.bundle.receivers,[]),'');
   assert.equal(caption(l,f,{complete:true}).kind,'success');
  }
 });

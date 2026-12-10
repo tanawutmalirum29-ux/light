@@ -17,6 +17,10 @@ const copy=en=>freeze(en);
 // Opening questions establish the problem without revealing the placement or
 // control sequence. Success text is only used after confirmed completion.
 const stories=freeze({
+ 286:copy({hook:'CAN ONE FACE GATHER WHILE THE OTHER SPREADS?',question:'Can the same curved mirror focus red and spread blue to both exits?',success:'One face gathers red. The other sends blue to both exits.'}),
+ 43:copy({hook:'GREEN ARRIVES. DOES THE CORE HAVE ENOUGH?',question:'Can you give the core enough green light after the final turn?',success:'The folded green beam powers the core.'}),
+ 44:copy({hook:'A BRIGHT GLOW CAN STILL MISS THE CORE',question:'Can you concentrate green at the center of the far receiver?',success:'Green is concentrated at the core.'}),
+ 78:copy({hook:'CAN GREEN REACH BOTH LANDINGS?',question:'Can you spread green to the upper and lower landings at once?',success:'Green reaches both landings.'}),
  285:copy({hook:'WHAT HAPPENS TO BLUE IF ONLY RED CAN PASS?',question:'Can you clean up red and still get blue to its receiver?',success:'Red passes the filter. Blue goes around it.'}),
  26:copy({hook:'RED TOUCHES THE RECEIVER. WHY DOESN’T IT COUNT?',question:'Can red reach its receiver after turning while violet stays lit?',success:'Violet stays lit. Red reaches its receiver by the reflected route.'}),
  27:copy({hook:'THREE COLORS, THREE RECEIVERS',question:'Can the prism send red, green, and violet to the right receivers?',success:'Red, green, and violet reach their own receivers.'}),
@@ -265,6 +269,16 @@ function dualRecipeHint(scene,measurements,visuals,names){
 function mixHint(scene,measurements,visuals){
  const n=sourceFor(scene);
  const unsettled=(q,v)=>q&&!q.eligible&&!v?.qualifiesNow&&v?.status!=='locked';
+ if(n===43||n===44){
+  const t=scene.targets?.[0],q=measurements?.[0],v=visuals?.[0],lim=q?.thresholds;
+  if(!t||!q?.contact||!unsettled(q,v)||!lim||q.purity<lim.purity||
+   (q.guided?.[t.i]??0)<.9*q.energy||q.energy<.12*lim.minEnergy)return '';
+  if(n===43&&powerHint(t,q,'GREEN',true))return 'GREEN CENTERED · POWER TOO LOW';
+  if(n===44&&q.focus<.68&&q.coreEnergy>=.1*lim.minEnergy&&q.coreEnergy<lim.minEnergy)
+   return 'GREEN SPREADS PAST THE CORE';
+  if(q.coreEnergy<.04*lim.minEnergy)return 'GREEN ONLY REACHES THE RIM';
+  return '';
+ }
  if(n===26||n===27||n===285){
   const i=n===27?1:0,q=measurements?.[i],v=visuals?.[i],lim=q?.thresholds;
   if(!q?.contact||!unsettled(q,v)||!lim)return '';
@@ -595,6 +609,17 @@ function textForState({scene,room=[],sensors=[],hits,receivers=[],targetHits,rec
  const latches=controls.map((c,index)=>({c,index})).filter(({c})=>c.kind==='latch'&&c.sensor);
  const unlocked=latches.filter(({index})=>room?.[index]===1),remembered=unlocked.filter(({index})=>!sensorLit(index,0));
  const source=sourceFor(scene);
+ if(source===286&&flags?.length===3&&targetLit<3&&targetLit>0){
+  const names=['RED FOCUS','LEFT BLUE','RIGHT BLUE'];
+  const lit=names.filter((_,i)=>flags[i]);
+  const missing=names.flatMap((name,i)=>flags[i]||receivers?.[i]?.qualifiesNow?[]:[name+(receivers?.[i]?.contact?' NOT READY':' DARK')]);
+  if(missing.length)return result('progress',lit.join(' + ')+' LIT',missing.join(' · '));
+ }
+ if(source===78&&flags?.length===2&&targetLit===1){
+  const i=flags[0]?1:0,names=['LOWER','UPPER'];
+  if(!receivers?.[i]?.qualifiesNow)return result('progress',names[1-i]+' LANDING LIT · '+names[i]+(receivers?.[i]?.contact?' NOT READY':' DARK'),targets);
+ }
+ if((source===43||source===44)&&!targetLit&&receiverCue)return result('power',receiverCue,targets);
  if(source===285&&flags?.length===2&&targetLit===1){
   const i=controls.findIndex(c=>c.id==='crossing-color-window');
   if(i>=0&&room[i]===1&&flags[0]&&!receivers?.[1]?.qualifiesNow)

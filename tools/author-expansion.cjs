@@ -14176,4 +14176,238 @@ module.exports = [
       }
     ]
   }
+,
+  {
+    "name": "One Mirror, Two Faces",
+    "nameTh": "กระจกบานเดียว สองด้าน",
+    "source": {
+      "x": 125,
+      "y": 291,
+      "a": 0,
+      "bandpass": 650,
+      "power": 1
+    },
+    "extraSources": [
+      {
+        "x": 125,
+        "y": 379,
+        "a": 0,
+        "bandpass": 650,
+        "power": 1
+      },
+      {
+        "x": 817,
+        "y": 308,
+        "a": 3.141592653589793,
+        "bandpass": 470,
+        "power": 1
+      },
+      {
+        "x": 817,
+        "y": 362,
+        "a": 3.141592653589793,
+        "bandpass": 470,
+        "power": 1
+      }
+    ],
+    "walls": [
+      {
+        "id": "left-bank",
+        "x": 232,
+        "y": 427,
+        "w": 176,
+        "h": 15
+      },
+      {
+        "id": "upper-feed-frame",
+        "x": 683,
+        "y": 164,
+        "w": 17,
+        "h": 47
+      },
+      {
+        "id": "bottom-bay",
+        "x": 555,
+        "y": 462,
+        "w": 121,
+        "h": 16
+      },
+      {
+        "id": "pump-platform",
+        "x": 251,
+        "y": 181,
+        "w": 141,
+        "h": 17
+      }
+    ],
+    "fixed": [],
+    "requiredTypes": [],
+    "requiredControlIds": [
+      "upper-blue-feed",
+      "lower-blue-aim"
+    ],
+    "displayNumber": 286,
+    "puzzleSourceNumber": 286,
+    "revision": "cinematic-216-1",
+    "limit": 600,
+    "training": false,
+    "controls": [
+      {
+        "id": "upper-blue-feed",
+        "kind": "gate",
+        "label": "BLUE SHUTTER",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 763,
+          "y": 285
+        },
+        "doors": [
+          {
+            "wall": {
+              "id": "upper-shutter-park",
+              "x": 683,
+              "y": 211,
+              "w": 17,
+              "h": 23
+            },
+            "center": {"x": 691.5, "y": 222.5}
+          },
+          {
+            "wall": {
+              "id": "upper-shutter-closed",
+              "x": 683,
+              "y": 290,
+              "w": 17,
+              "h": 39
+            },
+            "center": {"x": 691.5, "y": 309.5}
+          }
+        ]
+      },
+      {
+        "id": "lower-blue-aim",
+        "kind": "source",
+        "sourceIndex": 3,
+        "label": "BLUE LAMP AIM",
+        "initial": 0,
+        "answer": 1,
+        "anchor": {
+          "x": 817,
+          "y": 362
+        },
+        "angles": [
+          0,
+          3.141592653589793
+        ]
+      }
+    ],
+    "designChanges": [
+      "The inward face combines two red reflections at the near receiver; the reverse face spreads blue toward two outside receivers.",
+      "An upper shutter and a lower steerable blue lamp separately enable the two reverse paths."
+    ],
+    "physicalBeats": [
+      {
+        "actionIndex": 0,
+        "kind": "receiver-lit",
+        "receivers": 1,
+        "controls": []
+      },
+      {
+        "actionIndex": 2,
+        "kind": "receiver-lit",
+        "receivers": 2,
+        "controls": []
+      }
+    ],
+    "cinematicTurningPoints": [
+      0,
+      2
+    ],
+    "solution": [
+      {
+        "id": "two-face",
+        "type": "concaveMirror",
+        "x": 542,
+        "y": 335,
+        "a": 3.141592653589793,
+        "placed": true
+      }
+    ],
+    "targets": [
+      {
+        "id": "red-focus",
+        "x": 465,
+        "y": 335,
+        "r": 27,
+        "i": 0,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 20,
+          "purity": 0.92,
+          "minEnergy": 30,
+          "minBandEnergy": 6
+        }
+      },
+      {
+        "id": "blue-high",
+        "x": 750,
+        "y": 234,
+        "r": 26,
+        "i": 3,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 20,
+          "purity": 0.9,
+          "minEnergy": 4,
+          "minBandEnergy": 3
+        }
+      },
+      {
+        "id": "blue-low",
+        "x": 750,
+        "y": 436,
+        "r": 26,
+        "i": 3,
+        "minReflections": 1,
+        "precision": {
+          "coreRadius": 20,
+          "purity": 0.9,
+          "minEnergy": 4,
+          "minBandEnergy": 3
+        }
+      }
+    ],
+    "actions": [
+      {
+        "kind": "optic",
+        "id": "two-face",
+        "type": "concaveMirror",
+        "x": 542,
+        "y": 335,
+        "a": 3.141592653589793,
+        "placed": true
+      },
+      {
+        "kind": "wait",
+        "duration": 1,
+        "label": "ดูแสงแดงรวมกันตรงตัวรับ"
+      },
+      {
+        "kind": "control",
+        "id": "upper-blue-feed",
+        "value": 1
+      },
+      {
+        "kind": "wait",
+        "duration": 0.8,
+        "label": "ดูน้ำเงินแยกไปตัวรับด้านแรก"
+      },
+      {
+        "kind": "control",
+        "id": "lower-blue-aim",
+        "value": 1
+      }
+    ]
+  }
 ];
